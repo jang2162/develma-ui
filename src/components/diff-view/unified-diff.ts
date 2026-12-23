@@ -2,6 +2,9 @@ import type { DiffRow } from "./DiffView.tsx";
 
 const HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
 
+/** 병합의 차이(`git diff --cc`). 부모마다 표시가 한 칸씩 붙는다. */
+const MERGE_HUNK = /^(@@@+) -/;
+
 /** 줄이 없어도 바뀐 것을 말해 주는 머리. */
 const CHANGE = /^(?:(?:rename|copy) (?:from|to) |(?:old|new) mode |Binary files |GIT binary patch)/;
 
@@ -33,7 +36,8 @@ const gitNameOf = (line: string) => {
 	const middle = (paths.length - 1) / 2;
 	const [before, after] = [paths.slice(0, middle), paths.slice(middle + 1)];
 	if (withoutSide(before) === withoutSide(after)) return withoutSide(after);
-	return paths.slice(paths.lastIndexOf(" b/") + 3);
+	const side = paths.lastIndexOf(" b/");
+	return side < 0 ? paths : paths.slice(side + 3);
 };
 
 type DiffFile = {
@@ -59,6 +63,8 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 	let oldName = "";
 	let before = 0;
 	let after = 0;
+	/** 병합의 차이에서 표시가 차지하는 칸. 줄 수를 세지 않고 다음 파일이 나올 때까지 읽는다. */
+	let marks = 0;
 
 	for (const line of text.split(/\r?\n/)) {
 		const file = files[files.length - 1];
@@ -74,6 +80,21 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 			continue;
 		}
 
+		const merge = MERGE_HUNK.exec(line);
+		if (merge !== null && file !== undefined) {
+			marks = merge[1]!.length - 1;
+			file.isOpen = false;
+			file.rows.push({ kind: "gap", text: line });
+			continue;
+		}
+		if (marks > 0 && file !== undefined && !line.startsWith("diff ") && line !== "") {
+			const mark = line.slice(0, marks);
+			const kind = mark.includes("+") ? "added" : mark.includes("-") ? "removed" : "unchanged";
+			file.rows.push(line[0] === "\\" ? { kind: "gap", text: line } : { kind, text: line.slice(marks) });
+			continue;
+		}
+		marks = 0;
+
 		const hunk = HUNK.exec(line);
 		if (hunk !== null) {
 			// 파일 머리 없이 `@@` 부터 시작하는 글도 있다.
@@ -84,6 +105,7 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 			before = Number(hunk[1] ?? 1);
 			after = Number(hunk[2] ?? 1);
 		} else if (line.startsWith("diff --git ")) open(gitNameOf(line), true);
+		else if (/^diff --(?:cc|combined) /.test(line)) open(unquote(line.replace(/^diff --\w+ /, "")), true);
 		else if (line.startsWith("--- ")) oldName = nameOf(line);
 		else if (line.startsWith("+++ ")) {
 			const name = nameOf(line);
@@ -94,7 +116,11 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 		else if ((file?.isOpen && CHANGE.test(line)) || line.startsWith("Binary files ")) {
 			// `diff -r` 은 머리 없이 이 줄만 적는다.
 			if (file === undefined) open("", false);
-			files[files.length - 1]!.rows.push({ kind: "gap", text: unquote(line) });
+			const current = files[files.length - 1]!;
+			current.rows.push({ kind: "gap", text: unquote(line) });
+			// `diff --git` 줄의 두 이름은 앞붙이가 없으면(`--no-prefix`) 어디서 갈리는지 알 수 없다.
+			const renamed = /^(?:rename|copy) to (.+)/.exec(line);
+			if (renamed !== null) current.name = unquote(renamed[1]!);
 		} else if (line.startsWith("\\") && file !== undefined) file.rows.push({ kind: "gap", text: line });
 	}
 

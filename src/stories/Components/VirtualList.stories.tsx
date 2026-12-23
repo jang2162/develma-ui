@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { EmptyState } from "../../components/empty-state/EmptyState.tsx";
@@ -333,5 +333,32 @@ export const HandleMovesOuterScroller: Story = {
 		await expect(isShown(row(1500))).toBe(true);
 		pageHandle.current!.scrollTo(MEMOS[0]!.id);
 		await waitFor(() => expect(isShown(row(1))).toBe(true));
+	},
+};
+
+const FocusOnMount = () => {
+	const list = useRef<VirtualListHandle>(null);
+	useEffect(() => list.current!.focus(MEMOS[1499]!.id), []);
+	return (
+		<VirtualList
+			ref={list}
+			label="메모"
+			items={MEMOS}
+			getKey={(memo) => memo.id}
+			getText={(memo) => memo.name}
+			selectionMode="single"
+			className="h-60"
+		>
+			{(memo) => memo.name}
+		</VirtualList>
+	);
+};
+
+/** 앱이 처음 그리자마자 옮겨도 그 줄로 간다. 그때는 줄의 자리를 아직 모른다. */
+export const HandleOnMount: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <FocusOnMount />,
+	play: async () => {
+		await waitFor(() => expect(row(1500)).toHaveFocus());
 	},
 };

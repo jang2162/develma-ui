@@ -478,6 +478,50 @@ const QUOTED = [
 ].join("\n");
 
 /** git 은 한글 파일 이름을 8진수로 적는다. 읽을 수 있게 푼다. */
+const NO_PREFIX = `diff --git src/a.ts src/new name.ts
+similarity index 100%
+rename from src/a.ts
+rename to src/new name.ts
+diff --cc src/b.ts
+index 1,2..3
+--- a/src/b.ts
++++ b/src/b.ts
+@@@ -1,2 -1,2 +1,3 @@@
+  같은 줄
+- 우리 줄
+ -저쪽 줄
+++합친 줄
+diff --git a/c.txt b/c.txt
+--- a/c.txt
++++ b/c.txt
+@@ -1 +1 @@
+-전
++후
+`;
+
+/** 앞붙이 없이 만든 차이의 이름과, 병합의 차이를 읽는다. */
+export const NoPrefixAndMerge: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <DiffView rows={parseUnifiedDiff(NO_PREFIX)} />,
+	play: async () => {
+		await expect(parseUnifiedDiff(NO_PREFIX).map(({ kind, text }) => `${kind} ${text as string}`)).toEqual([
+			"gap src/new name.ts",
+			"gap rename from src/a.ts",
+			"gap rename to src/new name.ts",
+			"gap src/b.ts",
+			"gap @@@ -1,2 -1,2 +1,3 @@@",
+			"unchanged 같은 줄",
+			"removed 우리 줄",
+			"removed 저쪽 줄",
+			"added 합친 줄",
+			"gap c.txt",
+			"gap @@ -1 +1 @@",
+			"removed 전",
+			"added 후",
+		]);
+	},
+};
+
 export const KoreanFileNames: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => <DiffView rows={parseUnifiedDiff(QUOTED)} />,

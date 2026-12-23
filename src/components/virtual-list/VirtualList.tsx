@@ -124,7 +124,13 @@ const VirtualList = <T extends object>({
 			const step = () => {
 				const element = list.current;
 				const rect = layout.getLayoutInfo(key)?.rect;
-				if (mine !== turn || element === null || rect === undefined) return;
+				if (mine !== turn || element === null) return;
+				if (rect === undefined) {
+					// 막 그린 목록은 줄의 자리가 아직 없다. 앱이 처음 그리자마자 부르는 일이 흔하다.
+					left -= 1;
+					if (left > 0) requestAnimationFrame(step);
+					return;
+				}
 				const scroller = scrollerOf(element);
 				const before = scroller.scrollTop;
 				// 밀리는 상자 안에서 목록의 첫 줄이 있는 자리. 스스로 밀리면 0 이다.
