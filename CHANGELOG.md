@@ -9,6 +9,8 @@
 
 ## Unreleased
 
+## 0.9.0
+
 여러 앱이 따로 만들던 부품 여섯을 더하고, 틀린 날짜가 전송되던 것과 서버에서 HTML 을 그리는 앱, 좁은 화면, 표 안의 입력에서
 어긋나던 것을 고쳤다. 없어진 부품과 prop 은 없다.
 이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.8-to-0.9.md>
