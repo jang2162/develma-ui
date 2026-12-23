@@ -1,5 +1,6 @@
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components";
+import { createPortal } from "react-dom";
 
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -25,9 +26,21 @@ type ContextMenuPopupProps = {
 	/** 좌표와의 거리(px) */
 	offset?: number;
 
+	/**
+	 * 닫힐 때 메뉴를 연 자리가 없으면 포커스가 갈 곳. 메뉴로 그 줄을 지우는 화면이면 목록이나 화면 제목을 준다.
+	 *
+	 * 닫힌 뒤에 목록을 다시 읽어 줄이 사라지는 화면에서는 앱이 옮긴다. 닫힐 때는 아직 그 자리가 있다.
+	 */
+	fallbackFocusRef?: RefObject<HTMLElement | null>;
+
 	/** 패널 className */
 	className?: string;
 };
+
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
+
+/** 닫힌 메뉴가 포커스를 되돌린 뒤. react-aria 는 다음 그림에서 되돌린다. */
+const afterFocusReturn = (run: () => void) => requestAnimationFrame(() => requestAnimationFrame(run));
 
 /**
  * 열린 채 다른 곳을 오른쪽으로 누르면 닫고, 그 자리의 메뉴를 연다. 트리에서 줄을 옮겨 가며 누르는 일이 잦다.
@@ -50,16 +63,14 @@ const useRightClickElsewhere = (panel: RefObject<HTMLElement | null>, isOpen: bo
 
 			close.current();
 			const { clientX, clientY } = event;
-			// 닫힌 메뉴는 다음 그림에서 포커스를 되돌린다. 그 뒤에 열어야 새 메뉴의 포커스를 빼앗지 않는다.
-			requestAnimationFrame(() =>
-				requestAnimationFrame(() =>
-					document
-						.elementFromPoint(clientX, clientY)
-						?.dispatchEvent(
-							new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX, clientY }),
-						),
-				),
-			);
+			afterFocusReturn(() => {
+				const target = document.elementFromPoint(clientX, clientY);
+				// 막을 누른 것이라 그 줄은 포커스를 받은 적이 없다. 안 주면 새 메뉴를 닫을 때 앞의 줄로 돌아간다.
+				target?.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
+				target?.dispatchEvent(
+					new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, clientX, clientY }),
+				);
+			});
 		};
 		document.addEventListener("contextmenu", onContextMenu, true);
 		return () => document.removeEventListener("contextmenu", onContextMenu, true);
@@ -82,7 +93,7 @@ const useRightClickElsewhere = (panel: RefObject<HTMLElement | null>, isOpen: bo
  * <li tabIndex={0} onContextMenu={open(row)} onKeyDown={open(row)}>…</li>
  *
  * <ContextMenuPopup at={menu?.at ?? null} onClose={() => setMenu(null)} label={menu?.row.name}>
- *   <MenuItem onAction={() => rename(menu.row)}>이름 바꾸기</MenuItem>
+ *   <MenuItem onAction={() => menu && rename(menu.row)}>이름 바꾸기</MenuItem>
  * </ContextMenuPopup>
  * ```
  */
@@ -93,33 +104,51 @@ const ContextMenuPopup = ({
 	label = "컨텍스트 메뉴",
 	placement = "bottom start",
 	offset = 0,
+	fallbackFocusRef,
 	className,
 }: ContextMenuPopupProps) => {
 	const scope = useScopeAttributes();
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const panelRef = useRef<HTMLElement>(null);
-	useRightClickElsewhere(panelRef, at !== null, onClose);
+	const isOpen = at !== null;
+	useRightClickElsewhere(panelRef, isOpen, onClose);
+
+	useEffect(() => {
+		if (!isOpen) return;
+		return () => {
+			afterFocusReturn(() => {
+				const active = document.activeElement;
+				if (active === null || active === document.body) fallbackFocusRef?.current?.focus();
+			});
+		};
+	}, [isOpen, fallbackFocusRef]);
 
 	return (
 		<>
 			{/*
 			 * 좌표 앵커. RAC `Popover` 는 `triggerRef` 의 `getBoundingClientRect()` 로 위치를 잡으므로, 좌표에 1px 요소를
-			 * 두면 그것이 앵커가 된다. 메뉴가 열린 동안 화면 스크롤이 잠겨 어긋나지 않는다.
+			 * 두면 그것이 앵커가 된다. 메뉴가 열린 동안 화면 스크롤이 잠겨 어긋나지 않는다. `transform` 이 있는 조상 안에서는
+			 * `fixed` 가 화면이 아니라 그 조상을 기준으로 삼으므로 `body` 에 둔다.
 			 */}
-			<span
-				ref={anchorRef}
-				aria-hidden="true"
-				className="ui:pointer-events-none ui:fixed ui:size-px"
-				style={{ left: at?.x ?? 0, top: at?.y ?? 0 }}
-			/>
+			{at === null
+				? null
+				: createPortal(
+						<span
+							ref={anchorRef}
+							aria-hidden="true"
+							className="ui:pointer-events-none ui:fixed ui:size-px"
+							style={{ left: at.x, top: at.y }}
+						/>,
+						document.body,
+					)}
 
 			<AriaPopover
 				{...scope}
 				ref={panelRef}
 				triggerRef={anchorRef}
-				isOpen={at !== null}
-				onOpenChange={(isOpen) => {
-					if (!isOpen) onClose();
+				isOpen={isOpen}
+				onOpenChange={(next) => {
+					if (!next) onClose();
 				}}
 				placement={placement}
 				offset={offset}

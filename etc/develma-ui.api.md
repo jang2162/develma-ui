@@ -718,6 +718,7 @@ export type ContextMenuPopupProps = {
     label?: string;
     placement?: "bottom start" | "bottom end" | "top start" | "top end";
     offset?: number;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
     className?: string;
 };
 

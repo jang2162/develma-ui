@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type KeyboardEvent, type MouseEvent, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, type MouseEvent, useRef, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { EditableText } from "../../../components/editable-text/EditableText.tsx";
@@ -30,7 +30,8 @@ type Story = StoryObj<typeof ContextMenuPopup>;
 
 const removed = fn();
 
-const Files = (args: Partial<React.ComponentProps<typeof ContextMenuPopup>>) => {
+const Files = (args: Partial<ComponentProps<typeof ContextMenuPopup>>) => {
+	const title = useRef<HTMLHeadingElement>(null);
 	const [names, setNames] = useState(["회의록", "할 일", "읽을 것"]);
 	const [renaming, setRenaming] = useState<string>();
 	const [menu, setMenu] = useState<{ at: ContextMenuPoint; name: string } | null>(null);
@@ -42,6 +43,9 @@ const Files = (args: Partial<React.ComponentProps<typeof ContextMenuPopup>>) => 
 
 	return (
 		<>
+			<h2 ref={title} tabIndex={-1}>
+				문서
+			</h2>
 			<ul className="w-60">
 				{names.map((name) => (
 					<li
@@ -65,10 +69,22 @@ const Files = (args: Partial<React.ComponentProps<typeof ContextMenuPopup>>) => 
 					</li>
 				))}
 			</ul>
-			<ContextMenuPopup {...args} at={menu?.at ?? null} onClose={() => setMenu(null)} label={menu?.name}>
+			<ContextMenuPopup
+				{...args}
+				at={menu?.at ?? null}
+				onClose={() => setMenu(null)}
+				label={menu?.name}
+				fallbackFocusRef={title}
+			>
 				<MenuItem onAction={() => setRenaming(menu?.name)}>이름 바꾸기</MenuItem>
 				<MenuSeparator />
-				<MenuItem color="danger" onAction={() => removed(menu?.name)}>
+				<MenuItem
+					color="danger"
+					onAction={() => {
+						removed(menu?.name);
+						setNames(names.filter((each) => each !== menu?.name));
+					}}
+				>
 					삭제
 				</MenuItem>
 			</ContextMenuPopup>
@@ -202,8 +218,19 @@ export const RightClickElsewhere: Story = {
 			const moved = await screen.findByRole("menu", { name: "회의록" });
 			await expect(menu).not.toBeInTheDocument();
 			await waitFor(() => expect(screen.getByRole("menuitem", { name: "이름 바꾸기" })).toHaveFocus());
+			// 앞 메뉴의 포커스 되돌리기가 뒤늦게 와서 빼앗지 않는다.
+			await settleMotion();
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			await expect(moved.contains(document.activeElement)).toBe(true);
 
-			const { right, bottom } = moved.getBoundingClientRect();
+			// 닫으면 처음 줄이 아니라 지금 메뉴의 줄로 돌아온다.
+			await userEvent.keyboard("{Escape}");
+			await closed();
+			await waitFor(() => expect(row("회의록").contains(document.activeElement)).toBe(true));
+
+			await user.click(row("회의록"), { button: "right" });
+			await screen.findByRole("menu", { name: "회의록" });
+			const { right, bottom } = screen.getByRole("menu").getBoundingClientRect();
 			await user.click(document.body, { button: "right", position: { x: right + 60, y: bottom + 60 }, force: true });
 			await closed();
 			await settleMotion();
@@ -212,5 +239,92 @@ export const RightClickElsewhere: Story = {
 		} finally {
 			window.removeEventListener("contextmenu", watch);
 		}
+	},
+};
+
+/** 메뉴로 그 줄을 지우면 돌아갈 자리가 없다. `fallbackFocusRef` 로 간다. */
+export const OpenerDisappears: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Files />,
+	play: async () => {
+		row("할 일").focus();
+		await userEvent.keyboard("{ContextMenu}");
+		await screen.findByRole("menu", { name: "할 일" });
+		await userEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
+		await closed();
+		await expect(screen.queryByRole("listitem", { name: "할 일 줄" })).toBeNull();
+		await waitFor(() => expect(screen.getByRole("heading", { name: "문서" })).toHaveFocus());
+	},
+};
+
+/** 옮기거나 키운(`transform`) 상자 안에 두어도 누른 자리에 열린다. */
+export const InsideTransform: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ transform: "translate(60px, 40px)" }}>
+			<Files />
+		</div>
+	),
+	play: async () => {
+		await rightClickAt(row("할 일"), 150, 120);
+		const panel = (await screen.findByRole("menu")).parentElement!;
+		await waitFor(() => {
+			const { left, top } = panel.getBoundingClientRect();
+			expect([left, top]).toEqual([150, 121]);
+		});
+		await userEvent.keyboard("{Escape}");
+		await closed();
+	},
+};
+
+const Tree = () => {
+	const [at, setAt] = useState<ContextMenuPoint | null>(null);
+	return (
+		<>
+			<div
+				role="listbox"
+				aria-label="긴 목록"
+				aria-activedescendant="tree-row"
+				tabIndex={0}
+				style={{ height: 3000 }}
+				onKeyDown={(event) => {
+					const row = event.altKey ? null : document.querySelector("#tree-row");
+					const point = contextMenuPoint(event, row);
+					if (point) setAt(point);
+				}}
+			>
+				<div id="tree-row" role="option" aria-selected style={{ marginTop: 100, height: 30 }}>
+					고른 줄
+				</div>
+			</div>
+			<ContextMenuPopup at={at} onClose={() => setAt(null)} label="고른 줄">
+				<MenuItem>열기</MenuItem>
+			</ContextMenuPopup>
+		</>
+	);
+};
+
+/** 포커스는 목록에 있고 고른 줄이 따로 있으면 그 줄에 연다. 줄을 안 주고 긴 목록에서 열어도 화면 밖으로 나가지 않는다. */
+export const ActiveDescendant: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Tree />,
+	play: async () => {
+		const list = screen.getByRole("listbox");
+		list.focus({ preventScroll: true });
+		await userEvent.keyboard("{ContextMenu}");
+		const menu = await screen.findByRole("menu");
+		const line = screen.getByRole("option", { hidden: true }).getBoundingClientRect();
+		const { top } = menu.parentElement!.getBoundingClientRect();
+		await expect(top).toBeGreaterThan(line.top);
+		await expect(top).toBeLessThanOrEqual(line.bottom);
+		await userEvent.keyboard("{Escape}");
+		await closed();
+
+		await waitFor(() => expect(list).toHaveFocus());
+		await userEvent.keyboard("{Alt>}{ContextMenu}{/Alt}");
+		const far = (await screen.findByRole("menu")).parentElement!;
+		await waitFor(() => expect(far.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight));
+		await userEvent.keyboard("{Escape}");
+		await closed();
 	},
 };
