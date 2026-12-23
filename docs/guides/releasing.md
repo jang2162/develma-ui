@@ -5,8 +5,8 @@
 
 ## 매번 하는 일
 
-1. `CHANGELOG.md` 의 `## Unreleased` 내용을 새 `## <버전>` 절로 옮긴다. 어느 자리를 올릴지는 `docs/versioning.md` 로 정한다.
-2. `MINOR` 가 오르면 `docs/migration/<이전>-to-<지금>.md` 를 쓰고 그 절에서 절대 주소로 링크한다.
+1. `CHANGELOG.md` 의 `## Unreleased` 내용을 새 `## <버전>` 절로 옮긴다. 어느 자리를 올릴지는 `docs/guides/versioning.md` 로 정한다.
+2. `MINOR` 가 오르면 `docs/manual/migration/<이전>-to-<지금>.md` 를 쓰고 그 절에서 절대 주소로 링크한다.
 3. `package.json` 의 `version` 을 올려 커밋하고 `main` 에 넣는다.
 4. 태그를 만들어 민다.
 

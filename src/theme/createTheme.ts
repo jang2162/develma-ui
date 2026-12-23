@@ -9,7 +9,7 @@ import {
 } from "../../scripts/color-math.mjs";
 
 /**
- * 강조색 하나에서 색 변수 전부를 만든다. 규칙은 `docs/design-system.md` 에 있다.
+ * 강조색 하나에서 색 변수 전부를 만든다. 규칙은 `docs/guides/design-system.md` 에 있다.
  *
  * DOM 도 React 도 부르지 않는다 — 앱이 실행 중에 사용자 테마로 부르고, CLI 가 node 에서 부른다.
  */

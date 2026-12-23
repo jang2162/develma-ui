@@ -2,7 +2,7 @@
  * 릴리스 문서 검사 — **문서를 안 쓰면 배포가 안 된다.** `release.yml` 이 다른 검사보다 먼저 돌린다.
  *
  * 1. `CHANGELOG.md` 의 **첫 번째** 버전 절이 이 태그의 버전인가
- * 2. `MINOR` 가 올랐으면 `docs/migration/<이전>-to-<지금>.md` 가 있는가
+ * 2. `MINOR` 가 올랐으면 `docs/manual/migration/<이전>-to-<지금>.md` 가 있는가
  * 3. 그 문서가 비어 있지 않은가. 내용의 질은 안 본다
  * 4. **이 릴리스 절이** 그 문서를 링크하는가. 옛 절에 남은 경로는 세지 않는다
  *
@@ -58,11 +58,11 @@ if (from === to) {
 
 // 파일명을 버전 **쌍**으로 두는 이유: 0.x 에서 caret 은 MINOR 를 안 넘으므로 소비처가 걸린
 // 자리는 항상 `0.<MINOR>` 이고, 이동 단위도 그 자리다. PATCH 자리는 이름에 안 넣는다.
-const rel = `docs/migration/${from}-to-${to}.md`;
+const rel = `docs/manual/migration/${from}-to-${to}.md`;
 if (!existsSync(resolve(REPO, rel))) {
 	console.error(
 		`MINOR 가 올랐는데(${previous} → ${version}) ${rel} 이 없다.\n` +
-			"→ 소비처가 '언제 올려도 되는지' 판단할 근거다. docs/migration/0.6-to-0.7.md 를 본으로 쓴다.",
+			"→ 소비처가 '언제 올려도 되는지' 판단할 근거다. docs/manual/migration/0.6-to-0.7.md 를 본으로 쓴다.",
 	);
 	process.exit(1);
 }
@@ -75,7 +75,7 @@ const contentLines = readFileSync(resolve(REPO, rel), "utf8")
 if (contentLines.length < MIN_CONTENT_LINES) {
 	console.error(
 		`${rel} 이 사실상 비어 있다 — 내용이 있는 줄 ${contentLines.length}줄(최소 ${MIN_CONTENT_LINES}줄).\n` +
-			"→ 파일만 만들어 게이트를 넘기는 것을 막는 검사다. docs/migration/0.6-to-0.7.md 를 본으로 쓴다.",
+			"→ 파일만 만들어 게이트를 넘기는 것을 막는 검사다. docs/manual/migration/0.6-to-0.7.md 를 본으로 쓴다.",
 	);
 	process.exit(1);
 }

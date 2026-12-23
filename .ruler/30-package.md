@@ -55,7 +55,7 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 
 ### 색과 크기는 `--ui-*` 변수로만 쓴다
 
-규칙 전문은 `docs/design-system.md` 다.
+규칙 전문은 `docs/guides/design-system.md` 다.
 
 - 유틸리티는 `ui:`, 변수는 `--ui-*`, 부품 안에서만 쓰는 변수는 `--_ui-*` 다. 입구는 `src/styles/ui.css` 이고
   `pnpm build` 가 `dist/styles.css` 로 미리 컴파일한다. 앱에 Tailwind 가 없어도 돈다.
@@ -250,7 +250,7 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
 - **공개 API 는 `src/index.ts` 하나다.** 새 부품을 만들면 배럴에 넣는다. 안 넣으면 앱이 못 쓰는데 저장소 안에서는 증상이 없다.
   `Tests/PublicApiShape` 가 막는다.
 - **표면이 바뀌면 스냅샷을 갱신한다**: `pnpm build && pnpm api:report` 로 `etc/develma-ui.api.md` 와 `etc/develma-ui.package-contract.json`
-  을 다시 만들고 **diff 를 읽고** 커밋한다. 등급은 `docs/versioning.md` 로 정한다. `dist` 가 소스보다 낡으면 스크립트가 죽는다.
+  을 다시 만들고 **diff 를 읽고** 커밋한다. 등급은 `docs/guides/versioning.md` 로 정한다. `dist` 가 소스보다 낡으면 스크립트가 죽는다.
 - **공개 Props 가 쓰는 타입은 배럴에서 이름을 얻을 수 있어야 한다.** 안 그러면 그 안의 prop 을 바꿔도 스냅샷이 안 움직인다.
   스냅샷 안의 `ae-forgotten-export` 경고가 그 목록이고, 경고가 늘면 사각지대가 는 것이다.
 - **TypeScript 와 `vite-plugin-dts` 를 올릴 때는 `pnpm api:check` 를 함께 본다.** api-extractor 는 자기가 품은 TypeScript 로 `.d.ts` 를
@@ -293,7 +293,7 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
 
 ## 버전을 올릴 때
 
-절차는 `docs/releasing.md` 에 있다. **1. CHANGELOG 절을 쓴다. 2. `MINOR` 가 오르면 이동 안내를 쓰고 그 절에서 링크한다. 3. `package.json` 의
+절차는 `docs/guides/releasing.md` 에 있다. **1. CHANGELOG 절을 쓴다. 2. `MINOR` 가 오르면 이동 안내를 쓰고 그 절에서 링크한다. 3. `package.json` 의
 판을 올린다. 4. `v<판>` 태그를 민다. 5. `pnpm issue:close --released <판>` 으로 실려 나간 이슈를 닫는다.** 1과 2가 빠지면
 `scripts/release-docs.mjs` 가 배포를 막는다.
 

@@ -1,7 +1,7 @@
 # 기여하기
 
 버그와 바꿔 달라는 것은 [이슈](https://github.com/jang2162/develma-ui/issues/new/choose)로 올린다. 새 부품이나 모양이 바뀌는 일은 고치기 전에
-이슈에서 먼저 이야기한다. 한 앱만의 사정이면 넣지 않을 수 있다([새 부품의 기준](docs/design-system.md#새-부품)).
+이슈에서 먼저 이야기한다. 한 앱만의 사정이면 넣지 않을 수 있다([새 부품의 기준](docs/guides/design-system.md#새-부품)).
 
 _Issues and pull requests in English are welcome._
 
@@ -47,7 +47,7 @@ PR 을 열면 GitHub Actions 가 같은 것을 돌린다.
 
 - 시험은 `src/stories/` 의 스토리에 `play` 로 쓴다. 클래스가 아니라 **계산된 값**을 잰다.
 - 고친 것을 되돌렸을 때 그 시험이 실패하는지 본다.
-- 색과 크기는 `--ui-*` 변수로만 쓴다. 규칙은 [docs/design-system.md](docs/design-system.md) 에 있다.
+- 색과 크기는 `--ui-*` 변수로만 쓴다. 규칙은 [docs/guides/design-system.md](docs/guides/design-system.md) 에 있다.
 - 앱에 보이는 변화는 `CHANGELOG.md` 의 `## Unreleased` 에 적는다.
 - 자세한 관례는 [.ruler/](.ruler) 에 있다. 코딩 에이전트도 같은 것을 읽는다(`pnpm install` 이 `AGENTS.md` 로 펼친다).
 - `.guideline/` 은 여러 저장소가 함께 쓰는 에이전트 지침의 사본이라 고치지 않는다. 이 저장소만의 규칙은 `.ruler/*.md` 에 쓰고

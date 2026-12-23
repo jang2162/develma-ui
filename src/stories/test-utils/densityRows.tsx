@@ -20,7 +20,7 @@ const DensityRows = ({ children }: { children: ReactNode }) => (
 	</>
 );
 
-/** 크기마다 한 번씩 재서 `[촘촘, 기본, 넉넉]` 으로 돌려준다. `docs/design-system.md` 의 표와 같은 순서다. */
+/** 크기마다 한 번씩 재서 `[촘촘, 기본, 넉넉]` 으로 돌려준다. `docs/guides/design-system.md` 의 표와 같은 순서다. */
 const readDensities = <T,>(root: HTMLElement, read: (row: ReturnType<typeof within>, density: Density) => T): T[] =>
 	DENSITIES.map((density) => read(within(within(root).getByTestId(`density-${density}`)), density));
 

@@ -8,7 +8,7 @@ import { browserCommands } from "../test-utils/vitestBrowser.ts";
 
 /**
  * 크기 3단계가 **거는 자리마다** 맞는 값으로 풀리는지 잰다 — 앱 전체, 화면 일부, 터치 기기, 잠근 자리.
- * 값은 `docs/design-system.md` 의 표이고, 여기 다시 적은 것은 표를 잘못 고쳤을 때 함께 바뀌지 않게 하기 위해서다.
+ * 값은 `docs/guides/design-system.md` 의 표이고, 여기 다시 적은 것은 표를 잘못 고쳤을 때 함께 바뀌지 않게 하기 위해서다.
  */
 const meta: Meta = {
 	render: () => (

@@ -7,7 +7,7 @@
 // `## 0.3.0`·`## 0.2.0`·`## 0.1.0` 셋 다). 그래서 `0.1 → 0.3` 처럼 **여러 칸을 건너뛰어도**
 // 파일 이름을 하나씩 조합해 추측할 필요가 없다 — 구간의 절을 그냥 세면 된다.
 //
-// 반대로 `docs/migration/*.md` 는 `files` 에 없어 **어떤 소비처에도 안 온다.** 오는 것은
+// 반대로 `docs/manual/migration/*.md` 는 `files` 에 없어 **어떤 소비처에도 안 온다.** 오는 것은
 // 각 절 안의 **저장소 절대 URL** 뿐이다(그래서 상대 경로를 쓰지 않는다).
 
 /** `## 1.2.3` 형태의 버전 절만 순서대로. `## Unreleased` 같은 비-버전 절은 건너뛴다. */
@@ -61,11 +61,11 @@ export const sectionsBetween = (changelog, from, to) => {
  * 자체가 이상 신호이므로 호출자가 그렇게 말한다 — 조용히 넘어가지 않는다.
  */
 export const migrationLinks = (body) => [
-	...new Set([...body.matchAll(/https?:\/\/\S*?docs\/migration\/[\w.-]+\.md/g)].map((m) => m[0])),
+	...new Set([...body.matchAll(/https?:\/\/\S*?docs\/manual\/migration\/[\w.-]+\.md/g)].map((m) => m[0])),
 ];
 
-/** 그 URL 이 가리키는 저장소 경로(`docs/migration/0.2-to-0.3.md`). `upgrade` 가 본문을 받을 때 쓴다. */
-export const repoPathOf = (url) => url.slice(url.indexOf("docs/migration/"));
+/** 그 URL 이 가리키는 저장소 경로(`docs/manual/migration/0.2-to-0.3.md`). `upgrade` 가 본문을 받을 때 쓴다. */
+export const repoPathOf = (url) => url.slice(url.indexOf("docs/manual/migration/"));
 
 /**
  * 마이그레이션 문서에서 **소비처가 눈으로 봐야 하는 항목**을 뽑는다.

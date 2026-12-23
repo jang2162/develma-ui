@@ -34,8 +34,8 @@
  *   그 목록의 단일 출처다 — **경고가 늘면 사각지대가 는 것이다.** 예: `IconDomProps` 의
  *   prop 을 넓혀도 리포트가 안 움직인다(실측). 남은 것의 목록은 리포트 안의 그 경고다.
  * - **`.d.ts` 를 안 거치는 계약** — 시멘틱 토큰 이름, CLI 인자·종료코드, CSS 진입점.
- *   `docs/versioning.md` 표의 대상이지만 이 게이트의 대상이 아니다.
- * - **표면이 바뀐 것이 major 인지 minor 인지.** 그 판정은 사람이 `docs/versioning.md` 로
+ *   `docs/guides/versioning.md` 표의 대상이지만 이 게이트의 대상이 아니다.
+ * - **표면이 바뀐 것이 major 인지 minor 인지.** 그 판정은 사람이 `docs/guides/versioning.md` 로
  *   한다. 이 게이트는 "바뀌었다"까지만 말한다.
  *
  * ## TypeScript 를 올릴 때 반드시 함께 확인한다 (완화책 없는 취약성)
@@ -141,7 +141,7 @@ try {
 
 // ── 2. `package.json` 계약 4필드 ────────────────────────────────────
 //
-// `docs/versioning.md` 의 "무엇이 공개 API 인가" 표가 이 넷을 공개 API 로 규정하는데,
+// `docs/guides/versioning.md` 의 "무엇이 공개 API 인가" 표가 이 넷을 공개 API 로 규정하는데,
 // **바뀐 것을 재는 게이트가 하나도 없었다.** 스모크는 동작을 재지 선언을 안 본다 —
 // 특히 `peerDependencies` 하한 상향은 소비처 설치를 깨는 major 급 변경인데
 // 스모크 소비처가 자기 버전 목록을 직접 쓰므로(`scripts/smoke/run.ts`) **무증상이다.**
@@ -209,7 +209,7 @@ if (WRITE) {
 	console.error(
 		"\npackage.json 의 공개 계약(exports · files · bin · peerDependencies)이 스냅샷과 다르다.\n" +
 			[...removed.map((l) => `- ${l.trim()}`), ...added.map((l) => `+ ${l.trim()}`)].join("\n") +
-			"\n등급 판정은 `docs/versioning.md` 의 표로 한다 — 경로·CLI 제거와 peer 하한 상향은 major 다.\n" +
+			"\n등급 판정은 `docs/guides/versioning.md` 의 표로 한다 — 경로·CLI 제거와 peer 하한 상향은 major 다.\n" +
 			HINT,
 	);
 	failed = true;

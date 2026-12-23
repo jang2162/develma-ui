@@ -17,7 +17,7 @@
 //   · 공개 npm 에 있어 인증이 필요 없다. 소비처가 사내 미러를 쓰면 `npm pack` 이 `.npmrc` 를
 //     그대로 따르는데, 그 파일은 자리를 탄다. 아래 §레지스트리 참조
 //
-// 상세 절차 본문(`docs/migration/*.md`)은 `files` 에 없어 **어떤 소비처에도 안 온다.**
+// 상세 절차 본문(`docs/manual/migration/*.md`)은 `files` 에 없어 **어떤 소비처에도 안 온다.**
 // 공개 저장소에서 받아 그대로 찍고, 못 받으면 절대 URL 만 준다.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -82,7 +82,7 @@ export const runUpgrade = async (argv) => {
 			die(
 				`이 프로젝트는 옛 이름 \`@pkg/ui\` 를 쓰고 있다. \`0.7.0\` 부터 ${PKG} 다.`,
 				"이름을 옮기는 절차는 아래 문서의 첫 절에 있다. 그 뒤로는 이 명령으로 올린다.",
-				`  ${PROJECT_URL}/blob/main/docs/migration/0.6-to-0.7.md`,
+				`  ${PROJECT_URL}/blob/main/docs/manual/migration/0.6-to-0.7.md`,
 			);
 		}
 		die(

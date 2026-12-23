@@ -653,7 +653,7 @@ void (<Button color="danger" buttonStyle="solid" />);
 // @ts-expect-error — 채운 회색은 없다.
 void (<Button color="neutral" buttonStyle="solid" />);
 
-/** 높이, 글자, 좌우 여백, 모서리 — `docs/design-system.md` 의 단추 줄. */
+/** 높이, 글자, 좌우 여백, 모서리 — `docs/guides/design-system.md` 의 단추 줄. */
 export const Sizes: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => (

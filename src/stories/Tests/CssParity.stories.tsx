@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { expect, waitFor } from "storybook/test";
 
-import classDocs from "../../../docs/css-classes.md?raw";
+import classDocs from "../../../docs/manual/css-classes.md?raw";
 import { AppHeader } from "../../components/app-header/AppHeader.tsx";
 import { DescriptionItem } from "../../components/description-list/DescriptionItem.tsx";
 import { DescriptionList } from "../../components/description-list/DescriptionList.tsx";
@@ -1351,7 +1351,7 @@ export const SameFieldsWhenUsed: Story = {
 	play: ({ canvasElement }) => compareLive(canvasElement, LIVE_FIELDS),
 };
 
-/** 짝이 없는 것의 크기는 `docs/design-system.md` 의 값으로 직접 잰다. */
+/** 짝이 없는 것의 크기는 `docs/guides/design-system.md` 의 값으로 직접 잰다. */
 export const UnpairedSizes: Story = {
 	render: () => (
 		<div style={{ width: 600 }}>

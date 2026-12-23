@@ -4,7 +4,7 @@
 
 여러 저장소에 공통인 규칙(Git, 워크트리, 지침 관리, 도구)은 `.guideline/` 에서 온다. `.ruler/*.md` 에는 이 저장소에만 있는 것을 적는다.
 
-- 매번 필요한 규칙은 `.ruler/*.md`, 가끔 필요한 상세는 `docs/` 에 두고 `.ruler/90-reference.md` 에 「언제 읽는가」 로 한 줄 올린다.
+- 매번 필요한 규칙은 `.ruler/*.md`, 가끔 필요한 상세는 `docs/guides/`(이 저장소를 고치는 사람)나 `docs/manual/`(쓰는 사람)에 두고 `.ruler/90-reference.md` 에 「언제 읽는가」 로 한 줄 올린다.
 - 공용 규칙과 다르게 하는 것은 `.guideline/overrides/` 에 까닭과 함께 적는다.
 
 ## 말

@@ -9,7 +9,7 @@
 // 때문이다. `node:child_process` 를 여기 두면 Vite 가 externalize 해 **가드가 통째로 로드에
 // 실패한다**(실측). `gh` 호출은 `issue-gh.mjs` 로 갈라 뒀다.
 //
-// 절차: `docs/issue-roundtrip.md`
+// 절차: `docs/guides/issue-roundtrip.md`
 
 // ───────── 대상 고정 ─────────
 //
@@ -27,7 +27,7 @@ export const PROJECT_URL = `https://${GITHUB_HOST}/${REPO_PATH}`;
 //
 // **`축::값` 의 배타성은 GitHub 가 강제하지 않는다.** 라벨은 그냥 이름이라 같은 축의 둘이 함께 붙는다.
 // 그래서 도구가 대신 강제한다: `assertOneLabelPerAxis()` 가 축당 둘 이상을 거부하고, 라벨 적용은 항상
-// **전체교체**로 한다. 한계는 `docs/issue-roundtrip.md` 에 있다.
+// **전체교체**로 한다. 한계는 `docs/guides/issue-roundtrip.md` 에 있다.
 export const ISSUE_LABELS = [
 	{ name: "종류::결함", axis: "종류", color: "#D9534F", by: "보고자", description: "문서화된 계약과 다르게 동작한다" },
 	{
@@ -86,7 +86,7 @@ export const ISSUE_LABELS = [
 		by: "사람",
 		description: "실재하는데 이번 릴리스가 아니다. 다음 판으로 미뤘다",
 	},
-	// **이것은 `처리완료` 가 아니다.** `docs/issue-roundtrip.md` 는 "`상태::` 에 '처리완료' 가
+	// **이것은 `처리완료` 가 아니다.** `docs/guides/issue-roundtrip.md` 는 "`상태::` 에 '처리완료' 가
 	// 없다 — 닫힌 이슈의 상태는 GitHub 의 `closed` 가 말한다. 라벨로 두 벌 적지 않는다" 고
 	// 못박고 있고, 그 논거는 지금도 유효하다. 이 값이 거기 안 걸리는 이유는 **참인 구간이
 	// 다르기** 때문이다 —

@@ -1,6 +1,6 @@
 # CHANGELOG
 
-`@develma/ui` 에서 버전마다 바뀐 것이다. 등급 기준은 [`docs/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/versioning.md) 에 있다.
+`@develma/ui` 에서 버전마다 바뀐 것이다. 등급 기준은 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 에 있다.
 
 - 소제목은 둘을 나눠 적는다: **화면이 바뀌는가**와 **코드가 깨질 수 있는가**. 1.0 전에는 둘 다 `MINOR` 를 올리므로 숫자만으로는
   알 수 없다.
@@ -12,7 +12,7 @@
 ## 0.7.0
 
 **새 디자인 시스템이다. 색, 크기, 모양이 모두 바뀌고 CSS 를 부르는 방법과 여러 prop 이 바뀐다.**
-이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/migration/0.6-to-0.7.md>
+이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.6-to-0.7.md>
 
 ### 화면이 바뀐다
 

@@ -31,7 +31,7 @@ const CHANGELOG = ["0.3.0", "0.2.0", "0.1.0"]
 			`## ${version}\n\n### 화면이 바뀐다\n\n- ${version} 에서 바뀐 것` +
 			(all[index + 1] === undefined
 				? "\n"
-				: `\n\n이동 절차: <${PROJECT_URL}/blob/main/docs/migration/${all[index + 1]!.slice(0, 3)}-to-${version.slice(0, 3)}.md>\n`),
+				: `\n\n이동 절차: <${PROJECT_URL}/blob/main/docs/manual/migration/${all[index + 1]!.slice(0, 3)}-to-${version.slice(0, 3)}.md>\n`),
 	)
 	.join("\n");
 

@@ -14,7 +14,7 @@
  *   2. **PUT 전체교체** — 더하는 API(`POST`)를 쓰지 않는다. 그래서 새 `영향::` 을 주면 옛
  *      `영향::` 이 남지 않는다. 더하는 방식이었으면 축에 값이 쌓인다
  *
- * 이 사각지대(도구를 안 거치고 웹 UI 로 붙이면 여전히 뚫린다)는 `docs/issue-roundtrip.md`
+ * 이 사각지대(도구를 안 거치고 웹 UI 로 붙이면 여전히 뚫린다)는 `docs/guides/issue-roundtrip.md`
  * 에 적혀 있다.
  */
 import { assertOneLabelPerAxis, ISSUE_LABELS } from "./cli/issue-contract.mjs";
@@ -55,7 +55,7 @@ if (mode === "--list") {
 		console.log(`  ${label.name.padEnd(26)} 축=${label.axis ?? "(없음)"} 붙이는 주체=${label.by}`);
 	}
 	if (number) {
-		// **조회 실패를 `(없음)` 으로 삼키지 않는다.** `docs/issue-roundtrip.md` 는 웹 UI 로 붙은
+		// **조회 실패를 `(없음)` 으로 삼키지 않는다.** `docs/guides/issue-roundtrip.md` 는 웹 UI 로 붙은
 		// 라벨(축 배타가 뚫리는 유일한 경로)을 정기적으로 이 명령으로 보는 것을 **하나뿐인
 		// 방어선**이라고 적는다. 실패가 "라벨이 없다" 로 보이면 그 방어선이 조용히 죽는다.
 		const { ok, json, stderr } = repoApi(`/issues/${number}`);

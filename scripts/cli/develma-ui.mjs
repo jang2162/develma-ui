@@ -3,7 +3,7 @@
 //
 // ───────── 왜 기존 것을 흡수하지 않는가 ─────────
 //
-// `bin` 은 공개 API 다 — `docs/versioning.md` 의 표가 "제거 = major" 라고 못박는다. 기존
+// `bin` 은 공개 API 다 — `docs/guides/versioning.md` 의 표가 "제거 = major" 라고 못박는다. 기존
 // `develma-ui-issue`·`develma-ui-storybook` 을 서브커맨드로 흡수하고 원래
 // 이름을 지우면 그 자체로 major 급이고, 그 이름을 `scripts` 나 CI 에 박아 둔 소비처가
 // 깨진다. **추가는 minor 다** — 그래서 이번에는 우산을 하나 더하기만 한다.

@@ -1,5 +1,5 @@
 /**
- * 크기 3단계의 값. 규칙은 `docs/design-system.md` 에 있다. CSS 와 `useDensity` 가 같은 표를 쓴다.
+ * 크기 3단계의 값. 규칙은 `docs/guides/design-system.md` 에 있다. CSS 와 `useDensity` 가 같은 표를 쓴다.
  *
  * 단위가 rem 이 아니라 px 인 이유: 앱이 루트 글자 크기를 13px, 14px 로 두면 rem 은 부품을 조용히 줄인다.
  */

@@ -38,14 +38,14 @@ import { assertOneLabelPerAxis, ISSUE_LABELS } from "../../../scripts/cli/issue-
  *   돌 수 없다. `pnpm issue:labels --sync` 가 멱등이라 그 자리를 메우지만, 누군가 웹 UI 로
  *   라벨을 지우거나 이름을 바꾸면 여기서는 안 보인다
  * - **도구를 안 거치고 웹 UI 로 붙인 라벨**의 축 배타는 아무도 못 막는다. 이것이 `::` 를
- *   쓰기로 하면서 의도적으로 연 사각지대다(`docs/issue-roundtrip.md`)
+ *   쓰기로 하면서 의도적으로 연 사각지대다(`docs/guides/issue-roundtrip.md`)
  * - CHANGELOG 소제목이 **어느 절 아래** 있는지는 안 본다. `## Unreleased` 와 버전 절의
  *   소제목을 구분하지 않고 전부 모은다
  * - 개수 리터럴은 **텍스트 스캔**이라 `COUNT_CLAIM` 정규식이 닿는 표기까지만 전수다. 표기를
  *   바꾸면(예: "라벨 열한 종") 조용히 안 걸린다 — 그래서 **하나도 못 찾으면 실패**하는 접지를
  *   함께 뒀다. 하지만 그것은 *전부* 사라진 경우만 잡는다. 셋 중 하나만 표기가 바뀌면 남은
  *   둘로 접지가 통과하고 그 하나는 안 잰다
- * - 훑는 것은 **소스**뿐이다(`.ruler/*.md` · `docs/*.md` 한 겹 · `scripts/` 의 issue 계열 다섯).
+ * - 훑는 것은 **소스**뿐이다(`.ruler/*.md` · `docs/guides/`·`docs/manual/` 한 겹 · `scripts/` 의 issue 계열 다섯).
  *   생성물 `AGENTS.md` 는 gitignore 라 `?raw` 대상이 아니고, 어차피 `.ruler/*.md` 를
  *   이어붙인 것이라 소스를 잡으면 따라온다. 다만 **`guideline apply` 를 안 돌린 상태**는
  *   여기서 안 보인다
@@ -151,13 +151,16 @@ export const AxisShapeAndExclusivity: StoryObj = {
  *
  * 범위를 넷으로 잡은 근거 —
  *
- * - `.ruler/*.md` · `docs/*.md`: 사람과 에이전트가 실제로 읽는 두 층이다. 앞의 것은 항상 주입되고 뒤의
+ * - `.ruler/*.md` · `docs/{guides,manual}/*.md`: 사람과 에이전트가 실제로 읽는 두 층이다. 앞의 것은 항상 주입되고 뒤의
  *   것은 `.ruler/90-reference.md` 를 보고 찾아간다
  * - `scripts/issue-*.mjs` · `scripts/cli/issue*.mjs`: 이 개수를 말할 이유가 있는 코드 전부
  */
 const COUNT_CLAIM_SOURCES = {
 	...(import.meta.glob("/.ruler/*.md", { query: "?raw", eager: true, import: "default" }) as Record<string, string>),
-	...(import.meta.glob("/docs/*.md", { query: "?raw", eager: true, import: "default" }) as Record<string, string>),
+	...(import.meta.glob("/docs/{guides,manual}/*.md", { query: "?raw", eager: true, import: "default" }) as Record<
+		string,
+		string
+	>),
 	...(import.meta.glob("/scripts/issue-*.mjs", { query: "?raw", eager: true, import: "default" }) as Record<
 		string,
 		string

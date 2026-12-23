@@ -54,4 +54,4 @@ pnpm exec develma-ui-issue --submit --title "…"  # 칸을 채운 뒤 올린다
 
 - [ ] `@develma/ui/styles.css` 를 앱의 색 파일보다 **먼저** import 했다
 - [ ] 색은 `--ui-*` 변수로만 덮었다
-- [ ] `CHANGELOG.md` 와 `docs/migration/` 에서 이미 다뤄진 건인지 봤다
+- [ ] `CHANGELOG.md` 와 `docs/manual/migration/` 에서 이미 다뤄진 건인지 봤다

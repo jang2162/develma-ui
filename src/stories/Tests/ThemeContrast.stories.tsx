@@ -6,7 +6,7 @@ import { colorDifference, compositeSrgb8, contrastRatio } from "../test-utils/co
 import { APP_COLORS, USER_THEMES } from "../test-utils/themeSamples.ts";
 
 /**
- * `createTheme` 이 만든 색이 `docs/design-system.md` 의 대비 표를 지키는지 잰다.
+ * `createTheme` 이 만든 색이 `docs/guides/design-system.md` 의 대비 표를 지키는지 잰다.
  *
  * `createTheme` 이 돌려준 `issues` 를 믿지 않고 여기서 **다시** 잰다 — 검사와 생성이 같은 코드면
  * 표에서 빠뜨린 쌍을 아무도 못 본다.

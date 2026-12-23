@@ -5,7 +5,7 @@
  *   pnpm issue:close --audit                        릴리스됐는데 안 닫힌 이슈를 찾는다 (읽기 전용)
  *
  * 이슈는 배포가 끝난 뒤에 닫아야 해서 잊기 쉽다. 안 닫아도 아무 경고가 없다. 그래서 `--released` 를 배포 절차
- * (`docs/releasing.md`)의 마지막에 두고, `--audit` 이 빠뜨린 것을 찾는다.
+ * (`docs/guides/releasing.md`)의 마지막에 두고, `--audit` 이 빠뜨린 것을 찾는다.
  *
  * ## `--audit` 이 태그를 보는 이유 — 안 보면 거짓 양성이 난다
  *
@@ -41,7 +41,7 @@
  * 이 명령은 `gh` 로그인과 네트워크를 쓴다. pre-push 나 CI 잡에 걸면 오프라인에서 push 가
  * 막히고, **"항상 실패하는 게이트"** 가 된다 — 그런 게이트는
  * 결국 무시되고, 무시되는 게이트는 없는 것보다 나쁘다. 강제 지점은 **릴리스 절차 문서와 이
- * 명령까지**이고, 그 한계는 `docs/issue-roundtrip.md` 에 적혀 있다.
+ * 명령까지**이고, 그 한계는 `docs/guides/issue-roundtrip.md` 에 적혀 있다.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -234,7 +234,7 @@ if (!mode || mode === "--help" || mode === "-h") {
   pnpm issue:close --released <버전> [--dry-run]   그 버전 절이 링크한 이슈를 닫는다 (멱등)
   pnpm issue:close --audit                        릴리스됐는데 안 닫힌 이슈를 찾는다 (읽기 전용)
 
-배포 절차(docs/releasing.md)의 마지막이 --released 다. 이슈 절차: docs/issue-roundtrip.md`);
+배포 절차(docs/guides/releasing.md)의 마지막이 --released 다. 이슈 절차: docs/guides/issue-roundtrip.md`);
 	process.exit(0);
 }
 
@@ -395,7 +395,7 @@ if (mode === "--released") {
 		die(
 			`태그 v${version} 이 없다 — 아직 릴리스되지 않았다.`,
 			"",
-			"→ docs/releasing.md 대로 태그를 밀고 배포한 **뒤에** 이것을 돌린다.",
+			"→ docs/guides/releasing.md 대로 태그를 밀고 배포한 **뒤에** 이것을 돌린다.",
 			"→ 아무것도 바꾸지 않았다.",
 		);
 	}

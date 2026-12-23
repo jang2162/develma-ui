@@ -1,5 +1,5 @@
 # `v0.7.0` 같은 태그에서만 돈다. 검사를 다 통과하면 npm 에 올려 두고, 관리자가 npm 에서 승인해야 공개된다.
-# 처음 한 번 필요한 설정과 순서는 `docs/releasing.md` 에 있다.
+# 처음 한 번 필요한 설정과 순서는 `docs/guides/releasing.md` 에 있다.
 #
 # **이 파일 이름과 `npm` 환경 이름은 npm 의 Trusted Publishing 설정에 적혀 있다.** 바꾸면 인증이 안 된다.
 name: Release

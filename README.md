@@ -6,7 +6,7 @@
 _A design system for React and plain CSS: pick one accent colour and one density, get a contrast-checked light and dark theme.
 Docs and default strings are in Korean; every default string can be overridden by a prop. Issues in English are welcome._
 
-![라이트와 다크로 그린 예시 화면](https://raw.githubusercontent.com/jang2162/develma-ui/main/docs/images/overview.png)
+![라이트와 다크로 그린 예시 화면](https://raw.githubusercontent.com/jang2162/develma-ui/main/docs/manual/images/overview.png)
 
 - **부품 70여 개.** 단추와 입력부터 표, 대화상자, 날짜 선택, 토스트까지. 동작과 접근성은 [React Aria](https://react-spectrum.adobe.com/react-aria/)
   위에 있다.
@@ -86,7 +86,7 @@ export const Root = () => (
 | `--danger`                    | 강조색이 빨강에 가까울 때. 안 주면 삭제 단추와 구별이 안 돼 exit 1 이다 |
 | `--mode light` 또는 `dark`    | 한 모드만 쓰는 앱                                                       |
 
-색 이름은 `--ui-*` 다(`--ui-accent`, `--ui-fg`, `--ui-card` …). 전체와 뜻은 [디자인 규칙](https://github.com/jang2162/develma-ui/blob/main/docs/design-system.md#색)에 있다.
+색 이름은 `--ui-*` 다(`--ui-accent`, `--ui-fg`, `--ui-card` …). 전체와 뜻은 [디자인 규칙](https://github.com/jang2162/develma-ui/blob/main/docs/guides/design-system.md#색)에 있다.
 
 - **진한 강조색(`accent`)은 주요 단추와 켜지거나 채워진 것에만 쓴다.** 고른 항목은 옅은 강조색(`accent-soft`)이다.
 - 앱이 색을 더 쓸 때도 `--ui-*` 를 쓴다. 두 모드를 저절로 따라간다.
@@ -216,7 +216,7 @@ pnpm --package=@develma/ui dlx develma-ui css --out static/ui --accent '#00708c'
 - 차트를 그리면 `--with-theme-watch` 를 준다. `theme-watch.js`(2KB)가 색을 `rgb()` 로 읽어 주고 다크 전환을 알린다.
 - 파일 머리에 만든 판이 적힌다. `0.7.0` 은 정식판, `0.7.0-dev+c1515e3` 은 그 커밋에서 만든 개발판이다.
 - CI 에서 `develma-ui css --out static/ui --check` 를 돌리면 손으로 고쳤거나 낡은 파일을 잡는다.
-- 클래스 전부와 견본은 [docs/css-classes.md](https://github.com/jang2162/develma-ui/blob/main/docs/css-classes.md) 에 있다. 아이콘은 `dist/icons/*.svg` 다.
+- 클래스 전부와 견본은 [docs/manual/css-classes.md](https://github.com/jang2162/develma-ui/blob/main/docs/manual/css-classes.md) 에 있다. 아이콘은 `dist/icons/*.svg` 다.
 
 ## 엄격한 CSP
 
@@ -243,11 +243,11 @@ react-aria 가 넣으려는 `<style>` 을 막아 콘솔 오류를 없앤다. 그
 `pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.7.0`)는 1.0 미만이라 **patch(`0.7.x`)만**
 자동으로 받는다 — `0.X.0`(minor bump, "코드가 깨지거나 화면이 바뀌는" 변경)은 caret 범위 밖이라
 소비처가 명시적으로 올려야 들어온다. 무엇이 patch/minor/major 인지, 왜 화면이 바뀌는 변경을
-patch 에 안 넣는지는 [`docs/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/versioning.md) 참고.
+patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 참고.
 
 **릴리스마다 무엇이 바뀌었는지는 `CHANGELOG.md`**(tarball 에 실려 있으므로
 `node_modules/@develma/ui/CHANGELOG.md` 로 바로 읽을 수 있다), **버전 사이를 옮기는 절차는**
-저장소의 `docs/migration/<이전>-to-<지금>.md` 다.
+저장소의 `docs/manual/migration/<이전>-to-<지금>.md` 다.
 
 ### 올릴 때는 `develma-ui upgrade` 를 쓴다
 
@@ -268,7 +268,7 @@ pnpm exec develma-ui upgrade --yes --verify     # 올린 뒤 이 프로젝트의
   깨뜨리므로 **이 플래그로는 못 잡는다** — 그쪽은 눈으로 봐야 하고, 명령이 마지막에 그
   릴리스 문서가 요구한 확인 항목을 다시 찍어 준다. 돌릴 스크립트가 없으면 조용히 통과하지
   않고 "검증되지 않았다"고 말한다.
-- 상세 절차 본문(`docs/migration/*.md`)은 tarball에 실리지 않는다. 저장소에서 받아 그대로 보여주고, 못 받으면 주소를 준다.
+- 상세 절차 본문(`docs/manual/migration/*.md`)은 tarball에 실리지 않는다. 저장소에서 받아 그대로 보여주고, 못 받으면 주소를 준다.
 - **404 나 401 이 나면 `.npmrc` 에 `@develma:registry=…` 줄이 있는지 본다.** 이 패키지는 공개 npm 에 있어 그 줄이
   필요 없고, 있으면 다른 곳을 찾는다.
 
