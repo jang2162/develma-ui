@@ -8,6 +8,7 @@ import {
 	Input as AriaInput,
 } from "react-aria-components";
 
+import { useRedrawWhenBlocked } from "../../blocked-style.tsx";
 import type { CONTROL_SIZE, DEFAULT_SHAPE, INPUT_FIELD_STYLE } from "../../constant.ts";
 import { useFieldGroupControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
@@ -112,6 +113,7 @@ const ColorPicker = (props: ColorPickerProps) => {
 		...rest
 	} = props;
 
+	const redraw = useRedrawWhenBlocked();
 	const control = useFieldGroupControl(rest);
 	const { id, isDisabled, isInvalid } = control;
 
@@ -120,6 +122,8 @@ const ColorPicker = (props: ColorPickerProps) => {
 	// 필요한 것만 명시적으로 꺼낸다.
 	return (
 		<div
+			key={redraw.key}
+			ref={redraw.ref}
 			role="group"
 			id={id}
 			aria-label={control["aria-label"]}

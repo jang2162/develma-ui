@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Label, ProgressBar as AriaProgressBar } from "react-aria-components";
 
+import { StyledDiv } from "../../blocked-style.tsx";
 import type { COLOR, DEFAULT_SIZE } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
@@ -206,7 +207,7 @@ const Progress = ({
 									hasLabelSlot ? "ui:col-span-full ui:row-start-2" : !hasValue && "ui:col-span-full",
 								)}
 							>
-								<div
+								<StyledDiv
 									className={progressBarCva({ color, mode })}
 									// Tailwind 임의값 클래스는 빌드 타임 스캔이라 런타임 값에 쓸 수 없다.
 									style={isIndeterminate ? undefined : { width: `${percentage ?? 0}%` }}

@@ -26,6 +26,9 @@ import { useScopeAttributes } from "../../UIScope.tsx";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
 import { cellCva, fieldCva, iconButtonCva, segmentCva, weekdayCva } from "./date-picker.styles.ts";
 
+/** 폼에 값을 실으려고 react-aria 가 바로 뒤에 두는 `<input>` 을 숨긴다. 까닭은 `selectionLabelCva` 와 같다. */
+const ROOT = "ui:inline-flex ui:flex-col ui:[&+[data-react-aria-prevent-focus]]:sr-only";
+
 type DatePickerProps = {
 	className?: string;
 
@@ -104,11 +107,7 @@ const DatePicker = (props: DatePickerProps) => {
 	const scope = useScopeAttributes();
 
 	return (
-		<AriaDatePicker
-			{...control}
-			shouldForceLeadingZeros={shouldForceLeadingZeros}
-			className={twMerge("ui:inline-flex ui:flex-col", className)}
-		>
+		<AriaDatePicker {...control} shouldForceLeadingZeros={shouldForceLeadingZeros} className={twMerge(ROOT, className)}>
 			<AriaGroup className={fieldCva({ size, shape })}>
 				<AriaDateInput className="ui:flex ui:flex-1 ui:items-center">
 					{(segment) => <AriaDateSegment segment={segment} className={segmentCva()} />}

@@ -284,6 +284,12 @@
 	&[data-focus-visible] {
 		@slot;
 	}
+	/* 서버가 그린 단추는 처음부터 `data-rac` 를 달고 있다. 스크립트가 없으면 `data-focus-visible` 을 달아 줄 것이 없다. */
+	@media (scripting: none) {
+		&:where([data-rac]):focus-visible {
+			@slot;
+		}
+	}
 	&:where(:not([data-rac])):focus-visible {
 		@slot;
 	}

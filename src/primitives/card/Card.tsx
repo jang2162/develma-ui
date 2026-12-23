@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ImgHTMLAttributes, ReactNode } from "react";
 
+import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
 import { twMerge } from "../../tw.ts";
 import {
@@ -130,15 +131,8 @@ type CardMediaProps = {
  * 사이에 요소가 끼어든다.
  */
 const CardMedia = ({ src, alt, ratio = "16 / 9", className, style, ...rest }: CardMediaProps) => {
-	return (
-		<img
-			{...rest}
-			src={src}
-			alt={alt}
-			style={{ aspectRatio: ratio, ...style }}
-			className={twMerge(cardMediaCva(), className)}
-		/>
-	);
+	const live = useUnblockedStyle({ aspectRatio: ratio, ...style });
+	return <img {...rest} src={src} alt={alt} {...live} className={twMerge(cardMediaCva(), className)} />;
 };
 
 export { Card, CardBody, CardFooter, CardHeader, CardMedia };

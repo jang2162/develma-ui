@@ -13,6 +13,7 @@ import {
 	useTableOptions,
 } from "react-aria-components";
 
+import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { twMerge } from "../../tw.ts";
@@ -133,12 +134,10 @@ type ColumnProps = {
 };
 
 const Column = ({ align = "start", width, className, children, ...rest }: ColumnProps) => {
+	const live = useUnblockedStyle(width === undefined ? undefined : { width });
+
 	return (
-		<AriaColumn
-			{...rest}
-			style={width === undefined ? undefined : { width }}
-			className={twMerge(headerCellCva(), ALIGN_CLASS[align], className)}
-		>
+		<AriaColumn {...rest} {...live} className={twMerge(headerCellCva(), ALIGN_CLASS[align], className)}>
 			{({ allowsSorting, sortDirection }) => (
 				<span className="ui:inline-flex ui:items-center ui:gap-1 ui:align-top">
 					{children}

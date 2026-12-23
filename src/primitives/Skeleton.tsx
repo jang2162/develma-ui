@@ -1,6 +1,7 @@
 import { cva } from "cva";
 import type { CSSProperties, HTMLAttributes } from "react";
 
+import { StyledDiv } from "../blocked-style.tsx";
 import { twMerge } from "../tw.ts";
 
 type SkeletonProps = {
@@ -64,7 +65,7 @@ const Skeleton = ({ shape = "text", lines = 1, width, height, className, style, 
 
 	if (shape === "text" && lines > 1) {
 		return (
-			<div
+			<StyledDiv
 				{...rest}
 				aria-hidden="true"
 				className={twMerge("ui:flex ui:flex-col ui:gap-2", className)}
@@ -81,12 +82,17 @@ const Skeleton = ({ shape = "text", lines = 1, width, height, className, style, 
 						)}
 					/>
 				))}
-			</div>
+			</StyledDiv>
 		);
 	}
 
 	return (
-		<div {...rest} aria-hidden="true" className={twMerge(skeletonCva({ shape }), className)} style={mergedStyle} />
+		<StyledDiv
+			{...rest}
+			aria-hidden="true"
+			className={twMerge(skeletonCva({ shape }), className)}
+			style={mergedStyle}
+		/>
 	);
 };
 

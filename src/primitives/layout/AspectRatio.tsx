@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
+import { StyledDiv } from "../../blocked-style.tsx";
 import { twMerge } from "../../tw.ts";
 
 type AspectRatioProps = {
@@ -43,9 +44,9 @@ const AspectRatio = ({ ratio, className, style, children, ...rest }: AspectRatio
 	const ratioStyle: CSSProperties = { aspectRatio: ratio, ...style };
 
 	return (
-		<div className={twMerge("ui:overflow-hidden", className)} style={ratioStyle} {...rest}>
+		<StyledDiv className={twMerge("ui:overflow-hidden", className)} style={ratioStyle} {...rest}>
 			{children}
-		</div>
+		</StyledDiv>
 	);
 };
 

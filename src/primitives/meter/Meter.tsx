@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 import { Label, Meter as AriaMeter } from "react-aria-components";
 
+import { StyledDiv } from "../../blocked-style.tsx";
 import type { COLOR } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
@@ -377,7 +378,7 @@ const Meter = ({
 								hasLabelSlot ? "ui:col-span-full ui:row-start-2" : !hasValue && "ui:col-span-full",
 							)}
 						>
-							<div
+							<StyledDiv
 								className={progressBarCva({ color: zone === null ? color : ZONE_COLOR[zone] })}
 								// Tailwind 임의값 클래스는 빌드 타임 스캔이라 런타임 값에 쓸 수 없다.
 								// 무늬(등급의 비-색 채널)도 여기서 얹는다 — 바의 `background-color` 는
@@ -403,7 +404,7 @@ const Meter = ({
 												percent > 0 && percent < 100 && !(edge === "high" && percent === bounds.lowPercent),
 										)
 										.map(([edge, percent]) => (
-											<div
+											<StyledDiv
 												key={edge}
 												data-meter-tick={edge}
 												aria-hidden="true"

@@ -7,6 +7,7 @@ import {
 	SliderTrack as AriaSliderTrack,
 } from "react-aria-components";
 
+import { useRedrawWhenBlocked } from "../../blocked-style.tsx";
 import { useFieldGroupControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { sliderFillCva, sliderThumbCva, sliderTrackCva } from "./slider.styles.ts";
@@ -143,6 +144,7 @@ const Slider = <T extends number | number[] = number>(props: SliderProps<T>) => 
 		...rest
 	} = props;
 
+	const redraw = useRedrawWhenBlocked();
 	const { isInvalid, isRequired, ...groupRest } = useFieldGroupControl(rest);
 
 	// RAC useSliderThumb 는 thumb 의 aria-labelledby 에 그룹(role=group) 자신의 id 를
@@ -157,6 +159,8 @@ const Slider = <T extends number | number[] = number>(props: SliderProps<T>) => 
 
 	return (
 		<AriaSlider
+			key={redraw.key}
+			ref={redraw.ref}
 			{...groupRest}
 			value={value}
 			defaultValue={defaultValue}

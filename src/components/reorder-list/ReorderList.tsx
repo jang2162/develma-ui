@@ -11,6 +11,7 @@ import {
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { usePressAfterDrag } from "../../press-after-drag.ts";
 import { buttonCva } from "../../primitives/button.styles.ts";
 import { SELECTED_STATE } from "../../primitives/selected.styles.ts";
 import { twMerge } from "../../tw.ts";
@@ -70,6 +71,7 @@ const ReorderList = <T,>({
 	className,
 	...selection
 }: ReorderListProps<T>) => {
+	usePressAfterDrag();
 	const { dragAndDropHooks } = useDragAndDrop({
 		isDisabled,
 		// 줄 안의 입력창에서 글을 고르다가 줄이 끌려 가면 안 된다.

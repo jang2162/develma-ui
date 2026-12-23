@@ -19,6 +19,7 @@ import { chromium } from "playwright";
 
 import { buildVersion } from "../build-info.mjs";
 import "./clean-git-env.ts";
+import { checkSsr } from "./ssr.ts";
 import { packTarball } from "./tarball.ts";
 
 const REPO = resolve(import.meta.dirname, "../..");
@@ -850,5 +851,13 @@ async function main(): Promise<number> {
 
 	await browser.close();
 	stopPreview();
+	// S — 서버에서 그린 HTML 에 엄격한 CSP 를 건 앱. 까닭은 `ssr.ts` 머리에 있다.
+	const ssrProblems = await checkSsr(dir);
+	judge(
+		"S",
+		ssrProblems.length === 0,
+		ssrProblems.join(" / ") || "네이티브 입력이 숨고, 폭과 색과 포커스 테두리가 맞다",
+	);
+
 	return summarize();
 }

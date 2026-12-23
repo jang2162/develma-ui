@@ -20,6 +20,9 @@ import { INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE } from "../input-
 import { SELECTABLE_ITEM } from "../list-item.styles.ts";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
 
+/** 폼에 값을 실으려고 react-aria 가 안에 두는 `<select>` 를 숨긴다. 까닭은 `selectionLabelCva` 와 같다. */
+const ROOT = "ui:relative ui:inline-flex ui:flex-col ui:*:data-[react-aria-prevent-focus]:sr-only";
+
 const triggerCva = cva({
 	base: [
 		INPUT_SHELL_BASE,
@@ -68,7 +71,7 @@ const Select = (props: SelectProps) => {
 	const scope = useScopeAttributes();
 
 	return (
-		<AriaSelect {...control} placeholder={placeholder} className={twMerge("ui:inline-flex ui:flex-col", className)}>
+		<AriaSelect {...control} placeholder={placeholder} className={twMerge(ROOT, className)}>
 			<Button className={triggerCva({ size, shape })}>
 				<SelectValue className="ui:data-[placeholder]:text-muted ui:truncate" />
 				<IconSizeContext value={CONTROL_ICON_SIZE[size]}>

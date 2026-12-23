@@ -1,5 +1,6 @@
 import { createContext, type CSSProperties, type ReactNode, use, useMemo, useSyncExternalStore } from "react";
 
+import { StyledDiv } from "./blocked-style.tsx";
 import { DENSITIES, type Density, densityValue } from "./theme/density.ts";
 import { twMerge } from "./tw.ts";
 
@@ -59,9 +60,9 @@ const UIScope = ({ density, lock, theme, vars, className, children }: UIScopePro
 
 	return (
 		<ScopeContext value={scope}>
-			<div {...toAttributes({ density, lock, theme, vars })} className={twMerge("ui-root", className)}>
+			<StyledDiv {...toAttributes({ density, lock, theme, vars })} className={twMerge("ui-root", className)}>
 				{children}
-			</div>
+			</StyledDiv>
 		</ScopeContext>
 	);
 };

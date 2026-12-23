@@ -60,9 +60,14 @@ const switchBoxCva = cva({
 	],
 });
 
-/** 누르는 줄. 글자까지 눌린다. */
+/**
+ * 누르는 줄. 글자까지 눌린다.
+ *
+ * react-aria 는 진짜 `<input>` 을 인라인 `style` 로만 숨긴다. 서버가 그린 HTML 에서는 엄격한 CSP 가 그것을 막아 입력이 하나 더
+ * 보이므로 여기서도 숨긴다.
+ */
 const selectionLabelCva = cva({
-	base: "ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
+	base: "ui:[&>span:first-child:has(>input)]:sr-only ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 });
 
 /** 묶음. 줄마다 누르는 높이가 있어 세로로는 간격을 더하지 않는다. */

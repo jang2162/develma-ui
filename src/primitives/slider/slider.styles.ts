@@ -17,6 +17,8 @@ const sliderFillCva = cva({
 
 const sliderThumbCva = cva({
 	base: [
+		// 안에는 react-aria 가 인라인 `style` 로 숨기는 `<input>` 뿐이다. 까닭은 `selectionLabelCva` 와 같다.
+		"ui:*:sr-only",
 		"ui:size-(--_ui-box) ui:cursor-grab ui:rounded-full ui:border-2 ui:border-accent ui:bg-card ui:data-dragging:cursor-grabbing",
 		"ui:transition-focus ui:outline-0 ui:outline-offset-0 ui:outline-transparent ui:focusvisible:focus-ring",
 		"ui:isdisabled:cursor-default ui:isdisabled:border-disabled-fg ui:isdisabled:bg-disabled-bg",

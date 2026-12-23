@@ -103,6 +103,12 @@ type TreeItemProps = TreeItemOwnProps & TreeItemTitleProps;
  * `React.Children` 순회로 둘을 판별할 필요가 없다(Fragment·`.map()`·조건부 렌더에서 무증상으로
  * 깨지는 경로를 구조로 없앤다).
  */
+/** react-aria 는 깊이를 `style` 로만 준다. 서버가 그린 HTML 에서는 엄격한 CSP 가 막으므로 `aria-level` 에서 읽어 다시 넣는다. */
+const setLevel = (row: HTMLElement | null) => {
+	const level = row?.getAttribute("aria-level");
+	if (level) row?.style.setProperty("--tree-item-level", level);
+};
+
 const TreeItem = ({
 	title,
 	textValue,
@@ -125,6 +131,7 @@ const TreeItem = ({
 
 	return (
 		<AriaTreeItem
+			ref={setLevel}
 			{...rest}
 			id={id}
 			hasChildItems={hasChildItems}

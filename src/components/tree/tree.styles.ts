@@ -16,6 +16,8 @@ const treeCva = cva({ base: "ui:flex ui:w-full ui:flex-col ui:outline-none" });
 /** 한 단마다 20px 들인다. `--tree-item-level` 은 react-aria 가 단다. */
 const treeRowCva = cva({
 	base: [
+		// 칸의 `display: contents` 도 react-aria 가 인라인 `style` 로 준다. 서버가 그린 HTML 에서는 엄격한 CSP 가 막는다.
+		"ui:[&>[role=gridcell]]:contents",
 		"ui:flex ui:cursor-pointer ui:items-center ui:gap-1.5 ui:rounded-sm ui:py-1 ui:pe-(--ui-px) ui:text-base ui:text-fg",
 		"ui:ps-[calc(4px_+_(var(--tree-item-level)_-_1)*20px)]",
 		"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",

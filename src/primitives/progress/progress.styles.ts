@@ -17,7 +17,8 @@ type PROGRESS_MODE = "determinate" | "indeterminate";
  */
 /** linear 바의 모드별 클래스. Record 로 타입을 걸어 PROGRESS_MODE 가 바뀌면 컴파일 에러가 난다. */
 const BAR_MODE: Record<PROGRESS_MODE, string> = {
-	determinate: "",
+	// 폭은 인라인 `style` 이 준다. 그것이 막힌 동안 가득 찬 막대로 보이지 않게 0 에서 시작한다.
+	determinate: "ui:w-0",
 	indeterminate: "ui:animate-progress-indeterminate ui:w-[var(--ui-motion-progress-width)]",
 };
 
