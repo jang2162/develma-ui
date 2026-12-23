@@ -993,7 +993,7 @@ export type FieldControlProps = {
     isDisabled?: boolean;
     isReadOnly?: boolean;
     isRequired?: boolean;
-    isSelfReported?: boolean;
+    isDerived?: boolean;
     onEdited?: () => void;
 };
 
