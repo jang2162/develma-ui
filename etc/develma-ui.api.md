@@ -14,6 +14,7 @@ import { ChangeEventHandler } from 'react';
 import { ClassNameValue } from 'tailwind-merge';
 import { ClipboardEventHandler } from 'react';
 import { Color } from 'react-aria-components';
+import { ComponentProps } from 'react';
 import { CompositionEventHandler } from 'react';
 import { Context } from 'react';
 import { CSSProperties } from 'react';
@@ -685,6 +686,41 @@ export type ContainerProps = {
 // @public
 export const ContextMenu: (input: ContextMenuProps) => JSX.Element;
 
+// @public
+export type ContextMenuEvent = {
+    type: string;
+    currentTarget: EventTarget | null;
+    clientX?: number;
+    clientY?: number;
+    key?: string;
+    shiftKey?: boolean;
+    preventDefault: () => void;
+    stopPropagation: () => void;
+};
+
+// @public (undocumented)
+export type ContextMenuPoint = {
+    x: number;
+    y: number;
+};
+
+// @public
+export const contextMenuPoint: (event: ContextMenuEvent, row?: Element | null) => ContextMenuPoint | null;
+
+// @public
+export const ContextMenuPopup: (input: ContextMenuPopupProps) => JSX.Element;
+
+// @public (undocumented)
+export type ContextMenuPopupProps = {
+    at: ContextMenuPoint | null;
+    onClose: () => void;
+    children: ReactNode;
+    label?: string;
+    placement?: "bottom start" | "bottom end" | "top start" | "top end";
+    offset?: number;
+    className?: string;
+};
+
 // @public (undocumented)
 export type ContextMenuProps = {
     children: ReactNode;
@@ -851,8 +887,10 @@ export type DescriptionListProps = {
 export const Dialog: (input: DialogProps) => JSX.Element;
 
 // @public (undocumented)
-export type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName"> & {
-    size?: "sm" | "md" | "lg" | "xl";
+export type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" | "controls"> & {
+    size?: "sm" | "md" | "lg" | "xl" | "2xl" | "window";
+    isMaximizable?: boolean;
+    maximizeLabel?: string;
     className?: string;
 };
 
@@ -920,7 +958,7 @@ export type DocTabListProps<T> = {
 export const Drawer: (input: DrawerProps) => JSX.Element;
 
 // @public (undocumented)
-export type DrawerProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName"> & {
+export type DrawerProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" | "controls" | "nav"> & {
     placement?: "start" | "end" | "top" | "bottom";
     size?: "sm" | "md" | "lg";
     className?: string;
@@ -1400,7 +1438,7 @@ export const Icon: (prop: IconProps) => JSX.Element;
 // @public
 export type ICON_SIZE = "xs" | DEFAULT_SIZE | "control" | "control-sm";
 
-// @public (undocumented)
+// @public
 export const IconButton: (input: IconButtonProps) => JSX.Element;
 
 // @public (undocumented)
@@ -1418,6 +1456,10 @@ export type IconButtonOwnProps = {
     loading?: boolean;
     tooltip?: ReactNode;
     shortcut?: string;
+    tooltipPlacement?: ComponentProps<typeof Tooltip>["placement"];
+    count?: number;
+    dot?: boolean;
+    badgeColor?: BADGE_COLOR;
 };
 
 // @public (undocumented)
@@ -1604,7 +1646,7 @@ export type MenuItemProps = {
 export type MenuProps = {
     trigger: ReactNode;
     children: ReactNode;
-    placement?: "top" | "bottom" | "start" | "end";
+    placement?: "top" | "top start" | "top end" | "bottom" | "bottom start" | "bottom end" | "start" | "end";
     offset?: number;
     isOpen?: boolean;
     defaultOpen?: boolean;
@@ -1698,6 +1740,9 @@ export type ModalShellProps = {
     title?: ReactNode;
     children: ModalCloseRender<ReactNode>;
     footer?: ModalCloseRender<ReactNode>;
+    headerEnd?: ReactNode;
+    nav?: ReactNode;
+    flush?: boolean;
     trigger?: ReactNode;
     isOpen?: boolean;
     defaultOpen?: boolean;
@@ -1711,6 +1756,7 @@ export type ModalShellProps = {
     isKeyboardDismissDisabled?: boolean;
     overlayClassName?: string;
     panelClassName?: string;
+    controls?: ReactNode;
     role?: "dialog" | "alertdialog";
     "aria-label"?: string;
     "aria-describedby"?: string;
