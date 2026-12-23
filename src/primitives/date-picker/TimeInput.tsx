@@ -1,16 +1,12 @@
 import { useContext } from "react";
-import {
-	DateInput as AriaDateInput,
-	DateSegment as AriaDateSegment,
-	TimeField as AriaTimeField,
-	type TimeValue,
-} from "react-aria-components";
+import { DateInput as AriaDateInput, TimeField as AriaTimeField, type TimeValue } from "react-aria-components";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
 import { useFieldGroupControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
-import { fieldCva, segmentCva } from "./date-picker.styles.ts";
+import { fieldCva } from "./date-picker.styles.ts";
+import { DateError, DateSegment, useIncomplete } from "./incomplete.tsx";
 
 type TimeInputProps = {
 	className?: string;
@@ -56,9 +52,13 @@ type TimeInputProps = {
 	isRequired?: boolean;
 	isInvalid?: boolean;
 
+	/** 몇 칸만 채우고 떠났을 때 아래에 보일 글. 그동안 폼은 전송되지 않는다. */
+	incompleteLabel?: string;
+
 	id?: string;
 	name?: string;
 	"aria-label"?: string;
+	"aria-labelledby"?: string;
 };
 
 /**
@@ -83,18 +83,35 @@ type TimeInputProps = {
 const TimeInput = (props: TimeInputProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
-	const { className, size = ctxSize ?? "md", shape = "rounded", ...rest } = props;
+	const {
+		className,
+		size = ctxSize ?? "md",
+		shape = "rounded",
+		incompleteLabel = "시각을 끝까지 적어 주세요.",
+		...rest
+	} = props;
 
 	// Field 계약 소비 — Field 안에 놓이면 aria/상태가 자동 배선된다(DatePicker 와 동일).
 	const control = useFieldGroupControl(rest);
+	const incomplete = useIncomplete();
 
 	return (
 		// className 은 루트에 얹는다(`DatePicker` 와 동일) — `fieldCva` base 의 `w-full` 덕에
 		// `className="w-full"` 같은 폭 지정이 상자까지 그대로 전달된다.
-		<AriaTimeField {...control} className={twMerge("ui:inline-flex ui:flex-col", className)}>
+		<AriaTimeField
+			{...control}
+			isInvalid={incomplete.isBlocked || control.isInvalid}
+			onFocusChange={incomplete.onFocusChange}
+			className={twMerge("ui:inline-flex ui:flex-col", className)}
+		>
 			<AriaDateInput className={twMerge(fieldCva({ size, shape }), "ui:justify-start ui:pe-(--ui-px)")}>
-				{(segment) => <AriaDateSegment segment={segment} className={segmentCva()} />}
+				{(segment) => <DateSegment segment={segment} onIncomplete={incomplete.onIncomplete} />}
 			</AriaDateInput>
+
+			<DateError
+				incompleteLabel={incomplete.isShown ? incompleteLabel : null}
+				isExplained={control.isInvalid === true}
+			/>
 		</AriaTimeField>
 	);
 };

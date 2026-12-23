@@ -10,7 +10,6 @@ import {
 	CalendarHeaderCell as AriaCalendarHeaderCell,
 	DateInput as AriaDateInput,
 	DatePicker as AriaDatePicker,
-	DateSegment as AriaDateSegment,
 	Dialog as AriaDialog,
 	Group as AriaGroup,
 	Heading as AriaHeading,
@@ -24,7 +23,8 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
-import { cellCva, fieldCva, iconButtonCva, segmentCva, weekdayCva } from "./date-picker.styles.ts";
+import { cellCva, fieldCva, iconButtonCva, weekdayCva } from "./date-picker.styles.ts";
+import { DateError, DateSegment, useIncomplete } from "./incomplete.tsx";
 
 /** 폼에 값을 실으려고 react-aria 가 바로 뒤에 두는 `<input>` 을 숨긴다. 까닭은 `selectionLabelCva` 와 같다. */
 const ROOT = "ui:inline-flex ui:flex-col ui:[&+[data-react-aria-prevent-focus]]:sr-only";
@@ -67,9 +67,13 @@ type DatePickerProps = {
 	isRequired?: boolean;
 	isInvalid?: boolean;
 
+	/** 몇 칸만 채우고 떠났을 때 아래에 보일 글. 그동안 폼은 전송되지 않는다. */
+	incompleteLabel?: string;
+
 	id?: string;
 	name?: string;
 	"aria-label"?: string;
+	"aria-labelledby"?: string;
 };
 
 /**
@@ -100,17 +104,31 @@ type DatePickerProps = {
 const DatePicker = (props: DatePickerProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
-	const { className, size = ctxSize ?? "md", shape = "rounded", shouldForceLeadingZeros = true, ...rest } = props;
+	const {
+		className,
+		size = ctxSize ?? "md",
+		shape = "rounded",
+		shouldForceLeadingZeros = true,
+		incompleteLabel = "날짜를 끝까지 적어 주세요.",
+		...rest
+	} = props;
 
 	// Field 계약 소비 — Field 안에 놓이면 aria/상태가 자동 배선된다(Select 와 동일).
 	const control = useFieldGroupControl(rest);
+	const incomplete = useIncomplete();
 	const scope = useScopeAttributes();
 
 	return (
-		<AriaDatePicker {...control} shouldForceLeadingZeros={shouldForceLeadingZeros} className={twMerge(ROOT, className)}>
+		<AriaDatePicker
+			{...control}
+			isInvalid={incomplete.isBlocked || control.isInvalid}
+			onFocusChange={incomplete.onFocusChange}
+			shouldForceLeadingZeros={shouldForceLeadingZeros}
+			className={twMerge(ROOT, className)}
+		>
 			<AriaGroup className={fieldCva({ size, shape })}>
 				<AriaDateInput className="ui:flex ui:flex-1 ui:items-center">
-					{(segment) => <AriaDateSegment segment={segment} className={segmentCva()} />}
+					{(segment) => <DateSegment segment={segment} onIncomplete={incomplete.onIncomplete} />}
 				</AriaDateInput>
 
 				{/* 캘린더 토글. 접근명은 RAC 가 소유한다(로컬라이즈된 "calendar" + 필드 라벨을
@@ -121,6 +139,11 @@ const DatePicker = (props: DatePickerProps) => {
 					<SystemIcon name="calendar" size="control" />
 				</AriaButton>
 			</AriaGroup>
+
+			<DateError
+				incompleteLabel={incomplete.isShown ? incompleteLabel : null}
+				isExplained={control.isInvalid === true}
+			/>
 
 			<AriaPopover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:p-(--ui-gap)")}>
 				<AriaDialog className="ui:outline-none">

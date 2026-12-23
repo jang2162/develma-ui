@@ -1,8 +1,11 @@
 import { parseDate } from "@internationalized/date";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
 import { I18nProvider } from "react-aria-components";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
+import { Field } from "../../../form/Field.tsx";
+import { Form } from "../../../form/Form.tsx";
 import { DatePicker } from "../../../primitives/date-picker/DatePicker.tsx";
 import { settleTransitions } from "../../test-utils/settleTransitions.ts";
 import { uiColor } from "../../test-utils/uiColor.ts";
@@ -355,4 +358,117 @@ export const States: Story = {
 			<DatePicker aria-label="무효" defaultValue={parseDate("2024-01-15")} isInvalid />
 		</div>
 	),
+};
+
+const onSubmit = fn<(day: FormDataEntryValue | null) => void>();
+
+const SubmitForm = ({ children }: { children: ReactNode }) => (
+	<form
+		onSubmit={(event) => {
+			event.preventDefault();
+			onSubmit(new FormData(event.currentTarget).get("day"));
+		}}
+	>
+		{children}
+		<button type="submit">보내기</button>
+	</form>
+);
+
+const clearDay = async (canvasElement: HTMLElement) => {
+	const day = canvasElement.querySelector<HTMLElement>('[data-type="day"]')!;
+	await userEvent.click(day);
+	await userEvent.keyboard("{Backspace}{Backspace}");
+	await expect(day).toHaveAttribute("data-placeholder");
+	return day;
+};
+
+const INCOMPLETE = "날짜를 끝까지 적어 주세요.";
+
+/**
+ * 있던 날짜의 「일」만 지우면 react-aria 는 값을 옛 날짜로 둔 채 알리지 않는다. 화면과 다른 날짜가 실리지 않게 전송을 막고, 떠나면
+ * 까닭을 보인다. 마저 적으면 풀린다.
+ */
+export const IncompleteBlocksSubmit: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<SubmitForm>
+			<DatePicker aria-label="기준일" name="day" defaultValue={parseDate("2024-01-15")} />
+		</SubmitForm>
+	),
+	play: async ({ canvasElement }) => {
+		onSubmit.mockClear();
+		const canvas = within(canvasElement);
+		const day = await clearDay(canvasElement);
+		await expect(canvas.queryByText(INCOMPLETE), "고치는 중에 나무란다").toBeNull();
+
+		// 칸을 떠나지 않고 앱이 보내도 막힌다.
+		canvasElement.querySelector("form")!.requestSubmit();
+		await expect(onSubmit).not.toHaveBeenCalled();
+
+		await userEvent.click(canvas.getByRole("button", { name: "보내기" }));
+		await expect(onSubmit).not.toHaveBeenCalled();
+		(document.activeElement as HTMLElement).blur();
+		await expect(await canvas.findByText(INCOMPLETE)).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "기준일" })).toHaveAttribute("data-invalid");
+
+		await userEvent.click(day);
+		await userEvent.keyboard("20");
+		await userEvent.click(canvas.getByRole("button", { name: "보내기" }));
+		await expect(onSubmit).toHaveBeenCalledWith("2024-01-20");
+		await expect(canvas.queryByText(INCOMPLETE)).toBeNull();
+	},
+};
+
+/** `Field` 안에서도 막히고, 까닭은 한 번만 적힌다. */
+export const IncompleteInField: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Form onSubmit={(values) => onSubmit(values["day"] ?? null)}>
+			<Field label="기준일" name="day">
+				<DatePicker name="day" defaultValue={parseDate("2024-01-15")} />
+			</Field>
+			<button type="submit">보내기</button>
+		</Form>
+	),
+	play: async ({ canvasElement }) => {
+		onSubmit.mockClear();
+		const canvas = within(canvasElement);
+		await clearDay(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "보내기" }));
+		await expect(onSubmit).not.toHaveBeenCalled();
+		(document.activeElement as HTMLElement).blur();
+		await waitFor(() => expect(canvasElement.querySelectorAll('[class*="text-danger-text"]')).toHaveLength(1));
+	},
+};
+
+/** 범위 밖이면 `Field` 가 없어도 까닭이 보인다. 새로 적다가 덜 채운 것도 떠나면 알린다. */
+export const ExplainsWithoutField: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<SubmitForm>
+			<DatePicker
+				aria-label="범위"
+				name="day"
+				minValue={parseDate("2024-02-01")}
+				defaultValue={parseDate("2024-01-15")}
+			/>
+			<DatePicker aria-label="새 날짜" />
+		</SubmitForm>
+	),
+	play: async ({ canvasElement }) => {
+		onSubmit.mockClear();
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("button", { name: "보내기" }));
+		await expect(onSubmit).not.toHaveBeenCalled();
+		const errors = () => [...canvasElement.querySelectorAll('[slot="errorMessage"]')].map((error) => error.textContent);
+		await waitFor(() => expect(errors()).toHaveLength(1));
+		await expect(errors()[0]).toMatch(/2024/);
+
+		await userEvent.click(canvas.getByRole("group", { name: "새 날짜" }).querySelector<HTMLElement>("[data-type]")!);
+		await userEvent.keyboard("3");
+		await expect(canvas.queryByText(INCOMPLETE)).toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "보내기" }));
+		(document.activeElement as HTMLElement).blur();
+		await expect(await canvas.findByText(INCOMPLETE)).toBeVisible();
+	},
 };

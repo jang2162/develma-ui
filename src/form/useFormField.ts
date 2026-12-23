@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useContext, useEffect, useState } from "react";
+import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { FormValidationContext } from "react-aria-components";
 
 import { FormSubmitContext } from "./FormSubmitContext.ts";
@@ -65,6 +65,8 @@ const useFormField = (options: {
 		setServerCleared(false);
 	}
 
+	const hasOwnValidity = useRef(false);
+
 	const findControl = (): HTMLInputElement | null => {
 		const root = wrapperRef.current;
 		if (!root) return null;
@@ -80,7 +82,11 @@ const useFormField = (options: {
 		if (!name) return;
 		const control = findControl();
 		if (!control || typeof control.setCustomValidity !== "function" || !control.form) return;
-		control.setCustomValidity(validate ? (validate(control.value) ?? "") : "");
+		// 자기가 건 것만 지운다. `DatePicker` 처럼 스스로 막는 부품의 것을 지우면 틀린 값이 전송된다.
+		if (validate === undefined && !hasOwnValidity.current) return;
+		const message = validate?.(control.value) ?? "";
+		hasOwnValidity.current = message !== "";
+		control.setCustomValidity(message);
 	};
 
 	// mount + 매 렌더에서 customValidity 를 최신화(편집 안 한 무효 default 도 제출 차단되도록).
