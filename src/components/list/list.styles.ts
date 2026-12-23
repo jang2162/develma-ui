@@ -22,6 +22,16 @@ const listCva = cva({
 		flush: { true: "ui:-mx-(--ui-px)", false: "" },
 	},
 
+	compoundVariants: [
+		{
+			// 줄의 바탕은 카드 쪽으로 넓히지만 선은 글에 맞춘다. 함께 넓히면 카드 끝에 닿을 듯 말 듯 하게 끊긴다.
+			divider: true,
+			flush: true,
+			className:
+				"ui:divide-y-0 ui:[&>li+li]:relative ui:[&>li+li]:before:absolute ui:[&>li+li]:before:inset-x-(--ui-px) ui:[&>li+li]:before:top-0 ui:[&>li+li]:before:border-t ui:[&>li+li]:before:border-border",
+		},
+	],
+
 	defaultVariants: { divider: false, flush: false },
 });
 

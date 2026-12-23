@@ -725,6 +725,41 @@ export const FlushInCard: Story = {
 			const list = row.getByRole("list").getBoundingClientRect();
 			expect(list.left, density).toBeGreaterThan(card.left);
 			expect(list.right, density).toBeLessThan(card.right);
+			// 구분선도 글과 나란하다. 넓힌 줄을 따라가면 카드 끝에 닿을 듯 말 듯 하게 끊긴다.
+			const second = row.getByText("휴대폰").closest("li")!;
+			const line = getComputedStyle(second, "::before");
+			expect(line.borderTopWidth, density).toBe("1px");
+			expect(getComputedStyle(second).borderTopWidth, density).toBe("0px");
+			const box = second.getBoundingClientRect();
+			expect(box.left + Number.parseFloat(line.left), density).toBeCloseTo(text.left, 1);
+			expect(box.right - Number.parseFloat(line.right), density).toBeCloseTo(text.right, 1);
 		});
+	},
+};
+
+const RootRefDemo = () => {
+	const item = useRef<HTMLLIElement>(null);
+	const [found, setFound] = useState("");
+	return (
+		<>
+			<button type="button" onClick={() => setFound(`${item.current?.tagName} ${item.current?.textContent}`)}>
+				찾기
+			</button>
+			<output>{found}</output>
+			<List aria-label="서버">
+				<ListItem rootRef={item} id="row" title="서버" footer="편집 폼" />
+			</List>
+		</>
+	);
+};
+
+/** `rootRef` 는 `footer` 까지 담은 `<li>` 다. `id` 는 그대로 줄에 붙는다. */
+export const RootRef: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <RootRefDemo />,
+	play: async ({ canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "찾기" }));
+		await expect(within(canvasElement).getByRole("status")).toHaveTextContent("LI 서버편집 폼");
+		await expect(canvasElement.querySelector("#row")!.tagName).toBe("DIV");
 	},
 };

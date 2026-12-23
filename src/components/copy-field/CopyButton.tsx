@@ -45,7 +45,7 @@ const CopyButton = ({
 	onCopied,
 	...rest
 }: CopyButtonProps) => {
-	const { state, copy } = useCopy(copiedDuration);
+	const { state, copy, announce } = useCopy(copiedDuration);
 
 	const onClick = async () => {
 		if (await copy(typeof value === "function" ? value() : value)) onCopied?.();
@@ -81,7 +81,7 @@ const CopyButton = ({
 				</Button>
 			)}
 			<span role="status" className={ANNOUNCEMENT}>
-				{state === "idle" ? "" : labels[state]}
+				{state === "idle" ? "" : announce(labels[state])}
 			</span>
 		</>
 	);

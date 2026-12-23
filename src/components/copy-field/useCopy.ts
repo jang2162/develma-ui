@@ -8,6 +8,7 @@ type CopyState = "idle" | "copied" | "failed";
 /** 복사하고, 성공하면 `duration` 동안 `copied` 로 둔다. `Infinity` 면 `reset` 할 때까지 둔다. `CopyField` 와 `CopyButton` 이 함께 쓴다. */
 const useCopy = (duration = COPIED_MS) => {
 	const [state, setState] = useState<CopyState>("idle");
+	const [times, setTimes] = useState(0);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
 	useEffect(() => () => clearTimeout(timer.current), []);
@@ -23,12 +24,16 @@ const useCopy = (duration = COPIED_MS) => {
 			return false;
 		}
 		setState("copied");
+		setTimes((count) => count + 1);
 		// `setTimeout` 은 `Infinity` 를 0 으로 읽는다.
 		if (Number.isFinite(duration)) timer.current = setTimeout(() => setState("idle"), duration);
 		return true;
 	};
 
-	return { state, copy, reset: () => setState("idle") };
+	/** 낭독기가 읽을 글. 같은 글이면 다시 복사해도 읽지 않으므로 번갈아 보이지 않는 칸을 붙인다. */
+	const announce = (label: string) => (times % 2 === 0 ? `${label}\u00A0` : label);
+
+	return { state, copy, announce, reset: () => setState("idle") };
 };
 
 export { useCopy };

@@ -51,7 +51,7 @@ const CopyField = ({
 	size,
 	...rest
 }: CopyFieldProps) => {
-	const { state, copy, reset } = useCopy(copiedDuration);
+	const { state, copy, announce, reset } = useCopy(copiedDuration);
 	const root = useRef<HTMLDivElement>(null);
 
 	// 토큰을 다시 만들면 새 값 옆에 앞 값의 「복사됨」이 남으면 안 된다.
@@ -112,7 +112,7 @@ const CopyField = ({
 				</div>
 			)}
 			<span role="status" className={state === "failed" ? "ui:text-sub ui:text-danger-text" : "ui:sr-only"}>
-				{state === "failed" ? failedLabel : isCopied ? copiedLabel : ""}
+				{state === "failed" ? failedLabel : isCopied ? announce(copiedLabel) : ""}
 			</span>
 		</div>
 	);

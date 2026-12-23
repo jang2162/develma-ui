@@ -1,4 +1,11 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, MouseEventHandler, ReactNode } from "react";
+import type {
+	AnchorHTMLAttributes,
+	ButtonHTMLAttributes,
+	HTMLAttributes,
+	MouseEventHandler,
+	ReactNode,
+	Ref,
+} from "react";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
@@ -45,6 +52,9 @@ type ListItemOwnProps = {
 
 	/** 줄 아래에 줄 폭 전체로 놓을 것 — 그 항목의 오류, 펼친 편집 폼 */
 	footer?: ReactNode;
+
+	/** 바깥 `<li>`. `footer` 까지 담은 항목 전체를 화면에 보이게 밀 때 쓴다. `id` 와 `tabIndex` 는 줄에 붙는다. */
+	rootRef?: Ref<HTMLLIElement>;
 
 	/**
 	 * 지금 보고 있는 항목 — `aria-current="page"` + 고른 항목의 모양.
@@ -99,6 +109,7 @@ const ListItem = (props: ListItemProps) => {
 		icon,
 		action,
 		footer,
+		rootRef,
 		isCurrent = false,
 		isDisabled = false,
 		className,
@@ -149,7 +160,7 @@ const ListItem = (props: ListItemProps) => {
 	);
 
 	return (
-		<li className={listItemCva({ wrap, footer: hasContent(footer) })}>
+		<li ref={rootRef} className={listItemCva({ wrap, footer: hasContent(footer) })}>
 			{href !== undefined ? (
 				// 비활성 링크는 `href` 자체를 떨군다 — 앵커는 그래야 포커스·내비게이션에서
 				// 함께 빠진다(`aria-disabled` 만으로는 탭 순서에 남는다).

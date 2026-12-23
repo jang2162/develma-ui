@@ -113,6 +113,13 @@ export const Duration: Story = {
 				// 기본값(2초)이면 이 안에 안 돌아온다.
 				await eventually(() => screen.getByRole("button", { name: "짧게" }), 1200);
 				await expect(screen.getByRole("button", { name: "계속 됨" })).toBeVisible();
+
+				// 글이 남아 있을 때 다시 복사해도 낭독기가 읽는다. 읽을 글이 그대로면 읽지 않는다.
+				const spoken = () => screen.getAllByRole("status").map((status) => status.textContent)[1];
+				const before = spoken();
+				await userEvent.click(screen.getByRole("button", { name: "계속 됨" }));
+				await waitFor(() => expect(spoken()).not.toBe(before));
+				await expect(spoken()!.trim()).toBe("계속 됨");
 			},
 		);
 	},
