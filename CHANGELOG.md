@@ -9,6 +9,35 @@
 
 ## Unreleased
 
+### 화면이 바뀐다
+
+- `.ui-root` 안의 한글이 낱말 사이에서만 줄바꿈된다. 띄어쓰기 없는 긴 글은 넘치지 않게 나뉜다. 예전처럼 하려면
+  `word-break: normal` 을 준다.
+- `tabIndex={-1}` 인 `Heading` 은 포커스를 받아도 링이 없다. 화면을 바꾼 뒤 포커스를 옮기는 제목을 위한 것이다.
+
+### 코드가 깨질 수 있다
+
+- 아이콘 라이선스 파일이 `THIRD_PARTY.md` 에서 `NOTICE.md` 로 바뀐다. 흔한 라이선스 수집 도구는 `LICENSE*` 와 `NOTICE*` 만 모아서
+  빠졌었다. 파일 이름으로 직접 읽던 앱만 고치면 된다.
+
+### 고친 것
+
+- `ConfirmDialog` 안의 입력에서 Enter 를 누르면 확인된다. 한글을 조합하는 중이거나, 확인이 막혔거나, 도는 중이면 부르지 않는다.
+- `ConfirmDialog` 를 치운 뒤에 `onConfirm` 이 끝나도 `onOpenChange` 를 부르지 않는다. 그사이 연 다른 창이 닫혔었다.
+- 창에서 창을 이어 열어도 닫으면 처음 연 자리로 포커스가 돌아간다. `returnFocusRef` 가 앱이 이미 옮긴 포커스를 빼앗지 않는다.
+- `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `NativeSelect`, `CopyField` 의 타입에 `ref` 가 있다. 안의
+  네이티브 요소를 준다. `NumberInput` 은 타입을 속여 넘겨도 바깥 상자가 왔었다.
+
+### 더해진 것
+
+- `NavBar`, `NavBarItem`: 가로로 놓는 화면 메뉴. 링크이고, 지금 화면을 표시하고, 좁으면 다음 줄로 내려간다.
+- `List` 의 `wrap`(긴 이름을 줄바꿈하고 좁으면 단추를 내린다)과 `as="ol"`, `ListItem` 의 `footer`.
+- `Dialog`, `Drawer` 의 `fallbackFocusRef`(연 자리가 사라졌을 때 갈 곳)와 `closeLabel`. `ConfirmDialog` 도 `fallbackFocusRef` 를 받는다.
+- `CopyField` 의 `rows`(긴 값을 여러 줄로 다 보인다). `CopyField`, `CopyButton` 의 `copiedDuration`.
+- `Grid` 의 `minColWidth`: 놓인 자리에 들어가는 만큼 칸을 놓는다.
+- `SystemIcon`: 부품이 쓰는 내장 아이콘을 앱에서도 쓴다.
+- 엄격한 CSP 에서 react-aria 의 `<style>` 을 nonce 나 해시로 허락하는 방법을 README 에 적었다.
+
 ## 0.7.0
 
 **새 디자인 시스템이다. 색, 크기, 모양이 모두 바뀌고 CSS 를 부르는 방법과 여러 prop 이 바뀐다.**

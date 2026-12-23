@@ -62,7 +62,7 @@ export const Root = () => (
 ```
 
 - **다크를 준비하지 않은 앱은 꼭 `data-ui-theme="light"` 를 적는다.** 없으면 OS 설정을 따라 부품만 어두워진다.
-- `class="ui-root"` 는 바탕색, 글자색, 글꼴, 본문 크기를 준다. 앱이 직접 정하면 빼도 된다.
+- `class="ui-root"` 는 바탕색, 글자색, 글꼴, 본문 크기, 한글 줄바꿈(낱말 사이에서만)을 준다. 앱이 직접 정하면 빼도 된다.
 - `UIProvider` 는 `useConfirm` 의 창과 `toast` 가 뜰 자리를 품는다. `ToastRegion` 을 직접 그리던 앱은 그것을
   지우거나 `toastRegion={false}` 를 준다. 둘 다 두면 토스트가 두 번 뜬다.
 - 라우터를 쓰면 `<UIProvider navigate={navigate}>` 로 준다. `href` 를 받은 부품이 새로 고치지 않고 이동한다.
@@ -167,6 +167,17 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 
 진행 중이거나 실패한 토스트는 저절로 닫히지 않는다.
 
+## 창과 포커스
+
+창이 닫히면 포커스가 연 자리로 돌아간다. 창에서 곧바로 다른 창을 열었어도 처음 연 자리다.
+
+- 지운 항목의 단추처럼 **연 자리가 사라질 수 있으면** `fallbackFocusRef` 를 준다. 언제나 정한 자리로 보내려면 `returnFocusRef` 다.
+  앱이 닫으면서 알림 같은 곳으로 이미 옮긴 포커스는 건드리지 않는다.
+- **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 `inert` 다. effect 에서 준다.
+  `useEffect(() => input.current?.focus(), [])`
+- `ConfirmDialog` 안의 입력에서 Enter 를 누르면 확인이다. 안에 `<form>` 을 직접 두면 그 폼의 Enter 는 그 폼의 것이다.
+- 창은 서버에서 그려지지 않는다(`renderToString` 에 안 나온다). 브라우저 없이 시험하려면 창에 넣는 내용을 부품으로 따로 뺀다.
+
 ## 부품 기본값 바꾸기
 
 `Button`, `IconButton`, `TextInput` 의 `size` 와 `shape` 기본값을 앱 전체에 준다. 순서는 `props` > `ControlGroup` 같은
@@ -178,14 +189,31 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 </UIConfigProvider>
 ```
 
-내장 아이콘은 `<UIProvider icons={{ close: <MyClose /> }}>` 로 바꾼다. 준 이름만 바뀐다.
+내장 아이콘은 `<UIProvider icons={{ close: <MyClose /> }}>` 로 바꾼다. 준 이름만 바뀐다. 앱에서도 `<SystemIcon name="arrowUp" />`
+처럼 쓴다. 없는 그림은 `<Icon>` 에 자기 SVG 를 넣는다.
 
 ## 엄격한 CSP
 
-CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다. `<head>` 에 한 줄을 더한다.
-react-aria 가 넣으려는 `<style>` 을 막아 콘솔 오류를 없앤다. 그 규칙은 `styles.css` 에 들어 있다.
+CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다. 다만 react-aria 가 `<style>` 을 둘 넣으려 하고,
+막히면 콘솔 오류가 남는다. 막혀도 부품은 동작한다.
+
+| 언제 넣나              | 무엇                                  | 막히면                                                   |
+| ---------------------- | ------------------------------------- | -------------------------------------------------------- |
+| 단추를 처음 그릴 때    | 터치 동작                             | 달라지지 않는다. 같은 규칙이 `styles.css` 에 있다        |
+| iPhone 에서 창을 열 때 | 스크롤이 뒤 화면으로 번지지 않게 한다 | 창의 본문은 `styles.css` 가 막는다. 그 밖은 번질 수 있다 |
+
+**응답마다 HTML 을 만드는 서버**는 nonce 를 준다. react-aria 가 이 `<meta>` 를 읽는다.
 
 ```html
+<!-- Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-…' -->
+<meta property="csp-nonce" nonce="…" />
+```
+
+**정적 HTML 을 내는 서버**는 첫째를 `<meta>` 로 끄고, 둘째는 해시로 허락한다. react-aria 를 올리면 해시가 바뀔 수 있다. 그때는
+브라우저 콘솔이 새 값을 알려 준다.
+
+```html
+<!-- Content-Security-Policy: default-src 'self'; style-src 'self' 'sha256-gYiS/BvZvRcK27JIXTuwhZ3hs2+VJ1X+2gUlE+farlg=' -->
 <meta id="react-aria-pressable-style" />
 ```
 
@@ -376,6 +404,6 @@ pnpm exec develma-ui-issue --submit --title "…"  # 채운 그 본문을 이슈
 ## 라이선스
 
 이 패키지의 코드, 스타일, 문서는 [MIT](https://github.com/jang2162/develma-ui/blob/main/LICENSE)다. 부품 안의 아이콘은 [lucide](https://lucide.dev)(ISC)에서 왔고 고지는
-[THIRD_PARTY.md](https://github.com/jang2162/develma-ui/blob/main/THIRD_PARTY.md)에 있다.
+[NOTICE.md](https://github.com/jang2162/develma-ui/blob/main/NOTICE.md)에 있다.
 
 글꼴 파일은 싣지 않는다. 앱이 쓰는 글꼴은 그 글꼴의 라이선스를 따른다.

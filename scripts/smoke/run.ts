@@ -1,4 +1,5 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
 	chmodSync,
 	cpSync,
@@ -832,6 +833,19 @@ async function main(): Promise<number> {
 		strict.errors.length === 0 && strict.touchAction === "manipulation" && control.errors.length > 0,
 		`콘솔 오류 ${strict.errors.length}건 · touch-action=${strict.touchAction} · 표식을 빼면 ${control.errors.length}건` +
 			(strict.errors.length ? `\n   ${[...new Set(strict.errors)].slice(0, 3).join("\n   ")}` : ""),
+	);
+
+	// K:csp-hash — README 가 알려 주는 해시가 지금 react-aria 가 넣는 `<style>` 의 것인가. iPhone 에서만 넣어서 위에서는 안 보인다.
+	const scrollLock = readFileSync(
+		join(REPO, "node_modules/react-aria/dist/private/overlays/usePreventScroll.mjs"),
+		"utf8",
+	);
+	const injected = /textContent = `([^`]*)`\.trim\(\)/.exec(scrollLock)?.[1]?.trim();
+	const hash = injected && `sha256-${createHash("sha256").update(injected).digest("base64")}`;
+	judge(
+		"K:csp-hash",
+		!!hash && readFileSync(join(REPO, "README.md"), "utf8").includes(hash),
+		hash ? `README 에 있어야 할 값: ${hash}` : "react-aria 의 넣는 코드를 못 찾았다. 모양이 바뀌었다",
 	);
 
 	await browser.close();
