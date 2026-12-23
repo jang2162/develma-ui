@@ -59,7 +59,9 @@ jobs:
       - *checkout
       - *node
       - *install
+      # 보통 30초다. 내려받기가 가끔 멈춘 채 작업의 제한 시간까지 간다. 일찍 끊어야 다시 돌릴 수 있다.
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+        timeout-minutes: 5
       - run: pnpm ${{ matrix.engine == 'chromium' && 'test' || format('test:{0}', matrix.engine) }}
         # 작업 전체의 제한에 걸리면 취소로 끝나 아래의 기록을 못 올린다. 이쪽이 먼저 끊겨야 한다.
         timeout-minutes: 14
