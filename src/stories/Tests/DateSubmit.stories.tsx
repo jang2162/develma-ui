@@ -450,7 +450,8 @@ export const DayPeriodMissing: Story = {
 	play: async ({ canvasElement }) => {
 		onSubmit.mockClear();
 		await clear(canvasElement, "dayPeriod");
-		await expect(segment(canvasElement, "dayPeriod")).toHaveTextContent("오전");
+		// 글자는 묻지 않는다. 같은 `ko-KR` 이라도 브라우저의 언어 자료에 따라 「오전」 이거나 「AM」 이다.
+		await expect(segment(canvasElement, "dayPeriod")).toHaveTextContent(/오전|AM/);
 		await WAYS["클릭"]!(canvasElement);
 		await expect(onSubmit).not.toHaveBeenCalled();
 		await waitFor(() => expect(errors(canvasElement)).toEqual(["오전과 오후 가운데 골라 주세요."]));

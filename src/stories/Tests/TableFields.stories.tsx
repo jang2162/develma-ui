@@ -152,6 +152,8 @@ export const TextKeys: Story = {
 		expect([memo.selectionStart, document.activeElement]).toEqual([3, memo]);
 		await user.keyboard("{ArrowUp}{ArrowDown}{PageDown}{PageUp}");
 		expect(memo).toHaveFocus();
+		// 한 줄 입력에서 위의 키가 커서를 어디로 옮기는지는 운영체제마다 다르다. Linux 의 Firefox 는 PageUp 에서 맨 앞으로 간다.
+		memo.setSelectionRange(3, 3);
 		// 줄 이름의 첫 글자와 같아도 그 줄로 가지 않는다.
 		await user.keyboard("Da");
 		expect(memo).toHaveFocus();
