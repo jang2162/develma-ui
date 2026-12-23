@@ -249,7 +249,8 @@ export const NarrowStaysOneLine: Story = {
 	),
 	play: async ({ canvas }) => {
 		const field = canvas.getByRole("group", { name: "시각" });
-		await expect(canvas.getByText("오전")).toBeInTheDocument();
+		// 글자는 묻지 않는다. 같은 `ko-KR` 이라도 브라우저의 언어 자료에 따라 「오전」 이거나 「AM」 이다.
+		await expect(field.querySelector('[data-type="dayPeriod"]')).toHaveTextContent(/오전|AM/);
 		await expect(field.getBoundingClientRect().height).toBe(36);
 	},
 };
