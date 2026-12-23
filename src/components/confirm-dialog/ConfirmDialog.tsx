@@ -1,8 +1,18 @@
-import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+	type KeyboardEvent,
+	type ReactNode,
+	type RefObject,
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 
 import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
+import type { ModalShellProps } from "../../primitives/modal/ModalShell.tsx";
 
 type ConfirmDialogProps = {
 	isOpen: boolean;
@@ -33,12 +43,9 @@ type ConfirmDialogProps = {
 	/** 실패했을 때 보일 글. 안 주면 던진 `Error` 의 `message` 다. */
 	errorMessage?: ReactNode | ((error: unknown) => ReactNode);
 
-	/** 닫힌 뒤 포커스가 갈 곳. 지운 항목처럼 연 자리가 사라질 때 쓴다. */
-	returnFocusRef?: RefObject<HTMLElement | null>;
-
-	/** 이름 입력 같은 추가 내용 */
+	/** 이름 입력 같은 추가 내용. 여기서 Enter 를 누르면 확인이다. */
 	children?: ReactNode;
-};
+} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
 
 const DEFAULT_ERROR = "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
 
@@ -48,6 +55,9 @@ const describeError = (error: unknown, message: ConfirmDialogProps["errorMessage
 };
 
 const FIRST_INPUT = ["input:not([type=hidden])", "textarea", "select"].map((tag) => `${tag}:enabled`).join(", ");
+
+/** Enter 로 폼을 보내는 입력. 체크박스와 단추 꼴은 뺀다. */
+const TEXT_INPUTS = new Set("text search url tel email password number date time datetime-local month week".split(" "));
 
 /** 내용을 그린 뒤 첫 포커스를 정한다. 입력이 있으면 그 입력, 없으면 취소다. */
 const InitialFocus = ({ cancel }: { cancel: RefObject<HTMLButtonElement | null> }) => {
@@ -91,10 +101,12 @@ const ConfirmDialog = ({
 	onConfirm,
 	errorMessage,
 	returnFocusRef,
+	fallbackFocusRef,
 	children,
 }: ConfirmDialogProps) => {
 	const descriptionId = useId();
 	const cancel = useRef<HTMLButtonElement>(null);
+	const confirmButton = useRef<HTMLButtonElement>(null);
 	const [isPending, setPending] = useState(false);
 	const [error, setError] = useState<ReactNode>(null);
 
@@ -108,11 +120,14 @@ const ConfirmDialog = ({
 		setPending(false);
 	}
 
-	// 도는 동안 앱이 창을 닫고 다른 항목으로 다시 열 수 있다. 앞 창의 결과가 새 창을 닫거나 오류를 남기면 안 된다.
+	// 도는 동안 앱이 창을 닫고 다른 항목으로 다시 열거나, 창째로 치울 수 있다. 앞 창의 결과가 새 창을 닫거나 오류를
+	// 남기면 안 된다.
 	const session = useRef(0);
 	useLayoutEffect(() => {
-		session.current += 1;
 		running.current = false;
+		return () => {
+			session.current += 1;
+		};
 	}, [isOpen]);
 
 	const confirm = async () => {
@@ -135,9 +150,22 @@ const ConfirmDialog = ({
 		}
 	};
 
+	/**
+	 * 입력에서 누른 Enter 는 확인 단추를 누른 것과 같다. 막혔거나 도는 중이면 단추가 거른다.
+	 *
+	 * - `<form>` 으로 감싸지 않는다. 브라우저는 안쪽 폼의 `submit` 을 바깥 폼에서 멈추므로, 안에 자기 폼을 둔 앱은 그 처리가
+	 *   불리지 않고 화면째 이동한다.
+	 * - `keydown` 이 아니라 `keypress` 다. 브라우저가 폼을 보내는 때와 같다: 한글을 조합하는 중이거나 `keydown` 을 막았으면
+	 *   오지 않고, 숫자 입력이 Enter 에서 굳힌 값이 앱에 반영된 뒤에 온다. 숫자 입력은 `keydown` 을 위로 보내지도 않는다.
+	 */
+	const onKeyPress = ({ key, target }: KeyboardEvent) => {
+		if (key !== "Enter" || !(target instanceof HTMLInputElement) || !TEXT_INPUTS.has(target.type)) return;
+		if (target.form === null) confirmButton.current?.click();
+	};
+
 	return (
 		<Dialog
-			{...{ isOpen, onOpenChange, title, returnFocusRef }}
+			{...{ isOpen, onOpenChange, title, returnFocusRef, fallbackFocusRef }}
 			size="sm"
 			role={tone === "danger" ? "alertdialog" : "dialog"}
 			aria-describedby={description === undefined ? undefined : descriptionId}
@@ -155,6 +183,7 @@ const ConfirmDialog = ({
 						onClick={() => onOpenChange(false)}
 					/>
 					<Button
+						ref={confirmButton}
 						color={tone === "danger" ? "danger" : "primary"}
 						className={tone === "danger" && !isConfirmDisabled ? DANGER_CONFIRM : undefined}
 						label={confirmLabel}
@@ -166,7 +195,7 @@ const ConfirmDialog = ({
 				</>
 			}
 		>
-			<div className="ui:flex ui:flex-col ui:gap-3">
+			<div onKeyPress={onKeyPress} className="ui:flex ui:flex-col ui:gap-3">
 				<InitialFocus cancel={cancel} />
 				{description === undefined ? null : (
 					<div id={descriptionId} className="ui:text-muted">

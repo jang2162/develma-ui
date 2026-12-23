@@ -6,10 +6,13 @@ import { ConfirmDialog, type ConfirmDialogProps } from "../../components/confirm
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { Field } from "../../form/Field.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { UIScope } from "../../UIScope.tsx";
+import { engine } from "../test-utils/engine.ts";
 import { uiColor } from "../test-utils/uiColor.ts";
+import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 const meta: Meta<typeof ConfirmDialog> = {
 	component: ConfirmDialog,
@@ -159,6 +162,183 @@ export const TypeTheName: Story = {
 		await waitFor(() => expect(getComputedStyle(button("삭제")).backgroundColor).toBe(danger));
 		await userEvent.click(button("삭제"));
 		await isClosed();
+	},
+};
+
+const outerSubmit = fn();
+const innerSubmit = fn();
+
+/** 앱의 폼 안에 둔 창이고, 창 안에는 종류를 안 적은 단추가 있다. */
+const EnterDemo = () => {
+	const [name, setName] = useState("");
+	return (
+		<form
+			onSubmit={(event) => {
+				event.preventDefault();
+				outerSubmit();
+			}}
+		>
+			<Demo
+				title="저장소를 삭제할까요?"
+				tone="danger"
+				confirmLabel="삭제"
+				isConfirmDisabled={name !== "ui"}
+				onConfirm={work}
+			>
+				<Field label="이름">
+					<TextInput value={name} onChange={(event) => setName(event.target.value)} />
+				</Field>
+				<button>자세히</button>
+			</Demo>
+		</form>
+	);
+};
+
+/** 입력에서 Enter 를 누르면 확인이다. 막혀 있거나 도는 중이면 부르지 않고, 다른 단추와 바깥 폼은 확인과 섞이지 않는다. */
+export const EnterConfirms: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <EnterDemo />,
+	play: async () => {
+		// 폼으로 만들면 Enter 를 브라우저가 처리하고, 합성 이벤트로는 일어나지 않는다. 진짜 키로 재야 방법과 무관하게 지킨다.
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		const first = deferred();
+		work.mockReset().mockReturnValueOnce(first.promise);
+		outerSubmit.mockReset();
+
+		await open();
+		await screen.findByRole("alertdialog");
+		const input = screen.getByRole("textbox", { name: "이름" });
+		await waitFor(() => expect(input).toHaveFocus());
+		await user.keyboard("u{Enter}");
+		await expect(work, "막힌 확인이 Enter 로 눌렸다").not.toHaveBeenCalled();
+
+		await user.keyboard("i");
+		await user.click(button("자세히"));
+		await expect(work, "안의 다른 단추가 확인을 불렀다").not.toHaveBeenCalled();
+
+		await user.click(input);
+		await user.keyboard("{Enter}{Enter}");
+		await expect(work, "Enter 가 확인하지 않았거나 두 번 불렀다").toHaveBeenCalledTimes(1);
+		await expect(button("삭제")).toHaveAttribute("aria-busy", "true");
+		first.resolve();
+		await isClosed();
+		await expect(outerSubmit, "창 밖의 폼까지 제출됐다").not.toHaveBeenCalled();
+	},
+};
+
+const amounts = fn<(amount: number) => void>();
+
+const AmountDemo = () => {
+	const [amount, setAmount] = useState(1);
+	return (
+		<Demo title="몇 개를 지울까요?" onConfirm={() => amounts(amount)}>
+			<NumberInput aria-label="개수" value={amount} onChange={setAmount} />
+		</Demo>
+	);
+};
+
+/** 숫자 입력은 Enter 에서 값을 굳힌다. 확인은 굳힌 뒤의 값으로 부른다. */
+export const EnterUsesCommittedValue: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <AmountDemo />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		amounts.mockReset();
+		await open();
+		const input = screen.getByRole<HTMLInputElement>("textbox", { name: "개수" });
+		await waitFor(() => expect(input).toHaveFocus());
+		input.select();
+		await user.keyboard("25{Enter}");
+		await expect(amounts.mock.calls).toEqual([[25]]);
+		await isClosed();
+	},
+};
+
+/** 창 안에 앱의 폼이 따로 있으면 그 폼의 Enter 는 그 폼의 것이다. */
+export const OwnFormStaysOwn: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Demo title="적용할까요?" onConfirm={work}>
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					innerSubmit();
+				}}
+			>
+				<TextInput aria-label="찾기" />
+			</form>
+		</Demo>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		work.mockReset();
+		innerSubmit.mockReset();
+		await open();
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "찾기" })).toHaveFocus());
+		await user.keyboard("{Enter}");
+		await expect(innerSubmit).toHaveBeenCalledTimes(1);
+		await expect(work).not.toHaveBeenCalled();
+		await userEvent.click(button("취소"));
+		await isClosed();
+	},
+};
+
+/** 한글을 조합하는 중의 Enter 는 글자를 확정할 뿐이다. 진짜 조합은 CDP 로만 흉내 낼 수 있다. */
+export const ComposingEnterIsNotConfirm: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Demo title="이름을 바꿀까요?" onConfirm={work}>
+			<TextInput aria-label="새 이름" />
+		</Demo>
+	),
+	play: async () => {
+		const [commands, user] = [await browserCommands(), await trustedUserEvent()];
+		if (commands === null || user === null || engine() !== "chromium") return;
+		work.mockReset().mockResolvedValue();
+		await open();
+		const input = screen.getByRole<HTMLInputElement>("textbox", { name: "새 이름" });
+		await waitFor(() => expect(input).toHaveFocus());
+		await commands.composeAndPressEnter("한");
+		await expect(input).toHaveValue("한");
+		await expect(work, "조합 중의 Enter 가 확인했다").not.toHaveBeenCalled();
+		await user.keyboard("{Enter}");
+		await expect(work).toHaveBeenCalledTimes(1);
+		await isClosed();
+	},
+};
+
+const closed = fn<(isOpen: boolean) => void>();
+
+/** 확인이 끝나기 전에 앱이 창째로 치웠다. */
+const RemovedDemo = () => {
+	const [isShown, setShown] = useState(false);
+	return (
+		<>
+			<Button label="열기" color="neutral" onClick={() => setShown(true)} />
+			{isShown && <ConfirmDialog isOpen onOpenChange={closed} title="나갈까요?" onConfirm={work} />}
+			<button type="button" data-testid="remove" onClick={() => setShown(false)} />
+		</>
+	);
+};
+
+/** 창이 사라진 뒤에 끝난 일은 닫으라고 부르지 않는다. 그사이 연 다른 창이 닫힌다. */
+export const RemovedWhileRunning: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <RemovedDemo />,
+	play: async () => {
+		const first = deferred();
+		work.mockReset().mockReturnValue(first.promise);
+		closed.mockReset();
+		await open();
+		await userEvent.click(await screen.findByRole("button", { name: "확인" }));
+		screen.getByTestId("remove").click();
+		await isClosed();
+		first.resolve();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		await expect(closed).not.toHaveBeenCalled();
 	},
 };
 

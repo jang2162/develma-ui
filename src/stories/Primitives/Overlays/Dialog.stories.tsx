@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState } from "react";
-import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
+import { useEffect, useRef, useState } from "react";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../../primitives/Button.tsx";
 import { TextInput } from "../../../primitives/input/TextInput.tsx";
@@ -375,6 +375,106 @@ export const ReturnsFocusToRef: Story = {
 		await userEvent.click(screen.getByRole("button", { name: "지우기" }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		await waitFor(() => expect(screen.getByTestId("list")).toHaveFocus());
+	},
+};
+
+/** 창 둘을 이어 열고, 닫으면서 첫 단추를 지우거나 알림으로 옮길 수 있는 화면. */
+const FocusDemo = () => {
+	const title = useRef<HTMLHeadingElement>(null);
+	const notice = useRef<HTMLParagraphElement>(null);
+	const [open, setOpen] = useState<"first" | "second" | "pinned" | null>(null);
+	const [hasOpener, setHasOpener] = useState(true);
+	const [isNoticed, setNoticed] = useState(false);
+	useEffect(() => {
+		if (isNoticed) notice.current?.focus();
+	}, [isNoticed]);
+
+	const shared = { isOpen: true, onOpenChange: () => setOpen(null), fallbackFocusRef: title };
+	return (
+		<>
+			<h2 ref={title} tabIndex={-1}>
+				화면 제목
+			</h2>
+			{isNoticed && (
+				<p ref={notice} tabIndex={-1}>
+					지웠습니다
+				</p>
+			)}
+			{hasOpener && <Button label="열기" onClick={() => setOpen("first")} />}
+			<Button label="제목으로 가는 창" onClick={() => setOpen("pinned")} />
+			{open === "first" && (
+				<Dialog {...shared} title="첫째">
+					<Button label="다음 창" onClick={() => setOpen("second")} />
+					<Button
+						label="지우고 닫기"
+						onClick={() => {
+							setHasOpener(false);
+							setOpen(null);
+						}}
+					/>
+				</Dialog>
+			)}
+			{open === "pinned" && (
+				<Dialog {...shared} title="셋째" returnFocusRef={title}>
+					<Button
+						label="알리고 닫기"
+						onClick={() => {
+							setNoticed(true);
+							setOpen(null);
+						}}
+					/>
+				</Dialog>
+			)}
+			{open === "second" && (
+				<Dialog {...shared} title="둘째" closeLabel="Close">
+					<input aria-label="이름" autoFocus />
+				</Dialog>
+			)}
+		</>
+	);
+};
+
+/** 연 단추로 돌아가고, 창에서 창을 열어도 처음 단추다. 단추가 사라졌으면 `fallbackFocusRef`, 앱이 옮겼으면 그대로 둔다. */
+export const ReturnsFocusToOpener: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => <FocusDemo />,
+
+	play: async ({ canvasElement }) => {
+		const press = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+		const isClosed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		const opener = within(canvasElement).getByRole("button", { name: "열기" });
+
+		await press("열기");
+		await press("닫기");
+		await isClosed();
+		await waitFor(() => expect(opener).toHaveFocus());
+
+		await press("열기");
+		await press("다음 창");
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "이름" })).toHaveFocus());
+		await press("Close");
+		await isClosed();
+		await waitFor(() => expect(opener, "앞 창을 연 단추로 돌아가지 않았다").toHaveFocus());
+
+		const title = screen.getByRole("heading", { name: "화면 제목" });
+		await press("제목으로 가는 창");
+		await press("닫기");
+		await isClosed();
+		await waitFor(() => expect(title).toHaveFocus());
+
+		await press("제목으로 가는 창");
+		await press("알리고 닫기");
+		await isClosed();
+		const notice = screen.getByText("지웠습니다");
+		await waitFor(() => expect(notice).toHaveFocus());
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect(notice, "앱이 옮긴 포커스를 빼앗았다").toHaveFocus();
+
+		await press("열기");
+		await press("지우고 닫기");
+		await isClosed();
+		await waitFor(() => expect(title).toHaveFocus());
 	},
 };
 

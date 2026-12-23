@@ -38,8 +38,15 @@ type ModalShellProps = {
 	 */
 	onRequestClose?: () => boolean | void;
 
-	/** 닫힌 뒤 포커스가 갈 곳. 주지 않으면 열기 전 자리로 돌아간다. 그 자리가 사라지는 화면에서 쓴다. */
+	/**
+	 * 닫힌 뒤 포커스가 언제나 갈 곳. 주지 않으면 열기 전 자리로 돌아간다. 닫을 때 읽는다.
+	 *
+	 * 앱이 닫으면서 이미 다른 곳에 포커스를 줬으면 옮기지 않는다.
+	 */
 	returnFocusRef?: RefObject<HTMLElement | null>;
+
+	/** 열기 전 자리가 사라졌을 때만 포커스가 갈 곳. 지운 항목의 단추로 연 창이면 화면 제목이나 목록을 준다. */
+	fallbackFocusRef?: RefObject<HTMLElement | null>;
 
 	/**
 	 * 헤더의 닫기 버튼 표시.
@@ -48,6 +55,9 @@ type ModalShellProps = {
 	 * `footer` 의 닫기 액션 중 하나는 반드시 함께 제공하라.
 	 */
 	showCloseButton?: boolean;
+
+	/** 헤더 닫기 단추의 접근명 */
+	closeLabel?: string;
 
 	/** 바깥 클릭으로 닫기 */
 	isDismissable?: boolean;
@@ -73,18 +83,54 @@ type ModalShellProps = {
 const renderSlot = (slot: ModalCloseRender<ReactNode>, close: () => void): ReactNode =>
 	typeof slot === "function" ? slot({ close }) : slot;
 
-/** 창이 실제로 사라진 뒤에만 옮긴다. react-aria 의 되돌리기는 포커스가 이미 다른 데 있으면 물러난다. */
-const ReturnFocus = ({ to }: { to: RefObject<HTMLElement | null> }) => {
+/** 창마다 열기 전 자리. 창에서 곧바로 다음 창을 열면 앞 창의 자리를 이어받는다 — 앞 창의 단추는 곧 사라진다. */
+const openersOf = new WeakMap<Element, readonly HTMLElement[]>();
+
+const DIALOG = '[role="dialog"], [role="alertdialog"]';
+
+const focusedElement = (): HTMLElement | null => {
+	const active = document.activeElement;
+	return active instanceof HTMLElement && active !== document.body ? active : null;
+};
+
+/**
+ * 창이 사라진 뒤의 포커스. 열기 전 자리로 되돌리는 것은 react-aria 가 하고, 여기서는 그것이 못 하는 것만 한다:
+ * 정해 준 자리로 보내기, 그 자리가 사라졌을 때, 창에서 창을 열었을 때.
+ */
+const ReturnFocus = ({ to, fallback }: Record<"to" | "fallback", RefObject<HTMLElement | null> | undefined>) => {
 	const marker = useRef<HTMLSpanElement>(null);
+
+	// 그리는 동안 읽는다. effect 에서는 안의 `autoFocus` 가 이미 포커스를 가져갔다.
+	const [opener] = useState(focusedElement);
+
+	const refs = useRef({ to, fallback });
+	useEffect(() => {
+		refs.current = { to, fallback };
+	});
 
 	useEffect(() => {
 		const element = marker.current;
+		const dialog = element?.closest(DIALOG);
+		const before = opener?.closest(DIALOG);
+		const openers = opener === null ? [] : [opener, ...((before && openersOf.get(before)) ?? [])];
+		if (dialog) openersOf.set(dialog, openers);
+
 		return () => {
+			// 앱이 닫으면서 스스로 옮겼는가. react-aria 가 되돌리기(다음 그림) 전에 본다.
+			let isMovedByApp = false;
+			queueMicrotask(() => {
+				const active = focusedElement();
+				isMovedByApp = active !== null && active !== opener && !dialog?.contains(active);
+			});
 			requestAnimationFrame(() => {
-				if (!element?.isConnected) to.current?.focus();
+				if (element?.isConnected || isMovedByApp) return;
+				const target = refs.current.to?.current;
+				if (target) return target.focus();
+				if (focusedElement() !== null) return;
+				(openers.find((item) => item.isConnected) ?? refs.current.fallback?.current)?.focus();
 			});
 		};
-	}, [to]);
+	}, [opener]);
 
 	return <span ref={marker} hidden />;
 };
@@ -99,7 +145,9 @@ const ModalShell = ({
 	onOpenChange,
 	onRequestClose,
 	returnFocusRef,
+	fallbackFocusRef,
 	showCloseButton = true,
+	closeLabel = "닫기",
 	isDismissable = false,
 	isKeyboardDismissDisabled = false,
 	overlayClassName,
@@ -140,7 +188,7 @@ const ModalShell = ({
 				>
 					{({ close }) => (
 						<>
-							{returnFocusRef ? <ReturnFocus to={returnFocusRef} /> : null}
+							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
 							{hasHeader ? (
 								<div className={modalHeaderCva()}>
 									{title !== undefined ? (
@@ -154,7 +202,7 @@ const ModalShell = ({
 									{showCloseButton ? (
 										<InsetIconButton
 											icon={<SystemIcon name="close" />}
-											label="닫기"
+											label={closeLabel}
 											size="sm"
 											onClick={close}
 											className="ui:-me-1"

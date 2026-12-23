@@ -54,6 +54,9 @@ declare module "vitest/internal/browser" {
 
 		emulateColorScheme: (scheme: "light" | "dark" | null) => Promise<void>;
 
+		/** 글자를 조합하다가 Enter 로 확정한다. 입력기가 보내는 순서 그대로다. Chromium 에서만 된다. */
+		composeAndPressEnter: (text: string) => Promise<void>;
+
 		/** 터치가 주된 입력인 기기(`pointer: coarse`)를 흉내 낸다. 켠 스토리는 `false` 로 되돌려야 한다. */
 		emulateTouchDevice: (enabled: boolean) => Promise<void>;
 	}
@@ -127,6 +130,17 @@ const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, e
 	await waitForPointer(page, true);
 };
 
+const composeAndPressEnter: BrowserCommand<[text: string]> = async (context, text) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	const cdp = await page.context().newCDPSession(page);
+	const enter = { key: "Process", code: "Enter", windowsVirtualKeyCode: 229 };
+	await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+	await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
+	await cdp.send("Input.insertText", { text });
+	await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+	await cdp.detach();
+};
+
 /** 어느 엔진으로 돌릴지. `pnpm test:webkit`, `pnpm test:firefox` 가 준다. */
 const ENGINES = ["chromium", "firefox", "webkit"] as const;
 const engine = ENGINES.find((name) => name === (process.env["UI_TEST_ENGINE"] ?? "chromium"));
@@ -151,6 +165,7 @@ export default defineConfig({
 			headless: true,
 			instances: [{ browser: engine }],
 			commands: {
+				composeAndPressEnter,
 				emulateColorScheme,
 				emulateForcedColors,
 				emulateReducedMotion,
