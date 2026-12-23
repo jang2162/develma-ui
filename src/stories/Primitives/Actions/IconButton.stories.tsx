@@ -5,6 +5,8 @@ import { SystemIcon } from "../../../icons/SystemIcon.tsx";
 import { IconButton } from "../../../primitives/IconButton.tsx";
 import { Menu, MenuItem } from "../../../primitives/menu/Menu.tsx";
 import { DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
+import { settleMotion } from "../../test-utils/motion.ts";
+import { expectSelectedLook } from "../../test-utils/selectedLook.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
 import { TRANSPARENT, uiColor } from "../../test-utils/uiColor.ts";
 
@@ -16,7 +18,22 @@ const meta: Meta<typeof IconButton> = {
 	// 스타일·상태 prop 만 컨트롤로 노출(아이콘 소스 icon·핸들러·className 은 제외).
 	parameters: {
 		controls: {
-			include: ["label", "size", "color", "shape", "buttonStyle", "loading", "disabled", "disabledMode", "shortcut"],
+			include: [
+				"label",
+				"size",
+				"color",
+				"shape",
+				"buttonStyle",
+				"loading",
+				"disabled",
+				"disabledMode",
+				"shortcut",
+				"tooltipPlacement",
+				"count",
+				"dot",
+				"badgeColor",
+				"aria-pressed",
+			],
 		},
 	},
 
@@ -29,6 +46,11 @@ const meta: Meta<typeof IconButton> = {
 		loading: { control: "boolean" },
 		disabled: { control: "boolean" },
 		shortcut: { control: "text" },
+		tooltipPlacement: { control: "select", options: ["top", "bottom", "start", "end"] },
+		count: { control: "number" },
+		dot: { control: "boolean" },
+		badgeColor: { control: "select", options: ["default", "primary", "danger", "warn", "success", "info"] },
+		"aria-pressed": { control: "boolean" },
 		disabledMode: { control: "select", options: ["native", "aria"] },
 	},
 };
@@ -222,5 +244,80 @@ export const AriaDisabledModePassesThrough: Story = {
 		await expect(aria).toHaveAttribute("aria-disabled", "true");
 		await expect(aria).toHaveAttribute("tabindex", "0");
 		await expect(aria).toHaveAttribute("data-disabled", "true");
+	},
+};
+
+/** 켜고 끄는 단추. `aria-pressed` 가 참인 동안 고른 항목과 같은 모양이다. 꺼진 것은 보통 단추 그대로다. */
+export const Pressed: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="flex gap-2">
+			<IconButton icon={<SystemIcon name="search" />} label="켜짐" aria-pressed />
+			<IconButton icon={<SystemIcon name="search" />} label="꺼짐" aria-pressed={false} />
+			<IconButton icon={<SystemIcon name="search" />} label="테두리" buttonStyle="outline" aria-pressed="true" />
+			<IconButton icon={<SystemIcon name="search" />} label="막힘" aria-pressed disabled />
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const button = (name: string) => canvas.getByRole("button", { name });
+		await expectSelectedLook(button("켜짐"));
+		await expectSelectedLook(button("테두리"));
+		await expect(button("꺼짐")).toHaveAttribute("aria-pressed", "false");
+		await expect(getComputedStyle(button("꺼짐")).backgroundColor).toBe(TRANSPARENT);
+		// 막힌 단추는 켜져 있어도 막힌 글자색이다.
+		await expect(getComputedStyle(button("막힘")).color).toBe(uiColor("disabled-fg"));
+	},
+};
+
+/** 아이콘 귀퉁이의 개수와 점. 단추의 크기와 이름은 그대로고, 배지를 눌러도 단추가 눌린다. */
+export const CountAndDot: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<DensityRows>
+			<div className="flex gap-6">
+				<IconButton icon={<SystemIcon name="info" />} label="알림 3개" count={3} />
+				<IconButton icon={<SystemIcon name="info" />} label="알림 120개" count={120} />
+				<IconButton icon={<SystemIcon name="info" />} label="알림 없음" count={0} />
+				<IconButton icon={<SystemIcon name="info" />} label="새 버전 있음" dot badgeColor="warn" />
+			</div>
+		</DensityRows>
+	),
+	play: async ({ canvas }) => {
+		const all = (name: string) => canvas.getAllByRole("button", { name });
+		await expect(all("알림 120개")[0]).toHaveTextContent("99+");
+		await expect(all("알림 없음")[0]).toHaveTextContent("");
+
+		for (const [row, plain] of all("알림 없음").entries()) {
+			const size = plain.getBoundingClientRect();
+			for (const name of ["알림 3개", "새 버전 있음"]) {
+				const button = all(name)[row]!;
+				await expect(button).toHaveAccessibleName(name);
+				const box = button.getBoundingClientRect();
+				await expect([box.width, box.height]).toEqual([size.width, size.height]);
+
+				const icon = button.querySelector("svg")!.getBoundingClientRect();
+				const badge = button.querySelector("[aria-hidden=true] > span")!.getBoundingClientRect();
+				// 아이콘의 오른쪽 위에 걸치되 가운데는 가리지 않는다.
+				await expect(badge.left, `${name} 왼쪽`).toBeGreaterThan(icon.left + icon.width / 2);
+				await expect(badge.left).toBeLessThan(icon.right);
+				await expect(badge.bottom, `${name} 아래`).toBeLessThan(icon.top + icon.height / 2);
+				await expect(badge.bottom).toBeGreaterThan(icon.top);
+				// 잘리지 않고, 누르면 단추가 받는다.
+				await expect(getComputedStyle(button).overflow).toBe("visible");
+			}
+		}
+	},
+};
+
+/** 세로로 늘어선 단추의 툴팁은 옆으로 띄운다. */
+export const TooltipPlacement: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <IconButton icon={<SystemIcon name="search" />} label="찾기" tooltipPlacement="end" />,
+	play: async ({ canvas }) => {
+		await userEvent.tab();
+		const tooltip = await screen.findByRole("tooltip");
+		await settleMotion();
+		const button = canvas.getByRole("button", { name: "찾기" }).getBoundingClientRect();
+		await expect(tooltip.getBoundingClientRect().left).toBeGreaterThanOrEqual(button.right);
 	},
 };

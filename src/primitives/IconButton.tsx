@@ -1,12 +1,15 @@
-import { type ReactNode, useContext } from "react";
+import { type ComponentProps, type ReactNode, useContext } from "react";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../constant.ts";
 import { ControlSizeContext } from "../contexts.ts";
 import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
+import { twMerge } from "../tw.ts";
 import { useUIConfig } from "../UIConfigProvider.tsx";
+import { type BADGE_COLOR, countCva, dotCva, iconBadgePositionCva } from "./badge/badge.styles.ts";
 import { defaultButtonStyle } from "./button.styles.ts";
 import type { ButtonLookProps } from "./Button.tsx";
 import { ButtonCore, type ButtonLinkProps } from "./ButtonCore.tsx";
+import { SELECTED_ITEM } from "./selected.styles.ts";
 import { Tooltip, useIsInsideTooltip } from "./tooltip/Tooltip.tsx";
 import { Kbd } from "./typography/Kbd.tsx";
 
@@ -30,6 +33,18 @@ type IconButtonOwnProps = {
 
 	/** 툴팁에 함께 보일 단축키. 예: `⌘K` */
 	shortcut?: string;
+
+	/** 툴팁이 뜨는 쪽. 세로로 늘어선 단추는 옆(`end`)으로 띄운다 */
+	tooltipPlacement?: ComponentProps<typeof Tooltip>["placement"];
+
+	/** 아이콘 귀퉁이의 개수. 0 이면 안 보이고 99 를 넘으면 `99+` 다. 읽히지 않으므로 `label` 에도 적는다: `알림 3개` */
+	count?: number;
+
+	/** 개수 없이 새것이 있다는 점만 보인다. 무엇이 있는지는 `label` 에 적는다: `설정, 새 버전 있음` */
+	dot?: boolean;
+
+	/** 개수와 점의 색 */
+	badgeColor?: BADGE_COLOR;
 };
 
 type IconButtonLookProps =
@@ -47,10 +62,33 @@ type IconButtonProps = IconButtonOwnProps &
 	ButtonLinkProps &
 	Omit<HeadlessButtonProps, "children" | "aria-label">;
 
-const IconButton = ({ size, color, shape, buttonStyle, label, icon, tooltip, shortcut, ...props }: IconButtonProps) => {
+/**
+ * 아이콘만 있는 단추.
+ *
+ * 켜고 끄는 단추면 `aria-pressed` 를 준다. 켜진 동안 고른 항목의 모양이 된다. 상태를 부품이 쥐게 하려면 `ToggleButton` 을 쓴다.
+ */
+const IconButton = ({
+	size,
+	color,
+	shape,
+	buttonStyle,
+	label,
+	icon,
+	tooltip,
+	shortcut,
+	tooltipPlacement,
+	count = 0,
+	dot = false,
+	badgeColor = "danger",
+	className,
+	...props
+}: IconButtonProps) => {
 	const groupSize = useContext(ControlSizeContext);
 	const config = useUIConfig("IconButton");
 	const isInsideTooltip = useIsInsideTooltip();
+
+	const isPressed = props["aria-pressed"] === true || props["aria-pressed"] === "true";
+	const hasBadge = dot || count > 0;
 
 	const button = (
 		<ButtonCore
@@ -64,8 +102,25 @@ const IconButton = ({ size, color, shape, buttonStyle, label, icon, tooltip, sho
 			buttonStyle={buttonStyle ?? (color === undefined ? "plain" : defaultButtonStyle(color))}
 			size={size ?? groupSize ?? config.size ?? "md"}
 			shape={shape ?? config.shape ?? "rounded"}
+			className={twMerge(
+				isPressed && [SELECTED_ITEM, "ui:hovered:overlay-none ui:pressed:overlay-none"],
+				hasBadge && "ui:overflow-visible",
+				className,
+			)}
 		>
-			{icon}
+			{hasBadge ? (
+				// 단추의 모서리가 아니라 아이콘에 붙인다. 테두리 없는 단추에서는 모서리가 안 보여 배지가 떠 있게 된다.
+				<span className="ui:relative ui:inline-flex">
+					{icon}
+					<span aria-hidden="true" className={iconBadgePositionCva({ kind: dot ? "dot" : "count" })}>
+						<span className={dot ? dotCva({ color: badgeColor }) : countCva({ color: badgeColor })}>
+							{dot ? null : count > 99 ? "99+" : count}
+						</span>
+					</span>
+				</span>
+			) : (
+				icon
+			)}
 		</ButtonCore>
 	);
 
@@ -73,6 +128,7 @@ const IconButton = ({ size, color, shape, buttonStyle, label, icon, tooltip, sho
 	const content = tooltip ?? label;
 	return (
 		<Tooltip
+			placement={tooltipPlacement}
 			content={
 				shortcut === undefined ? (
 					content

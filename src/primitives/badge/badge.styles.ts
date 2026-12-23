@@ -89,6 +89,15 @@ const badgeWrapperPositionCva = cva({
 	defaultVariants: { placement: "top-end" },
 });
 
-export { BADGE_TONES, badgeCva, badgeWrapperPositionCva, countCva, dotCva };
+/** `IconButton` 안의 배지. 아이콘의 오른쪽 위 귀퉁이를 조금만 가린다. */
+const iconBadgePositionCva = cva({
+	base: "ui:pointer-events-none ui:absolute ui:z-10",
+	variants: {
+		kind: { count: "ui:start-[calc(100%_-_6px)] ui:bottom-[calc(100%_-_6px)]", dot: "ui:-end-[3px] ui:-top-[3px]" },
+	},
+	defaultVariants: { kind: "count" },
+});
+
+export { BADGE_TONES, badgeCva, badgeWrapperPositionCva, countCva, dotCva, iconBadgePositionCva };
 
 export type { BADGE_COLOR, BADGE_VARIANT };
