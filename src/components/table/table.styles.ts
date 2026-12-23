@@ -20,7 +20,7 @@ const ALIGN_CLASS: Record<TableAlign, string> = {
 const TABLE_FOCUS_RING = "ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2";
 
 /** 스크롤 컨테이너 — sticky 헤더가 붙는 기준이다(`<table>` 의 부모). 넘치면 가로로 민다. */
-const TABLE_CONTAINER_BASE = "ui:overflow-auto ui:rounded-lg ui:border ui:border-border ui:bg-card";
+const TABLE_CONTAINER_BASE = "ui:isolate ui:overflow-auto ui:rounded-lg ui:border ui:border-border ui:bg-card";
 
 /**
  * `border-separate border-spacing-0` 이 필수다. `border-collapse: collapse` 면 sticky 헤더가

@@ -17,6 +17,7 @@ import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { twMerge } from "../../tw.ts";
+import { renderCell, renderColumn, renderTable } from "./fieldKeys.tsx";
 import {
 	ALIGN_CLASS,
 	bodyCellCva,
@@ -95,7 +96,11 @@ const Table = ({
 }: TableProps) => (
 	<TableLookContext value={{ striped, top: verticalAlign === "top", stack: narrow === "stack" }}>
 		<div className={twMerge(TABLE_CONTAINER_BASE, narrow === "stack" && TABLE_STACK_CONTAINER, className)}>
-			<AriaTable {...rest} className={twMerge(TABLE_BASE, narrow === "stack" && TABLE_STACK)}>
+			<AriaTable
+				{...rest}
+				render={renderTable as never}
+				className={twMerge(TABLE_BASE, narrow === "stack" && TABLE_STACK)}
+			>
 				{children}
 			</AriaTable>
 		</div>
@@ -164,6 +169,7 @@ const Column = ({ align = "start", width, className, children, ...rest }: Column
 	return (
 		<AriaColumn
 			{...rest}
+			render={renderColumn as never}
 			{...live}
 			className={twMerge(headerCellCva(), ALIGN_CLASS[align], stack && HEADER_CELL_STACK, className)}
 		>
@@ -297,6 +303,7 @@ const Cell = ({ align = "start", nowrap = false, wide = false, label, className,
 	return (
 		<AriaCell
 			{...rest}
+			render={renderCell as never}
 			{...(stack ? { ref: copyColumnLabel, "data-label": label } : null)}
 			className={twMerge(
 				bodyCellCva({ top, nowrap, wide }),
