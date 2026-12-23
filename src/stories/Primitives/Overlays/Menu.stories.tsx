@@ -19,7 +19,10 @@ const meta: Meta<typeof Menu> = {
 	},
 
 	argTypes: {
-		placement: { control: "select", options: ["top", "bottom", "start", "end"] },
+		placement: {
+			control: "select",
+			options: ["top", "top start", "top end", "bottom", "bottom start", "bottom end", "start", "end"],
+		},
 		offset: { control: "number" },
 	},
 };
@@ -315,5 +318,41 @@ export const ShortcutsAndChecks: Story = {
 		await userEvent.click(grid);
 		await expect(viewSpy).toHaveBeenCalledTimes(1);
 		await expect([...(viewSpy.mock.calls[0]![0] as Set<string>)]).toEqual(["ruler", "grid"]);
+	},
+};
+
+/** `start` 와 `end` 를 붙이면 단추의 그쪽 끝에 맞춘다. 안 붙이면 가운데다. */
+export const Alignment: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="flex justify-center gap-60 px-60">
+			{(["bottom start", "bottom", "bottom end"] as const).map((placement) => (
+				<Menu key={placement} placement={placement} trigger={<Button label={placement} />}>
+					<MenuItem>이름이 꽤 긴 항목이라 단추보다 넓다</MenuItem>
+				</Menu>
+			))}
+		</div>
+	),
+	play: async () => {
+		const open = async (name: string) => {
+			const trigger = screen.getByRole("button", { name });
+			const button = trigger.getBoundingClientRect();
+			await userEvent.click(trigger);
+			const panel = (await screen.findByRole("menu")).parentElement!;
+			await waitFor(() => expect(panel).toHaveAttribute("data-placement", "bottom"));
+			const box = panel.getBoundingClientRect();
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+			return { button, box };
+		};
+
+		const start = await open("bottom start");
+		await expect(Math.abs(start.box.left - start.button.left)).toBeLessThan(1);
+		const end = await open("bottom end");
+		await expect(Math.abs(end.box.right - end.button.right)).toBeLessThan(1);
+		const middle = await open("bottom");
+		await expect(
+			Math.abs((middle.box.left + middle.box.right - middle.button.left - middle.button.right) / 2),
+		).toBeLessThan(1);
 	},
 };

@@ -1,10 +1,9 @@
 import { type ReactNode, useRef, useState } from "react";
-import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components";
 
 import { twMerge } from "../../tw.ts";
-import { useScopeAttributes } from "../../UIScope.tsx";
-import { menuPanelCva } from "../menu/menu.styles.ts";
 import { contextMenuTriggerCva } from "./context-menu.styles.ts";
+import { type ContextMenuPoint, isContextMenuKey, pointInside } from "./contextMenuPoint.ts";
+import { ContextMenuPopup } from "./ContextMenuPopup.tsx";
 
 type ContextMenuProps = {
 	/**
@@ -44,7 +43,7 @@ type ContextMenuProps = {
 };
 
 /**
- * 우클릭(컨텍스트) 메뉴.
+ * 우클릭(컨텍스트) 메뉴. 영역을 감싸서 쓴다. 트리의 줄이나 탭처럼 감쌀 수 없는 곳은 `ContextMenuPopup` 으로 좌표에 연다.
  *
  * ## 구조 — 왜 `MenuTrigger` 를 쓰지 않는가
  *
@@ -88,21 +87,12 @@ const ContextMenu = ({
 	className,
 	triggerClassName,
 }: ContextMenuProps) => {
-	const scope = useScopeAttributes();
-
-	const [isOpen, setOpen] = useState(false);
-	const [point, setPoint] = useState({ x: 0, y: 0 });
-	const anchorRef = useRef<HTMLSpanElement>(null);
+	const [at, setAt] = useState<ContextMenuPoint | null>(null);
 	const triggerRef = useRef<HTMLDivElement>(null);
 
-	const changeOpen = (next: boolean) => {
-		setOpen(next);
-		onOpenChange?.(next);
-	};
-
-	const openAt = (x: number, y: number) => {
-		setPoint({ x, y });
-		changeOpen(true);
+	const openAt = (point: ContextMenuPoint) => {
+		setAt(point);
+		onOpenChange?.(true);
 	};
 
 	/*
@@ -118,9 +108,7 @@ const ContextMenu = ({
 	 * 통합한다(경로가 갈리면 한쪽만 회귀해도 다른 쪽 가드가 통과한다).
 	 */
 	const openFromKeyboard = () => {
-		const rect = triggerRef.current?.getBoundingClientRect();
-
-		openAt((rect?.left ?? 0) + 8, (rect?.bottom ?? 0) - 8);
+		openAt(pointInside(triggerRef.current));
 	};
 
 	return (
@@ -143,17 +131,12 @@ const ContextMenu = ({
 
 					// native 컨텍스트 메뉴를 억제하지 않으면 브라우저 메뉴가 우리 메뉴 위에 뜬다.
 					event.preventDefault();
-					openAt(event.clientX, event.clientY);
+					openAt({ x: event.clientX, y: event.clientY });
 				}}
 				onKeyDown={(event) => {
 					if (isDisabled) return;
 
-					/*
-					 * 실측: `Shift+F10` 은 `key="F10" shiftKey=true` 로 오고 **`code` 는
-					 * `"Unknown"`** 이다. `e.code` 로 판정하면 테스트에서 조용히 죽는다 — `key` 로 볼 것.
-					 */
-					const isContextRequest = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
-					if (!isContextRequest) return;
+					if (!isContextMenuKey(event)) return;
 
 					event.preventDefault();
 					openFromKeyboard();
@@ -162,35 +145,19 @@ const ContextMenu = ({
 				{children}
 			</div>
 
-			{/*
-			 * 좌표 앵커. RAC `Popover` 는 `triggerRef` 의 `getBoundingClientRect()` 로 위치를
-			 * 잡으므로, 커서 좌표에 1px 요소를 두면 그것이 곧 앵커가 된다(가상 element 를
-			 * 넘기는 우회가 불필요하다 — 타입도 `RefObject<Element>` 를 요구한다).
-			 *
-			 * 스크롤로 어긋나지 않는다: 메뉴가 열린 동안 modal Popover 가 `usePreventScroll` 로
-			 * 페이지 스크롤을 잠그기 때문이다(`isNonModal` 을 주면 이 보증이 사라진다).
-			 */}
-			<span
-				ref={anchorRef}
-				aria-hidden="true"
-				className="ui:pointer-events-none ui:fixed ui:size-px"
-				style={{ left: point.x, top: point.y }}
-			/>
-
-			<AriaPopover
-				{...scope}
-				triggerRef={anchorRef}
-				isOpen={isOpen}
-				onOpenChange={changeOpen}
+			<ContextMenuPopup
+				at={at}
+				onClose={() => {
+					setAt(null);
+					onOpenChange?.(false);
+				}}
+				label={label}
 				placement={placement}
 				offset={offset}
-				aria-label={label}
-				className={twMerge(menuPanelCva(), className)}
+				className={className}
 			>
-				<AriaMenu aria-label={label} autoFocus="first" onClose={() => changeOpen(false)} className="ui:outline-none">
-					{items}
-				</AriaMenu>
-			</AriaPopover>
+				{items}
+			</ContextMenuPopup>
 		</>
 	);
 };
