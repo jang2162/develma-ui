@@ -1,0 +1,297 @@
+/* 생성물이다. 손으로 고치지 말고 `pnpm gen:tokens` 를 돌린다. 원본은 src/theme/. */
+@layer properties, theme, base, legacy, ui, components, utilities;
+@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;
+
+@layer ui.tokens {
+	:root {
+		--ui-font: system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif;
+		--ui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	}
+
+	:root,
+	[data-ui-theme="light"],
+	[data-ui-theme="system"] {
+		color-scheme: light;
+		--ui-bg: #f7f8fd;
+		--ui-sunken: #eef0f8;
+		--ui-card: #ffffff;
+		--ui-popover: #ffffff;
+		--ui-track: #dbdde8;
+		--ui-border: #d5d7e1;
+		--ui-hover: rgb(30 31 37 / 0.07);
+		--ui-press: rgb(30 31 37 / 0.12);
+		--ui-accent: #4f52d6;
+		--ui-on-accent: #ffffff;
+		--ui-accent-hover: #4545c8;
+		--ui-accent-press: #3c37bb;
+		--ui-accent-soft: #e1e7ff;
+		--ui-fg: #1e1f25;
+		--ui-muted: #575a66;
+		--ui-control: #7d7f8c;
+		--ui-accent-text: #4b54a5;
+		--ui-focus: #4b54a5;
+		--ui-danger-soft: #ffebe9;
+		--ui-danger-text: #9d3533;
+		--ui-warn-soft: #fbeeda;
+		--ui-warn-text: #7b5600;
+		--ui-success-soft: #e3f6e6;
+		--ui-success-text: #006c2f;
+		--ui-info-soft: #e2f3ff;
+		--ui-info-text: #006394;
+		--ui-danger-fill: #c92f33;
+		--ui-danger-fill-hover: #ba1d27;
+		--ui-danger-fill-press: #ac011a;
+		--ui-on-danger: #ffffff;
+		--ui-disabled-bg: #e3e4ea;
+		--ui-disabled-fg: #72747e;
+		--ui-scrim: rgb(0 0 0 / 0.4);
+		--ui-shadow-overlay: 0 8px 28px rgb(0 0 0 / 0.16);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-ui-theme]),
+		[data-ui-theme="system"] {
+			color-scheme: dark;
+			--ui-bg: #14161c;
+			--ui-sunken: #0e0f15;
+			--ui-card: #202128;
+			--ui-popover: #282a32;
+			--ui-track: #33353d;
+			--ui-border: #3b3d46;
+			--ui-hover: rgb(233 235 243 / 0.07);
+			--ui-press: rgb(233 235 243 / 0.12);
+			--ui-accent: #94a2ff;
+			--ui-on-accent: #111428;
+			--ui-accent-hover: #a4b1ff;
+			--ui-accent-press: #b4bfff;
+			--ui-accent-soft: #353a5c;
+			--ui-fg: #e9ebf3;
+			--ui-muted: #a9acb9;
+			--ui-control: #777a86;
+			--ui-accent-text: #acb8ff;
+			--ui-focus: #acb8ff;
+			--ui-danger-soft: #462623;
+			--ui-danger-text: #ffa098;
+			--ui-warn-soft: #3e2d10;
+			--ui-warn-text: #e0b771;
+			--ui-success-soft: #1c3723;
+			--ui-success-text: #75d78d;
+			--ui-info-soft: #163347;
+			--ui-info-text: #76c7ff;
+			--ui-danger-fill: #c92f33;
+			--ui-danger-fill-hover: #ba1d27;
+			--ui-danger-fill-press: #ac011a;
+			--ui-on-danger: #ffffff;
+			--ui-disabled-bg: #2f3035;
+			--ui-disabled-fg: #83868f;
+			--ui-scrim: rgb(0 0 0 / 0.6);
+			--ui-shadow-overlay: 0 8px 28px rgb(0 0 0 / 0.45);
+		}
+	}
+
+	[data-ui-theme="dark"] {
+		color-scheme: dark;
+		--ui-bg: #14161c;
+		--ui-sunken: #0e0f15;
+		--ui-card: #202128;
+		--ui-popover: #282a32;
+		--ui-track: #33353d;
+		--ui-border: #3b3d46;
+		--ui-hover: rgb(233 235 243 / 0.07);
+		--ui-press: rgb(233 235 243 / 0.12);
+		--ui-accent: #94a2ff;
+		--ui-on-accent: #111428;
+		--ui-accent-hover: #a4b1ff;
+		--ui-accent-press: #b4bfff;
+		--ui-accent-soft: #353a5c;
+		--ui-fg: #e9ebf3;
+		--ui-muted: #a9acb9;
+		--ui-control: #777a86;
+		--ui-accent-text: #acb8ff;
+		--ui-focus: #acb8ff;
+		--ui-danger-soft: #462623;
+		--ui-danger-text: #ffa098;
+		--ui-warn-soft: #3e2d10;
+		--ui-warn-text: #e0b771;
+		--ui-success-soft: #1c3723;
+		--ui-success-text: #75d78d;
+		--ui-info-soft: #163347;
+		--ui-info-text: #76c7ff;
+		--ui-danger-fill: #c92f33;
+		--ui-danger-fill-hover: #ba1d27;
+		--ui-danger-fill-press: #ac011a;
+		--ui-on-danger: #ffffff;
+		--ui-disabled-bg: #2f3035;
+		--ui-disabled-fg: #83868f;
+		--ui-scrim: rgb(0 0 0 / 0.6);
+		--ui-shadow-overlay: 0 8px 28px rgb(0 0 0 / 0.45);
+	}
+
+	:root,
+	[data-ui-density="regular"] {
+		--ui-h: 36px;
+		--ui-h-sm: 32px;
+		--ui-text: 14px;
+		--ui-text-sub: 12px;
+		--ui-text-title: 16px;
+		--ui-text-heading: 20px;
+		--ui-text-display: 28px;
+		--ui-radius: 6px;
+		--ui-radius-sm: 4px;
+		--ui-radius-lg: 8px;
+		--ui-px: 12px;
+		--ui-px-sm: 12px;
+		--ui-px-button: 16px;
+		--ui-gap: 12px;
+		--ui-icon: 16px;
+		--ui-icon-sm: 14px;
+		--_ui-textarea-py: 7px;
+		--_ui-box: 16px;
+		--_ui-radius-box: 4px;
+		--_ui-dot: 6px;
+		--_ui-switch-w: 34px;
+		--_ui-switch-h: 20px;
+		--_ui-cell-py: 6px;
+		--_ui-badge-h: 20px;
+		--_ui-badge-px: 8px;
+		--_ui-chip-h: 28px;
+		--_ui-alert-py: 8px;
+		--_ui-alert-px: 12px;
+		--_ui-card-py: 12px;
+		--_ui-card-px: 16px;
+		--_ui-dialog-p: 16px;
+		--_ui-setting-h: 44px;
+		--_ui-setting-py: 10px;
+		--_ui-setting-px: 12px;
+		--_ui-toast-py: 10px;
+		--_ui-toast-px: 12px;
+		--_ui-bar: 6px;
+		--_ui-fab-h: 48px;
+	}
+
+	[data-ui-density="compact"] {
+		--ui-h: 28px;
+		--ui-h-sm: 24px;
+		--ui-text: 13px;
+		--ui-text-sub: 12px;
+		--ui-text-title: 14px;
+		--ui-text-heading: 16px;
+		--ui-text-display: 22px;
+		--ui-radius: 5px;
+		--ui-radius-sm: 3px;
+		--ui-radius-lg: 7px;
+		--ui-px: 8px;
+		--ui-px-sm: 8px;
+		--ui-px-button: 12px;
+		--ui-gap: 8px;
+		--ui-icon: 16px;
+		--ui-icon-sm: 14px;
+		--_ui-textarea-py: 4px;
+		--_ui-box: 14px;
+		--_ui-radius-box: 3px;
+		--_ui-dot: 6px;
+		--_ui-switch-w: 28px;
+		--_ui-switch-h: 16px;
+		--_ui-cell-py: 4px;
+		--_ui-badge-h: 18px;
+		--_ui-badge-px: 6px;
+		--_ui-chip-h: 24px;
+		--_ui-alert-py: 6px;
+		--_ui-alert-px: 10px;
+		--_ui-card-py: 10px;
+		--_ui-card-px: 12px;
+		--_ui-dialog-p: 12px;
+		--_ui-setting-h: 36px;
+		--_ui-setting-py: 8px;
+		--_ui-setting-px: 12px;
+		--_ui-toast-py: 8px;
+		--_ui-toast-px: 12px;
+		--_ui-bar: 4px;
+		--_ui-fab-h: 40px;
+	}
+
+	[data-ui-density="comfortable"] {
+		--ui-h: 44px;
+		--ui-h-sm: 40px;
+		--ui-text: 16px;
+		--ui-text-sub: 14px;
+		--ui-text-title: 18px;
+		--ui-text-heading: 24px;
+		--ui-text-display: 32px;
+		--ui-radius: 8px;
+		--ui-radius-sm: 6px;
+		--ui-radius-lg: 10px;
+		--ui-px: 16px;
+		--ui-px-sm: 16px;
+		--ui-px-button: 20px;
+		--ui-gap: 16px;
+		--ui-icon: 20px;
+		--ui-icon-sm: 18px;
+		--_ui-textarea-py: 10px;
+		--_ui-box: 20px;
+		--_ui-radius-box: 4px;
+		--_ui-dot: 8px;
+		--_ui-switch-w: 44px;
+		--_ui-switch-h: 26px;
+		--_ui-cell-py: 8px;
+		--_ui-badge-h: 24px;
+		--_ui-badge-px: 8px;
+		--_ui-chip-h: 32px;
+		--_ui-alert-py: 12px;
+		--_ui-alert-px: 16px;
+		--_ui-card-py: 16px;
+		--_ui-card-px: 20px;
+		--_ui-dialog-p: 20px;
+		--_ui-setting-h: 56px;
+		--_ui-setting-py: 12px;
+		--_ui-setting-px: 16px;
+		--_ui-toast-py: 12px;
+		--_ui-toast-px: 16px;
+		--_ui-bar: 8px;
+		--_ui-fab-h: 56px;
+	}
+
+	@media (pointer: coarse) {
+		:root:not([data-ui-density-lock]),
+		[data-ui-density]:not([data-ui-density-lock]) {
+			--ui-h: 44px;
+			--ui-h-sm: 40px;
+			--ui-text: 16px;
+			--ui-text-sub: 14px;
+			--ui-text-title: 18px;
+			--ui-text-heading: 24px;
+			--ui-text-display: 32px;
+			--ui-radius: 8px;
+			--ui-radius-sm: 6px;
+			--ui-radius-lg: 10px;
+			--ui-px: 16px;
+			--ui-px-sm: 16px;
+			--ui-px-button: 20px;
+			--ui-gap: 16px;
+			--ui-icon: 20px;
+			--ui-icon-sm: 18px;
+			--_ui-textarea-py: 10px;
+			--_ui-box: 20px;
+			--_ui-radius-box: 4px;
+			--_ui-dot: 8px;
+			--_ui-switch-w: 44px;
+			--_ui-switch-h: 26px;
+			--_ui-cell-py: 8px;
+			--_ui-badge-h: 24px;
+			--_ui-badge-px: 8px;
+			--_ui-chip-h: 32px;
+			--_ui-alert-py: 12px;
+			--_ui-alert-px: 16px;
+			--_ui-card-py: 16px;
+			--_ui-card-px: 20px;
+			--_ui-dialog-p: 20px;
+			--_ui-setting-h: 56px;
+			--_ui-setting-py: 12px;
+			--_ui-setting-px: 16px;
+			--_ui-toast-py: 12px;
+			--_ui-toast-px: 16px;
+			--_ui-bar: 8px;
+			--_ui-fab-h: 56px;
+		}
+	}
+}

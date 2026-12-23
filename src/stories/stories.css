@@ -1,0 +1,11 @@
+/*
+ * 스토리 자신의 Tailwind. 스토리는 **앱처럼** 접두사 없는 클래스를 쓴다 — 그래서 `ui` 와 앱의 Tailwind 가
+ * 함께 있을 때 문제가 생기면 여기서 먼저 드러난다.
+ */
+@layer properties, theme, base, legacy, ui, components, utilities;
+
+@import "tailwindcss" source(none);
+@import "../styles/theme-names.css";
+@import "../styles/tailwind.css";
+
+@source "./";

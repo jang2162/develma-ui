@@ -1,0 +1,22 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+
+	// api-extractor 전용. `dist/**/*.d.ts` 만 프로그램에 넣는다.
+	//
+	// **api-extractor 는 자기가 번들한 TypeScript 5.9.3 으로 분석한다.** 저장소의
+	// `typescript@7` 은 네이티브라 JS 컴파일러 API 가 없고, `--typescript-compiler-folder`
+	// 로 `@typescript/typescript6` 를 가리키면 "not a TypeScript compiler package" 로
+	// 거부한다(실측). 즉 분석 컴파일러를 우리가 고를 수 없다 — `scripts/api-surface.mjs`
+	// 의 "TypeScript 를 올릴 때" 절 참고.
+	//
+	// `dist/**/*.d.ts` 의 import specifier 는 `'../constant.ts'` 처럼 `.ts`/`.tsx` 확장자를
+	// 달고 있다(`allowImportingTsExtensions` 산출물). `dist` 에 그 이름의 파일은 없지만
+	// TypeScript 가 `.ts` → `.tsx` → `.d.ts` 순으로 시도해 `constant.d.ts` 에 착지한다.
+	"extends": "./tsconfig.json",
+
+	// `@types/*` 를 전역으로 끌어오지 않는다 — 분석 대상은 우리 `.d.ts` 뿐이다.
+	"compilerOptions": { "types": [] },
+
+	"include": ["dist/**/*.d.ts"],
+	"exclude": ["node_modules"]
+}

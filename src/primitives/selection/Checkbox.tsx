@@ -1,0 +1,71 @@
+import { type ReactNode, useId } from "react";
+import { Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup } from "react-aria-components";
+
+import { FieldContext, useFieldGroupControl, useFieldToggleControl } from "../../FieldContext.ts";
+import { twMerge } from "../../tw.ts";
+import { hasContent } from "../../utils.ts";
+import { checkboxBoxCva, selectionGroupCva, selectionLabelCva } from "./selection.styles.ts";
+
+type CheckboxProps = {
+	/** 일부만 켜짐 */
+	isIndeterminate?: boolean;
+	children?: ReactNode;
+	className?: string;
+	isSelected?: boolean;
+	defaultSelected?: boolean;
+	onChange?: (isSelected: boolean) => void;
+	isDisabled?: boolean;
+	isInvalid?: boolean;
+	value?: string;
+	name?: string;
+
+	/**
+	 * RAC 슬롯. 컬렉션 컴포넌트가 `CheckboxContext` 의 슬롯으로 선택 상태·핸들러를 내려보내는
+	 * 자리에 꽂을 때 쓴다 — `Table` 의 `slot="selection"`(헤더 전체선택·행 선택), `Tree` 행의
+	 * `slot="selection"` 등. `AriaCheckbox` 가 `useContextProps` 로 소비하며, 컨텍스트 값은
+	 * `mergeProps` 로 병합되어 우리 쪽 `undefined` 는 덮지 않는다. `null` 은 기본 슬롯 opt-out.
+	 */
+	slot?: string | null;
+};
+
+const Checkbox = ({ children, className, ...rest }: CheckboxProps) => {
+	const textId = useId();
+	// `Field` 나 설정 줄 안이면 라벨, 설명, 오류, 막힘을 받는다. 묶음과 표는 안쪽에 필드가 없다고 알린다.
+	const control = useFieldToggleControl(rest, hasContent(children) ? textId : undefined);
+
+	return (
+		<AriaCheckbox {...control} className={twMerge(selectionLabelCva(), className)}>
+			<span className={checkboxBoxCva()} />
+			{hasContent(children) ? <span id={textId}>{children}</span> : null}
+		</AriaCheckbox>
+	);
+};
+
+type CheckboxGroupProps = {
+	orientation?: "vertical" | "horizontal";
+	value?: string[];
+	defaultValue?: string[];
+	onChange?: (value: string[]) => void;
+	name?: string;
+	isDisabled?: boolean;
+	isInvalid?: boolean;
+	isRequired?: boolean;
+	className?: string;
+	children: ReactNode;
+};
+
+// 라벨·설명·에러는 Field가 제공한다. Field 없이 단독으로 사용하면 레이블 없는 그룹이 된다.
+const CheckboxGroup = ({ orientation = "vertical", className, children, ...rest }: CheckboxGroupProps) => {
+	const control = useFieldGroupControl(rest);
+
+	return (
+		<AriaCheckboxGroup {...control} className={twMerge(selectionGroupCva({ orientation }), className)}>
+			{/* 라벨과 id 는 묶음의 것이다. 항목까지 내려가면 같은 id 가 여럿 생긴다. */}
+			<FieldContext value={null}>{children}</FieldContext>
+		</AriaCheckboxGroup>
+	);
+};
+
+export { Checkbox, CheckboxGroup };
+
+export type { CheckboxGroupProps, CheckboxProps };

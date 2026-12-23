@@ -1,0 +1,444 @@
+/*
+ * React 부품이 쓰는 CSS 의 입구. `dist/styles.css` 로 미리 컴파일해 싣는다.
+ *
+ * 앱의 Tailwind 와 섞이지 않는다 — 유틸리티는 `ui:`, 변수는 `--ui-`, 레이어는 `ui` 다.
+ */
+@layer properties, theme, base, legacy, ui, components, utilities;
+@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;
+
+@import "tailwindcss/theme.css" theme(inline reference) prefix(ui);
+@import "tailwindcss/utilities.css" layer(ui.utilities) prefix(ui) source(none);
+@import "./tokens.css";
+@import "./theme-names.css";
+
+@source "../**/*.{ts,tsx}";
+@source not "../stories";
+@source not "../css";
+
+/* ── 모션 ─────────────────────────────────────────────────────────────
+ * 값이 변수인 이유는 `prefers-reduced-motion` 에서 갈아 끼우기 위해서다. */
+@layer ui.tokens {
+	:root {
+		--ui-motion-focus: 100ms;
+		--ui-motion-disclosure: 200ms;
+		--ui-motion-sidebar: 200ms;
+		--ui-motion-progress-width: 40%;
+		--ui-animate-overlay-in: ui-fade-in 150ms ease-out;
+		--ui-animate-overlay-out: ui-fade-out 120ms ease-in forwards;
+		--ui-animate-dialog-in: ui-dialog-in 150ms ease-out;
+		--ui-animate-dialog-out: ui-dialog-out 120ms ease-in forwards;
+		--ui-animate-drawer-start-in: ui-drawer-start-in 200ms ease-out;
+		--ui-animate-drawer-start-out: ui-drawer-start-out 160ms ease-in forwards;
+		--ui-animate-drawer-end-in: ui-drawer-end-in 200ms ease-out;
+		--ui-animate-drawer-end-out: ui-drawer-end-out 160ms ease-in forwards;
+		--ui-animate-drawer-top-in: ui-drawer-top-in 200ms ease-out;
+		--ui-animate-drawer-top-out: ui-drawer-top-out 160ms ease-in forwards;
+		--ui-animate-drawer-bottom-in: ui-drawer-bottom-in 200ms ease-out;
+		--ui-animate-drawer-bottom-out: ui-drawer-bottom-out 160ms ease-in forwards;
+		--ui-animate-toast-in-top: ui-toast-top 200ms ease-out;
+		--ui-animate-toast-in-bottom: ui-toast-bottom 200ms ease-out;
+		--ui-animate-spinner: ui-rotate 0.9s linear infinite;
+		--ui-animate-progress-indeterminate: ui-progress 1.4s ease-in-out infinite;
+		--ui-animate-skeleton: ui-pulse 1.6s ease-in-out infinite;
+		--ui-anchor-scroll-offset: 0px;
+	}
+
+	/* 진행 중이라는 정보를 나르는 것(돌림, 막대)은 끄지 않고 흐려지기로 바꾼다. */
+	@media (prefers-reduced-motion: reduce) {
+		:root {
+			--ui-motion-focus: 0s;
+			--ui-motion-disclosure: 0s;
+			--ui-motion-sidebar: 0s;
+			--ui-motion-progress-width: 100%;
+			--ui-animate-overlay-in: none;
+			--ui-animate-overlay-out: none;
+			--ui-animate-dialog-in: none;
+			--ui-animate-dialog-out: none;
+			--ui-animate-drawer-start-in: none;
+			--ui-animate-drawer-start-out: none;
+			--ui-animate-drawer-end-in: none;
+			--ui-animate-drawer-end-out: none;
+			--ui-animate-drawer-top-in: none;
+			--ui-animate-drawer-top-out: none;
+			--ui-animate-drawer-bottom-in: none;
+			--ui-animate-drawer-bottom-out: none;
+			--ui-animate-toast-in-top: none;
+			--ui-animate-toast-in-bottom: none;
+			--ui-animate-spinner: ui-breathe 1.6s ease-in-out infinite;
+			--ui-animate-progress-indeterminate: ui-breathe 1.8s ease-in-out infinite;
+			--ui-animate-skeleton: none;
+		}
+	}
+}
+
+@theme inline reference {
+	--animate-overlay-in: var(--ui-animate-overlay-in);
+	--animate-overlay-out: var(--ui-animate-overlay-out);
+	--animate-dialog-in: var(--ui-animate-dialog-in);
+	--animate-dialog-out: var(--ui-animate-dialog-out);
+	--animate-drawer-start-in: var(--ui-animate-drawer-start-in);
+	--animate-drawer-start-out: var(--ui-animate-drawer-start-out);
+	--animate-drawer-end-in: var(--ui-animate-drawer-end-in);
+	--animate-drawer-end-out: var(--ui-animate-drawer-end-out);
+	--animate-drawer-top-in: var(--ui-animate-drawer-top-in);
+	--animate-drawer-top-out: var(--ui-animate-drawer-top-out);
+	--animate-drawer-bottom-in: var(--ui-animate-drawer-bottom-in);
+	--animate-drawer-bottom-out: var(--ui-animate-drawer-bottom-out);
+	--animate-toast-in-top: var(--ui-animate-toast-in-top);
+	--animate-toast-in-bottom: var(--ui-animate-toast-in-bottom);
+	--animate-spinner: var(--ui-animate-spinner);
+	--animate-progress-indeterminate: var(--ui-animate-progress-indeterminate);
+	--animate-skeleton: var(--ui-animate-skeleton);
+}
+
+@keyframes ui-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes ui-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes ui-dialog-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+@keyframes ui-dialog-out {
+	to {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+@keyframes ui-drawer-start-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+@keyframes ui-drawer-start-out {
+	to {
+		transform: translateX(-100%);
+	}
+}
+@keyframes ui-drawer-end-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+@keyframes ui-drawer-end-out {
+	to {
+		transform: translateX(100%);
+	}
+}
+@keyframes ui-drawer-top-in {
+	from {
+		transform: translateY(-100%);
+	}
+}
+@keyframes ui-drawer-top-out {
+	to {
+		transform: translateY(-100%);
+	}
+}
+@keyframes ui-drawer-bottom-in {
+	from {
+		transform: translateY(100%);
+	}
+}
+@keyframes ui-drawer-bottom-out {
+	to {
+		transform: translateY(100%);
+	}
+}
+@keyframes ui-toast-top {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+@keyframes ui-toast-bottom {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@keyframes ui-rotate {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@keyframes ui-progress {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(250%);
+	}
+}
+@keyframes ui-breathe {
+	50% {
+		opacity: 0.4;
+	}
+}
+@keyframes ui-pulse {
+	50% {
+		opacity: 0.55;
+	}
+}
+
+/* ── 상태 변형 ────────────────────────────────────────────────────────
+ * 같은 이름이 react-aria 요소(`data-*`)와 네이티브 요소(`:hover`, `aria-*`)를 함께 받는다.
+ *
+ * - **적은 순서가 곧 우선순위다.** 올림 < 누름 < 고름 < 열림 < 오류 < 포커스 < 비활성.
+ * - 거르는 조건은 `:where()` 에 넣는다. 상태 하나는 어느 쪽에서나 특이도 (0,1,0) 만 더한다.
+ * - `box-*` 는 상태가 바깥 `label` 에 달리는 체크박스 꼴의 상자에 쓴다. 자식 선택자(`>`)여야 한다 —
+ *   자손으로 풀면 고른 표 줄 안의 꺼진 체크박스까지 켜진 모양이 된다. */
+@custom-variant hovered {
+	&[data-hovered] {
+		@slot;
+	}
+	@media (hover: hover) {
+		&:where(:not([data-rac], :disabled, [aria-disabled="true"])):hover {
+			@slot;
+		}
+	}
+}
+@custom-variant pressed {
+	&[data-pressed] {
+		@slot;
+	}
+	&:where(:not([data-rac], :disabled, [aria-disabled="true"])):active {
+		@slot;
+	}
+}
+@custom-variant focused {
+	&[data-focused] {
+		@slot;
+	}
+}
+@custom-variant isselected {
+	&[data-selected] {
+		@slot;
+	}
+	&:where(:not([data-rac])):is(
+			:checked,
+			[aria-selected="true"],
+			[aria-pressed="true"],
+			[aria-current]:where(:not([aria-current="false"]))
+		) {
+		@slot;
+	}
+}
+@custom-variant boxselected {
+	[data-selected] > & {
+		@slot;
+	}
+	&:where(input):checked {
+		@slot;
+	}
+}
+@custom-variant boxindeterminate {
+	[data-indeterminate] > & {
+		@slot;
+	}
+	&:where(input):indeterminate {
+		@slot;
+	}
+}
+@custom-variant isopen {
+	&:is([data-open], [data-expanded]) {
+		@slot;
+	}
+	&:where(:not([data-rac])):is([open], [aria-expanded="true"]) {
+		@slot;
+	}
+}
+@custom-variant isinvalid {
+	&[data-invalid] {
+		@slot;
+	}
+	&:where(:not([data-rac]))[aria-invalid="true"] {
+		@slot;
+	}
+}
+@custom-variant boxinvalid {
+	[data-invalid] > & {
+		@slot;
+	}
+	&:where(input)[aria-invalid="true"] {
+		@slot;
+	}
+}
+@custom-variant focuswithin {
+	&[data-focus-within] {
+		@slot;
+	}
+	&:where(:not([data-rac])):focus-within {
+		@slot;
+	}
+}
+@custom-variant focusvisible {
+	&[data-focus-visible] {
+		@slot;
+	}
+	&:where(:not([data-rac])):focus-visible {
+		@slot;
+	}
+}
+@custom-variant boxfocusvisible {
+	[data-focus-visible] > & {
+		@slot;
+	}
+	&:where(input):focus-visible {
+		@slot;
+	}
+}
+@custom-variant isdisabled {
+	&[data-disabled] {
+		@slot;
+	}
+	&:where(:not([data-rac])):is(:disabled, [aria-disabled="true"]) {
+		@slot;
+	}
+}
+@custom-variant boxdisabled {
+	[data-disabled] > & {
+		@slot;
+	}
+	&:where(input):disabled {
+		@slot;
+	}
+}
+
+/* ── 부분 reset ───────────────────────────────────────────────────────
+ * Tailwind 의 전역 reset 대신 **우리 클래스가 붙은 요소만** 브라우저 기본 모양과 앱의 `legacy` 규칙에서
+ * 떼어 낸다. 클래스 이름의 시작만 보므로 앱의 `bg-ui-card` 는 걸리지 않는다. 특이도는 0 이다. */
+@layer ui.reset {
+	:where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]),
+	:where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"])::before,
+	:where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"])::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0 solid;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		color: inherit;
+		font: inherit;
+		/* 앱의 글꼴이 아니라 언제나 `--ui-font` 다. 웹폰트를 쓰는 앱은 그 변수를 덮는다. */
+		font-family: var(--ui-font);
+		letter-spacing: inherit;
+		text-decoration: none;
+		text-indent: 0;
+		text-shadow: none;
+		text-transform: none;
+		min-width: auto;
+		min-height: auto;
+		max-width: none;
+		max-height: none;
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+	/* 그림과 표 칸은 크기를 HTML 속성으로도 받는다. 여기서 지우면 그 속성이 죽는다. */
+	:where(:not(img, svg, video, canvas, iframe, table, col, th, td)):where(
+		[class^="ui:"],
+		[class*=" ui:"],
+		[class^="ui-"],
+		[class*=" ui-"]
+	) {
+		width: auto;
+		height: auto;
+	}
+	/* 뜻이 있는 글자 모양은 남긴다. */
+	:where(em, i, cite, dfn, var):where([class^="ui:"], [class*=" ui:"]) {
+		font-style: italic;
+	}
+	:where(b, strong):where([class^="ui:"], [class*=" ui:"]) {
+		font-weight: bolder;
+	}
+	:where(ul, ol, menu):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		list-style: none;
+	}
+	:where(img, svg):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		display: block;
+		vertical-align: middle;
+	}
+	:where(table):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		border-collapse: collapse;
+	}
+	:where(input, textarea):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"])::placeholder {
+		color: var(--ui-muted);
+		opacity: 1;
+	}
+	:where(input[type="search"]):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		appearance: none;
+	}
+	:where([hidden]:not([hidden="until-found"])):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		display: none !important;
+	}
+
+	/* react-aria 는 이 규칙을 `<style>` 로 넣는다. 엄격한 CSP 에서는 막히므로 우리가 싣는다. */
+	[data-react-aria-pressable] {
+		touch-action: pan-x pan-y pinch-zoom;
+	}
+}
+
+@layer ui.components {
+	/* 화면 전체나 일부의 바탕. `UIScope` 도 이것을 쓴다. */
+	.ui-root {
+		background-color: var(--ui-bg);
+		color: var(--ui-fg);
+		font-family: var(--ui-font);
+		font-size: var(--ui-text);
+		line-height: 1.5;
+	}
+}
+
+@utility transition-focus {
+	transition-property: color, background-color, border-color, outline-color, outline-width, outline-offset, opacity;
+	transition-timing-function: ease-out;
+	transition-duration: var(--ui-motion-focus);
+}
+
+/* 굵기와 간격까지 정하는 포커스 링. 쉴 때는 `outline-0` 이어야 한다 — `outline-none` 은
+ * `--tw-outline-style` 을 `none` 으로 굳혀 링이 안 보인다. */
+@utility focus-ring {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 1px;
+	/* 고른 항목은 고대비 모드의 색 바꾸기를 끈다. 링까지 테마 색으로 남지 않게 시스템 색을 준다. */
+	@media (forced-colors: active) {
+		outline-color: CanvasText;
+	}
+}
+
+/* 올림과 누름. 바탕을 갈지 않고 위에 겹쳐 원래 바탕색이 남는다. */
+@utility overlay-hover {
+	background-image: linear-gradient(var(--ui-hover) 0 0);
+}
+@utility overlay-press {
+	background-image: linear-gradient(var(--ui-press) 0 0);
+}
+@utility overlay-none {
+	background-image: none;
+}
+
+/* 아래로 향한 꺾쇠. 5px 짜리 두 칸에 빗금을 하나씩 그어 만든다. */
+@utility select-arrow {
+	--_ui-arrow: var(--ui-muted);
+	background-image:
+		linear-gradient(45deg, transparent 44%, var(--_ui-arrow) 44% 62%, transparent 62%),
+		linear-gradient(-45deg, transparent 44%, var(--_ui-arrow) 44% 62%, transparent 62%);
+	background-position:
+		right calc(var(--ui-px) + 4.5px) center,
+		right var(--ui-px) center;
+	background-size: 5px 5px;
+	background-repeat: no-repeat;
+	&:disabled {
+		--_ui-arrow: var(--ui-disabled-fg);
+	}
+}

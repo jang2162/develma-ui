@@ -1,0 +1,98 @@
+# push 와 PR 에서 도는 검사. `release.yml` 도 태그에서 이것을 부른다.
+#
+# 저장소 안 시험(`pnpm test`)과 저장소 밖 스모크가 재는 것이 다르다. 스모크는 배포할 묶음을 앱에 설치해 본다.
+#
+# 외부 액션은 커밋 SHA 로 고정한다. 태그는 나중에 다른 코드를 가리킬 수 있다.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # 같은 PR 에 새로 민 것이 있으면 앞의 것은 멈춘다. 태그에서 불렸을 때는 멈추지 않는다.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # `pnpm install` 이 훅을 심어도 돌지는 않게 한다.
+  LEFTHOOK: "0"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node 와 pnpm 의 판은 `mise.toml` 과 같은 메이저다.
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - &install
+        name: 설치
+        run: |
+          npm install --global pnpm@12
+          pnpm install --frozen-lockfile
+      - run: pnpm exec oxfmt --check .
+      - run: pnpm exec oxlint
+      - run: pnpm typecheck
+
+  test:
+    name: test (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm test
+        env:
+          UI_TEST_ENGINE: ${{ matrix.engine }}
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: pnpm build
+      - run: pnpm api:check
+      # 배포는 여기서 만든 것을 그대로 올린다.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  smoke:
+    name: ${{ matrix.command }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        command: ["smoke", "smoke:workspace", "smoke:launcher"]
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: pnpm exec playwright install --with-deps chromium
+        if: matrix.command != 'smoke:workspace'
+      - run: pnpm ${{ matrix.command }}

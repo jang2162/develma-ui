@@ -1,0 +1,27 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+
+	"compilerOptions": {
+		"target": "ES2020",
+		"useDefineForClassFields": true,
+		// ES2022 — 스토리·스크립트가 `Array.prototype.at` 을 쓴다. @types/node 22 까지는 그 타입을
+		// 자기가 들고 와서 ES2020 으로도 통과했는데 @types/node 26 이 뺐다.
+		// 배포 소스는 `tsconfig.build.json` 이 ES2020 으로 다시 묶는다.
+		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"module": "ESNext",
+		"skipLibCheck": true,
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"isolatedModules": true,
+		"moduleDetection": "force",
+		"noEmit": true,
+		"jsx": "react-jsx",
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true
+	},
+	"include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "scripts/smoke/fixture"]
+}

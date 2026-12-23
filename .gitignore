@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+*storybook.log
+storybook-static
+
+# api-extractor 의 `reportTempFolder`. 매 실행마다 리포트를 여기 쓰고 `etc/` 의 커밋된
+# 것과 대조한다(`api-extractor.json`). 산출물이라 커밋하지 않는다.
+/temp/
+
+# CI 가 캐시에 태우려고 **프로젝트 안**에 만드는 것들. 무시하지 않으면
+# `oxfmt --check .` 이 브라우저 번들의 JSON·JS 까지 검사해 실패한다.
+.playwright/
+.pnpm-store/
+
+# 작업용 워크트리
+/.worktrees/
+
+# START Ruler Generated Files
+/.codex/config.toml
+/.codex/config.toml.bak
+/AGENTS.md
+/AGENTS.md.bak
+/CLAUDE.md
+/CLAUDE.md.bak
+# END Ruler Generated Files

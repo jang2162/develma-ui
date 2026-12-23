@@ -1,0 +1,37 @@
+import { DocTable } from "../../test-utils/DocTable.tsx";
+import { UIScope } from "../../../UIScope.tsx";
+import { Button } from "../../../primitives/Button.tsx";
+import { TextInput } from "../../../primitives/input/TextInput.tsx";
+
+# 크기 3단계
+
+앱은 하나를 고른다. 높이, 글자, 여백, 모서리가 함께 바뀐다.
+
+<div className="sb-unstyled flex flex-col gap-3">
+	{["compact", "regular", "comfortable"].map((density) => (
+		<UIScope key={density} density={density} lock className="flex items-center gap-3 rounded-lg p-3">
+			<code className="w-28 text-sub">{density}</code>
+			<Button label="저장" />
+			<Button label="취소" color="neutral" size="sm" />
+			<TextInput aria-label={density} defaultValue="회의록" />
+		</UIScope>
+	))}
+</div>
+
+<DocTable
+	head={["", "촘촘 `compact`", "기본 `regular`", "넉넉 `comfortable`"]}
+	rows={[
+		["단추, 입력, 목록 줄", "28px", "36px", "44px"],
+		["작은 것(`sm`)", "24px", "32px", "40px"],
+		["본문", "13px", "14px", "16px"],
+		["모서리", "5px", "6px", "8px"],
+		["어울리는 곳", "편집기, 개발 도구", "관리 화면, 문서", "폼, 손가락으로 누르는 화면"],
+	]}
+/>
+
+- 앱 전체: `<html data-ui-density="compact">`
+- 화면 일부: `<UIScope density="compact">`. 거기서 연 메뉴와 대화상자도 따른다.
+- 터치 기기에서는 저절로 넉넉이 된다. 막으려면 같은 요소에 `data-ui-density-lock`(`UIScope` 는 `lock`).
+- 줄 높이를 알아야 하는 가상 목록은 `useDensity()` 를 쓴다.
+- 부품의 `size` 는 고른 단계 **안에서** 작은 것을 고르는 값이다.
+- 단위는 `px` 다. 앱의 루트 글자 크기가 13px 이나 14px 이어도 부품이 줄지 않는다.

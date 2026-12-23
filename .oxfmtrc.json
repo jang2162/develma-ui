@@ -1,0 +1,15 @@
+{
+	"useTabs": true,
+	"tabWidth": 2,
+	"printWidth": 120,
+	"endOfLine": "lf",
+	"singleQuote": false,
+	"semi": true,
+	"trailingComma": "all",
+	"sortImports": {
+		"groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]]
+	},
+	"sortTailwindcss": {
+		"functions": ["cx", "cva", "twMerge", "twJoin"]
+	}
+}

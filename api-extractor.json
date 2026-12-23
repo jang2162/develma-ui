@@ -1,0 +1,45 @@
+{
+	"$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+
+	"mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",
+
+	// api-extractor 의 기본값은 **crlf** 다. 그대로 두면 `.editorconfig`(LF) 와 어긋나고,
+	// `core.autocrlf=input` 인 체크아웃에서 작업 트리 파일(CRLF)과 index(LF)가 계속 갈린다.
+	// 게이트 자체는 비교할 때 줄바꿈을 정규화해서 통과하지만(실측), 파일이 저장소 관례를
+	// 어기는 것은 그대로다.
+	"newlineKind": "lf",
+
+	"compiler": {
+		"tsconfigFilePath": "<projectFolder>/tsconfig.api.json"
+	},
+
+	"apiReport": {
+		"enabled": true,
+
+		"reportFileName": "develma-ui.api.md",
+		"reportFolder": "<projectFolder>/etc/",
+		"reportTempFolder": "<projectFolder>/temp/"
+	},
+
+	"docModel": { "enabled": false },
+	"dtsRollup": { "enabled": false },
+	"tsdocMetadata": { "enabled": false },
+
+	"messages": {
+		"compilerMessageReporting": {
+			"default": { "logLevel": "warning" }
+		},
+
+		"extractorMessageReporting": {
+			"default": { "logLevel": "warning" },
+
+			"ae-missing-release-tag": { "logLevel": "none" },
+
+			"ae-forgotten-export": { "logLevel": "warning" }
+		},
+
+		"tsdocMessageReporting": {
+			"default": { "logLevel": "none" }
+		}
+	}
+}

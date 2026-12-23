@@ -1,0 +1,147 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
+import type { CDPSession, Page } from "playwright";
+import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+declare module "vitest/internal/browser" {
+	interface BrowserCommands {
+		/**
+		 * `prefers-reduced-motion` 을 에뮬레이트한다. Playwright 의 `page.emulateMedia`
+		 * 를 경유하므로 실제 미디어쿼리가 뒤집힌다(클래스 토글이 아니다).
+		 *
+		 * Storybook 스토리는 페이지를 공유하므로, 켠 스토리는 반드시 `null` 로
+		 * 리셋해야 한다 — 안 그러면 이후에 실행되는 모든 스토리가 reduced-motion
+		 * 상태로 오염된다.
+		 */
+		emulateReducedMotion: (reducedMotion: "reduce" | "no-preference" | null) => Promise<void>;
+
+		/** 고대비 모드를 흉내 낸다. 끝나면 `null` 로 되돌린다. */
+		emulateForcedColors: (forcedColors: "active" | "none" | null) => Promise<void>;
+
+		/**
+		 * 브라우저의 **진짜 포인터를 뷰포트 밖으로 치운다.**
+		 *
+		 * 스토리의 hover 는 `userEvent.hover` 의 **가상 포인터**(합성 이벤트)로 만든다.
+		 * 그런데 페이지에는 Chromium 이 관리하는 **진짜 커서**가 따로 있고, 그 좌표는
+		 * 가상 포인터와 아무 상관이 없다. 레이아웃이 바뀌면 Chromium 은 그 진짜 좌표를
+		 * 다시 hit-test 해서 **trusted `pointerover`/`pointerout`** 을 쏜다.
+		 *
+		 * `@react-aria/interactions` 의 `useHover` 는 hover 가 시작될 때 document 에
+		 * capture 단계 `pointerover` 리스너를 건다(useHover.mjs — "hovered 요소가 제거되면
+		 * pointerleave 가 안 오므로 새 대상의 pointerover 로 감지한다"). 이 리스너는
+		 * **진짜 커서가 만든 그 이벤트**를 "마우스가 트리거 밖으로 나갔다" 로 읽고
+		 * `triggerHoverEnd` 를 부른다 → 방금 연 툴팁·hover 배경이 **수 ms 만에 되돌아간다.**
+		 *
+		 * 진짜 커서를 뷰포트 밖(-1,-1)에 두면 hit-test 결과가 항상 "요소 없음" 이라
+		 * 레이아웃이 아무리 바뀌어도 boundary 이벤트가 생기지 않는다 — 페이지 안에서
+		 * 움직이는 포인터는 가상 포인터 하나뿐이 된다.
+		 *
+		 * 어서션을 느슨하게 만드는 우회가 아니라, 테스트 환경이 만들어낸 **두 번째 포인터**
+		 * 를 없애는 것이다(`src/stories/test-utils/pointerModality.ts` 와 같은 부류).
+		 */
+		parkRealPointer: () => Promise<void>;
+
+		/** OS 의 라이트·다크 설정을 흉내 낸다. 켠 스토리는 `null` 로 되돌려야 한다. */
+		/** 진짜 마우스의 왼쪽 단추를 누르거나 뗀다. 자리는 마지막 `hover` 다. */
+		setRealPointerDown: (down: boolean) => Promise<void>;
+
+		emulateColorScheme: (scheme: "light" | "dark" | null) => Promise<void>;
+
+		/** 터치가 주된 입력인 기기(`pointer: coarse`)를 흉내 낸다. 켠 스토리는 `false` 로 되돌려야 한다. */
+		emulateTouchDevice: (enabled: boolean) => Promise<void>;
+	}
+}
+
+/**
+ * vitest 4 에서 `BrowserCommandContext` 는 `page` 를 직접 주지 않는다(v3 와의 차이).
+ * playwright provider 의 `getCommandsContext(sessionId)` 가 `{ page, context, frame }`
+ * 를 돌려주므로 거기서 Playwright `Page` 를 꺼낸다.
+ */
+const emulateReducedMotion: BrowserCommand<[reducedMotion: "reduce" | "no-preference" | null]> = async (
+	context,
+	reducedMotion,
+) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	await page.emulateMedia({ reducedMotion });
+};
+
+const emulateForcedColors: BrowserCommand<[forcedColors: "active" | "none" | null]> = async (context, forcedColors) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	await page.emulateMedia({ forcedColors });
+};
+
+/** 위 `parkRealPointer` 선언의 JSDoc 참고. */
+const parkRealPointer: BrowserCommand<[]> = async (context) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	await page.mouse.move(-1, -1);
+};
+
+const setRealPointerDown: BrowserCommand<[down: boolean]> = async (context, down) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	await (down ? page.mouse.down() : page.mouse.up());
+};
+
+const emulateColorScheme: BrowserCommand<[scheme: "light" | "dark" | null]> = async (context, colorScheme) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	await page.emulateMedia({ colorScheme });
+};
+
+// Playwright 의 `emulateMedia` 에는 `pointer` 가 없다. CDP 의 터치와 모바일 흉내가 함께 켜져야 `coarse` 가 된다.
+// 세션을 닫으면 흉내도 풀리므로 켜 둔 동안 붙들고 있는다.
+const touchSessions = new WeakMap<Page, CDPSession>();
+const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, enabled) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	if (!enabled) {
+		await touchSessions.get(page)?.detach();
+		touchSessions.delete(page);
+		return;
+	}
+	const cdp = await page.context().newCDPSession(page);
+	touchSessions.set(page, cdp);
+	const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+	await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+	await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+};
+
+/** 어느 엔진으로 돌릴지. `pnpm test:webkit`, `pnpm test:firefox` 가 준다. */
+const ENGINES = ["chromium", "firefox", "webkit"] as const;
+const engine = ENGINES.find((name) => name === (process.env["UI_TEST_ENGINE"] ?? "chromium"));
+if (engine === undefined) throw new Error(`UI_TEST_ENGINE 은 ${ENGINES.join(", ")} 가운데 하나다.`);
+
+export default defineConfig({
+	plugins: [
+		react(),
+		storybookTest({
+			configDir: path.join(dirname, ".storybook"),
+			storybookScript: "pnpm storybook --no-open",
+		}),
+	],
+	test: {
+		name: "storybook",
+		// 진짜 마우스로 여러 부품을 하나씩 재는 시험이 있다. 기본값(15초)이면 CI 처럼 느린 기계에서 도중에 끊긴다. 빠른
+		// 기계에서는 10초 안에 끝난다.
+		testTimeout: 90_000,
+		browser: {
+			enabled: true,
+			provider: playwright(),
+			headless: true,
+			instances: [{ browser: engine }],
+			commands: {
+				emulateColorScheme,
+				emulateForcedColors,
+				emulateReducedMotion,
+				emulateTouchDevice,
+				parkRealPointer,
+				setRealPointerDown,
+			},
+		},
+		setupFiles: ["./.storybook/vitest.setup.ts"],
+	},
+});

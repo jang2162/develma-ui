@@ -1,0 +1,63 @@
+# 배포 절차
+
+`v<버전>` 태그를 밀면 GitHub Actions(`.github/workflows/release.yml`)가 검사하고, 빌드하고, npm 에 **올려 두기**까지 한다.
+관리자가 npm 에서 승인해야 공개된다. 공개한 버전은 되돌리기 어려워서 사람이 한 번 본다.
+
+## 매번 하는 일
+
+1. `CHANGELOG.md` 의 `## Unreleased` 내용을 새 `## <버전>` 절로 옮긴다. 어느 자리를 올릴지는 `docs/versioning.md` 로 정한다.
+2. `MINOR` 가 오르면 `docs/migration/<이전>-to-<지금>.md` 를 쓰고 그 절에서 절대 주소로 링크한다.
+3. `package.json` 의 `version` 을 올려 커밋하고 `main` 에 넣는다.
+4. 태그를 만들어 민다.
+
+   ```bash
+   git tag -a v0.7.1 -m "0.7.1"
+   git push origin v0.7.1
+   ```
+
+5. 워크플로가 끝나면 [npmjs.com](https://www.npmjs.com) 의 Staged Packages 에서 내용을 보고 승인한다(2단계 인증).
+6. `pnpm issue:close --released <버전>` 으로 실려 나간 이슈를 닫는다.
+
+태그, `package.json`, `dist/build.json` 의 버전이 다르거나 1과 2가 빠지면 올리기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
+
+## 인증 — 토큰을 두지 않는다
+
+npm 의 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) 을 쓴다. GitHub Actions 가 그때그때 짧은 인증을 받아 올리므로
+저장소에 npm 토큰이 없다. 출처 증명(provenance)도 저절로 붙는다. npm 쪽 설정은 이렇다.
+
+| 항목             | 값                                            |
+| ---------------- | --------------------------------------------- |
+| 저장소           | `jang2162/develma-ui`                         |
+| 워크플로 파일    | `release.yml`                                 |
+| GitHub 환경 이름 | `npm`                                         |
+| 허용             | `npm stage publish` 만. `npm publish` 는 끈다 |
+
+**설정하고 이틀 안에 첫 배포가 성공해야 한다.** 승인까지 이틀 안에 끝낸다. 넘기면 설정이 만료되어 지우고 다시 만들어야 한다.
+
+## 맨 처음 한 번
+
+npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다. 그래서 이름을 먼저 만든다. npm 11.15 이상이 필요하다.
+
+1. GitHub 저장소의 설정을 한다.
+   - Settings → Environments 에 `npm` 을 만들고, 배포할 수 있는 태그를 `v*` 로 제한한다.
+   - Settings → Security 에서 비공개 취약점 신고(Private vulnerability reporting)를 켠다. 안 켜면 `SECURITY.md` 의 링크가 안 된다.
+   - `pnpm issue:labels --sync` 로 이슈 라벨을 만든다.
+2. npm 계정에 2단계 인증을 켜고 `npm login` 을 한다. 계정이 `develma` 조직에 쓰기 권한을 가져야 한다.
+3. 빈 폴더에서 이름만 만든다. npm 이 자리 표시용 `0.0.0-stage` 를 공개한다. 올려 둔 `0.0.1` 은 승인하지 말고 거절한다.
+
+   ```bash
+   mkdir /tmp/develma-ui-name && cd /tmp/develma-ui-name
+   echo '{"name":"@develma/ui","version":"0.0.1","license":"MIT"}' > package.json
+   npm stage publish --access public
+   npm stage list @develma/ui          # 나온 id 를 아래에 넣는다
+   npm stage reject <id>
+   ```
+
+4. Trusted Publishing 을 건다.
+
+   ```bash
+   npm trust github @develma/ui --repo jang2162/develma-ui --file release.yml --env npm --allow-stage-publish
+   ```
+
+5. 이틀 안에 위 「매번 하는 일」의 4부터 한다.
+6. 공개된 뒤 npm 의 패키지 설정에서 Publishing access 를 「Require two-factor authentication and disallow tokens」로 바꾼다.

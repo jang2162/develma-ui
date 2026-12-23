@@ -1,0 +1,81 @@
+import { type ReactNode, useContext } from "react";
+
+import type { BUTTON_SIZING, BUTTON_STYLE, CONTROL_SIZE, DEFAULT_SHAPE } from "../constant.ts";
+import { ControlSizeContext } from "../contexts.ts";
+import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
+import { useUIConfig } from "../UIConfigProvider.tsx";
+import { type BUTTON_COLOR, defaultButtonStyle } from "./button.styles.ts";
+import { ButtonCore, type ButtonLinkProps } from "./ButtonCore.tsx";
+
+/**
+ * 색과 모양의 짝.
+ *
+ * 채운 단추는 주요 단추 하나뿐이다. 채운 빨강은 `ConfirmDialog` 의 마지막 확인 단추에만 있고, 채운 회색은 없다.
+ */
+type ButtonLookProps =
+	| {
+			/** 색. 기본 `primary` */
+			color?: "primary";
+
+			/** 모양. `primary` 는 `solid`, 나머지는 `outline` 이 기본이다 */
+			buttonStyle?: BUTTON_STYLE;
+	  }
+	| { color: "neutral" | "danger"; buttonStyle?: "outline" | "plain" };
+
+type ButtonOwnProps = {
+	/** 크기. 실제 높이는 크기 3단계를 따른다 */
+	size?: CONTROL_SIZE;
+
+	/** 모서리 */
+	shape?: DEFAULT_SHAPE;
+
+	/** 너비: normal | square(정사각) | compact(좁은 여백) */
+	sizing?: BUTTON_SIZING;
+
+	/** 글자 */
+	label?: string;
+
+	/** 진행 중 — 스피너를 보이고 막는다 */
+	loading?: boolean;
+
+	/** 글자 앞 아이콘 */
+	startIcon?: ReactNode;
+
+	/** 글자 뒤 아이콘 */
+	endIcon?: ReactNode;
+};
+
+type ButtonProps = ButtonOwnProps & ButtonLookProps & ButtonLinkProps & HeadlessButtonProps;
+
+const Button = ({
+	size,
+	color = "primary",
+	shape,
+	sizing = "normal",
+	buttonStyle = defaultButtonStyle(color),
+	label,
+	startIcon,
+	endIcon,
+	children,
+	...props
+}: ButtonProps) => {
+	const groupSize = useContext(ControlSizeContext);
+	const config = useUIConfig("Button");
+
+	return (
+		<ButtonCore
+			{...props}
+			size={size ?? groupSize ?? config.size ?? "md"}
+			shape={shape ?? config.shape ?? "rounded"}
+			{...{ color, buttonStyle, sizing }}
+		>
+			{startIcon}
+			{children ?? label}
+			{endIcon}
+		</ButtonCore>
+	);
+};
+
+export { Button };
+
+export type { BUTTON_COLOR, ButtonLinkProps, ButtonLookProps, ButtonOwnProps, ButtonProps };

@@ -1,0 +1,262 @@
+import { createContext, type ReactElement, type ReactNode, useContext } from "react";
+import {
+	Cell as AriaCell,
+	Collection,
+	Column as AriaColumn,
+	type Key,
+	Row as AriaRow,
+	type Selection,
+	type SortDescriptor,
+	Table as AriaTable,
+	TableBody as AriaTableBody,
+	TableHeader as AriaTableHeader,
+	useTableOptions,
+} from "react-aria-components";
+
+import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
+import { twMerge } from "../../tw.ts";
+import {
+	ALIGN_CLASS,
+	bodyCellCva,
+	EMPTY_BODY,
+	emptyStateCva,
+	headerCellCva,
+	rowCva,
+	SELECTION_CELL,
+	TABLE_BASE,
+	TABLE_CONTAINER_BASE,
+	type TableAlign,
+} from "./table.styles.ts";
+
+/**
+ * 줄무늬와 세로 맞춤은 `Table` 이 소유하고 `Row`, `Cell` 이 소비한다.
+ * RAC 컬렉션은 자식을 별도 렌더 패스로 그리지만 같은 React 트리 안이라 컨텍스트는 그대로 흐른다.
+ */
+const TableLookContext = createContext({ striped: false, top: false });
+
+type TableProps = {
+	"aria-label"?: string;
+	"aria-labelledby"?: string;
+
+	/** 선택 모드 — `none` 이 아니면 선택 체크박스 열이 자동으로 붙는다. */
+	selectionMode?: "none" | "single" | "multiple";
+
+	selectedKeys?: "all" | Iterable<Key>;
+	defaultSelectedKeys?: "all" | Iterable<Key>;
+
+	/** 전체선택은 `Set` 이 아니라 문자열 `"all"` 로 온다(RAC `Selection`). */
+	onSelectionChange?: (keys: Selection) => void;
+
+	disabledKeys?: Iterable<Key>;
+
+	sortDescriptor?: SortDescriptor;
+	onSortChange?: (descriptor: SortDescriptor) => void;
+
+	/** 짝수 행 배경 */
+	striped?: boolean;
+
+	/** 본문 칸의 세로 맞춤. 여러 줄인 칸이 있으면 `"top"` 이 읽기 쉽다. */
+	verticalAlign?: "middle" | "top";
+
+	/** 스크롤 컨테이너 className — sticky 헤더가 동작하려면 여기에 높이 제한을 준다. */
+	className?: string;
+
+	children: ReactNode;
+};
+
+/**
+ * RAC `Table` 위의 데이터 테이블. role·aria·키보드 탐색은 전부 RAC 가 소유한다.
+ *
+ * `<table>` 을 `overflow-auto` 컨테이너로 감싼다 — 이 컨테이너가 sticky 헤더의 기준이자
+ * 가로 스크롤의 주체다. 세로 sticky 를 쓰려면 호출자가 `className` 으로 높이를 제한해야 한다.
+ */
+const Table = ({ className, striped = false, verticalAlign = "middle", children, ...rest }: TableProps) => (
+	<TableLookContext value={{ striped, top: verticalAlign === "top" }}>
+		<div className={twMerge(TABLE_CONTAINER_BASE, className)}>
+			<AriaTable {...rest} className={TABLE_BASE}>
+				{children}
+			</AriaTable>
+		</div>
+	</TableLookContext>
+);
+
+type TableHeaderProps<T> = {
+	/** 동적 컬럼 — 주면 `children` 이 렌더프롭이어야 한다. */
+	columns?: Iterable<T>;
+
+	className?: string;
+
+	children: ReactNode | ((column: T) => ReactElement);
+};
+
+/**
+ * 선택 체크박스 열은 여기서 자동 삽입된다(`selectionMode` 가 `none` 이 아닐 때).
+ * 전체선택 체크박스는 `multiple` 에서만 의미가 있으므로 `single` 이면 빈 열만 남긴다.
+ */
+const TableHeader = <T extends object>({ columns, className, children }: TableHeaderProps<T>) => {
+	const { selectionBehavior, selectionMode } = useTableOptions();
+	return (
+		<AriaTableHeader className={className}>
+			{selectionBehavior === "toggle" && (
+				<AriaColumn className={twMerge(headerCellCva(), SELECTION_CELL)}>
+					{selectionMode === "multiple" && <Checkbox slot="selection" />}
+				</AriaColumn>
+			)}
+
+			{columns ? (
+				<Collection items={columns}>{children as (column: T) => ReactElement}</Collection>
+			) : (
+				(children as ReactNode)
+			)}
+		</AriaTableHeader>
+	);
+};
+
+type ColumnProps = {
+	id?: Key;
+
+	/** 행의 대표 열 — 그 열의 바디 셀이 `rowheader` 가 된다. */
+	isRowHeader?: boolean;
+
+	/** 정렬 가능 — 클릭 시 `onSortChange`. `aria-sort` 와 키보드는 RAC 소유. */
+	allowsSorting?: boolean;
+
+	align?: TableAlign;
+
+	/** 고정 폭. RAC 의 `width` 는 `ResizableTableContainer` 안에서만 동작하므로 인라인 style 로 준다. */
+	width?: number | string;
+
+	className?: string;
+
+	children: ReactNode;
+};
+
+const Column = ({ align = "start", width, className, children, ...rest }: ColumnProps) => {
+	return (
+		<AriaColumn
+			{...rest}
+			style={width === undefined ? undefined : { width }}
+			className={twMerge(headerCellCva(), ALIGN_CLASS[align], className)}
+		>
+			{({ allowsSorting, sortDirection }) => (
+				<span className="ui:inline-flex ui:items-center ui:gap-1 ui:align-top">
+					{children}
+					{allowsSorting && sortDirection ? (
+						<SystemIcon name={sortDirection === "ascending" ? "arrowUp" : "arrowDown"} />
+					) : null}
+				</span>
+			)}
+		</AriaColumn>
+	);
+};
+
+type TableBodyProps<T> = {
+	items?: Iterable<T>;
+
+	/** 행이 없을 때 그릴 내용 */
+	renderEmptyState?: () => ReactNode;
+
+	/** 동적 컬렉션 캐시를 무효화할 값들 */
+	dependencies?: ReadonlyArray<unknown>;
+
+	className?: string;
+
+	children: ReactNode | ((item: T) => ReactElement);
+};
+
+const TableBody = <T extends object>({
+	items,
+	renderEmptyState,
+	dependencies,
+	className,
+	children,
+}: TableBodyProps<T>) => {
+	return (
+		<AriaTableBody
+			items={items}
+			dependencies={dependencies}
+			className={twMerge(EMPTY_BODY, className)}
+			// 블록 래퍼여야 한다 — 소비자가 넣는 것은 `EmptyState` 같은 **블록** 콘텐츠이고
+			// `<span>` 은 phrasing content 만 담을 수 있어 콘텐츠 모델 위반이 된다. RAC 는 이
+			// 반환값을 `<td role="rowheader" colspan=N>` 안에 넣으므로(실측) 그 자리의 콘텐츠
+			// 모델은 flow content 다 — `<div>` 가 유효하고 role 은 RAC 소유라 영향이 없다.
+			// (`Tree` 는 처음부터 `<div>` 래퍼였다.)
+			renderEmptyState={renderEmptyState && (() => <div className={emptyStateCva()}>{renderEmptyState()}</div>)}
+		>
+			{children}
+		</AriaTableBody>
+	);
+};
+
+type RowProps<T> = {
+	/**
+	 * 행 키. 동적 컬렉션에서는 RAC 가 `items` 항목의 `id` 를 이 prop 으로 주입하므로
+	 * 호출자가 직접 줄 필요가 없다 — 다만 **이 컴포넌트가 RAC 로 그대로 넘겨야** 키가 유지된다.
+	 */
+	id?: Key;
+
+	/** 동적 셀 — 주면 `children` 이 렌더프롭이어야 한다. */
+	columns?: Iterable<T>;
+
+	className?: string;
+
+	children: ReactNode | ((column: T) => ReactElement);
+};
+
+/**
+ * hover 강조는 **상호작용 가능한 행에만** 걸린다 — RAC 는 `selectionMode="none"` 이고 행 액션도
+ * 없으면 hover 를 아예 켜지 않는다(`isHovered` 가 계속 false). 정적 표에 올림 표시가 없는 것은
+ * 결함이 아니라 그 의미다.
+ */
+const Row = <T extends object>({ id, columns, className, children }: RowProps<T>) => {
+	const { selectionBehavior } = useTableOptions();
+	const { striped, top } = useContext(TableLookContext);
+
+	return (
+		<AriaRow id={id} className={({ isSelected }) => twMerge(rowCva({ selected: isSelected, striped }), className)}>
+			{selectionBehavior === "toggle" && (
+				<AriaCell className={twMerge(bodyCellCva({ top }), SELECTION_CELL)}>
+					<Checkbox slot="selection" />
+				</AriaCell>
+			)}
+
+			{columns ? (
+				<Collection items={columns}>{children as (column: T) => ReactElement}</Collection>
+			) : (
+				(children as ReactNode)
+			)}
+		</AriaRow>
+	);
+};
+
+type CellProps = {
+	/** 셀 키. `Row columns` 렌더프롭에서 RAC 가 주입한다(위 `RowProps.id` 와 같은 이유로 전달한다). */
+	id?: Key;
+
+	/** 열 정렬과 별개로 셀에서 지정한다 — `th`/`td` 는 형제가 아니라 `text-align` 상속 경로가 없다. */
+	align?: TableAlign;
+
+	/** 줄을 바꾸지 않는다. 날짜, 번호처럼 꺾이면 안 되는 칸에 준다. */
+	nowrap?: boolean;
+
+	/** 긴 글이 든 칸. 최소 폭(16글자)을 지켜 좁은 화면에서도 읽힌다. 넘치면 표가 옆으로 밀린다. */
+	wide?: boolean;
+
+	className?: string;
+
+	children: ReactNode;
+};
+
+const Cell = ({ align = "start", nowrap = false, wide = false, className, children, ...rest }: CellProps) => {
+	const { top } = useContext(TableLookContext);
+	return (
+		<AriaCell {...rest} className={twMerge(bodyCellCva({ top, nowrap, wide }), ALIGN_CLASS[align], className)}>
+			{children}
+		</AriaCell>
+	);
+};
+
+export { Cell, Column, Row, Table, TableBody, TableHeader };
+
+export type { CellProps, ColumnProps, RowProps, TableBodyProps, TableHeaderProps, TableProps };

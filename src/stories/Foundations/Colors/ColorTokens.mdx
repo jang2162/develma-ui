@@ -1,0 +1,61 @@
+import { TokenSwatch } from "../../test-utils/TokenSwatch.tsx";
+
+# 색 토큰
+
+모두 앱의 강조색 하나에서 만든다(`develma-ui theme`). 우상단에서 모드를 바꾸면 견본도 바뀐다.
+React 는 부품이 알아서 쓰고, 앱의 CSS 에서는 `var(--ui-card)`, 앱의 Tailwind 에서는 `bg-ui-card` 로 쓴다.
+
+## 바탕
+
+<TokenSwatch token="sunken">옆 메뉴, 도구 막대. 바탕보다 가라앉는다</TokenSwatch>
+<TokenSwatch token="bg">화면 바탕</TokenSwatch>
+<TokenSwatch token="card">카드, 입력창, 표</TokenSwatch>
+<TokenSwatch token="popover">메뉴, 대화상자, 토스트</TokenSwatch>
+<TokenSwatch token="track">스위치와 막대의 빈 부분, 뼈대</TokenSwatch>
+
+다크에서는 위로 떠 있을수록 밝다.
+
+## 글자와 선
+
+<TokenSwatch token="fg">글자</TokenSwatch>
+<TokenSwatch token="muted">보조 글자, 자리 표시 글자</TokenSwatch>
+<TokenSwatch token="border">구분선, 카드 테두리. 장식이라 대비 기준이 없다</TokenSwatch>
+<TokenSwatch token="control">입력창과 단추의 테두리. 바탕과 3:1</TokenSwatch>
+<TokenSwatch token="focus">포커스 링. 바탕과 3:1</TokenSwatch>
+
+## 강조색
+
+<TokenSwatch token="accent" on="on-accent">
+	주요 단추, 켜지거나 채워진 것. 위의 글자는 `on-accent`
+</TokenSwatch>
+<TokenSwatch token="accent-soft" on="accent-text">
+	고른 항목의 바탕. 위의 글자는 `accent-text`
+</TokenSwatch>
+<TokenSwatch token="accent-text">링크, 고른 항목의 글자</TokenSwatch>
+
+## 상태
+
+<TokenSwatch token="danger-soft" on="danger-text">
+	위험, 오류
+</TokenSwatch>
+<TokenSwatch token="warn-soft" on="warn-text">
+	주의
+</TokenSwatch>
+<TokenSwatch token="success-soft" on="success-text">
+	성공
+</TokenSwatch>
+<TokenSwatch token="info-soft" on="info-text">
+	안내
+</TokenSwatch>
+<TokenSwatch token="danger-fill" on="on-danger">
+	확인 대화상자의 마지막 삭제 단추에만
+</TokenSwatch>
+
+## 겹치는 것과 비활성
+
+<TokenSwatch token="hover">올림. 바탕을 갈지 않고 위에 겹친다</TokenSwatch>
+<TokenSwatch token="press">누름</TokenSwatch>
+<TokenSwatch token="disabled-bg" on="disabled-fg">
+	비활성. 흐리게(`opacity`) 하지 않는다
+</TokenSwatch>
+<TokenSwatch token="scrim">대화상자 뒤의 막</TokenSwatch>

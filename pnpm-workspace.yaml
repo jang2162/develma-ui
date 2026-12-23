@@ -1,0 +1,39 @@
+# pnpm 11 부터는 설치 스크립트 실행 여부를 여기서 명시해야 한다.
+# 아래 패키지들은 안 돌려도 정상 동작하므로 false 로 고정한다.
+# (lefthook 은 postinstall 스크립트가 아니라 `package.json` 의 `prepare` 스크립트가 명시적으로
+#  `lefthook install` 을 돌려 훅을 심는다 — allowBuilds 와는 별개 경로라 false 여도 충돌하지
+#  않는다. esbuild 는 vite/vitest 가 내부적으로 플랫폼별 optional dependency 로 받아 처리한다.)
+# 필요해지면 그때 개별로 true 로 올린다.
+allowBuilds:
+  esbuild: false
+  lefthook: false
+
+# 아래 패키지들은 devDependencies 에 caret 범위로 적혀 있지만 정확 버전으로 고정한다.
+# caret 그대로 새로 설치하면 마이너가 앞서가 스토리 테스트가 아무 예고 없이 깨진다 —
+# **올릴 때는 여기를 손으로 올리고 `pnpm test` 를 함께 돌린다.** react-aria 3.50→3.54 · react-aria-components 1.19→1.23 · playwright 1.61→1.66 으로
+# 올리면서 실제로 세 가지가 움직였다: 마우스로 연 Menu 의 첫 포커스가 첫 항목에서 메뉴
+# 컨테이너로 바뀌었고, Meter 의 role 이 `meter progressbar` 에서 `meter` 로 바뀌었고,
+# Chromium 161 이 `flex-start` 계산값을 `flow-start` 로 표기한다.
+# storybook/addon-docs/addon-themes 세 개는 이 패키지의 다른 @storybook/* 항목
+# (addon-links/addon-vitest/react-vite)이 정확 버전으로 고정돼 있는데 이 셋만
+# caret 이라, 고정이 없으면 이 셋만 앞서 풀려 storybook 툴체인 내부 버전이 섞인다.
+#
+# **storybook 을 올릴 때는 package.json 과 아래 세 줄을 반드시 함께 올린다.**
+# overrides 는 package.json 을 이긴다 — 여기를 안 고치면 package.json 만 올라가고
+# 코어 storybook 은 옛 버전에 남아 툴체인이 거꾸로 섞인다. 실제로
+# 그렇게 깨졌다: package.json 만 10.5.10 으로 올려 코어 storybook·addon-docs·
+# addon-themes 만 10.5.3 에 남았고, 10.5.10 인 @storybook/react·react-vite 가
+# `storybook/internal/common` 에서 `findTsconfigPath{,ForFile}` 을 import 하는데
+# 10.5.3 코어에는 그 export 가 없어 `pnpm storybook` 이 프리뷰 빌드에서 죽었다.
+# pnpm install 은 "Already up to date" 라고만 하고 아무 경고도 주지 않는다.
+overrides:
+  playwright: 1.66.1
+  react-aria: 3.54.0
+  react-aria-components: 1.23.0
+  storybook: 11.0.7
+  "@storybook/addon-docs": 11.0.7
+  "@storybook/addon-themes": 11.0.7
+
+# 이 패키지의 peer 는 모두 devDependencies 에 있다. 켜 두면 쓰지 않는 선택 peer 까지
+# lockfile 에 들어온다.
+autoInstallPeers: false

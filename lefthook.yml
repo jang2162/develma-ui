@@ -1,0 +1,38 @@
+# pre-commit 의 `fmt` glob 은 pre-push 의 `oxfmt --check .` 가 검사하는 범위와 **같아야 한다.**
+# 좁으면 pre-commit 이 안 고친 파일을 pre-push 가 잡아 그 자리에서 왕복이 난다.
+# oxfmt 가 다루는 확장자를 늘리면 여기도 함께 늘린다.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: fmt
+      glob: "*.{ts,tsx,js,mjs,json,css,md,yml,yaml}"
+      # `--no-error-on-unmatched-pattern` 이 없으면 glob 에는 걸리지만 oxfmt 가 빼는 파일
+      # (`pnpm-lock.yaml` 은 oxfmt 기본 제외, `etc/develma-ui.api.md` 는 `.prettierignore`)**만**
+      # 올린 커밋이 "Expected at least one target file" 로 exit 2 를 받아 막힌다 — lockfile 만
+      # 다시 푸는 커밋이 그렇게 죽었다(oxfmt 0.83).
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "*.{ts,tsx,js,mjs}"
+      run: pnpm exec oxlint --fix {staged_files}
+      stage_fixed: true
+    - name: typecheck
+      run: pnpm typecheck
+
+pre-push:
+  jobs:
+    - name: format-drift
+      run: pnpm exec oxfmt --check .
+    # 공개 API 표면(`etc/develma-ui.api.md` · `etc/develma-ui.package-contract.json`)이 커밋된
+    # 스냅샷과 같은지 본다. **`pnpm build` 를 여기서 다시 돌린다** — `pnpm smoke` 도 내부에서
+    # 빌드하지만 그 부수효과에 기대면 이 잡을 단독으로 돌렸을 때 낡은 `dist/` 를 재게 된다.
+    # 빌드 약 5초 + 검사 약 1초라 아래 smoke(분 단위) 옆에서는 무시할 수 있는 비용이다.
+    - name: api-surface
+      run: pnpm build && pnpm api:check
+    - name: smoke
+      run: pnpm smoke
+    # 워크스페이스 형태 소비처. `pnpm smoke` 의 픽스처는 **단일 패키지**라 pnpm 이 bin 을
+    # 직접 의존 프로젝트에만 거는 것이 원리적으로 안 보인다 — 그 사각지대에서 실제로
+    # 결함이 하나 나왔다. 브라우저도 툴체인도 안 쓰므로 smoke 옆에서는 싸다.
+    - name: smoke-workspace
+      run: pnpm smoke:workspace

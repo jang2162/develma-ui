@@ -1,0 +1,79 @@
+/*
+ * `--ui-*` 변수를 Tailwind 이름에 잇는다: `ui:bg-card`, `ui:text-muted`, `ui:rounded`.
+ *
+ * `reference` 를 빼지 않는다. `prefix(ui)` 는 테마 변수도 `--ui-…` 로 내므로 `--radius-sm` 이
+ * `--ui-radius-sm: var(--ui-radius-sm)` 으로 나와 자기를 참조하고 값이 조용히 사라진다.
+ */
+@theme inline reference {
+	--color-bg: var(--ui-bg);
+	--color-sunken: var(--ui-sunken);
+	--color-card: var(--ui-card);
+	--color-popover: var(--ui-popover);
+	--color-track: var(--ui-track);
+	--color-border: var(--ui-border);
+	--color-control: var(--ui-control);
+	--color-fg: var(--ui-fg);
+	--color-muted: var(--ui-muted);
+	--color-hover: var(--ui-hover);
+	--color-press: var(--ui-press);
+	--color-accent: var(--ui-accent);
+	--color-accent-hover: var(--ui-accent-hover);
+	--color-accent-press: var(--ui-accent-press);
+	--color-on-accent: var(--ui-on-accent);
+	--color-accent-soft: var(--ui-accent-soft);
+	--color-accent-text: var(--ui-accent-text);
+	--color-focus: var(--ui-focus);
+	--color-danger-text: var(--ui-danger-text);
+	--color-danger-soft: var(--ui-danger-soft);
+	--color-danger-fill: var(--ui-danger-fill);
+	--color-danger-fill-hover: var(--ui-danger-fill-hover);
+	--color-danger-fill-press: var(--ui-danger-fill-press);
+	--color-on-danger-fill: var(--ui-on-danger);
+	--color-warn-text: var(--ui-warn-text);
+	--color-warn-soft: var(--ui-warn-soft);
+	--color-success-text: var(--ui-success-text);
+	--color-success-soft: var(--ui-success-soft);
+	--color-info-text: var(--ui-info-text);
+	--color-info-soft: var(--ui-info-soft);
+	--color-disabled-bg: var(--ui-disabled-bg);
+	--color-disabled-fg: var(--ui-disabled-fg);
+	--color-scrim: var(--ui-scrim);
+
+	--text-base: var(--ui-text);
+	--text-base--line-height: 1.5;
+	--text-sub: var(--ui-text-sub);
+	--text-sub--line-height: 1.5;
+	--text-title: var(--ui-text-title);
+	--text-title--line-height: 1.3;
+	--text-title--font-weight: 600;
+	--text-heading: var(--ui-text-heading);
+	--text-heading--line-height: 1.3;
+	--text-heading--font-weight: 600;
+	--text-display: var(--ui-text-display);
+	--text-display--line-height: 1.3;
+	--text-display--font-weight: 600;
+
+	--font-sans: var(--ui-font);
+	--font-mono: var(--ui-font-mono);
+
+	--radius: var(--ui-radius);
+	--radius-sm: var(--ui-radius-sm);
+	--radius-md: var(--ui-radius);
+	--radius-lg: var(--ui-radius-lg);
+	--radius-xl: var(--ui-radius-lg);
+
+	/* Tailwind 의 기본값은 rem 이라 루트 글자가 13px 인 앱에서 대화상자가 좁아진다. */
+	--container-xs: 320px;
+	--container-sm: 384px;
+	--container-md: 448px;
+	--container-lg: 512px;
+	--container-xl: 576px;
+	--container-2xl: 672px;
+	--container-3xl: 768px;
+	--container-content-sm: 640px;
+	--container-content-md: 1024px;
+	--container-content-lg: 1280px;
+
+	--shadow-overlay: var(--ui-shadow-overlay);
+	--spacing: 4px;
+}

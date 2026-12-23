@@ -1,0 +1,74 @@
+{
+	"bin": {
+		"develma-ui": "scripts/cli/develma-ui.mjs",
+		"develma-ui-issue": "scripts/cli/issue.mjs",
+		"develma-ui-storybook": "scripts/cli/storybook.mjs"
+	},
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		},
+		"./components.css": "./dist/components.css",
+		"./icons/*.svg": "./dist/icons/*.svg",
+		"./package.json": "./package.json",
+		"./styles.css": "./dist/styles.css",
+		"./tailwind.css": "./dist/tailwind.css",
+		"./theme": {
+			"import": "./dist/theme.js",
+			"types": "./dist/theme/index.d.ts"
+		},
+		"./theme-boot.js": "./dist/theme-boot.js",
+		"./theme-watch.js": {
+			"import": "./dist/theme-watch.js",
+			"types": "./dist/theme/watch.d.ts"
+		},
+		"./tokens.css": "./dist/tokens.css"
+	},
+	"files": [
+		"CHANGELOG.md",
+		"THIRD_PARTY.md",
+		"dist",
+		"src",
+		"scripts/color-math.mjs",
+		"scripts/cli",
+		".github/ISSUE_TEMPLATE"
+	],
+	"name": "@develma/ui",
+	"peerDependencies": {
+		"@storybook/addon-docs": ">=10.5.10",
+		"@storybook/addon-links": ">=10.5.10",
+		"@storybook/addon-themes": ">=10.5.10",
+		"@storybook/react-vite": ">=10.5.10",
+		"@tailwindcss/vite": ">=4.3.0",
+		"react": ">=19.0.0",
+		"react-aria": ">=3.50.0",
+		"react-aria-components": ">=1.19.0",
+		"react-dom": ">=19.0.0",
+		"storybook": ">=10.5.10",
+		"tailwindcss": ">=4.3.0"
+	},
+	"peerDependenciesMeta": {
+		"@storybook/addon-docs": {
+			"optional": true
+		},
+		"@storybook/addon-links": {
+			"optional": true
+		},
+		"@storybook/addon-themes": {
+			"optional": true
+		},
+		"@storybook/react-vite": {
+			"optional": true
+		},
+		"@tailwindcss/vite": {
+			"optional": true
+		},
+		"storybook": {
+			"optional": true
+		},
+		"tailwindcss": {
+			"optional": true
+		}
+	}
+}

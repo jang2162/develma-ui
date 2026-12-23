@@ -1,0 +1,103 @@
+import { cva } from "cva";
+
+/** 셀 정렬 */
+type TableAlign = "start" | "center" | "end";
+
+/**
+ * RAC Table 은 진짜 `<table>` 을 낸다 — `th`/`td` 의 computed display 가 `table-cell` 이므로
+ * 정렬은 flex 가 아니라 `text-align` 이 맞는 메커니즘이다. `end` 는 숫자 열이라 자릿수까지 맞춘다.
+ */
+const ALIGN_CLASS: Record<TableAlign, string> = {
+	start: "ui:text-start",
+	center: "ui:text-center",
+	end: "ui:text-end ui:tabular-nums",
+};
+
+/**
+ * 링은 `<tr>` 과 `<th>`/`<td>` 양쪽에 필요하다 — RAC 는 Tab 시 `<tr>` 에, 방향키 이동 시 셀에
+ * 포커스를 준다(실측). 셀 경계 밖으로 나가지 않도록 안쪽에 그린다.
+ */
+const TABLE_FOCUS_RING = "ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2";
+
+/** 스크롤 컨테이너 — sticky 헤더가 붙는 기준이다(`<table>` 의 부모). 넘치면 가로로 민다. */
+const TABLE_CONTAINER_BASE = "ui:overflow-auto ui:rounded-lg ui:border ui:border-border ui:bg-card";
+
+/**
+ * `border-separate border-spacing-0` 이 필수다. `border-collapse: collapse` 면 sticky 헤더가
+ * 스크롤될 때 셀 테두리가 따라오지 않는다.
+ */
+const TABLE_BASE = "ui:w-full ui:border-separate ui:border-spacing-0 ui:text-base ui:text-fg";
+
+/**
+ * 고른 줄은 바탕만 칠한다. 글자까지 강조색이면 강조색이 빨강인 앱에서 숫자가 오류처럼 보인다.
+ * 굵게도 하지 않는다 — 열 폭이 글자에 맞춰져 있어 고를 때마다 표 전체가 흔들린다.
+ */
+const rowCva = cva({
+	base: TABLE_FOCUS_RING,
+
+	variants: {
+		selected: { true: "ui:bg-accent-soft ui:forced-colors:bg-[Highlight]", false: "ui:hovered:overlay-hover" },
+		striped: { true: "", false: "" },
+	},
+
+	compoundVariants: [{ selected: false, striped: true, className: "ui:even:bg-bg" }],
+});
+
+/** `td` 의 `height` 는 최소 높이로 동작한다. 촘촘에서는 한 줄이 그 높이를 넘지 않을 만큼만 여백을 준다. */
+const CELL_BOX =
+	"ui:h-(--ui-h) ui:border-b ui:border-border ui:px-(--ui-px) ui:py-[min(var(--_ui-cell-py),calc((var(--ui-h)_-_1px_-_1.5em)/2))] ui:align-middle";
+
+/**
+ * `break-keep`: 한글은 글자마다 줄이 바뀔 수 있어, 좁은 화면에서 칸이 한 글자 폭까지 눌린다. 낱말 사이에서만 바꾸고
+ * 넘치면 표가 옆으로 밀린다.
+ */
+const bodyCellCva = cva({
+	base: [TABLE_FOCUS_RING, CELL_BOX, "ui:break-keep ui:[tr:last-child>&]:border-b-0"],
+
+	variants: {
+		/** 여러 줄인 칸이 있는 표는 첫 줄끼리 맞아야 읽힌다. */
+		top: { true: "ui:align-top", false: "" },
+		/** 날짜, 번호처럼 꺾이면 안 되는 칸 */
+		nowrap: { true: "ui:whitespace-nowrap", false: "" },
+		/** 긴 글이 든 칸. 다른 칸에 밀려 좁아지지 않는다. */
+		wide: { true: "ui:min-w-[16em]", false: "" },
+	},
+});
+
+/** 체크박스 칸. 누르는 줄이 이미 `h-sm` 이라 위아래 여백을 더하지 않는다. */
+const SELECTION_CELL = "ui:w-px ui:py-0";
+
+/**
+ * 헤더 셀이 sticky 의 주체다(`<thead>` 가 아니라 `<th>`). `z-10` 이 없으면 스크롤된 본문 행이
+ * 헤더 위로 올라온다. 배경은 반드시 불투명해야 아래 행이 비치지 않는다.
+ */
+const headerCellCva = cva({
+	base: [
+		TABLE_FOCUS_RING,
+		CELL_BOX,
+		"ui:sticky ui:top-0 ui:z-10 ui:bg-sunken ui:text-sub ui:font-semibold ui:whitespace-nowrap ui:text-muted ui:hovered:overlay-hover ui:data-[allows-sorting]:cursor-pointer",
+	],
+});
+
+/** 빈 표의 칸은 react-aria 가 클래스 없이 그려 부분 reset 이 안 닿는다. 앱의 옛 `td` 규칙을 여기서 지운다. */
+const EMPTY_BODY =
+	"ui:data-[empty]:[&>tr>td]:border-0 ui:data-[empty]:[&>tr>td]:bg-transparent ui:data-[empty]:[&>tr>td]:p-0";
+
+const emptyStateCva = cva({
+	base: "ui:block ui:py-6 ui:text-center ui:break-keep ui:text-muted",
+});
+
+export {
+	ALIGN_CLASS,
+	bodyCellCva,
+	EMPTY_BODY,
+	emptyStateCva,
+	headerCellCva,
+	rowCva,
+	SELECTION_CELL,
+	TABLE_BASE,
+	TABLE_CONTAINER_BASE,
+	TABLE_FOCUS_RING,
+};
+
+export type { TableAlign };

@@ -1,0 +1,30 @@
+.sbdocs.sbdocs-content {
+	max-width: 1440px;
+}
+
+/*
+ * 캔버스 배경 — 테마 토글(html 의 `data-ui-theme`)을 따라간다.
+ *
+ * Storybook 10 의 backgrounds 는 코어에 내장돼 있지만(애드온 설치 불필요) 설정이 없으면
+ * `shownBackground = !!item && !disable` 가 false 라 **배경을 아예 칠하지 않는다.** 그래서
+ * 다크 테마에서도 캔버스가 흰색으로 남아 있었다.
+ *
+ * `parameters.backgrounds` 로 옮기지 않는 이유: 그 값 목록은 **정적**이라 `globals.theme` 을
+ * 볼 수 없다. 툴바 스위처를 두면 "테마는 dark 인데 배경은 white" 같은 어긋난 상태를 사용자가
+ * 만들 수 있고, 그게 지금 고치려는 증상과 똑같이 보인다. CSS 로 묶으면 어긋날 경로가 없다.
+ *
+ * 선택자가 둘인 이유: 캔버스는 `body.sb-show-main`, 문서(docs) 안의 스토리 블록은
+ * `.docs-story` 다 — 내장 backgrounds 데코레이터가 겨냥하는 것과 같은 자리다.
+ * `body.` 를 붙인 것은 Storybook 기본 규칙과 특이도가 같아 소스 순서에 기대지 않기 위함이다.
+ *
+ * 전경색도 함께 준다. 배경만 뒤집으면 스토리 안의 **꾸미지 않은 텍스트**(Grid·Stack 데모의
+ * "a·b·c·d" 같은 데모 라벨)가 UA 기본 검정으로 남아 다크에서 검정 위 검정이 된다. 값은
+ * 하드코딩하지 않고 본문 토큰을 쓴다 — 테마를 따라가고 앱에서 쓰는 글자색과 같아진다.
+ */
+body.sb-show-main,
+.docs-story {
+	background-color: var(--ui-bg);
+	color: var(--ui-fg);
+	font-family: var(--ui-font);
+	font-size: var(--ui-text);
+}

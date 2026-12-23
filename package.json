@@ -1,0 +1,166 @@
+{
+	"name": "@develma/ui",
+	"version": "0.7.0",
+	"description": "강조색 하나로 만드는 디자인 시스템. React 부품과, React 없이 쓰는 CSS.",
+	"keywords": [
+		"accessibility",
+		"components",
+		"css",
+		"dark-mode",
+		"design-system",
+		"korean",
+		"react"
+	],
+	"homepage": "https://github.com/jang2162/develma-ui#readme",
+	"bugs": "https://github.com/jang2162/develma-ui/issues",
+	"license": "MIT",
+	"author": "jang2162",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jang2162/develma-ui.git"
+	},
+	"bin": {
+		"develma-ui": "scripts/cli/develma-ui.mjs",
+		"develma-ui-issue": "scripts/cli/issue.mjs",
+		"develma-ui-storybook": "scripts/cli/storybook.mjs"
+	},
+	"files": [
+		"CHANGELOG.md",
+		"THIRD_PARTY.md",
+		"dist",
+		"src",
+		"scripts/color-math.mjs",
+		"scripts/cli",
+		".github/ISSUE_TEMPLATE"
+	],
+	"type": "module",
+	"sideEffects": [
+		"**/*.css",
+		"./dist/theme-boot.js"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./theme": {
+			"types": "./dist/theme/index.d.ts",
+			"import": "./dist/theme.js"
+		},
+		"./theme-watch.js": {
+			"types": "./dist/theme/watch.d.ts",
+			"import": "./dist/theme-watch.js"
+		},
+		"./theme-boot.js": "./dist/theme-boot.js",
+		"./styles.css": "./dist/styles.css",
+		"./tokens.css": "./dist/tokens.css",
+		"./components.css": "./dist/components.css",
+		"./icons/*.svg": "./dist/icons/*.svg",
+		"./tailwind.css": "./dist/tailwind.css",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"prepare": "lefthook install && ruler apply",
+		"build": "tsc -p tsconfig.build.json && vite build && node scripts/build-assets.mjs",
+		"api:report": "node scripts/api-surface.mjs --write",
+		"api:check": "node scripts/api-surface.mjs",
+		"release:docs": "node scripts/release-docs.mjs",
+		"issue:labels": "node scripts/issue-labels.mjs",
+		"issue:close": "node scripts/issue-close.mjs",
+		"storybook": "tsx scripts/dev/storybook.ts",
+		"build-storybook": "storybook build",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"test": "vitest run",
+		"test:webkit": "UI_TEST_ENGINE=webkit vitest run",
+		"test:firefox": "UI_TEST_ENGINE=firefox vitest run",
+		"test:watch": "vitest",
+		"fmt": "oxfmt",
+		"lint": "oxlint --fix",
+		"check": "oxfmt && oxlint --fix",
+		"smoke": "tsx scripts/smoke/run.ts",
+		"smoke:launcher": "tsx scripts/smoke/launcher.ts",
+		"smoke:workspace": "tsx scripts/smoke/workspace.ts",
+		"gen:css-docs": "tsx scripts/gen-css-docs.ts",
+		"gen:tokens": "tsx scripts/gen-tokens.ts && oxfmt src/styles/tokens.css",
+		"gen:tw-tokens": "tsx scripts/gen-tw-tokens.ts"
+	},
+	"dependencies": {
+		"@internationalized/date": "^3.12.4",
+		"cva": "^1.0.0-beta.12",
+		"tailwind-merge": "^3.7.3"
+	},
+	"devDependencies": {
+		"@intellectronica/ruler": "0.3.44",
+		"@microsoft/api-extractor": "^7.61.1",
+		"@storybook/addon-docs": "^11.0.7",
+		"@storybook/addon-links": "11.0.7",
+		"@storybook/addon-themes": "^11.0.7",
+		"@storybook/addon-vitest": "11.0.7",
+		"@storybook/react-vite": "11.0.7",
+		"@tailwindcss/postcss": "4.3.5",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@typescript/typescript6": "^6.0.2",
+		"@vitejs/plugin-react": "^6.3.1",
+		"@vitest/browser": "^5.1.2",
+		"@vitest/browser-playwright": "^5.1.2",
+		"glob": "^15.0.9",
+		"lefthook": "^2.3.3",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0",
+		"playwright": "^1.66.1",
+		"react": "^19.3.1",
+		"react-aria": "^3.54.0",
+		"react-aria-components": "^1.23.0",
+		"react-dom": "^19.3.1",
+		"storybook": "^11.0.7",
+		"tailwindcss": "^4.3.5",
+		"tsx": "^4.23.16",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.4",
+		"vite-plugin-dts": "^5.1.2",
+		"vitest": "^5.1.2"
+	},
+	"peerDependencies": {
+		"@storybook/addon-docs": ">=10.5.10",
+		"@storybook/addon-links": ">=10.5.10",
+		"@storybook/addon-themes": ">=10.5.10",
+		"@storybook/react-vite": ">=10.5.10",
+		"@tailwindcss/vite": ">=4.3.0",
+		"react": ">=19.0.0",
+		"react-aria": ">=3.50.0",
+		"react-aria-components": ">=1.19.0",
+		"react-dom": ">=19.0.0",
+		"storybook": ">=10.5.10",
+		"tailwindcss": ">=4.3.0"
+	},
+	"peerDependenciesMeta": {
+		"@storybook/addon-docs": {
+			"optional": true
+		},
+		"@storybook/addon-links": {
+			"optional": true
+		},
+		"@storybook/addon-themes": {
+			"optional": true
+		},
+		"@storybook/react-vite": {
+			"optional": true
+		},
+		"@tailwindcss/vite": {
+			"optional": true
+		},
+		"storybook": {
+			"optional": true
+		},
+		"tailwindcss": {
+			"optional": true
+		}
+	}
+}

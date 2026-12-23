@@ -1,0 +1,14 @@
+@import "@develma/ui/styles.css";
+@import "./brand.css";
+
+/* 앱이 이미 쓰던 이름. `ui` 와 뜻이 다르고, 섞여도 서로 바뀌면 안 된다. */
+:root {
+	--color-primary: #ff0000;
+	--color-danger: #00ff00;
+	--color-secondary: #0000ff;
+}
+.app-box {
+	border: 1px solid var(--color-secondary);
+	background: var(--color-primary);
+	color: var(--color-danger);
+}

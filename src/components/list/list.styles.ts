@@ -1,0 +1,111 @@
+import { cva } from "cva";
+
+import type { CONTROL_SIZE, ICON_SIZE } from "../../constant.ts";
+import { SMALL_ROW } from "../../primitives/list-item.styles.ts";
+import { LIST_RESET } from "../../primitives/list-reset.styles.ts";
+
+/** 목록 컨테이너. 마커·패딩 리셋의 근거는 `LIST_RESET` 주석에 있다. */
+const listCva = cva({
+	base: ["ui:flex ui:flex-col", LIST_RESET],
+
+	variants: {
+		/**
+		 * 항목 **사이**에만 선을 긋는다(`divide-y` 는 첫 자식을 건너뛴다).
+		 *
+		 * `<li role="separator">` 를 끼워 넣는 방식은 기각했다 — 목록 항목 수를 오염시켜
+		 * 스크린리더가 "항목 5개" 대신 "항목 9개" 를 읽는다.
+		 */
+		divider: {
+			true: "ui:divide-border ui:divide-y",
+			false: "",
+		},
+	},
+
+	defaultVariants: { divider: false },
+});
+
+/** 빈 상태를 담는 `<li>` — 행 크롬(패딩·커서)을 두지 않는다. 여백은 `EmptyState` 가 갖는다. */
+const listEmptyCva = cva({
+	base: "ui:block",
+});
+
+/** 크기에 따라 함께 움직이는 것. 글자는 둘 다 본문 크기다. */
+const LIST_SIZE_TOKENS: Record<CONTROL_SIZE, { row: string; icon: ICON_SIZE }> = {
+	sm: { row: SMALL_ROW, icon: "control-sm" },
+	md: { row: "ui:min-h-(--ui-h)", icon: "control" },
+};
+
+/** 바깥 `<li>` — 행 컨트롤과 후행 액션을 나란히 놓는 자리. 패딩은 안쪽 컨트롤이 갖는다. */
+const listItemCva = cva({
+	base: "ui:flex ui:items-center",
+});
+
+/**
+ * 행 컨트롤(`<a>`/`<button>`/`<div>`). 올림과 고른 모양은 `ListItem` 이 `selected.styles.ts` 에서 골라 붙인다.
+ *
+ * `min-w-0` 이 필수다 — flex 자식의 기본 `min-width: auto` 때문에 이게 없으면 긴 제목이
+ * 줄지 않고 행을 밀어내 말줄임이 아예 발동하지 않는다.
+ */
+const listRowCva = cva({
+	base: "ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2 ui:rounded-sm ui:px-(--ui-px) ui:py-1 ui:text-start ui:text-base ui:text-fg",
+
+	variants: {
+		interactive: {
+			true: "ui:outline-focus ui:cursor-pointer ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
+			false: "",
+		},
+		disabled: { true: "ui:text-disabled-fg ui:cursor-default", false: "" },
+	},
+
+	defaultVariants: { interactive: false, disabled: false },
+});
+
+/**
+ * 텍스트 스택 — 제목/설명.
+ *
+ * 요소는 `<div>` 가 아니라 `<span>` 이다(`ListItem` 참조): 행 컨트롤이 `<button>` 일 수
+ * 있고 `<button>` 의 콘텐츠 모델은 **phrasing content** 뿐이라 `<div>` 는 무효다
+ * (`Button.tsx` 가 children 을 `<span>` 으로 감싸는 것과 같은 이유). 그래서 `block` 을
+ * 명시적으로 방출한다 — 인라인으로 남으면 폭이 잡히지 않아 말줄임이 발동하지 않는다.
+ *
+ * `min-w-0` 은 말줄임의 전제다(flex 자식의 기본 `min-width: auto` 무력화).
+ */
+const listTextCva = cva({
+	base: "ui:block ui:min-w-0 ui:flex-1",
+});
+
+const listTitleCva = cva({
+	base: "ui:block ui:truncate",
+});
+
+/** 고른 항목에서도 설명은 굵어지지 않는다. */
+const listDescriptionCva = cva({
+	base: "ui:block ui:truncate ui:text-sub ui:font-normal",
+
+	variants: { disabled: { true: "", false: "ui:text-muted ui:forced-colors:text-inherit" } },
+
+	defaultVariants: { disabled: false },
+});
+
+/** 선행 슬롯 — 아이콘/아바타. 크기는 `IconSizeContext` 로 램프에서 주입한다. */
+const listIconCva = cva({
+	base: "ui:flex ui:shrink-0 ui:items-center",
+});
+
+/** 후행 슬롯 — 인터랙티브 요소가 들어온다. 행 컨트롤의 형제라 클릭이 서로 먹지 않는다. */
+const listActionCva = cva({
+	base: "ui:flex ui:shrink-0 ui:items-center ui:pe-(--ui-px)",
+});
+
+export {
+	LIST_SIZE_TOKENS,
+	listActionCva,
+	listCva,
+	listEmptyCva,
+	listDescriptionCva,
+	listIconCva,
+	listItemCva,
+	listRowCva,
+	listTextCva,
+	listTitleCva,
+};

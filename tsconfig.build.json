@@ -1,0 +1,9 @@
+{
+	"$schema": "https://json.schemastore.org/tsconfig",
+	"extends": "./tsconfig.json",
+	// 배포 소스는 ES2020 lib 로 묶는다 — 루트 tsconfig 는 스토리·스크립트를 위해 ES2022 를 연다.
+	// `src/primitives/anchor/useScrollSpy.ts` 의 `.at(-1)` 주석이 이 경계의 실례다.
+	"compilerOptions": { "lib": ["ES2020", "DOM", "DOM.Iterable"] },
+	"include": ["vite-env.d.ts", "src/**/*.ts", "src/**/*.tsx"],
+	"exclude": ["node_modules", "src/stories"]
+}

@@ -1,0 +1,116 @@
+import type { ThemeInput } from "../../theme/createTheme.ts";
+
+type AppColor = { app: string; light?: string; dark?: string; bgDark?: string; danger?: string };
+
+/** 시험할 강조색. `dark` 가 없으면 규칙이 만든다. */
+export const APP_COLORS: readonly AppColor[] = [
+	{ app: "민트, 다크만", dark: "#2cc7a8", bgDark: "#0f172a" },
+	{ app: "호박", light: "#a86400", dark: "#d08a0a" },
+	{ app: "빨강", light: "#d63e45", dark: "#ff7a6e", danger: "#ad115c" },
+	{ app: "청회색", light: "#475569" },
+	{ app: "자홍", light: "#c93a8e" },
+	{ app: "주황", light: "#be4a07", dark: "#ff9540" },
+	{ app: "청록", light: "#00708c", dark: "#2dc2e0" },
+	{ app: "초록", light: "#2f7d45", dark: "#5bb86a" },
+	{ app: "보라", light: "#8e4ec6", dark: "#8e4ec6" },
+	{ app: "파랑", light: "#2f5fd0", dark: "#7aa2ff" },
+	{ app: "남파랑", light: "#3e63dd", dark: "#6b8bff" },
+	{ app: "기본", light: "#4f52d6" },
+];
+
+/** 사용자가 고르는 테마의 견본. 앞의 다섯은 지어낸 앱의 것이고, 나머지는 널리 쓰는 편집기 테마다. */
+export const USER_THEMES: readonly { name: string; input: ThemeInput }[] = [
+	{
+		name: "빨강 라이트",
+		input: {
+			mode: "light",
+			accent: "#d63e45",
+			bg: "#f7f8fa",
+			card: "#ffffff",
+			sunken: "#f2f3f5",
+			border: "#dfe1e5",
+			fg: "#1e1f22",
+			muted: "#5c606d",
+			onAccent: "#ffffff",
+			accentHover: "#c5343f",
+			accentPress: "#b8283a",
+			accentText: "#b8283a",
+			accentSoft: "#f5dcdb",
+			dangerText: "#ad115c",
+			warnText: "#8a5100",
+		},
+	},
+	{
+		name: "빨강 다크",
+		input: {
+			mode: "dark",
+			accent: "#d63e45",
+			bg: "#1e1f22",
+			card: "#2b2d30",
+			border: "#393b40",
+			fg: "#dfe1e5",
+			muted: "#a6a9b0",
+			onAccent: "#ffffff",
+			accentText: "#ff8f84",
+			accentSoft: "#583230",
+			dangerText: "#fc97b7",
+			warnText: "#e6a559",
+		},
+	},
+	{
+		name: "초록 라이트",
+		input: {
+			mode: "light",
+			accent: "#2f7d45",
+			bg: "#ffffff",
+			card: "#ffffff",
+			sunken: "#f6f8f6",
+			border: "#d8dfda",
+			fg: "#1f2521",
+			muted: "#5f6b63",
+			onAccent: "#ffffff",
+			accentSoft: "#dcefe0",
+			dangerText: "#cf222e",
+		},
+	},
+	{
+		name: "초록 다크",
+		input: {
+			mode: "dark",
+			accent: "#5bb86a",
+			bg: "#1e201f",
+			card: "#141615",
+			sunken: "#191b1a",
+			border: "#343835",
+			fg: "#dcdfdd",
+			muted: "#959e98",
+			onAccent: "#0e1a11",
+			accentSoft: "#203527",
+			dangerText: "#ff7b72",
+		},
+	},
+	{
+		name: "주황 라이트",
+		input: {
+			mode: "light",
+			accent: "#be4a07",
+			bg: "#ffffff",
+			sunken: "#f6f7f9",
+			border: "#e3e6ea",
+			fg: "#1f2328",
+			muted: "#5f6672",
+			onAccent: "#ffffff",
+			accentText: "#b04305",
+			accentSoft: "rgb(226 96 14 / 0.12)",
+			dangerText: "#bf1d43",
+		},
+	},
+	{
+		name: "Dracula",
+		input: { mode: "dark", accent: "#bd93f9", bg: "#282a36", fg: "#f8f8f2", muted: "#6272a4" },
+	},
+	{ name: "Solarized Light", input: { mode: "light", accent: "#ac9d57", bg: "#fdf6e3", fg: "#657b83" } },
+	{ name: "Solarized Dark", input: { mode: "dark", accent: "#2aa198", bg: "#002b36", fg: "#839496" } },
+	{ name: "Monokai", input: { mode: "dark", accent: "#75715e", bg: "#272822", fg: "#f8f8f2" } },
+	{ name: "One Dark", input: { mode: "dark", accent: "#404754", bg: "#282c34", fg: "#abb2bf" } },
+];
