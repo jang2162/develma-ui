@@ -133,7 +133,7 @@ const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, e
 const composeAndPressEnter: BrowserCommand<[text: string]> = async (context, text) => {
 	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
 	const cdp = await page.context().newCDPSession(page);
-	const enter = { key: "Process", code: "Enter", windowsVirtualKeyCode: 229 };
+	const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 229 };
 	await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
 	await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
 	await cdp.send("Input.insertText", { text });

@@ -41,11 +41,15 @@ type ModalShellProps = {
 	/**
 	 * 닫힌 뒤 포커스가 언제나 갈 곳. 주지 않으면 열기 전 자리로 돌아간다. 닫을 때 읽는다.
 	 *
-	 * 앱이 닫으면서 이미 다른 곳에 포커스를 줬으면 옮기지 않는다.
+	 * 앱이 닫으면서 effect 에서 이미 다른 곳에 포커스를 줬으면 옮기지 않는다.
 	 */
 	returnFocusRef?: RefObject<HTMLElement | null>;
 
-	/** 열기 전 자리가 사라졌을 때만 포커스가 갈 곳. 지운 항목의 단추로 연 창이면 화면 제목이나 목록을 준다. */
+	/**
+	 * 창이 닫힐 때 열기 전 자리가 없으면 포커스가 갈 곳. 지운 항목의 단추로 연 창이면 화면 제목이나 목록을 준다.
+	 *
+	 * 닫힌 뒤에 목록을 다시 읽어 항목이 사라지는 화면에서는 `returnFocusRef` 를 쓴다. 닫힐 때는 아직 그 자리가 있다.
+	 */
 	fallbackFocusRef?: RefObject<HTMLElement | null>;
 
 	/**
@@ -93,6 +97,12 @@ const focusedElement = (): HTMLElement | null => {
 	return active instanceof HTMLElement && active !== document.body ? active : null;
 };
 
+/** 화면에 있어도 다른 창 뒤에 `inert` 로 있으면 포커스를 못 받는다. 옮겨 보고 정말 갔는지 돌려준다. */
+const tryFocus = (element: HTMLElement | null | undefined): boolean => {
+	element?.focus();
+	return !!element && document.activeElement === element;
+};
+
 /**
  * 창이 사라진 뒤의 포커스. 열기 전 자리로 되돌리는 것은 react-aria 가 하고, 여기서는 그것이 못 하는 것만 한다:
  * 정해 준 자리로 보내기, 그 자리가 사라졌을 때, 창에서 창을 열었을 때.
@@ -124,10 +134,8 @@ const ReturnFocus = ({ to, fallback }: Record<"to" | "fallback", RefObject<HTMLE
 			});
 			requestAnimationFrame(() => {
 				if (element?.isConnected || isMovedByApp) return;
-				const target = refs.current.to?.current;
-				if (target) return target.focus();
-				if (focusedElement() !== null) return;
-				(openers.find((item) => item.isConnected) ?? refs.current.fallback?.current)?.focus();
+				if (tryFocus(refs.current.to?.current) || focusedElement() !== null) return;
+				[...openers, refs.current.fallback?.current].some(tryFocus);
 			});
 		};
 	}, [opener]);

@@ -92,3 +92,27 @@ export const TakesNoSpace: Story = {
 		);
 	},
 };
+
+/** 「복사됨」은 정한 시간만큼만 남는다. */
+export const Duration: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<CopyButton value="a" label="짧게" copiedLabel="짧게 됨" copiedDuration={200} />
+			<CopyButton value="a" label="계속" copiedLabel="계속 됨" copiedDuration={Number.POSITIVE_INFINITY} />
+		</>
+	),
+	play: async () => {
+		await withClipboard(
+			() => Promise.resolve(),
+			async () => {
+				await userEvent.click(screen.getByRole("button", { name: "계속" }));
+				await userEvent.click(screen.getByRole("button", { name: "짧게" }));
+				await screen.findByRole("button", { name: "짧게 됨" });
+				// 기본값(2초)이면 이 안에 안 돌아온다.
+				await screen.findByRole("button", { name: "짧게" }, { timeout: 1200 });
+				await expect(screen.getByRole("button", { name: "계속 됨" })).toBeVisible();
+			},
+		);
+	},
+};

@@ -636,6 +636,9 @@ export const Wrap: Story = {
 		<>
 			<WrapDemo width={280} />
 			<WrapDemo width={640} />
+			<List aria-label="보통">
+				<ListItem title="보통 줄" footer={<p>보통 줄의 아래</p>} />
+			</List>
 		</>
 	),
 
@@ -666,7 +669,17 @@ export const Wrap: Story = {
 			const footer = canvas.getByTestId(`footer-${width}`).getBoundingClientRect();
 			await expect(footer.width).toBe(width - 24);
 			await expect(footer.top).toBeGreaterThan(canvas.getByText("짧은 이름").getBoundingClientRect().bottom);
+
+			// 내려간 단추가 다음 줄의 구분선에 붙지 않는다.
+			const next = canvas.getByText("짧은 이름").closest("li")!.getBoundingClientRect();
+			await expect(next.top - revoke.bottom).toBeGreaterThanOrEqual(4);
 		}
+
+		// `wrap` 이 아니어도 `footer` 는 줄 아래다.
+		const plain = within(canvasElement).getByText("보통 줄").getBoundingClientRect();
+		const below = within(canvasElement).getByText("보통 줄의 아래").getBoundingClientRect();
+		await expect(below.top).toBeGreaterThan(plain.bottom);
+		await expect(below.left).toBe(plain.left);
 	},
 };
 

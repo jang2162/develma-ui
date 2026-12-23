@@ -100,7 +100,14 @@ const CopyField = ({
 			) : (
 				<div className="ui:flex ui:flex-col ui:items-start ui:gap-2">
 					{/* 주소에는 띄어쓰기가 없다. 줄 끝에서 바로 나눠야 줄 수를 덜 쓴다. */}
-					<Textarea {...(field as unknown as TextareaProps)} rows={rows} size={size} className="ui:break-all" />
+					<Textarea
+						{...(field as unknown as TextareaProps)}
+						rows={rows}
+						size={size}
+						// 여러 줄에서 알약 모서리는 글을 자른다.
+						shape={rest.shape === "pill" ? "rounded" : rest.shape}
+						className="ui:break-all"
+					/>
 					{button}
 				</div>
 			)}

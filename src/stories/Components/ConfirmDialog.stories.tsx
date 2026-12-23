@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { Suspense, use, useRef, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/confirm-dialog/ConfirmDialog.tsx";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { Field } from "../../form/Field.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
+import { SearchInput } from "../../primitives/input/SearchInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
+import { Dialog } from "../../primitives/modal/Dialog.tsx";
+import { Select, SelectItem } from "../../primitives/select/Select.tsx";
+import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { UIScope } from "../../UIScope.tsx";
 import { engine } from "../test-utils/engine.ts";
@@ -306,6 +311,189 @@ export const ComposingEnterIsNotConfirm: Story = {
 		await expect(work, "조합 중의 Enter 가 확인했다").not.toHaveBeenCalled();
 		await user.keyboard("{Enter}");
 		await expect(work).toHaveBeenCalledTimes(1);
+		await isClosed();
+	},
+};
+
+const inner = fn();
+
+/** 확인 창 안에 다른 창과 여러 입력이 있다. */
+const NestedDemo = () => {
+	const [isInnerOpen, setInnerOpen] = useState(false);
+	return (
+		<Demo title="바깥" tone="danger" onConfirm={work}>
+			<TextInput aria-label="바깥 이름" />
+			<SearchInput aria-label="찾기" />
+			<Checkbox>동의</Checkbox>
+			<Combobox aria-label="고르기">
+				<ComboboxItem id="a">하나</ComboboxItem>
+			</Combobox>
+			<Button label="안쪽 창" onClick={() => setInnerOpen(true)} />
+			<ConfirmDialog isOpen={isInnerOpen} onOpenChange={setInnerOpen} title="안쪽" onConfirm={inner}>
+				<TextInput aria-label="안쪽 이름" />
+			</ConfirmDialog>
+		</Demo>
+	);
+};
+
+/** Enter 는 그 창의 글 입력에서만 확인이다. 안에서 연 창, 찾기, 고르기, 체크박스의 Enter 는 바깥을 확인하지 않는다. */
+export const EnterStaysInItsDialog: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <NestedDemo />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		work.mockReset();
+		inner.mockReset();
+		await open();
+		await screen.findByRole("alertdialog");
+
+		for (const element of [
+			screen.getByRole("searchbox", { name: "찾기" }),
+			screen.getByRole("checkbox", { name: "동의" }),
+			screen.getByRole("combobox", { name: "고르기" }),
+		]) {
+			element.focus();
+			if (element.getAttribute("role") === "combobox") await user.keyboard("없는말");
+			await user.keyboard("{Enter}");
+			await expect(work, element.outerHTML.slice(0, 80)).not.toHaveBeenCalled();
+		}
+		await userEvent.click(button("안쪽 창"));
+		const name = await screen.findByRole("textbox", { name: "안쪽 이름" });
+		await waitFor(() => expect(name).toHaveFocus());
+		await user.keyboard("{Enter}");
+		await waitFor(() => expect(inner).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "안쪽" })).toBeNull());
+		await expect(work, "안쪽 창의 Enter 가 바깥까지 확인했다").not.toHaveBeenCalled();
+		await userEvent.click(button("취소"));
+		await isClosed();
+	},
+};
+
+/** 닫히는 움직임이 도는 동안의 Enter 와 누르기는 받지 않는다. 취소한 뒤에 지워지거나 두 번 지워진다. */
+export const ClosingIgnoresConfirm: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Demo title="지울까요?" onConfirm={work}>
+			<TextInput aria-label="이름" />
+		</Demo>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		work.mockReset();
+		const input = () => screen.getByRole("textbox", { name: "이름" });
+		/** 닫히기 시작했고 아직 화면에 있다. */
+		const isClosing = async (element: Element) => {
+			await waitFor(() => expect(element.closest("[data-exiting]")).not.toBeNull());
+		};
+
+		await open();
+		await waitFor(() => expect(input()).toHaveFocus());
+		const [first, confirm] = [input(), button("확인")];
+		await userEvent.keyboard("{Escape}");
+		await isClosing(first);
+		first.dispatchEvent(new KeyboardEvent("keypress", { key: "Enter", bubbles: true }));
+		confirm.click();
+		await isClosed();
+		await expect(work, "취소한 창이 확인됐다").not.toHaveBeenCalled();
+
+		await open();
+		await waitFor(() => expect(input()).toHaveFocus());
+		const second = input();
+		await user.keyboard("{Enter}");
+		await isClosing(second);
+		second.dispatchEvent(new KeyboardEvent("keypress", { key: "Enter", bubbles: true }));
+		await isClosed();
+		await expect(work).toHaveBeenCalledTimes(1);
+	},
+};
+
+const Reader = ({ data }: { data: Promise<void> }) => {
+	use(data);
+	return <p>다 읽었다</p>;
+};
+
+/** 확인이 같은 경계 안의 목록을 다시 읽게 해, 도는 동안 화면이 잠깐 가려진다. */
+const SuspendScreen = () => {
+	const [data, setData] = useState<Promise<void> | null>(null);
+	const reload = async () => {
+		setData(new Promise((resolve) => setTimeout(resolve, 300)));
+		await new Promise((resolve) => setTimeout(resolve, 100));
+	};
+	return (
+		<Suspense fallback={<p>읽는 중</p>}>
+			{data === null ? null : <Reader data={data} />}
+			<Demo title="다시 읽을까요?" onConfirm={reload} />
+		</Suspense>
+	);
+};
+
+/** 앞 창의 결과를 거르는 것이, 확인이 다시 읽게 한 화면에 잠깐 가려진 같은 창까지 거르면 안 된다. */
+export const SurvivesSuspense: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SuspendScreen />,
+	play: async () => {
+		await open();
+		await userEvent.click(await screen.findByRole("button", { name: "확인" }));
+		await screen.findByText("읽는 중");
+		await waitFor(() => expect(screen.queryByText("읽는 중")).toBeNull());
+		await isClosed();
+	},
+};
+
+const ListInDialog = () => {
+	const title = useRef<HTMLHeadingElement>(null);
+	const [hasItem, setHasItem] = useState(true);
+	const [isAsking, setAsking] = useState(false);
+	return (
+		<Dialog title="기기" trigger={<Button label="기기 보기" />}>
+			<h3 ref={title} tabIndex={-1}>
+				내 기기
+			</h3>
+			{hasItem && <Button label="기기 지우기" onClick={() => setAsking(true)} />}
+			<ConfirmDialog
+				isOpen={isAsking}
+				onOpenChange={setAsking}
+				title="지울까요?"
+				fallbackFocusRef={title}
+				onConfirm={() => setHasItem(false)}
+			/>
+		</Dialog>
+	);
+};
+
+/** 창 안의 목록에서 지우면 그 창 안의 `fallbackFocusRef` 로 간다. 바깥 창을 연 단추는 있어도 `inert` 라 포커스를 못 받는다. */
+export const FallbackInsideDialog: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <ListInDialog />,
+	play: async () => {
+		await userEvent.click(button("기기 보기"));
+		await userEvent.click(await screen.findByRole("button", { name: "기기 지우기" }));
+		await userEvent.click(await screen.findByRole("button", { name: "확인" }));
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "지울까요?" })).toBeNull());
+		await waitFor(() => expect(screen.getByRole("heading", { name: "내 기기" })).toHaveFocus());
+		await userEvent.keyboard("{Escape}");
+		await isClosed();
+		await waitFor(() => expect(button("기기 보기")).toHaveFocus());
+	},
+};
+
+/** 고르기 안의 숨은 `<select>` 는 첫 입력이 아니다. */
+export const HiddenInputIsSkipped: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Demo title="옮길까요?">
+			<Select aria-label="폴더">
+				<SelectItem id="a">하나</SelectItem>
+			</Select>
+		</Demo>
+	),
+	play: async () => {
+		await open();
+		await screen.findByRole("dialog");
+		await waitFor(() => expect(button("취소")).toHaveFocus());
+		await userEvent.keyboard("{Escape}");
 		await isClosed();
 	},
 };

@@ -113,7 +113,7 @@ const listIconCva = cva({
 const listActionCva = cva({
 	base: "ui:flex ui:items-center",
 	variants: {
-		// 내려간 액션은 제목과 같은 자리에서 시작하고, 그래도 넘치면 단추끼리 줄이 바뀐다.
+		// 내려간 액션은 줄의 왼쪽 여백에 맞추고, 그래도 넘치면 단추끼리 줄이 바뀐다.
 		wrap: { true: "ui:max-w-full ui:flex-wrap ui:gap-2 ui:px-(--ui-px)", false: "ui:shrink-0 ui:pe-(--ui-px)" },
 	},
 	defaultVariants: { wrap: false },

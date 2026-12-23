@@ -1499,6 +1499,7 @@ export type ListProps = {
     size?: CONTROL_SIZE;
     divider?: boolean;
     wrap?: boolean;
+    flush?: boolean;
     emptyState?: ReactNode;
     className?: string;
 } & Omit<HTMLAttributes<HTMLElement>, "className" | "children">;
@@ -1684,7 +1685,7 @@ export type NavBarItemProps = {
     children: ReactNode;
     ref?: Ref<HTMLAnchorElement>;
     className?: string;
-} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children" | "className">;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children" | "className" | "aria-current">;
 
 // @public (undocumented)
 export type NavBarProps = {

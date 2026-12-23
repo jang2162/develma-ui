@@ -68,7 +68,7 @@ type NavBarItemProps = {
 	ref?: Ref<HTMLAnchorElement>;
 
 	className?: string;
-} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children" | "className">;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children" | "className" | "aria-current">;
 
 const NavBarItem = ({ isCurrent = false, icon, children, className, ...rest }: NavBarItemProps) => {
 	const size = useContext(NavBarSizeContext);

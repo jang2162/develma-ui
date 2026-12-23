@@ -446,6 +446,9 @@ export const ReturnsFocusToOpener: Story = {
 		const opener = within(canvasElement).getByRole("button", { name: "열기" });
 
 		await press("열기");
+		// 본문의 끝까지 밀어도 뒤 화면이 따라 스크롤되지 않는다.
+		const body = screen.getByRole("button", { name: "다음 창" }).parentElement!;
+		await expect(getComputedStyle(body).overscrollBehaviorY).toBe("contain");
 		await press("닫기");
 		await isClosed();
 		await waitFor(() => expect(opener).toHaveFocus());

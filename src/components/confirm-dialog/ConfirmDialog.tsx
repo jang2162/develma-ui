@@ -1,13 +1,4 @@
-import {
-	type KeyboardEvent,
-	type ReactNode,
-	type RefObject,
-	useEffect,
-	useId,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
@@ -56,15 +47,24 @@ const describeError = (error: unknown, message: ConfirmDialogProps["errorMessage
 
 const FIRST_INPUT = ["input:not([type=hidden])", "textarea", "select"].map((tag) => `${tag}:enabled`).join(", ");
 
-/** Enter 로 폼을 보내는 입력. 체크박스와 단추 꼴은 뺀다. */
-const TEXT_INPUTS = new Set("text search url tel email password number date time datetime-local month week".split(" "));
+/** Enter 가 확인인 입력. 찾기는 뺀다 — 그 Enter 는 찾으라는 뜻이다. */
+const TEXT_INPUTS = new Set("text url tel email password number date time datetime-local month week".split(" "));
+
+/** 고르기 목록의 입력은 아니다. 목록에 없는 말을 적고 Enter 를 누르면 글이 지워지는데, 그것을 못 보고 확인하게 된다. */
+const confirmsOnEnter = (target: EventTarget): boolean =>
+	target instanceof HTMLInputElement &&
+	TEXT_INPUTS.has(target.type) &&
+	target.form === null &&
+	target.getAttribute("role") !== "combobox";
 
 /** 내용을 그린 뒤 첫 포커스를 정한다. 입력이 있으면 그 입력, 없으면 취소다. */
 const InitialFocus = ({ cancel }: { cancel: RefObject<HTMLButtonElement | null> }) => {
 	const marker = useRef<HTMLSpanElement>(null);
 
 	useEffect(() => {
-		const input = marker.current?.closest("section")?.querySelector<HTMLElement>(FIRST_INPUT);
+		const inputs = marker.current?.closest("section")?.querySelectorAll<HTMLElement>(FIRST_INPUT) ?? [];
+		// 고르기와 날짜는 폼에 값을 싣는 입력을 숨겨 둔다.
+		const input = [...inputs].find((element) => element.closest('[hidden], [aria-hidden="true"]') === null);
 		(input ?? cancel.current)?.focus();
 	}, [cancel]);
 
@@ -123,7 +123,8 @@ const ConfirmDialog = ({
 	// 도는 동안 앱이 창을 닫고 다른 항목으로 다시 열거나, 창째로 치울 수 있다. 앞 창의 결과가 새 창을 닫거나 오류를
 	// 남기면 안 된다.
 	const session = useRef(0);
-	useLayoutEffect(() => {
+	// layout effect 로 하지 않는다. 그것은 화면이 Suspense 로 잠깐 가려질 때도 정리돼, 같은 창의 결과를 낡은 것으로 친다.
+	useEffect(() => {
 		running.current = false;
 		return () => {
 			session.current += 1;
@@ -131,7 +132,8 @@ const ConfirmDialog = ({
 	}, [isOpen]);
 
 	const confirm = async () => {
-		if (running.current) return;
+		// 닫히는 움직임이 도는 동안에도 단추와 입력은 화면에 남아 있다.
+		if (running.current || !isOpen) return;
 		const mine = session.current;
 		const isStale = () => mine !== session.current;
 		running.current = true;
@@ -158,9 +160,10 @@ const ConfirmDialog = ({
 	 * - `keydown` 이 아니라 `keypress` 다. 브라우저가 폼을 보내는 때와 같다: 한글을 조합하는 중이거나 `keydown` 을 막았으면
 	 *   오지 않고, 숫자 입력이 Enter 에서 굳힌 값이 앱에 반영된 뒤에 온다. 숫자 입력은 `keydown` 을 위로 보내지도 않는다.
 	 */
-	const onKeyPress = ({ key, target }: KeyboardEvent) => {
-		if (key !== "Enter" || !(target instanceof HTMLInputElement) || !TEXT_INPUTS.has(target.type)) return;
-		if (target.form === null) confirmButton.current?.click();
+	const onKeyPress = ({ key, target, currentTarget }: KeyboardEvent) => {
+		// React 의 이벤트는 화면이 아니라 컴포넌트를 따라 올라온다. 안에서 연 다른 창의 Enter 는 그 창의 것이다.
+		if (key !== "Enter" || !currentTarget.contains(target as Node)) return;
+		if (confirmsOnEnter(target)) confirmButton.current?.click();
 	};
 
 	return (

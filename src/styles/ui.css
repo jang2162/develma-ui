@@ -398,7 +398,12 @@
 		line-height: 1.5;
 		/* 한글을 낱말 사이에서만 나눈다. 띄어쓰기 없는 긴 글과 주소는 넘치지 않게 나눈다. */
 		word-break: keep-all;
-		overflow-wrap: break-word;
+		overflow-wrap: anywhere;
+	}
+	/* `anywhere` 는 최소 폭까지 줄인다. 표에서는 칸이 한 글자 폭으로 눌리므로 앱의 표는 브라우저 그대로 둔다. */
+	.ui-root :where(td, th) {
+		word-break: normal;
+		overflow-wrap: normal;
 	}
 }
 

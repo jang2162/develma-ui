@@ -172,10 +172,13 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 창이 닫히면 포커스가 연 자리로 돌아간다. 창에서 곧바로 다른 창을 열었어도 처음 연 자리다.
 
 - 지운 항목의 단추처럼 **연 자리가 사라질 수 있으면** `fallbackFocusRef` 를 준다. 언제나 정한 자리로 보내려면 `returnFocusRef` 다.
-  앱이 닫으면서 알림 같은 곳으로 이미 옮긴 포커스는 건드리지 않는다.
+  닫힌 뒤에 목록을 다시 읽어 항목이 사라지는 화면도 `returnFocusRef` 를 쓴다.
+- 닫으면서 알림 같은 곳으로 옮기려면 effect 에서 `focus()` 를 부른다. 그 포커스는 건드리지 않는다. 닫는 처리 안에서 바로 부르면 뒤 화면이
+  아직 `inert` 라 듣지 않는다.
 - **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 `inert` 다. effect 에서 준다.
   `useEffect(() => input.current?.focus(), [])`
-- `ConfirmDialog` 안의 입력에서 Enter 를 누르면 확인이다. 안에 `<form>` 을 직접 두면 그 폼의 Enter 는 그 폼의 것이다.
+- `ConfirmDialog` 안의 글 입력에서 Enter 를 누르면 확인이다. 찾기와 고르기 입력, 안에 직접 둔 `<form>` 의 입력은 아니다. 막으려면 그
+  입력의 `keydown` 에서 `preventDefault()` 를 부른다.
 - 창은 서버에서 그려지지 않는다(`renderToString` 에 안 나온다). 브라우저 없이 시험하려면 창에 넣는 내용을 부품으로 따로 뺀다.
 
 ## 부품 기본값 바꾸기

@@ -413,19 +413,24 @@ export const MinColWidth: Story = {
 						<Cell />
 						<Cell />
 					</Grid>
+					<Grid data-testid={`w${width}-md`} minColWidth="md" />
+					<Grid data-testid={`w${width}-lg`} minColWidth="lg" />
 				</div>
 			))}
 		</>
 	),
 
 	play: async ({ canvasElement }) => {
-		const columns = (width: number) => {
-			const grid = within(canvasElement).getByTestId(`w${width}`);
+		const columns = (id: number | string) => {
+			const grid = within(canvasElement).getByTestId(`w${id}`);
 			return getComputedStyle(grid).gridTemplateColumns.split(" ").map(Number.parseFloat);
 		};
 		await expect(columns(180)).toEqual([180]);
 		await expect(columns(420)).toEqual([202, 202]);
 		await expect(columns(900)).toEqual([213, 213, 213, 213]);
+		await expect(columns("900-md")).toHaveLength(3);
+		await expect(columns("900-lg")).toHaveLength(2);
+		await expect(columns("180-lg")).toEqual([180]);
 	},
 };
 

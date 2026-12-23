@@ -102,7 +102,7 @@ const LONG_LINK = `https://example.com/invite/${"8f2c1b7d".repeat(12)}`;
 /** `rows` 를 주면 긴 값이 좁은 자리에서도 다 보인다. 「복사됨」은 정한 만큼 남는다. */
 export const Multiline: Story = {
 	parameters: { controls: { disable: true } },
-	args: { value: LONG_LINK, rows: 5, copiedDuration: Number.POSITIVE_INFINITY, size: "sm" },
+	args: { value: LONG_LINK, rows: 5, copiedDuration: Number.POSITIVE_INFINITY, size: "sm", shape: "pill" },
 	render: (args) => (
 		<div style={{ width: 260 }}>
 			<Field label="초대 링크">
@@ -115,6 +115,7 @@ export const Multiline: Story = {
 		await expect(box.tagName).toBe("TEXTAREA");
 		await expect(box.scrollHeight, "값이 다 보이지 않는다").toBeLessThanOrEqual(box.clientHeight);
 		await expect(box.getBoundingClientRect().width).toBeLessThanOrEqual(260);
+		await expect(getComputedStyle(box.closest(".input-field-wrapper")!).borderTopLeftRadius).toBe("6px");
 		const copy = screen.getByRole("button", { name: "복사" });
 		await expect(copy.getBoundingClientRect().top).toBeGreaterThan(box.getBoundingClientRect().bottom);
 		await expect(copy.getBoundingClientRect().height).toBe(32);
