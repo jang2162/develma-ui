@@ -9,6 +9,28 @@
 
 ## Unreleased
 
+### 화면이 바뀐다
+
+- `aria-pressed` 가 참인 `IconButton` 은 고른 항목과 같은 모양이 된다. 속성만 있고 모양은 그대로였다. `color` 를 준 단추도 켜진 동안은 같은 모양이다. 앱이 `className` 으로 직접 칠했으면 지운다.
+- `ContextMenu` 가 열린 채 다른 곳을 오른쪽으로 누르면 닫히고, 그 자리에 메뉴가 있으면 그 메뉴가 열린다. 메뉴가 남은 채 브라우저의 메뉴가 떴었다.
+- `Dialog` 는 포커스를 쥔 단추가 막히거나 사라진 직후의 Escape 로도 닫힌다. 다음 그림까지의 짧은 틈에 누르면 안 닫혔다.
+- `ConfirmDialog` 와 `useConfirm` 은 묻는 단추를 두 번 빠르게 누른 것의 둘째 누름에 답하지 않는다. 확인 단추가 묻던 자리에 뜨면
+  바로 확인됐다.
+
+### 코드가 깨질 수 있다
+
+- 단추(`Button`, `IconButton` 과 링크로 쓴 것)에 준 `onKeyDown`, `onKeyUp` 의 키가 바깥까지 간다. 모든 키가 단추에서 멈춰, 처리기를
+  단 것만으로 앱의 단축키가 말없이 안 들었다. 바깥에서 같은 키를 받으면 이제 둘 다 불린다. 막으려면 처리기에서
+  `event.stopPropagation()` 을 부른다. 누름으로 쓰인 Enter 와 Space 는 전처럼 단추에서 멈춘다.
+
+### 더해진 것
+
+- `IconButton` 의 `count`, `dot`, `badgeColor`(아이콘 귀퉁이의 개수와 점), `tooltipPlacement`.
+- `ContextMenuPopup` 과 `contextMenuPoint`: 감쌀 수 없는 트리의 줄이나 탭에서 좌표로 여는 메뉴. 키보드(`Shift+F10`, 메뉴 키)로도 같은 함수로 연다. 메뉴로 줄을 지우는 화면은 `fallbackFocusRef` 를 준다.
+- `Menu` 의 `placement` 에 `bottom start`, `bottom end`, `top start`, `top end`.
+- `Dialog` 의 `size="2xl"`(896px)과 `size="window"`(1200×860, 내용이 바뀌어도 크기가 그대로, 좁은 화면에서는 가득), `nav`(왼쪽 목록), `headerEnd`(머리의 도구), `isMaximizable`(크게 보기), `flush`(여백 없는 본문). `headerEnd` 와 `flush` 는 `Drawer` 도 받는다.
+- `SystemIcon` 의 `maximize`, `minimize`.
+
 ## 0.9.0
 
 여러 앱이 따로 만들던 부품 여섯을 더하고, 틀린 날짜가 전송되던 것과 서버에서 HTML 을 그리는 앱, 좁은 화면, 표 안의 입력에서
