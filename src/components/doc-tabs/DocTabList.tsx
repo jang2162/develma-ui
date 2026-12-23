@@ -282,14 +282,26 @@ const useFocusAfterClose = (ref: RefObject<HTMLElement | null>, keys: Key[], sel
 		const isSelectedClosed = was.selectedKey !== null && !left.has(was.selectedKey);
 		const next = isSelectedClosed && selectedKey !== null && left.has(selectedKey) ? selectedKey : neighbor;
 
+		// 옮기기 전에 사람이 띠에서 다시 움직였으면 그것을 되돌리지 않는다. 이어서 누른 Delete 가 엉뚱한 문서를 닫는다.
+		let isMoving = false;
+		const onMove = (event: Event) => {
+			if (ref.current?.contains(event.target as Node)) isMoving = true;
+		};
+		const stop = () => {
+			for (const type of ["keydown", "pointerdown"]) document.removeEventListener(type, onMove, true);
+		};
+		for (const type of ["keydown", "pointerdown"]) document.addEventListener(type, onMove, true);
+
 		const deadline = performance.now() + DIALOG_EXIT_MS;
 		const rescue = () => {
 			const strip = ref.current;
-			if (strip === null) return;
+			if (strip === null) return stop();
 			if (isInDialog() && performance.now() < deadline) {
 				requestAnimationFrame(rescue);
 				return;
 			}
+			stop();
+			if (isMoving) return;
 			const isLost = document.activeElement === null || document.activeElement === document.body;
 			// 포커스가 닫힌 탭에 있었으면 react-aria 가 그새 옆 탭으로 옮겼다. 앱이 고른 탭이 그것을 이긴다.
 			const isMovedAside = wasHeld && strip.contains(document.activeElement);

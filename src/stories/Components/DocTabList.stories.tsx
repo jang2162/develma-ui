@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
-import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, screen, waitFor, within } from "storybook/test";
 
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { DocTabList, type DocTabListProps } from "../../components/doc-tabs/DocTabList.tsx";
@@ -214,6 +214,25 @@ export const KeyboardClose: Story = {
 		await waitFor(() => expect(names()).toEqual(["장보기", "여행 계획"]));
 		await waitFor(() => expect(tab("여행 계획")).toHaveFocus());
 		await expect(tab("여행 계획")).toHaveAttribute("aria-selected", "true");
+	},
+};
+
+/**
+ * 닫자마자 다른 탭으로 옮겨 가면 그대로 둔다. 옆 탭으로 옮기는 일은 한 박자 늦게 하므로, 그 사이에 누른 키를 되돌리면 이어서 누른
+ * Delete 가 엉뚱한 문서를 닫는다.
+ */
+export const MovedRightAfterClose: Story = {
+	parameters: { controls: { disable: true } },
+	args: { keyboardActivation: "manual" },
+	play: async () => {
+		const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+		tab("장보기").focus();
+		await press("Delete");
+		await expect(names()).toEqual(["회의록", "할 일", "여행 계획"]);
+		await press("Home");
+		await expect(tab("회의록")).toHaveFocus();
+		for (let frame = 0; frame < 5; frame += 1) await new Promise(requestAnimationFrame);
+		await expect(tab("회의록")).toHaveFocus();
 	},
 };
 
