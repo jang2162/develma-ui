@@ -115,6 +115,7 @@ export * from "./components/sidebar/SidebarNav.tsx";
 export * from "./components/settings/SettingsGroup.tsx";
 export * from "./components/settings/SettingsRow.tsx";
 export * from "./components/stat/Stat.tsx";
+export * from "./components/status-bar/StatusBar.tsx";
 export * from "./components/table/Table.tsx";
 export * from "./components/timeline/Timeline.tsx";
 export * from "./components/timeline/TimelineItem.tsx";
