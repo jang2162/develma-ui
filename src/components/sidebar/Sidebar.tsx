@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode, useCallback, useMemo, useState } from "react";
+import { type HTMLAttributes, type ReactNode, useCallback, useMemo, useState, useContext } from "react";
 
 import { twMerge } from "../../tw.ts";
 import { SidebarContext } from "./context.ts";
@@ -73,11 +73,15 @@ const Sidebar = ({
 };
 
 /** 셸 상단 고정 영역(로고 등). 스크롤되지 않는다. */
-const SidebarHeader = ({ children, className, ...rest }: SidebarSlotProps) => (
-	<div {...rest} className={twMerge(sidebarHeaderCva(), className)}>
-		{children}
-	</div>
-);
+const SidebarHeader = ({ children, className, ...rest }: SidebarSlotProps) => {
+	const collapsed = useContext(SidebarContext)?.isCollapsed ?? false;
+
+	return (
+		<div {...rest} className={twMerge(sidebarHeaderCva({ collapsed }), className)}>
+			{children}
+		</div>
+	);
+};
 
 /** 셸 하단 고정 영역(사용자·로그아웃 등). 스크롤되지 않는다. */
 const SidebarFooter = ({ children, className, ...rest }: SidebarSlotProps) => (

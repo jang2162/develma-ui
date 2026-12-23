@@ -14,9 +14,11 @@ const sidebarShellCva = cva({
 	defaultVariants: { collapsed: false },
 });
 
-/** 접어도 높이가 그대로여야 아래 목록이 안 움직인다. */
+/** 접어도 높이가 그대로여야 아래 목록이 안 움직인다. 펼치면 메뉴의 아이콘과 같은 자리에서 시작한다(목록의 8px + 항목의 여백). */
 const sidebarHeaderCva = cva({
-	base: "ui:flex ui:h-[calc(var(--ui-h)_+_20px)] ui:shrink-0 ui:items-center ui:overflow-hidden ui:px-2",
+	base: "ui:flex ui:h-[calc(var(--ui-h)_+_20px)] ui:shrink-0 ui:items-center ui:overflow-hidden",
+	variants: { collapsed: { true: "ui:px-2", false: "ui:ps-[calc(8px_+_var(--ui-px))] ui:pe-2" } },
+	defaultVariants: { collapsed: false },
 });
 
 const sidebarFooterCva = cva({

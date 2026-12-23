@@ -7,6 +7,7 @@ import { Sidebar, SidebarFooter, SidebarHeader } from "../../components/sidebar/
 import { SidebarGroup } from "../../components/sidebar/SidebarGroup.tsx";
 import { SidebarItem } from "../../components/sidebar/SidebarItem.tsx";
 import { SidebarNav, SidebarSection } from "../../components/sidebar/SidebarNav.tsx";
+import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { Drawer } from "../../primitives/modal/Drawer.tsx";
@@ -827,5 +828,30 @@ export const ListItemParents: Story = {
 
 		// 대시보드 · 통계 · 시스템(그룹) · 메뉴 관리 = 4
 		await assertListItemsHaveListParent(shell, 4);
+	},
+};
+
+/** 펼친 머리는 메뉴의 아이콘과 같은 자리에서 시작한다. 크기 3단계에서 같다. */
+export const HeaderAlignsWithItems: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<DensityRows>
+			<Sidebar>
+				<SidebarHeader>
+					<span>회의록</span>
+				</SidebarHeader>
+				<SidebarNav aria-label="메뉴">
+					<SidebarItem href="#a" icon={<SystemIcon name="file" />}>
+						문서
+					</SidebarItem>
+				</SidebarNav>
+			</Sidebar>
+		</DensityRows>
+	),
+	play: async ({ canvasElement }) => {
+		readDensities(canvasElement, (row, density) => {
+			const icon = row.getByRole("link").querySelector("[data-icon]")!.getBoundingClientRect();
+			expect(row.getByText("회의록").getBoundingClientRect().left, density).toBeCloseTo(icon.left, 0);
+		});
 	},
 };

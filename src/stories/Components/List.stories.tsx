@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 import { EmptyState } from "../../components/empty-state/EmptyState.tsx";
 import { List } from "../../components/list/List.tsx";
@@ -9,6 +9,7 @@ import { Button } from "../../primitives/Button.tsx";
 import { Card, CardBody } from "../../primitives/card/Card.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { HOVER_ITEM } from "../../primitives/selected.styles.ts";
+import { UIProvider } from "../../UIProvider.tsx";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
 import { expectSelectedLook } from "../test-utils/selectedLook.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
@@ -761,5 +762,28 @@ export const RootRef: Story = {
 		await userEvent.click(within(canvasElement).getByRole("button", { name: "찾기" }));
 		await expect(within(canvasElement).getByRole("status")).toHaveTextContent("LI 서버편집 폼");
 		await expect(canvasElement.querySelector("#row")!.tagName).toBe("DIV");
+	},
+};
+
+const onLinkClick = fn();
+const navigate = fn<(path: string) => void>();
+
+/** 링크 항목의 `onClick` 은 이동과 함께 불린다. 서랍 메뉴에서 지금 화면을 다시 눌러도 서랍을 닫을 수 있다. */
+export const LinkOnClick: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<UIProvider navigate={navigate}>
+			<List aria-label="메뉴">
+				<ListItem href="/here" isCurrent title="지금 화면" onClick={onLinkClick} />
+			</List>
+		</UIProvider>
+	),
+	play: async ({ canvasElement }) => {
+		onLinkClick.mockClear();
+		const link = within(canvasElement).getByRole("link", { name: "지금 화면" });
+		await expect(link).toHaveAttribute("href", "/here");
+		await userEvent.click(link);
+		await expect(onLinkClick).toHaveBeenCalledTimes(1);
+		await expect(navigate).toHaveBeenCalledWith("/here");
 	},
 };

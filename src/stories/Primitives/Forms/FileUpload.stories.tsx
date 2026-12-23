@@ -148,10 +148,11 @@ export const MultipleAccumulates: Story = {
 const acceptedFilterOnChange = fn();
 const noAcceptGateUser = userEvent.setup({ applyAccept: false });
 
+const onReject = fn();
 export const AcceptedFileTypesFilter: Story = {
 	parameters: { controls: { disable: true } },
 
-	render: () => <FileUpload acceptedFileTypes={["image/png"]} onChange={acceptedFilterOnChange} />,
+	render: () => <FileUpload acceptedFileTypes={["image/png"]} onChange={acceptedFilterOnChange} onReject={onReject} />,
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -161,13 +162,17 @@ export const AcceptedFileTypesFilter: Story = {
 		await expect(input).toHaveAttribute("accept", "image/png");
 
 		acceptedFilterOnChange.mockClear();
+		onReject.mockClear();
 		await noAcceptGateUser.upload(input, makeFile("doc.pdf", "application/pdf", 10));
 		await expect(acceptedFilterOnChange).not.toHaveBeenCalled();
 		await expect(canvas.queryByText("doc.pdf")).not.toBeInTheDocument();
+		await expect(onReject).toHaveBeenCalledWith([expect.objectContaining({ name: "doc.pdf" })]);
 
+		onReject.mockClear();
 		await noAcceptGateUser.upload(input, makeFile("ok.png", "image/png", 10));
 		await expect(acceptedFilterOnChange).toHaveBeenCalledWith([expect.objectContaining({ name: "ok.png" })]);
 		await expect(canvas.getByText("ok.png")).toBeInTheDocument();
+		await expect(onReject).not.toHaveBeenCalled();
 	},
 };
 

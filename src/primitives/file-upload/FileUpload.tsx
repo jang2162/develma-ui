@@ -64,6 +64,9 @@ type FileUploadProps = {
 	/** 선택/드롭/제거로 목록이 바뀔 때마다 새 배열 전체를 준다 */
 	onChange?: (files: File[]) => void;
 
+	/** `acceptedFileTypes` 에 맞지 않아 받지 않은 파일. 까닭을 알리는 것은 앱이 한다. 안 주면 말없이 버려진다. */
+	onReject?: (files: File[]) => void;
+
 	/** 허용 파일 타입 — mime(`image/png`) · 와일드카드(`image/*`) · 확장자(`.pdf`) */
 	acceptedFileTypes?: readonly string[];
 
@@ -98,6 +101,7 @@ const FileUpload = (props: FileUploadProps) => {
 		value,
 		defaultValue,
 		onChange,
+		onReject,
 		acceptedFileTypes,
 		allowsMultiple = false,
 		isDisabled = false,
@@ -118,9 +122,8 @@ const FileUpload = (props: FileUploadProps) => {
 	const addFiles = (incoming: File[]) => {
 		if (incoming.length === 0) return;
 
-		const filtered = acceptedFileTypes?.length
-			? incoming.filter((file) => matchesAcceptedFileTypes(file, acceptedFileTypes))
-			: incoming;
+		const filtered = incoming.filter((file) => matchesAcceptedFileTypes(file, acceptedFileTypes));
+		if (filtered.length < incoming.length) onReject?.(incoming.filter((file) => !filtered.includes(file)));
 
 		if (filtered.length === 0) return;
 

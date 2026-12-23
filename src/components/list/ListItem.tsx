@@ -72,14 +72,17 @@ type ListItemOwnProps = {
 };
 
 /**
- * 행의 성격 — `href`(링크) · `onClick`(액션) · 아무것도 없음(정적) 중 **정확히 하나**.
+ * 행의 성격 — `href`(링크) · `onClick`(액션) · 아무것도 없음(정적) 중 하나. `href` 가 있으면 언제나 링크다.
  *
- * 둘을 동시에 받으면 무엇이 이기는지 호출자가 알 수 없고, 진짜 앵커 안에 클릭 핸들러를
- * 겹쳐 놓는 패턴을 부른다. `SidebarItem`(href | onPress)과 같은 판별 유니온이되, 여기서는
+ * `SidebarItem`(href | onPress)과 같은 판별 유니온이되, 여기서는
  * **정적 행**이 1급 시민이라 갈래가 셋이다.
  */
 type ListItemInteractionProps =
-	| ({ href: string; onClick?: never } & Omit<
+	| ({
+			href: string;
+			/** 이동은 링크가 한다. 이동과 함께 할 일(서랍 닫기)에만 쓴다. */
+			onClick?: MouseEventHandler<HTMLAnchorElement>;
+	  } & Omit<
 			AnchorHTMLAttributes<HTMLAnchorElement>,
 			"href" | "className" | "children" | "title" | "onClick" | "color"
 	  >)
@@ -168,6 +171,7 @@ const ListItem = (props: ListItemProps) => {
 					{...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
 					data-list-row
 					href={href}
+					onClick={onClick as MouseEventHandler<HTMLAnchorElement> | undefined}
 					isDisabled={isDisabled}
 					aria-current={ariaCurrent}
 					className={rowClassName}
@@ -180,7 +184,7 @@ const ListItem = (props: ListItemProps) => {
 					data-list-row
 					type="button"
 					disabled={isDisabled}
-					onClick={onClick}
+					onClick={onClick as MouseEventHandler<HTMLButtonElement>}
 					aria-current={ariaCurrent}
 					className={rowClassName}
 				>
