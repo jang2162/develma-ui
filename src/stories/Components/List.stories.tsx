@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { EmptyState } from "../../components/empty-state/EmptyState.tsx";
 import { List } from "../../components/list/List.tsx";
 import { ListItem } from "../../components/list/ListItem.tsx";
+import { Button } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { HOVER_ITEM } from "../../primitives/selected.styles.ts";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
@@ -20,12 +21,13 @@ const meta: Meta<typeof List> = {
 	// autodocs 는 모든 prop 에 컨트롤을 자동 생성한다(ReactNode·className 까지).
 	// 조작 가능한 축만 화이트리스트로 노출한다.
 	parameters: {
-		controls: { include: ["size", "divider"] },
+		controls: { include: ["size", "divider", "wrap"] },
 	},
 
 	argTypes: {
 		size: { control: "select", options: ["sm", "md"] },
 		divider: { control: "boolean" },
+		wrap: { control: "boolean" },
 	},
 };
 
@@ -592,5 +594,76 @@ export const Truncate: Story = {
 
 		// 행은 컨테이너 폭(256px)을 넘지 않는다 — 후행 액션이 밀려나지 않았다는 증거
 		await expect(list.getBoundingClientRect().width).toBe(256);
+	},
+};
+
+const LONG_NAME = "사무실 회의실에 두고 함께 쓰는 아주 긴 이름의 태블릿";
+const LONG_ID = "device-0123456789abcdef0123456789abcdef0123456789abcdef";
+
+const WrapDemo = ({ width }: { width: number }) => {
+	const row = useRef<HTMLDivElement>(null);
+	return (
+		<div style={{ width }} data-testid={`wrap-${width}`}>
+			<List as="ol" aria-label={`기기 ${width}`} wrap divider>
+				<ListItem
+					title={LONG_NAME}
+					action={
+						<>
+							<Button size="sm" color="neutral" label="옮기기" />
+							<Button size="sm" color="danger" label="해제" />
+						</>
+					}
+				>
+					{LONG_ID}
+				</ListItem>
+				<ListItem
+					title="짧은 이름"
+					action={<Button size="sm" color="neutral" label="가기" onClick={() => row.current?.focus()} />}
+					footer={<p data-testid={`footer-${width}`}>연결하지 못했습니다. 주소를 확인해 주세요.</p>}
+				/>
+			</List>
+		</div>
+	);
+};
+
+/** `wrap` 은 글을 줄이지 않고 줄바꿈하고, 좁으면 단추가 제목 아래로 내려간다. `footer` 는 줄 폭을 다 쓴다. */
+export const Wrap: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<>
+			<WrapDemo width={280} />
+			<WrapDemo width={640} />
+		</>
+	),
+
+	play: async ({ canvasElement }) => {
+		for (const width of [280, 640]) {
+			const canvas = within(within(canvasElement).getByTestId(`wrap-${width}`));
+			const list = canvas.getByRole("list");
+			await expect(list.tagName).toBe("OL");
+			await expect(list.scrollWidth, `${width}: 넘쳤다`).toBeLessThanOrEqual(width);
+
+			for (const text of [LONG_NAME, LONG_ID]) {
+				const box = canvas.getByText(text);
+				await expect(box.scrollWidth, `${width}: 글이 잘렸다`).toBeLessThanOrEqual(box.clientWidth);
+				await expect(box.getBoundingClientRect().right).toBeLessThanOrEqual(list.getBoundingClientRect().right);
+			}
+
+			const title = canvas.getByText(LONG_NAME).getBoundingClientRect();
+			const move = canvas.getByRole("button", { name: "옮기기" }).getBoundingClientRect();
+			const revoke = canvas.getByRole("button", { name: "해제" }).getBoundingClientRect();
+			await expect(revoke.top).toBe(move.top);
+			if (width === 280) {
+				await expect(move.top, "단추가 내려가지 않았다").toBeGreaterThan(title.bottom);
+				await expect(move.left, "제목과 나란하지 않다").toBe(title.left);
+			} else {
+				await expect(list.getBoundingClientRect().right - revoke.right).toBe(12);
+			}
+
+			const footer = canvas.getByTestId(`footer-${width}`).getBoundingClientRect();
+			await expect(footer.width).toBe(width - 24);
+			await expect(footer.top).toBeGreaterThan(canvas.getByText("짧은 이름").getBoundingClientRect().bottom);
+		}
 	},
 };

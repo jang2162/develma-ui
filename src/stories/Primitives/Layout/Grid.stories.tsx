@@ -401,6 +401,34 @@ export const DefaultVariants: Story = {
 	},
 };
 
+/** `minColWidth` 는 놓인 자리에 들어가는 만큼 칸을 놓고, 최소 폭보다 좁은 자리에서도 넘치지 않는다. */
+export const MinColWidth: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<>
+			{[180, 420, 900].map((width) => (
+				<div key={width} style={{ width }}>
+					<Grid data-testid={`w${width}`} minColWidth="sm" cols={3}>
+						<Cell />
+						<Cell />
+					</Grid>
+				</div>
+			))}
+		</>
+	),
+
+	play: async ({ canvasElement }) => {
+		const columns = (width: number) => {
+			const grid = within(canvasElement).getByTestId(`w${width}`);
+			return getComputedStyle(grid).gridTemplateColumns.split(" ").map(Number.parseFloat);
+		};
+		await expect(columns(180)).toEqual([180]);
+		await expect(columns(420)).toEqual([202, 202]);
+		await expect(columns(900)).toEqual([213, 213, 213, 213]);
+	},
+};
+
 /** 레이아웃은 시맨틱을 소유하지 않는다. 호출자가 준 `role`/`aria-*` 는 막지 않는다. */
 export const NoImplicitSemantics: Story = {
 	parameters: { controls: { disable: true } },

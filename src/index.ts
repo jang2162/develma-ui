@@ -75,7 +75,8 @@ export type { CHIP_COLOR, CHIP_VARIANT } from "./primitives/badge/chip.styles.ts
 export type { BUTTON_COLOR } from "./primitives/button.styles.ts";
 export type { CARD_VARIANT } from "./primitives/card/card.styles.ts";
 export type { LAYOUT_TAG, SPACING } from "./primitives/layout/layout.styles.ts";
-export type { SYSTEM_ICON } from "./icons/SystemIcon.tsx";
+export { SystemIcon } from "./icons/SystemIcon.tsx";
+export type { SYSTEM_ICON, SystemIconProps } from "./icons/SystemIcon.tsx";
 export type { STATUS_COLOR } from "./primitives/status-color.styles.ts";
 export type { TABS_ORIENTATION, TABS_VARIANT } from "./primitives/tabs/tabs.styles.ts";
 export type {
@@ -103,6 +104,7 @@ export * from "./components/editable-text/EditableText.tsx";
 export * from "./components/empty-state/EmptyState.tsx";
 export * from "./components/list/List.tsx";
 export * from "./components/list/ListItem.tsx";
+export * from "./components/nav-bar/NavBar.tsx";
 export * from "./components/reorder-list/ReorderList.tsx";
 export * from "./components/resize-handle/ResizeHandle.tsx";
 export * from "./components/result/Result.tsx";

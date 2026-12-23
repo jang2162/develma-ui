@@ -9,9 +9,10 @@ import { withClipboard } from "../test-utils/clipboard.ts";
 const meta: Meta<typeof CopyField> = {
 	component: CopyField,
 	tags: ["autodocs"],
-	parameters: { controls: { include: ["value", "copyLabel", "copiedLabel", "failedLabel", "size"] } },
+	parameters: { controls: { include: ["value", "rows", "copyLabel", "copiedLabel", "failedLabel", "size"] } },
 	argTypes: {
 		value: { control: "text" },
+		rows: { control: "number" },
 		copyLabel: { control: "text" },
 		copiedLabel: { control: "text" },
 		failedLabel: { control: "text" },
@@ -91,6 +92,48 @@ export const NewValueResets: Story = {
 				await waitFor(() => expect(copy).toHaveAccessibleName("복사됨"));
 				await userEvent.click(screen.getByRole("button", { name: "다시 만들기" }));
 				await expect(copy).toHaveAccessibleName("복사");
+			},
+		);
+	},
+};
+
+const LONG_LINK = `https://example.com/invite/${"8f2c1b7d".repeat(12)}`;
+
+/** `rows` 를 주면 긴 값이 좁은 자리에서도 다 보인다. 「복사됨」은 정한 만큼 남는다. */
+export const Multiline: Story = {
+	parameters: { controls: { disable: true } },
+	args: { value: LONG_LINK, rows: 5, copiedDuration: Number.POSITIVE_INFINITY, size: "sm" },
+	render: (args) => (
+		<div style={{ width: 260 }}>
+			<Field label="초대 링크">
+				<CopyField {...args} />
+			</Field>
+		</div>
+	),
+	play: async () => {
+		const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "초대 링크" });
+		await expect(box.tagName).toBe("TEXTAREA");
+		await expect(box.scrollHeight, "값이 다 보이지 않는다").toBeLessThanOrEqual(box.clientHeight);
+		await expect(box.getBoundingClientRect().width).toBeLessThanOrEqual(260);
+		const copy = screen.getByRole("button", { name: "복사" });
+		await expect(copy.getBoundingClientRect().top).toBeGreaterThan(box.getBoundingClientRect().bottom);
+		await expect(copy.getBoundingClientRect().height).toBe(32);
+
+		await withClipboard(
+			() => Promise.resolve(),
+			async () => {
+				await userEvent.click(copy);
+				await waitFor(() => expect(copy).toHaveAccessibleName("복사됨"));
+				await new Promise((resolve) => setTimeout(resolve, 100));
+				await expect(copy, "`Infinity` 인데 바로 돌아왔다").toHaveAccessibleName("복사됨");
+			},
+		);
+		await withClipboard(
+			() => Promise.reject(new DOMException("막힘", "NotAllowedError")),
+			async () => {
+				await userEvent.click(copy);
+				await screen.findByText(/복사하지 못했습니다/);
+				await expect([box.selectionStart, box.selectionEnd]).toEqual([0, LONG_LINK.length]);
 			},
 		);
 	},

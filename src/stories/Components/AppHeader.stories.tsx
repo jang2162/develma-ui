@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 
 import { AppHeader } from "../../components/app-header/AppHeader.tsx";
+import { NavBar, NavBarItem } from "../../components/nav-bar/NavBar.tsx";
 import { Button } from "../../primitives/Button.tsx";
-import { Tab, TabList, Tabs } from "../../primitives/tabs/Tabs.tsx";
 import { Text } from "../../primitives/typography/Text.tsx";
 
 const meta: Meta<typeof AppHeader> = {
@@ -27,16 +27,12 @@ const end = (
 export const Playground: Story = {
 	render: () => (
 		<AppHeader brand="회의록" brandHref="#home" end={end} data-app="notes">
-			<Tabs selectedKey="a">
-				<TabList aria-label="앱 메뉴">
-					<Tab id="a" href="#a">
-						프로젝트
-					</Tab>
-					<Tab id="b" href="#b">
-						파일
-					</Tab>
-				</TabList>
-			</Tabs>
+			<NavBar aria-label="앱 메뉴">
+				<NavBarItem href="#a" isCurrent>
+					프로젝트
+				</NavBarItem>
+				<NavBarItem href="#b">파일</NavBarItem>
+			</NavBar>
 		</AppHeader>
 	),
 	play: async ({ canvasElement }) => {

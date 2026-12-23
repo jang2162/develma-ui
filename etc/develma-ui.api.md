@@ -650,9 +650,8 @@ export type ConfirmDialogProps = {
     isConfirmDisabled?: boolean;
     onConfirm?: () => unknown;
     errorMessage?: ReactNode | ((error: unknown) => ReactNode);
-    returnFocusRef?: RefObject<HTMLElement | null>;
     children?: ReactNode;
-};
+} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
 
 // @public
 export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "children">;
@@ -727,6 +726,7 @@ export type CopyButtonProps = {
     value: string | (() => string);
     label?: string;
     copiedLabel?: string;
+    copiedDuration?: number;
     failedLabel?: string;
     isIconOnly?: boolean;
     buttonStyle?: "outline" | "plain";
@@ -739,11 +739,14 @@ export const CopyField: (input: CopyFieldProps) => JSX.Element;
 // @public (undocumented)
 export type CopyFieldProps = {
     value: string;
+    rows?: number;
     copyLabel?: string;
     copiedLabel?: string;
+    copiedDuration?: number;
     failedLabel?: string;
     onCopied?: () => void;
-} & Omit<TextInputProps, "value" | "defaultValue" | "onChange" | "readonly" | "prefix" | "suffix" | "inputFieldStyle">;
+    ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
+} & Omit<TextInputProps, "value" | "defaultValue" | "onChange" | "readonly" | "prefix" | "suffix" | "inputFieldStyle" | "ref">;
 
 // @public
 export const createToaster: (options?: CreateToasterOptions) => Toaster;
@@ -983,6 +986,7 @@ export const Grid: (input: GridProps) => JSX.Element;
 export type GridProps = {
     as?: LAYOUT_TAG;
     cols?: 1 | 2 | 3 | 4 | 5 | 6;
+    minColWidth?: "sm" | "md" | "lg";
     gap?: SPACING;
     align?: "start" | "center" | "end" | "stretch";
     justify?: "start" | "center" | "end" | "stretch";
@@ -1479,6 +1483,7 @@ export type ListItemOwnProps = {
     children?: ReactNode;
     icon?: ReactNode;
     action?: ReactNode;
+    footer?: ReactNode;
     isCurrent?: boolean;
     isDisabled?: boolean;
     className?: string;
@@ -1490,11 +1495,13 @@ export type ListItemProps = ListItemOwnProps & ListItemInteractionProps;
 // @public (undocumented)
 export type ListProps = {
     children: ReactNode;
+    as?: "ul" | "ol";
     size?: CONTROL_SIZE;
     divider?: boolean;
+    wrap?: boolean;
     emptyState?: ReactNode;
     className?: string;
-} & Omit<HTMLAttributes<HTMLUListElement>, "className" | "children">;
+} & Omit<HTMLAttributes<HTMLElement>, "className" | "children">;
 
 // @public
 export const ListSizeContext: Context<CONTROL_SIZE>;
@@ -1624,7 +1631,9 @@ export type ModalShellProps = {
     onOpenChange?: (isOpen: boolean) => void;
     onRequestClose?: () => boolean | void;
     returnFocusRef?: RefObject<HTMLElement | null>;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
     showCloseButton?: boolean;
+    closeLabel?: string;
     isDismissable?: boolean;
     isKeyboardDismissDisabled?: boolean;
     overlayClassName?: string;
@@ -1658,7 +1667,32 @@ export type NativeSelectProps = {
     size?: CONTROL_SIZE;
     shape?: DEFAULT_SHAPE;
     isInvalid?: boolean;
+    ref?: Ref<HTMLSelectElement>;
 } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "multiple">;
+
+// @public
+export const NavBar: (input: NavBarProps) => JSX.Element;
+
+// @public (undocumented)
+export const NavBarItem: (input: NavBarItemProps) => JSX.Element;
+
+// @public (undocumented)
+export type NavBarItemProps = {
+    href: string;
+    isCurrent?: boolean;
+    icon?: ReactNode;
+    children: ReactNode;
+    ref?: Ref<HTMLAnchorElement>;
+    className?: string;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children" | "className">;
+
+// @public (undocumented)
+export type NavBarProps = {
+    "aria-label": string;
+    children: ReactNode;
+    size?: CONTROL_SIZE;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLElement>, "className" | "children">;
 
 // @public (undocumented)
 export type Navigate = (path: string) => void;
@@ -1679,6 +1713,7 @@ export const NumberInput: (props: NumberInputProps) => JSX.Element;
 
 // @public (undocumented)
 export type NumberInputProps = {
+    ref?: Ref<HTMLInputElement>;
     className?: string;
     color?: INPUT_COLOR;
     size?: CONTROL_SIZE;
@@ -1736,6 +1771,7 @@ export const PasswordInput: (props: PasswordInputProps) => JSX.Element;
 
 // @public (undocumented)
 export type PasswordInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix" | "type"> & {
+    ref?: Ref<HTMLInputElement>;
     showLabel?: string;
     hideLabel?: string;
 };
@@ -1929,6 +1965,7 @@ export const SearchInput: (props: SearchInputProps) => JSX.Element;
 
 // @public (undocumented)
 export type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix" | "type"> & {
+    ref?: Ref<HTMLInputElement>;
     onClear?: () => void;
     clearLabel?: string;
 };
@@ -2325,6 +2362,14 @@ export type SwitchProps = {
 //
 // @public (undocumented)
 export type SYSTEM_ICON = keyof typeof SHAPES;
+
+// @public
+export const SystemIcon: (input: SystemIconProps) => JSX.Element;
+
+// @public (undocumented)
+export type SystemIconProps = {
+    name: SYSTEM_ICON;
+} & Omit<IconSvgProps, "children">;
 
 // @public (undocumented)
 export const Tab: (input: TabProps) => JSX.Element;
@@ -2733,6 +2778,7 @@ export const Textarea: (props: TextareaProps) => JSX.Element;
 
 // @public (undocumented)
 export type TextareaProps = Omit<InputBoxProps, "children" | "invalid" | "align" | "shape"> & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "prefix"> & {
+    ref?: Ref<HTMLTextAreaElement>;
     shape?: Exclude<DEFAULT_SHAPE, "pill">;
 };
 
@@ -2740,7 +2786,9 @@ export type TextareaProps = Omit<InputBoxProps, "children" | "invalid" | "align"
 export const TextInput: (props: TextInputProps) => JSX.Element;
 
 // @public (undocumented)
-export type TextInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix">;
+export type TextInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {
+    ref?: Ref<HTMLInputElement>;
+};
 
 // @public (undocumented)
 export type TextProps = {

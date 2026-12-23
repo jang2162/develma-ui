@@ -11,6 +11,13 @@ type GridProps = {
 	/** 열 수 */
 	cols?: 1 | 2 | 3 | 4 | 5 | 6;
 
+	/**
+	 * 칸의 최소 폭. 주면 `cols` 대신 들어가는 만큼 칸을 놓고, 좁아지면 칸 수가 준다. 200px · 260px · 320px.
+	 *
+	 * 화면 폭이 아니라 놓인 자리의 폭을 따른다.
+	 */
+	minColWidth?: "sm" | "md" | "lg";
+
 	/** 아이템 간격 (네임드 스케일) */
 	gap?: SPACING;
 
@@ -47,6 +54,13 @@ const gridCva = cva({
 			6: "ui:grid-cols-6",
 		},
 
+		// 자리가 최소 폭보다 좁으면 한 칸이 자리만큼 준다. 안 그러면 넘친다.
+		minColWidth: {
+			sm: "ui:grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]",
+			md: "ui:grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))]",
+			lg: "ui:grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))]",
+		},
+
 		gap: GAP_CLASS,
 
 		align: {
@@ -64,7 +78,7 @@ const gridCva = cva({
 		},
 	},
 
-	defaultVariants: { cols: 1, gap: "md" },
+	defaultVariants: { gap: "md" },
 });
 
 /**
@@ -80,9 +94,25 @@ const gridCva = cva({
  *
  * **`ref` 는 받지 않는다** — 넘기면 컴파일 에러(TS2322)다. 이월 근거는 `layout.styles.ts` 참조.
  */
-const Grid = ({ as: Tag = "div", cols, gap, align, justify, className, children, ...rest }: GridProps) => {
+const Grid = ({
+	as: Tag = "div",
+	cols = 1,
+	minColWidth,
+	gap,
+	align,
+	justify,
+	className,
+	children,
+	...rest
+}: GridProps) => {
 	return (
-		<Tag className={twMerge(gridCva({ cols, gap, align, justify }), className)} {...rest}>
+		<Tag
+			className={twMerge(
+				gridCva({ cols: minColWidth === undefined ? cols : undefined, minColWidth, gap, align, justify }),
+				className,
+			)}
+			{...rest}
+		>
 			{children}
 		</Tag>
 	);

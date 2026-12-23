@@ -11,8 +11,11 @@ type CopyButtonProps = {
 	/** 단추의 글. 한 화면에 여럿이면 무엇을 복사하는지 적는다: `주소 복사` */
 	label?: string;
 
-	/** 복사한 뒤 2초 동안 보이고 낭독기가 읽는 글 */
+	/** 복사한 뒤 잠깐 보이고 낭독기가 읽는 글 */
 	copiedLabel?: string;
+
+	/** 「복사됨」이 남는 시간(ms). 기본 2000, `Infinity` 면 계속 남는다. */
+	copiedDuration?: number;
 
 	/** 브라우저가 복사를 막았을 때 보이고 낭독기가 읽는 글 */
 	failedLabel?: string;
@@ -35,13 +38,14 @@ const CopyButton = ({
 	value,
 	label = "복사",
 	copiedLabel = "복사됨",
+	copiedDuration,
 	failedLabel = "복사하지 못했습니다",
 	isIconOnly = false,
 	buttonStyle,
 	onCopied,
 	...rest
 }: CopyButtonProps) => {
-	const { state, copy } = useCopy();
+	const { state, copy } = useCopy(copiedDuration);
 
 	const onClick = async () => {
 		if (await copy(typeof value === "function" ? value() : value)) onCopied?.();

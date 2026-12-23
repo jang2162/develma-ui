@@ -38,6 +38,11 @@ const LIST_SIZE_TOKENS: Record<CONTROL_SIZE, { row: string; icon: ICON_SIZE }> =
 /** 바깥 `<li>` — 행 컨트롤과 후행 액션을 나란히 놓는 자리. 패딩은 안쪽 컨트롤이 갖는다. */
 const listItemCva = cva({
 	base: "ui:flex ui:items-center",
+	variants: {
+		// 위아래 여백을 줄이 아니라 여기 둔다. 액션이 내려가도 구분선과 붙지 않는다.
+		wrap: { true: "ui:flex-wrap ui:gap-y-1 ui:py-1", false: "" },
+		footer: { true: "ui:flex-wrap", false: "" },
+	},
 });
 
 /**
@@ -47,17 +52,23 @@ const listItemCva = cva({
  * 줄지 않고 행을 밀어내 말줄임이 아예 발동하지 않는다.
  */
 const listRowCva = cva({
-	base: "ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2 ui:rounded-sm ui:px-(--ui-px) ui:py-1 ui:text-start ui:text-base ui:text-fg",
+	base: [
+		"ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2 ui:rounded-sm ui:px-(--ui-px) ui:py-1 ui:text-start ui:text-base ui:text-fg",
+		// 누를 수 없는 줄도 앱이 `tabIndex={-1}` 로 포커스를 옮길 수 있다. 「이 항목으로 가기」
+		"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
+	],
 
 	variants: {
 		interactive: {
-			true: "ui:outline-focus ui:cursor-pointer ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
+			true: "ui:cursor-pointer",
 			false: "",
 		},
 		disabled: { true: "ui:text-disabled-fg ui:cursor-default", false: "" },
+		// 글이 이만큼도 못 차지하면 액션이 다음 줄로 내려간다.
+		wrap: { true: "ui:basis-48", false: "" },
 	},
 
-	defaultVariants: { interactive: false, disabled: false },
+	defaultVariants: { interactive: false, disabled: false, wrap: false },
 });
 
 /**
@@ -74,17 +85,22 @@ const listTextCva = cva({
 	base: "ui:block ui:min-w-0 ui:flex-1",
 });
 
+/** 줄바꿈할 때는 낱말 사이에서, 띄어쓰기 없는 긴 이름은 아무 데서나 나눈다. */
+const WRAP = { true: "ui:break-keep ui:wrap-anywhere", false: "ui:truncate" } as const;
+
 const listTitleCva = cva({
-	base: "ui:block ui:truncate",
+	base: "ui:block",
+	variants: { wrap: WRAP },
+	defaultVariants: { wrap: false },
 });
 
 /** 고른 항목에서도 설명은 굵어지지 않는다. */
 const listDescriptionCva = cva({
-	base: "ui:block ui:truncate ui:text-sub ui:font-normal",
+	base: "ui:block ui:text-sub ui:font-normal",
 
-	variants: { disabled: { true: "", false: "ui:text-muted ui:forced-colors:text-inherit" } },
+	variants: { disabled: { true: "", false: "ui:text-muted ui:forced-colors:text-inherit" }, wrap: WRAP },
 
-	defaultVariants: { disabled: false },
+	defaultVariants: { disabled: false, wrap: false },
 });
 
 /** 선행 슬롯 — 아이콘/아바타. 크기는 `IconSizeContext` 로 램프에서 주입한다. */
@@ -94,10 +110,19 @@ const listIconCva = cva({
 
 /** 후행 슬롯 — 인터랙티브 요소가 들어온다. 행 컨트롤의 형제라 클릭이 서로 먹지 않는다. */
 const listActionCva = cva({
-	base: "ui:flex ui:shrink-0 ui:items-center ui:pe-(--ui-px)",
+	base: "ui:flex ui:items-center",
+	variants: {
+		// 내려간 액션은 제목과 같은 자리에서 시작하고, 그래도 넘치면 단추끼리 줄이 바뀐다.
+		wrap: { true: "ui:max-w-full ui:flex-wrap ui:gap-2 ui:px-(--ui-px)", false: "ui:shrink-0 ui:pe-(--ui-px)" },
+	},
+	defaultVariants: { wrap: false },
 });
 
+/** 줄 아래의 자리. 줄 폭을 다 쓴다. */
+const LIST_FOOTER = "ui:min-w-0 ui:basis-full ui:px-(--ui-px) ui:pb-2";
+
 export {
+	LIST_FOOTER,
 	LIST_SIZE_TOKENS,
 	listActionCva,
 	listCva,

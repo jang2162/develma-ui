@@ -6,6 +6,7 @@ import { HOVER_ITEM, SELECTED_ITEM } from "../../primitives/selected.styles.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import {
+	LIST_FOOTER,
 	LIST_SIZE_TOKENS,
 	listActionCva,
 	listDescriptionCva,
@@ -16,6 +17,7 @@ import {
 	listTitleCva,
 } from "./list.styles.ts";
 import { useListSize } from "./List.tsx";
+import { useListWrap } from "./wrap-context.ts";
 
 type ListItemOwnProps = {
 	/** 주 텍스트. **필수** — 제목 없는 행은 존재 의미가 없다. */
@@ -40,6 +42,9 @@ type ListItemOwnProps = {
 	 * 요소 중첩이라 HTML 무효이고 클릭이 서로 먹는다.
 	 */
 	action?: ReactNode;
+
+	/** 줄 아래에 줄 폭 전체로 놓을 것 — 그 항목의 오류, 펼친 편집 폼 */
+	footer?: ReactNode;
 
 	/**
 	 * 지금 보고 있는 항목 — `aria-current="page"` + 고른 항목의 모양.
@@ -93,6 +98,7 @@ const ListItem = (props: ListItemProps) => {
 		children,
 		icon,
 		action,
+		footer,
 		isCurrent = false,
 		isDisabled = false,
 		className,
@@ -102,12 +108,13 @@ const ListItem = (props: ListItemProps) => {
 	} = props;
 
 	const size = useListSize();
+	const wrap = useListWrap();
 	const tokens = LIST_SIZE_TOKENS[size];
 
 	const interactive = href !== undefined || onClick !== undefined;
 
 	const rowClassName = twMerge(
-		listRowCva({ interactive, disabled: isDisabled }),
+		listRowCva({ interactive, disabled: isDisabled, wrap }),
 		tokens.row,
 		// 둘을 함께 두지 않는다. 고른 항목에는 올림을 겹치지 않는다.
 		isCurrent ? SELECTED_ITEM : interactive && !isDisabled ? HOVER_ITEM : "",
@@ -133,14 +140,16 @@ const ListItem = (props: ListItemProps) => {
 			    모델은 phrasing content 뿐이다(`Button.tsx` 와 같은 판단). 레이아웃은 스타일의
 			    `block` 이 만든다. */}
 			<span className={listTextCva()}>
-				<span className={listTitleCva()}>{title}</span>
-				{hasContent(children) ? <span className={listDescriptionCva({ disabled: isDisabled })}>{children}</span> : null}
+				<span className={listTitleCva({ wrap })}>{title}</span>
+				{hasContent(children) ? (
+					<span className={listDescriptionCva({ disabled: isDisabled, wrap })}>{children}</span>
+				) : null}
 			</span>
 		</>
 	);
 
 	return (
-		<li className={listItemCva()}>
+		<li className={listItemCva({ wrap, footer: hasContent(footer) })}>
 			{href !== undefined ? (
 				// 비활성 링크는 `href` 자체를 떨군다 — 앵커는 그래야 포커스·내비게이션에서
 				// 함께 빠진다(`aria-disabled` 만으로는 탭 순서에 남는다).
@@ -177,7 +186,8 @@ const ListItem = (props: ListItemProps) => {
 				</div>
 			)}
 
-			{hasContent(action) ? <div className={listActionCva()}>{action}</div> : null}
+			{hasContent(action) ? <div className={listActionCva({ wrap })}>{action}</div> : null}
+			{hasContent(footer) ? <div className={LIST_FOOTER}>{footer}</div> : null}
 		</li>
 	);
 };

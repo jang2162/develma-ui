@@ -3,7 +3,7 @@
  *
  * ISC License. Copyright (c) 2026 Lucide Icons and Contributors.
  * 일부는 Feather 에서 왔다. MIT License. Copyright (c) 2013-present Cole Bemis.
- * 전문은 저장소의 THIRD_PARTY.md 에 있다.
+ * 전문은 저장소의 NOTICE.md 에 있다.
  */
 import { createContext, type ReactNode, useContext } from "react";
 
@@ -216,8 +216,22 @@ type SYSTEM_ICON = keyof typeof SHAPES;
 
 const SYSTEM_ICONS = Object.keys(SHAPES) as SYSTEM_ICON[];
 
-/** 부품 안에서만 쓴다. 앱은 `Icon` 에 자기 SVG 를 넣고, 내장 아이콘은 `UIProvider` 의 `icons` 로 바꾼다. */
-const SystemIcon = ({ name, ...rest }: { name: SYSTEM_ICON } & Omit<IconSvgProps, "children">) => {
+type SystemIconProps = {
+	/** 내장 아이콘의 이름 */
+	name: SYSTEM_ICON;
+} & Omit<IconSvgProps, "children">;
+
+/**
+ * 부품이 쓰는 내장 아이콘. 아이콘 묶음이 따로 없는 앱도 화살표나 닫기 같은 것을 이것으로 그린다.
+ *
+ * 없는 그림은 `Icon` 에 자기 SVG 를 넣는다. 모양을 바꾸려면 `UIProvider` 의 `icons` 를 쓴다.
+ *
+ * @example
+ * ```tsx
+ * <IconButton icon={<SystemIcon name="arrowUp" />} label="위로" />
+ * ```
+ */
+const SystemIcon = ({ name, ...rest }: SystemIconProps) => {
 	const replaced = useContext(SystemIconsContext)[name];
 
 	return (
@@ -241,4 +255,4 @@ const SystemIcon = ({ name, ...rest }: { name: SYSTEM_ICON } & Omit<IconSvgProps
 };
 
 export { SYSTEM_ICONS, SystemIcon, SystemIconsContext };
-export type { SYSTEM_ICON };
+export type { SYSTEM_ICON, SystemIconProps };

@@ -1,0 +1,154 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useRef, useState } from "react";
+import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+
+import { AppHeader } from "../../components/app-header/AppHeader.tsx";
+import { NavBar, NavBarItem } from "../../components/nav-bar/NavBar.tsx";
+import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { Badge } from "../../primitives/badge/Badge.tsx";
+import { UIProvider } from "../../UIProvider.tsx";
+import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
+import { expectSelectedLook } from "../test-utils/selectedLook.ts";
+
+const meta: Meta<typeof NavBar> = {
+	component: NavBar,
+	tags: ["autodocs"],
+	parameters: { controls: { include: ["size"] } },
+	argTypes: { size: { control: "select", options: ["sm", "md"] } },
+	args: { "aria-label": "주 메뉴" },
+};
+export default meta;
+type Story = StoryObj<typeof NavBar>;
+
+const PAGES = ["프로젝트", "파일", "설정"];
+
+const navigate = fn<(path: string) => void>();
+
+const Demo = (props: { size?: "sm" | "md" }) => {
+	const [path, setPath] = useState("#0");
+	return (
+		<UIProvider
+			navigate={(next) => {
+				navigate(next);
+				setPath(next);
+			}}
+		>
+			<NavBar aria-label="주 메뉴" {...props}>
+				{PAGES.map((page, index) => (
+					<NavBarItem key={page} href={`#${index}`} isCurrent={path === `#${index}`}>
+						{page}
+					</NavBarItem>
+				))}
+			</NavBar>
+		</UIProvider>
+	);
+};
+
+/** 링크로 읽히고, 지금 화면은 `aria-current` 와 고른 항목의 모양이다. 옮겨도 칸 폭이 흔들리지 않는다. */
+export const Playground: Story = {
+	render: ({ size }) => <Demo size={size} />,
+	play: async ({ canvasElement }) => {
+		navigate.mockReset();
+		const nav = within(canvasElement).getByRole("navigation", { name: "주 메뉴" });
+		await expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
+		const links = within(nav).getAllByRole("link");
+		await expect(links.map((link) => link.getAttribute("aria-current"))).toEqual(["page", null, null]);
+		await expectSelectedLook(links[0]!);
+		await expect(getComputedStyle(links[1]!).textDecorationLine).toBe("none");
+
+		const widths = links.map((link) => link.getBoundingClientRect().width);
+		await userEvent.click(links[1]!);
+		await expect(navigate).toHaveBeenCalledWith("#1");
+		await expect(links.map((link) => link.getAttribute("aria-current"))).toEqual([null, "page", null]);
+		await expect(links.map((link) => link.getBoundingClientRect().width)).toEqual(widths);
+
+		// 새 탭으로 여는 누르기는 브라우저의 것이다.
+		navigate.mockReset();
+		links[2]!.addEventListener("click", (event) => event.preventDefault(), { once: true });
+		await fireEvent.click(links[2]!, { metaKey: true, ctrlKey: true });
+		await expect(navigate).not.toHaveBeenCalled();
+	},
+};
+
+/** 좁으면 항목이 다음 줄로 내려가고, 한 항목이 자리보다 길 때만 그 글이 줄바꿈된다. */
+export const Narrow: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 220 }}>
+			<AppHeader brand="회의록">
+				<NavBar aria-label="좁은 메뉴">
+					<NavBarItem href="#a" isCurrent icon={<SystemIcon name="file" />}>
+						프로젝트
+					</NavBarItem>
+					<NavBarItem href="#b">
+						받은 제안 <Badge>3</Badge>
+					</NavBarItem>
+					<NavBarItem href="#c">자리보다 훨씬 더 긴 이름을 가진 메뉴 항목 하나</NavBarItem>
+				</NavBar>
+			</AppHeader>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const header = within(canvasElement).getByRole("banner");
+		await expect(header.scrollWidth).toBeLessThanOrEqual(220);
+		const boxes = within(header)
+			.getAllByRole("link")
+			.map((link) => link.getBoundingClientRect());
+		await expect(boxes[0]!.height).toBe(36);
+		await expect(boxes[1]!.height).toBe(36);
+		await expect(boxes[1]!.top).toBeGreaterThan(boxes[0]!.top);
+		await expect(boxes[2]!.height, "긴 글이 줄바꿈되지 않았다").toBeGreaterThan(36);
+		const icon = header.querySelector("[data-icon]")!.getBoundingClientRect();
+		await expect(icon.height).toBe(16);
+	},
+};
+
+const RefDemo = () => {
+	const link = useRef<HTMLAnchorElement>(null);
+	return (
+		<>
+			<button type="button" onClick={() => link.current?.focus()}>
+				메뉴로
+			</button>
+			<NavBar aria-label="메뉴">
+				<NavBarItem ref={link} href="#a" target="_blank" className="opacity-90">
+					밖으로
+				</NavBarItem>
+			</NavBar>
+		</>
+	);
+};
+
+/** 링크의 속성과 `ref` 는 `<a>` 로 간다. */
+export const PassesProps: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <RefDemo />,
+	play: async ({ canvasElement }) => {
+		const link = within(canvasElement).getByRole("link", { name: "밖으로" });
+		await expect(link).toHaveAttribute("target", "_blank");
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "메뉴로" }));
+		await expect(link).toHaveFocus();
+	},
+};
+
+/** 크기 3단계: `md` 28·36·44, `sm` 24·32·40. */
+export const Densities: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<DensityRows>
+			<NavBar aria-label="보통">
+				<NavBarItem href="#a">보통</NavBarItem>
+			</NavBar>
+			<NavBar aria-label="작은" size="sm">
+				<NavBarItem href="#a">작은</NavBarItem>
+			</NavBar>
+		</DensityRows>
+	),
+	play: async ({ canvasElement }) => {
+		await expect(readDensities(canvasElement, (row) => row.getAllByRole("link").map(boxOf))).toEqual([
+			["28px/13px/8px/5px", "24px/12px/8px/5px"],
+			["36px/14px/12px/6px", "32px/12px/12px/6px"],
+			["44px/16px/16px/8px", "40px/14px/16px/8px"],
+		]);
+	},
+};
