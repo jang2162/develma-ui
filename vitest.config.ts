@@ -154,6 +154,9 @@ export default defineConfig({
 			storybookScript: "pnpm storybook --no-open",
 		}),
 	],
+	// react-aria 의 가상 목록은 시험 환경이면 크기를 재지 않고 전부 그린다. 이 값이 있어야 진짜 크기로 돈다. 브라우저에는 `process` 가
+	// 없어서 안 바꿔 주면 던지기까지 한다.
+	define: { "process.env.VIRT_ON": JSON.stringify("1") },
 	test: {
 		name: "storybook",
 		// 진짜 마우스로 여러 부품을 하나씩 재는 시험이 있다. 기본값(15초)이면 CI 처럼 느린 기계에서 도중에 끊긴다. 빠른

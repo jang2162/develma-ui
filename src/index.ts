@@ -123,6 +123,7 @@ export * from "./components/toolbar/Toolbar.tsx";
 export * from "./components/tree/Tree.tsx";
 export * from "./components/tree/TreeExpandButton.tsx";
 export * from "./components/tree/TreeItem.tsx";
+export * from "./components/virtual-list/VirtualList.tsx";
 export * from "./constant.ts";
 export * from "./contexts.ts";
 export * from "./form/Field.tsx";
