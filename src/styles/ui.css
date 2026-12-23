@@ -396,6 +396,9 @@
 		font-family: var(--ui-font);
 		font-size: var(--ui-text);
 		line-height: 1.5;
+		/* 한글을 낱말 사이에서만 나눈다. 띄어쓰기 없는 긴 글과 주소는 넘치지 않게 나눈다. */
+		word-break: keep-all;
+		overflow-wrap: break-word;
 	}
 }
 

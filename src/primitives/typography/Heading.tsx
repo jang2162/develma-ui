@@ -57,6 +57,8 @@ type HeadingProps = {
  * | 3       | `sm`           |                 |                     |               |
  * | 4·5·6   | `title`        | `title`         | `--ui-text-title`   | 16px          |
  *
+ * 화면을 바꾼 뒤 `tabIndex={-1}` 인 제목으로 포커스를 옮길 수 있다. 누르는 것이 아니라서 포커스 링을 그리지 않는다.
+ *
  * 굵기는 모두 600 이다. 색 표면 안에 놓을 때는 `color="inherit"`.
  */
 const Heading = ({
@@ -78,6 +80,7 @@ const Heading = ({
 			// className 을 rest 뒤에 둬 호출자 rest 가 병합 결과를 덮지 못하게 한다.
 			className: twMerge(
 				headingCva({ size: size ?? HEADING_LEVEL_SIZE[level], color, weight, align, truncate }),
+				rest.tabIndex === -1 && "ui:outline-none",
 				className,
 			),
 		},

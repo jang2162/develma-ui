@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import { Heading } from "../../../primitives/typography/Heading.tsx";
 import { plainValue } from "../../test-utils/engine.ts";
@@ -352,5 +352,33 @@ export const RestPassthrough: Story = {
 		await expect(target.getAttribute("data-role")).toBe("passthrough");
 		// id 가 실제로 랜드마크 접근명이 되는지까지 확인한다(전달만으로는 부족).
 		await expect(canvas.getByRole("region", { name: "섹션 제목" })).toBeInTheDocument();
+	},
+};
+
+/** 화면을 바꾼 뒤 포커스를 옮기는 제목. 키보드로 옮겨도 링이 없고, 누를 수 있게 만든 제목에는 남는다. */
+export const FocusTarget: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<>
+			<Heading level={1} tabIndex={-1}>
+				화면 제목
+			</Heading>
+			<Heading level={2} tabIndex={0}>
+				누르는 제목
+			</Heading>
+		</>
+	),
+
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		// 마지막 입력이 키보드여야 `focus()` 가 `:focus-visible` 이 된다.
+		await userEvent.tab();
+		await expect(getComputedStyle(canvas.getByRole("heading", { level: 2 })).outlineStyle).not.toBe("none");
+
+		const title = canvas.getByRole("heading", { level: 1 });
+		title.focus();
+		await expect(title).toHaveFocus();
+		await expect(getComputedStyle(title).outlineStyle).toBe("none");
 	},
 };

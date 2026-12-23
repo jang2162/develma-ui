@@ -89,7 +89,11 @@ const drawerPanelCva = cva({
 	defaultVariants: { placement: "end", size: "md" },
 });
 
-/** 머리글, 본문, 하단이 여백을 나눠 갖는다. 본문만 스크롤된다. */
+/**
+ * 머리글, 본문, 하단이 여백을 나눠 갖는다. 본문만 스크롤된다.
+ *
+ * 본문의 끝에서 뒤 화면이 따라 스크롤되지 않게 한다. react-aria 도 iOS 에서 `<style>` 로 넣지만 엄격한 CSP 에서는 막힌다.
+ */
 const modalHeaderCva = cva({
 	base: "ui:flex ui:items-center ui:gap-2 ui:px-(--_ui-dialog-p) ui:pt-(--_ui-dialog-p) ui:pb-1",
 });
@@ -97,7 +101,7 @@ const modalHeaderCva = cva({
 const MODAL_TITLE = "ui:grow ui:text-title";
 
 const modalBodyCva = cva({
-	base: "ui:grow ui:overflow-auto ui:px-(--_ui-dialog-p) ui:py-1 ui:text-base",
+	base: "ui:grow ui:overflow-auto ui:overscroll-contain ui:px-(--_ui-dialog-p) ui:py-1 ui:text-base",
 	variants: {
 		first: { true: "ui:pt-(--_ui-dialog-p)", false: "" },
 		last: { true: "ui:pb-(--_ui-dialog-p)", false: "" },
