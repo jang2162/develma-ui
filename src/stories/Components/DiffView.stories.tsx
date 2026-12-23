@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
 
 import { DiffView, type DiffRow } from "../../components/diff-view/DiffView.tsx";
+import { parseUnifiedDiff } from "../../components/diff-view/unified-diff.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { CodeBlock } from "../../primitives/typography/CodeBlock.tsx";
 import { createTheme } from "../../theme/createTheme.ts";
@@ -145,7 +146,7 @@ export const CopyKeepsOnlyText: Story = {
 export const Empty: Story = {
 	args: { rows: [] },
 	play: async ({ canvasElement }) => {
-		await expect(canvasElement.querySelector("pre")!.textContent).toBe("바뀐 내용이 없습니다.");
+		await expect(within(canvasElement).getByRole("group").textContent).toBe("바뀐 내용이 없습니다.");
 	},
 };
 
@@ -199,7 +200,7 @@ export const RedrawKeepsLines: Story = {
 		await expect(read).toHaveBeenCalled();
 		read.mockClear();
 		await userEvent.click(screen.getByRole("button"));
-		await expect(canvasElement.querySelector("pre")!.dataset["count"]).toBe("1");
+		await expect(within(canvasElement).getByRole("group").dataset["count"]).toBe("1");
 		await expect(read).not.toHaveBeenCalled();
 	},
 };
@@ -277,7 +278,7 @@ export const ReadableInEveryTheme: Story = {
 	play: async ({ canvasElement }) => {
 		const failures: string[] = [];
 		const dim: string[] = [];
-		const blocks = canvasElement.querySelectorAll("pre");
+		const blocks = canvasElement.querySelectorAll<HTMLElement>('[role="group"]');
 		await expect(blocks.length).toBe(THEMES.length);
 		for (const [index, block] of blocks.entries()) {
 			const vars = createTheme(THEMES[index]!.input).vars;
@@ -306,5 +307,104 @@ export const ReadableInEveryTheme: Story = {
 		}
 		await expect(failures).toEqual([]);
 		await expect(dim).toEqual(["Solarized Light", "Solarized Dark"]);
+	},
+};
+
+const UNIFIED = [
+	"diff --git a/src/a.sql b/src/a.sql",
+	"index 1..2 100644",
+	"--- a/src/a.sql\t2026-01-01",
+	"+++ b/src/a.sql\t2026-01-02",
+	"@@ -1,3 +1,3 @@ create",
+	" select 1",
+	"--- 지운 설명",
+	"+-- 새 설명",
+	" ",
+	"\\ No newline at end of file",
+	"--- /dev/null",
+	"+++ b/new.txt",
+	"@@ -0,0 +1 @@",
+	"+++ 처음부터 더하기 표시인 글",
+	"",
+].join("\n");
+
+/** unified diff 글자를 그대로 받는다. `---` 와 `+++` 로 시작하는 내용을 파일 머리로 잘못 보지 않는다. */
+export const FromUnifiedDiff: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <DiffView rows={parseUnifiedDiff(UNIFIED)} />,
+	play: async () => {
+		await expect(parseUnifiedDiff(UNIFIED)).toEqual([
+			{ kind: "gap", text: "src/a.sql" },
+			{ kind: "gap", text: "@@ -1,3 +1,3 @@ create" },
+			{ kind: "unchanged", text: "select 1" },
+			{ kind: "removed", text: "-- 지운 설명" },
+			{ kind: "added", text: "-- 새 설명" },
+			{ kind: "unchanged", text: "" },
+			{ kind: "gap", text: "\\ No newline at end of file" },
+			{ kind: "gap", text: "new.txt" },
+			{ kind: "gap", text: "@@ -0,0 +1 @@" },
+			{ kind: "added", text: "++ 처음부터 더하기 표시인 글" },
+		]);
+		// 파일이 하나면 이름을 빼고, 머리 없이 `@@` 부터 시작해도 읽는다.
+		const one = [
+			{ kind: "gap", text: "@@ -1 +1 @@" },
+			{ kind: "removed", text: "가" },
+			{ kind: "added", text: "나" },
+		];
+		await expect(parseUnifiedDiff("--- a/x\n+++ b/x\n@@ -1 +1 @@\n-가\n+나\n")).toEqual(one);
+		await expect(parseUnifiedDiff("@@ -1 +1 @@\r\n-가\r\n+나")).toEqual(one);
+		await expect(parseUnifiedDiff("")).toEqual([]);
+	},
+};
+
+const LONG = "select ".repeat(30);
+
+/** `wrap={false}` 면 줄을 꺾지 않고 상자 안에서만 밀린다. 바탕은 가장 긴 줄 끝까지 찬다. */
+export const NoWrap: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 300 }} data-testid="frame">
+			<DiffView
+				aria-label="변경"
+				wrap={false}
+				rows={[
+					{ kind: "removed", text: "짧은 줄" },
+					{ kind: "added", text: LONG },
+				]}
+			/>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const box = within(canvasElement).getByRole("group", { name: "변경" });
+		await expect(within(canvasElement).getByTestId("frame").scrollWidth).toBe(300);
+		await expect(box.scrollWidth).toBeGreaterThan(600);
+		const [removed, added] = [box.querySelector("del")!, box.querySelector("ins")!];
+		await expect(added.getBoundingClientRect().height).toBeLessThan(30);
+		await expect(removed.getBoundingClientRect().width).toBeGreaterThanOrEqual(298);
+		await userEvent.tab();
+		await expect(box, "키보드로 밀 수 없다").toHaveFocus();
+	},
+};
+
+/** `maxRows` 를 넘은 줄은 접는다. */
+export const Folded: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<DiffView
+				aria-label="긴 것"
+				maxRows={2}
+				rows={["가", "나", "다", "라", "마"].map((text) => ({ kind: "added", text }))}
+			/>
+			<DiffView aria-label="짧은 것" maxRows={2} rows={[{ kind: "added", text: "가" }]} />
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const [long, short] = ["긴 것", "짧은 것"].map((name) => within(canvasElement).getByRole("group", { name }));
+		await expect(short!.querySelector("details")).toBeNull();
+		await expect(within(long!).getByText("나")).toBeVisible();
+		await expect(within(long!).getByText("다")).not.toBeVisible();
+		await userEvent.click(within(long!).getByText("나머지 3줄 보기"));
+		await expect(within(long!).getByText("마")).toBeVisible();
 	},
 };

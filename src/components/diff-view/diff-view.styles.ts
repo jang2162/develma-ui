@@ -2,8 +2,22 @@ import { cva } from "cva";
 
 /** `CodeBlock` 의 상자와 같은 모양이다. 줄의 바탕이 끝까지 차도록 좌우 여백은 줄이 갖는다. */
 const diffViewCva = cva({
-	base: "ui:block ui:overflow-hidden ui:rounded ui:border ui:border-border ui:bg-sunken ui:py-1 ui:text-base ui:whitespace-pre-wrap ui:break-keep ui:wrap-anywhere ui:text-fg",
+	base: "ui:block ui:rounded ui:border ui:border-border ui:bg-sunken ui:py-1 ui:text-base ui:text-fg ui:outline-0 ui:focusvisible:focus-ring",
+	variants: {
+		wrap: {
+			true: "ui:overflow-hidden ui:break-keep ui:wrap-anywhere ui:whitespace-pre-wrap",
+			// 줄마다 폭이 다르면 바탕이 글 끝에서 끊긴다. 안쪽을 가장 긴 줄에 맞춘다.
+			false: "ui:overflow-x-auto ui:whitespace-pre ui:*:w-max ui:*:min-w-full",
+		},
+	},
+	defaultVariants: { wrap: true },
 });
+
+/** 접은 나머지를 펼치는 줄. 가로로 밀려도 왼쪽에 남는다. */
+const DIFF_MORE =
+	"ui:sticky ui:left-0 ui:flex ui:w-fit ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:list-none ui:items-center ui:gap-1.5 ui:rounded ui:px-(--ui-gap) ui:text-sub ui:text-muted ui:outline-0 ui:select-none ui:hovered:overlay-hover ui:focusvisible:focus-ring ui:[&::-webkit-details-marker]:hidden";
+
+const DIFF_MORE_ICON = "ui:group-open/more:rotate-180";
 
 /** 이어진 같은 종류의 줄 묶음. `relative` 가 없으면 낭독기용 글이 화면 밖에 놓여 바깥에 스크롤이 생긴다. */
 const diffRunCva = cva({
@@ -41,4 +55,4 @@ const diffGapCva = cva({
 
 const diffEmptyCva = cva({ base: "ui:block ui:px-(--ui-gap) ui:py-1 ui:text-muted" });
 
-export { diffEmptyCva, diffGapCva, diffLineCva, diffRunCva, diffViewCva };
+export { DIFF_MORE, DIFF_MORE_ICON, diffEmptyCva, diffGapCva, diffLineCva, diffRunCva, diffViewCva };
