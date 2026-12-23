@@ -97,6 +97,17 @@ const tarball = packTarball();
 
 const dir = mkdtempSync(join(tmpdir(), "develma-ui-launcher-"));
 const wsDir = mkdtempSync(join(tmpdir(), "develma-ui-launcher-ws-"));
+/**
+ * 임시 앱의 Storybook 판. 저장소가 쓰는 판 하나로 못박는다. 일부만 `^` 로 적으면 새 판이 나온 날 판이 섞여 빌드가 죽는다. 다른 판에서
+ * 보려면 `SMOKE_STORYBOOK=11.1.0 pnpm smoke:launcher` 로 돌린다.
+ */
+const STORYBOOK: string =
+	process.env.SMOKE_STORYBOOK ??
+	JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).devDependencies["@storybook/react-vite"].replace(
+		"^",
+		"",
+	);
+
 const keepDir = process.env.KEEP_SMOKE_DIR === "1";
 
 let exitCode = 1;
@@ -130,12 +141,12 @@ async function main(): Promise<number> {
 				},
 				// 이것이 소비처가 손으로 추가해야 하는 목록이다(CLI 가 찍어 주는 것과 같아야 한다).
 				devDependencies: {
-					"@storybook/addon-docs": "^11.0.7",
-					"@storybook/addon-links": "11.0.7",
-					"@storybook/addon-themes": "^11.0.7",
-					"@storybook/react-vite": "11.0.7",
+					"@storybook/addon-docs": STORYBOOK,
+					"@storybook/addon-links": STORYBOOK,
+					"@storybook/addon-themes": STORYBOOK,
+					"@storybook/react-vite": STORYBOOK,
 					"@tailwindcss/vite": "^4.3.3",
-					storybook: "^11.0.7",
+					storybook: STORYBOOK,
 					tailwindcss: "^4.3.3",
 				},
 			},
@@ -154,7 +165,7 @@ async function main(): Promise<number> {
 	} catch (e) {
 		const err = e as Error & { stdout?: string; stderr?: string };
 		const detail = [err.stdout, err.stderr].filter(Boolean).join("\n").trim() || err.message;
-		judge("J:build", false, `런처 빌드 실패 —\n${detail.slice(0, 1500)}`);
+		judge("J:build", false, `런처 빌드 실패 —\n${detail.slice(-3000)}`);
 		return summarize();
 	}
 
@@ -376,12 +387,12 @@ function writeWorkspaceConsumer(): void {
 					"react-dom": "^19.2.8",
 				},
 				devDependencies: {
-					"@storybook/addon-docs": "^11.0.7",
-					"@storybook/addon-links": "11.0.7",
-					"@storybook/addon-themes": "^11.0.7",
-					"@storybook/react-vite": "11.0.7",
+					"@storybook/addon-docs": STORYBOOK,
+					"@storybook/addon-links": STORYBOOK,
+					"@storybook/addon-themes": STORYBOOK,
+					"@storybook/react-vite": STORYBOOK,
 					"@tailwindcss/vite": "^4.3.3",
-					storybook: "^11.0.7",
+					storybook: STORYBOOK,
 					tailwindcss: "^4.3.3",
 					vite: "^8.2.0",
 				},
