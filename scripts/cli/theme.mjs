@@ -21,7 +21,7 @@ const USAGE = `사용법: develma-ui theme --accent <#색> [옵션] > src/brand.
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /** 색 파일 하나를 만든다. `ok` 는 모든 쌍이 기준을 지켰는가. */
-export const buildTheme = (options) => {
+const buildTheme = (options) => {
 	const { mode } = options;
 	const inputs =
 		mode === "both"
@@ -59,7 +59,7 @@ export const buildTheme = (options) => {
 const longHex = (hex) => hex.toLowerCase().replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/, "#$1$1$2$2$3$3");
 
 /** 인자를 읽는다. 잘못되면 문장을 던진다. */
-export const parseThemeArgs = (argv, extra = {}) => {
+const parseThemeArgs = (argv) => {
 	const { values } = parseArgs({
 		args: argv,
 		options: {
@@ -70,7 +70,6 @@ export const parseThemeArgs = (argv, extra = {}) => {
 			danger: { type: "string" },
 			mode: { type: "string", default: "both" },
 			help: { type: "boolean", short: "h" },
-			...extra,
 		},
 	});
 	if (values.help) return { help: true };
@@ -82,11 +81,7 @@ export const parseThemeArgs = (argv, extra = {}) => {
 		if (values[name] !== undefined && !HEX.test(values[name]))
 			throw new Error(`--${name} 은 '#00708c' 처럼 16진으로 적는다: ${values[name]}`);
 	}
-	return {
-		...values,
-		accentDark: values["accent-dark"],
-		surfaceDark: values["surface-dark"],
-	};
+	return { ...values, accentDark: values["accent-dark"], surfaceDark: values["surface-dark"] };
 };
 
 export const runTheme = (argv) => {

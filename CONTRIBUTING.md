@@ -26,7 +26,6 @@ pnpm storybook                             # http://localhost:6006
 | `src/components/` | 부품을 모아 만든 것(표, 옆 메뉴, 확인 창)           |
 | `src/form/`       | 라벨, 설명, 오류를 잇는 `Field`                     |
 | `src/theme/`      | 색을 만드는 규칙과 크기 표                          |
-| `src/css/`        | React 없이 쓰는 `.ui-*` 클래스의 목록               |
 | `src/stories/`    | 문서이자 시험. `Tests/` 는 시험만 있다              |
 | `scripts/`        | 앱이 쓰는 명령(`cli/`), 배포물 확인(`smoke/`), 빌드 |
 
@@ -34,7 +33,7 @@ pnpm storybook                             # http://localhost:6006
 
 ```bash
 pnpm typecheck
-pnpm test                     # Chromium. 입력, 표, CSS, 링크를 고쳤으면 아래 둘도
+pnpm test                     # Chromium. 입력, 표, 링크를 고쳤으면 아래 둘도
 pnpm test:webkit              # 먼저: pnpm exec playwright install webkit firefox
 pnpm test:firefox
 pnpm build && pnpm api:check  # 공개 API 가 바뀌었으면 pnpm api:report 로 다시 만들고 차이를 읽는다

@@ -13,7 +13,7 @@ const SELECTED_ITEM =
 /** 고르지 않은 항목의 올림과 누름. 바탕을 갈지 않고 위에 겹친다. */
 const HOVER_ITEM = "ui:hovered:overlay-hover ui:pressed:overlay-press";
 
-/** `SELECTED_ITEM` 을 상태로 쓴 꼴. 고름을 속성으로 아는 자리(선택 목록, 순수 CSS)에서 쓴다. */
+/** `SELECTED_ITEM` 을 상태로 쓴 꼴. 고름을 속성으로 아는 자리(선택 목록)에서 쓴다. */
 const SELECTED_STATE =
 	"ui:isselected:bg-accent-soft ui:isselected:text-accent-text ui:isselected:font-semibold ui:isselected:overlay-none ui:forced-colors:isselected:bg-[Highlight] ui:forced-colors:isselected:text-[HighlightText] ui:forced-colors:isselected:forced-color-adjust-none";
 

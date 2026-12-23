@@ -174,7 +174,6 @@ import tailwindcss from "@tailwindcss/vite";
 
 const STORIES_DIR = ${JSON.stringify(storiesDir)};
 const STUB = ${JSON.stringify(stubFile)};
-const COMPONENTS_CSS = ${JSON.stringify(`${toPosixPath(packageRoot)}/dist/components.css`)};
 const CONSUMER_ROOT = ${JSON.stringify(consumerRoot)};
 const FS_ROOTS = ${JSON.stringify([consumerRoot, packageRoot, storeRoot].map(toPosixPath))};
 
@@ -203,8 +202,6 @@ export default {
 			...(Array.isArray(config.resolve.alias) ? config.resolve.alias : []),
 			{ find: /^vitest\\/browser$/, replacement: STUB },
 			{ find: /^@vitest\\/browser\\/context$/, replacement: STUB },
-			// 저장소는 이 이름을 즉석에서 만들고(scripts/css/vite-plugin.mjs) 소비처는 배포 파일을 쓴다.
-			{ find: "virtual:ui-components.css", replacement: COMPONENTS_CSS },
 		];
 
 		config.plugins = [

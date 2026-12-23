@@ -1,4 +1,4 @@
-/** `Field` 의 조각. 순수 CSS 의 `.ui-field` 도 이것에서 나온다. */
+/** `Field` 의 조각. */
 const FIELD_ROOT = "ui:flex ui:flex-col ui:gap-1";
 
 const FIELD_LABEL = "ui:text-sub ui:font-semibold ui:text-fg";

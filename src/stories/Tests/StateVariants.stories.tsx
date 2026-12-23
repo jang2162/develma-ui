@@ -16,7 +16,7 @@ import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.t
 /**
  * 상태 변형(`ui.css` 의 `@custom-variant`) — 같은 클래스가 react-aria 요소와 네이티브 요소에서 같은 모양을 낸다.
  *
- * 순수 CSS 판이 이 약속 위에 선다. 부품을 거치지 않고 속성을 직접 달아 변형만 잰다.
+ * 부품을 거치지 않고 속성을 직접 달아 변형만 잰다.
  */
 const meta: Meta = {};
 

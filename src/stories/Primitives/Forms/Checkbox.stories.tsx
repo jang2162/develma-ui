@@ -150,7 +150,7 @@ export const Densities: Story = {
 	},
 };
 
-/** 같은 클래스를 네이티브 `<input>` 에 바로 붙여도 모양이 같다. 순수 CSS 판이 이것에 기댄다. */
+/** 같은 클래스를 네이티브 `<input>` 에 바로 붙여도 모양이 같다. */
 export const NativeInputLooksTheSame: Story = {
 	parameters: { controls: { disable: true } },
 

@@ -1,4 +1,4 @@
-/** `SettingsGroup`, `SettingsRow` 의 조각. 순수 CSS 의 `.ui-settings` 도 이것에서 나온다. */
+/** `SettingsGroup`, `SettingsRow` 의 조각. */
 const SETTINGS_GROUP = "ui:flex ui:flex-col ui:gap-2 ui:text-base ui:text-fg";
 
 const SETTINGS_TITLE = "ui:font-semibold";

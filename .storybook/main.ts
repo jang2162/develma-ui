@@ -1,6 +1,5 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 
-import { componentsCss } from "../scripts/css/vite-plugin.mjs";
 import { STORY_GROUPS } from "../src/stories/story-groups.ts";
 
 const config: StorybookConfig = {
@@ -46,7 +45,7 @@ const config: StorybookConfig = {
 		if (configType === "PRODUCTION" && kept.length === plugins.length)
 			throw new Error("타입 생성 플러그인을 못 찾았다. 이름이 바뀌었는지 본다.");
 
-		viteConfig.plugins = [...kept, componentsCss()];
+		viteConfig.plugins = kept;
 
 		return viteConfig;
 	},

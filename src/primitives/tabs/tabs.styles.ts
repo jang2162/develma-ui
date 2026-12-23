@@ -40,7 +40,7 @@ const tabListCva = cva({
  * `underline` 은 바탕 없이 글자색과 밑줄로만 나타낸다 (고른 항목 규칙의 예외). 색만으로 구별되지 않게
  * 밑줄을 빼지 않는다.
  */
-/** 고름은 속성(`data-selected`, `aria-selected`, `aria-current`)으로 안다. 순수 CSS 판도 이 줄을 쓴다. */
+/** 고름은 속성(`data-selected`, `aria-selected`, `aria-current`)으로 안다. */
 const tabCva = cva({
 	base: [
 		"ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5 ui:px-(--ui-px) ui:whitespace-nowrap ui:text-fg",

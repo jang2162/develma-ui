@@ -1,4 +1,3 @@
-import "virtual:ui-components.css";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
@@ -6,7 +5,7 @@ import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { inkOf } from "../test-utils/inkOf.ts";
 
 /**
- * 브라우저가 그리는 입력(날짜, 시각, 색, 파일)이 다른 입력과 나란한가.
+ * 브라우저가 그리는 입력(날짜, 시각, 색)이 다른 입력과 나란한가.
  *
  * **엔진마다 다르게 깨진다.** WebKit 은 `min-height` 로 키운 날짜 입력의 글자를 위에 붙인다. `pnpm test:webkit`,
  * `pnpm test:firefox` 로 함께 본다.
@@ -24,25 +23,19 @@ const DATES = [
 	["number", "2026"],
 ] as const;
 
-const SIZES = ["", "ui-input--sm"] as const;
+const SIZES = ["md", "sm"] as const;
 
 export const TextIsCentered: Story = {
 	render: () => (
 		<div style={{ display: "grid", gap: 8, width: 320 }}>
 			{SIZES.map((size) => (
-				<div key={size} data-row={`css ${size}`} style={{ display: "grid", gap: 8, justifyItems: "start" }}>
-					<input className={`ui-input ${size}`} aria-label="견줄 것" defaultValue="2026" />
+				<div key={size} data-row={size} style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+					<TextInput size={size} aria-label="견줄 것" defaultValue="2026" />
 					{DATES.map(([type, value]) => (
-						<input key={type} type={type} className={`ui-input ${size}`} aria-label={type} defaultValue={value} />
+						<TextInput key={type} size={size} type={type} aria-label={type} defaultValue={value} />
 					))}
 				</div>
 			))}
-			<div data-row="react" style={{ display: "grid", gap: 8, justifyItems: "start" }}>
-				<TextInput aria-label="견줄 것" defaultValue="2026" />
-				{DATES.map(([type, value]) => (
-					<TextInput key={type} type={type} aria-label={type} defaultValue={value} />
-				))}
-			</div>
 		</div>
 	),
 	play: async ({ canvasElement }) => {
@@ -65,9 +58,8 @@ export const TextIsCentered: Story = {
 export const ColorIsVisible: Story = {
 	render: () => (
 		<div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-			<input type="color" className="ui-input" aria-label="색" defaultValue="#00708c" />
-			<input type="color" className="ui-input ui-input--sm" aria-label="작은 색" defaultValue="#00708c" />
-			<TextInput type="color" aria-label="React 색" defaultValue="#00708c" />
+			<TextInput type="color" aria-label="색" defaultValue="#00708c" />
+			<TextInput size="sm" type="color" aria-label="작은 색" defaultValue="#00708c" />
 		</div>
 	),
 	play: async ({ canvasElement }) => {
@@ -75,20 +67,7 @@ export const ColorIsVisible: Story = {
 			const ink = await inkOf(box);
 			if (ink === null) return;
 			await expect(ink.has(0, 112, 140), `${index}번째: 고른 색이 안 보인다`).toBe(true);
-			await expect(box.getBoundingClientRect().height).toBe([36, 32, 36][index]);
+			await expect(box.getBoundingClientRect().height).toBe([36, 32][index]);
 		}
-	},
-};
-
-export const FileHeight: Story = {
-	render: () => (
-		<div style={{ display: "grid", gap: 8 }}>
-			<input type="file" className="ui-input" aria-label="파일" />
-			<input type="file" className="ui-input ui-input--sm" aria-label="작은 파일" />
-		</div>
-	),
-	play: async ({ canvasElement }) => {
-		const heights = [...canvasElement.querySelectorAll("input")].map((input) => input.getBoundingClientRect().height);
-		await expect(heights).toEqual([36, 32]);
 	},
 };

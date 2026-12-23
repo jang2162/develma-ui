@@ -2,25 +2,20 @@
  * `vite build` 가 못 내는 배포 파일을 만든다. `pnpm build` 의 마지막 단계다.
  *
  * - `dist/styles.css` — 토큰 + 부분 reset + 부품이 쓰는 모든 클래스. **미리 컴파일한다.** 앱에 Tailwind 가 필요 없다.
- * - `dist/components.css` — React 없이 쓰는 `.ui-*` 클래스. `dist/icons/*.svg` 는 같은 앱이 쓸 아이콘이다.
  * - `dist/tokens.css`, `dist/tailwind.css` — 그대로 옮긴다.
- * - `dist/theme.js` — React 도 CSS 도 부르지 않는 파일 하나짜리 ESM. React 가 없는 앱이 복사해 쓴다.
- * - `dist/theme-watch.js` — 그중 색과 모드를 읽는 것만. 차트처럼 CSS 변수를 못 읽는 그림에 쓴다.
- * - `dist/build.json` — 이 빌드의 판. `develma-ui css` 가 만든 파일 머리에 적는다.
+ * - `dist/theme.js` — React 도 CSS 도 부르지 않는 파일 하나짜리 ESM.
+ * - `dist/build.json` — 이 빌드의 판. 배포 워크플로가 정식판인지 본다.
  * - `dist/theme-boot.js` — 첫 그림 전에 도는 고전 스크립트. 모듈이면 늦게 돌아 화면이 깜빡인다.
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/postcss";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "vite";
 
 import { buildVersion } from "./build-info.mjs";
-import { buildComponentsCss } from "./css/components.mjs";
 
 const { LAYER_ORDER } = await import("../dist/theme/css.js");
 
@@ -80,20 +75,8 @@ const bundle = (name, entry, format) =>
 
 for (const name of ["tokens.css", "tailwind.css"]) copyFileSync(src(`styles/${name}`), dist(name));
 await failOnWarning(() => compile(src("styles/ui.css"), dist("styles.css")));
-await failOnWarning(async () => writeFileSync(dist("components.css"), await buildComponentsCss()));
 await bundle("theme.js", src("theme/index.ts"), "es");
-await bundle("theme-watch.js", src("theme/watch.ts"), "es");
 await bundle("theme-boot.js", src("theme/boot.ts"), "iife");
 
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 writeFileSync(dist("build.json"), `${JSON.stringify({ version: buildVersion(version, { cwd: root }) })}\n`);
-
-const { SYSTEM_ICONS, SystemIcon } = await import("../dist/icons/SystemIcon.js");
-mkdirSync(dist("icons"), { recursive: true });
-for (const name of SYSTEM_ICONS) {
-	const [svg] = renderToStaticMarkup(createElement(SystemIcon, { name })).match(/<svg.*<\/svg>/s);
-	writeFileSync(
-		dist(`icons/${name}.svg`),
-		`${svg.replace(/ class="[^"]*"/, "").replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')}\n`,
-	);
-}

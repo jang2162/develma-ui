@@ -1,11 +1,10 @@
 {
 	"name": "@develma/ui",
 	"version": "0.7.0",
-	"description": "강조색 하나로 만드는 디자인 시스템. React 부품과, React 없이 쓰는 CSS.",
+	"description": "강조색 하나로 만드는 디자인 시스템. 대비를 맞춘 색과 크기 3단계, React 부품 70여 개.",
 	"keywords": [
 		"accessibility",
 		"components",
-		"css",
 		"dark-mode",
 		"design-system",
 		"korean",
@@ -47,15 +46,9 @@
 			"types": "./dist/theme/index.d.ts",
 			"import": "./dist/theme.js"
 		},
-		"./theme-watch.js": {
-			"types": "./dist/theme/watch.d.ts",
-			"import": "./dist/theme-watch.js"
-		},
 		"./theme-boot.js": "./dist/theme-boot.js",
 		"./styles.css": "./dist/styles.css",
 		"./tokens.css": "./dist/tokens.css",
-		"./components.css": "./dist/components.css",
-		"./icons/*.svg": "./dist/icons/*.svg",
 		"./tailwind.css": "./dist/tailwind.css",
 		"./package.json": "./package.json"
 	},
@@ -84,7 +77,6 @@
 		"smoke": "tsx scripts/smoke/run.ts",
 		"smoke:launcher": "tsx scripts/smoke/launcher.ts",
 		"smoke:workspace": "tsx scripts/smoke/workspace.ts",
-		"gen:css-docs": "tsx scripts/gen-css-docs.ts",
 		"gen:tokens": "tsx scripts/gen-tokens.ts && oxfmt src/styles/tokens.css",
 		"gen:tw-tokens": "tsx scripts/gen-tw-tokens.ts"
 	},

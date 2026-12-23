@@ -1,7 +1,5 @@
 /**
  * CSS 변수를 못 읽는 그림(ECharts, Mermaid, xterm)이 화면의 색과 모드를 따라가게 한다.
- *
- * 다른 것을 import 하지 않는다. `theme-watch.js` 한 파일로도 나간다.
  */
 const modeOf = (target: Element): "light" | "dark" =>
 	getComputedStyle(target).colorScheme === "dark" ? "dark" : "light";

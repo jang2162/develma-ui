@@ -9,12 +9,13 @@ import { SidebarNav } from "../../components/sidebar/SidebarNav.tsx";
 import { Timeline } from "../../components/timeline/Timeline.tsx";
 import { TimelineItem } from "../../components/timeline/TimelineItem.tsx";
 import { Chip } from "../../primitives/badge/Chip.tsx";
+import { Meter } from "../../primitives/meter/Meter.tsx";
 import { Pagination } from "../../primitives/pagination/Pagination.tsx";
+import { Progress } from "../../primitives/progress/Progress.tsx";
 import { Segment, SegmentedControl } from "../../primitives/segmented-control/SegmentedControl.tsx";
 import { Choice, ChoiceGroup } from "../../primitives/selection/ChoiceGroup.tsx";
 import { Step, Steps } from "../../primitives/steps/Steps.tsx";
 import { ToggleButton } from "../../primitives/toggle-button/ToggleButton.tsx";
-import { CssSample } from "../test-utils/CssSamples.tsx";
 import { engine } from "../test-utils/engine.ts";
 import { settleTransitions } from "../test-utils/settleTransitions.ts";
 import { browserCommands } from "../test-utils/vitestBrowser.ts";
@@ -78,9 +79,6 @@ export const SelectedTextStaysVisible: Story = {
 			<Steps current={0}>
 				<Step>주문</Step>
 			</Steps>
-			{["list", "nav", "segmented", "pagination", "chip"].map((name) => (
-				<CssSample key={name} name={name} />
-			))}
 		</div>
 	),
 	play: async ({ canvasElement }) => {
@@ -91,8 +89,7 @@ export const SelectedTextStaysVisible: Story = {
 			const selected = [...canvasElement.querySelectorAll<HTMLElement>("*")].filter(
 				(element) => getComputedStyle(element).backgroundColor === highlight && element.textContent!.trim() !== "",
 			);
-			// React 여덟, CSS 다섯.
-			await expect(selected.length).toBeGreaterThanOrEqual(13);
+			await expect(selected.length).toBeGreaterThanOrEqual(8);
 			const hidden = selected
 				.flatMap((element) => [element, ...element.querySelectorAll<HTMLElement>("*")])
 				.filter((element) => {
@@ -104,7 +101,7 @@ export const SelectedTextStaysVisible: Story = {
 	},
 };
 
-/** 색으로만 그린 선과 점이 남는다. `<progress>` 의 막대는 스크립트로 못 읽어 스모크 `K:plain` 이 그림으로 잰다. */
+/** 색으로만 그린 선, 점, 막대가 남는다. */
 export const DrawnPartsStayVisible: Story = {
 	render: () => (
 		<div className="grid w-80 gap-3">
@@ -116,9 +113,8 @@ export const DrawnPartsStayVisible: Story = {
 				<TimelineItem title="하나">가</TimelineItem>
 				<TimelineItem title="둘">나</TimelineItem>
 			</Timeline>
-			{["spinner", "details"].map((name) => (
-				<CssSample key={name} name={name} />
-			))}
+			<Progress aria-label="올리는 중" value={40} />
+			<Meter aria-label="쓴 양" value={40} />
 		</div>
 	),
 	play: async ({ canvasElement }) => {
@@ -135,10 +131,12 @@ export const DrawnPartsStayVisible: Story = {
 			await expect(style("[data-timeline-connector]").backgroundColor).toBe(text);
 			await expect(style("[data-timeline-marker]").backgroundColor).toBe(text);
 
-			const spinner = style(".ui-spinner");
-			await expect([spinner.borderTopColor, spinner.borderRightColor]).toEqual([text, "rgba(0, 0, 0, 0)"]);
-			await expect(style("summary").forcedColorAdjust).toBe("none");
-			await expect(style("summary").color).toBe(text);
+			for (const role of ["progressbar", "meter"]) {
+				const bars = [...canvasElement.querySelectorAll<HTMLElement>(`[role="${role}"] *`)].filter(
+					(element) => getComputedStyle(element).backgroundColor === system("Highlight"),
+				);
+				await expect(bars.length, `${role} 의 막대`).toBe(1);
+			}
 		});
 	},
 };

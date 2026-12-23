@@ -13,7 +13,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { chromium } from "playwright";
 
@@ -302,7 +301,6 @@ async function main(): Promise<number> {
 		"scripts/cli/pointer.mjs",
 		"scripts/cli/changelog.mjs",
 		"scripts/cli/theme.mjs",
-		"scripts/cli/css.mjs",
 		// 카탈로그의 스토리가 import 한다.
 		"scripts/color-math.mjs",
 		".github/ISSUE_TEMPLATE/change-request.md",
@@ -369,78 +367,9 @@ async function main(): Promise<number> {
 			: `실패: ${themeFailed.map(([name]) => name).join(", ")} — ${lastLine(both.stderr)}`,
 	);
 
-	// 태그를 단 커밋에서 만든 것만 정식판이다. 나머지는 이름에서 갈린다(`scripts/build-info.mjs`).
+	// I:build — 태그를 단 커밋에서 만든 것만 정식판이다. 나머지는 이름에서 갈린다(`scripts/build-info.mjs`).
 	const buildVersionFailed = checkBuildVersion();
-
-	// I:css — React 를 안 쓰는 앱에 CSS 를 넣고, 손댄 것을 잡는가.
-	const develmaUi = join(binDir, "develma-ui");
-	const cssOut = join(dir, "plain");
-	const made = runAllowFail(develmaUi, [
-		"css",
-		`--out=${cssOut}`,
-		"--mode=dark",
-		"--accent=#2cc7a8",
-		"--surface=#0f172a",
-		"--with-theme-js",
-		"--with-theme-watch",
-	]);
-	const madeFiles = existsSync(cssOut) ? readdirSync(cssOut).sort().join() : "";
-	const tokens = existsSync(join(cssOut, "tokens.css")) ? readFileSync(join(cssOut, "tokens.css"), "utf8") : "";
-	const fresh = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check"]);
-	const componentsPath = join(cssOut, "components.css");
-	const components = existsSync(componentsPath) ? readFileSync(componentsPath, "utf8") : "";
-	writeFileSync(componentsPath, components.replaceAll("\n", "\r\n"));
-	const crlf = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check", "--accent", "#2cc7a8"]);
-	writeFileSync(componentsPath, components.replace("inline-flex", "inline-block"));
-	const touched = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check"]);
-	writeFileSync(componentsPath, components.replace(/@develma\/ui \S+/, "@develma/ui 9.9.9"));
-	const otherBuild = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check"]);
-	writeFileSync(componentsPath, components);
-	const licensePath = join(cssOut, "develma-ui-LICENSE.txt");
-	const license = existsSync(licensePath) ? readFileSync(licensePath, "utf8") : "";
-	rmSync(licensePath, { force: true });
-	const noLicense = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check"]);
-	writeFileSync(licensePath, license);
-	const fewer = runAllowFail(develmaUi, [
-		"css",
-		`--out=${cssOut}`,
-		"--mode=dark",
-		"--accent=#2cc7a8",
-		"--surface=#0f172a",
-		"--with-theme-watch",
-	]);
-	const leftover = runAllowFail(develmaUi, ["css", "--out", cssOut, "--check"]);
-	const { version: built } = JSON.parse(readFileSync(join(installedPkg, "dist/build.json"), "utf8")) as {
-		version: string;
-	};
-	const bad = runAllowFail(develmaUi, ["css", "--out", join(dir, "bad"), "--accent", "#d63e45"]);
-	const cssChecks = {
-		만듦:
-			made.code === 0 &&
-			madeFiles ===
-				"components.css,develma-ui-LICENSE.txt,develma-ui-THIRD_PARTY.md,theme-watch.js,theme.js,tokens.css",
-		고지:
-			license === readFileSync(join(installedPkg, "LICENSE"), "utf8") &&
-			noLicense.stderr.includes("develma-ui-LICENSE.txt: 없다"),
-		남은파일: fewer.code === 0 && leftover.code === 1 && leftover.stderr.startsWith("theme.js: 지금 인자로는"),
-		판: tokens.includes(`@develma/ui ${built}\n`) && buildVersionFailed.length === 0,
-		판만다르면통과: otherBuild.code === 0,
-		머리: /^\/\*!\n \* @develma\/ui \S+\n \* 인자: --mode dark .*\n \* sha256: [0-9a-f]{64}/.test(tokens),
-		한모드: tokens.includes("--ui-bg: #0f172a;") && !tokens.includes("prefers-color-scheme"),
-		그대로면통과: fresh.code === 0,
-		줄끝만다르면통과: crlf.code === 0,
-		고치면실패: touched.code === 1 && touched.stderr.includes("components.css: 만든 뒤에 손으로 고쳤다"),
-		못쓸색은안씀: bad.code === 1 && !existsSync(join(dir, "bad")),
-		바깥주소없음: components !== "" && !/url\(|@import/.test(components),
-	};
-	const cssFailed = Object.entries(cssChecks).filter(([, ok]) => !ok);
-	judge(
-		"I:css",
-		cssFailed.length === 0,
-		cssFailed.length === 0
-			? Object.keys(cssChecks).join(" · ")
-			: `실패: ${cssFailed.map(([name]) => name).join(", ")} — ${lastLine(made.stderr)}`,
-	);
+	judge("I:build", buildVersionFailed.length === 0, buildVersionFailed.join(" · ") || "정식판과 개발판이 갈린다");
 
 	// I:launcher:theme — 테마를 안 주면 **뜨지 않아야** 한다.
 	//
@@ -854,57 +783,6 @@ async function main(): Promise<number> {
 			v ? `${metric}=${value} (기대 ${expected}) font=${v.font}` : "요소 없음",
 		);
 	}
-
-	// K:plain — 순수 CSS 견본이 스크립트 없이, `default-src 'self'` 에서 그려지는가.
-	//
-	// 견본은 문서에 싣는 것과 같은 HTML 이다. 인라인 스타일이나 `data:` 그림이 섞이면 여기서 막힌다.
-	cpSync(cssOut, join(dir, "dist/plain"), { recursive: true });
-	const { RECIPES } = (await import(pathToFileURL(join(installedPkg, "dist/css/recipes.js")).href)) as {
-		RECIPES: { name: string; sample: string }[];
-	};
-	writeFileSync(
-		join(dir, "dist/plain.html"),
-		`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'"><title>견본</title><link rel="stylesheet" href="/plain/tokens.css"><link rel="stylesheet" href="/plain/components.css"></head><body class="ui-root">${RECIPES.map(({ sample }) => `<div>${sample}</div>`).join("")}</body></html>`,
-	);
-	const plain = await browser.newPage();
-	const plainErrors: string[] = [];
-	plain.on("console", (message) => {
-		if (message.type() === "error") plainErrors.push(message.text());
-	});
-	await plain.goto(`http://${HOST}:${PORT}/plain.html`);
-	const plainLook = await plain.evaluate(() => {
-		const button = getComputedStyle(document.querySelector(".ui-button--primary")!);
-		return {
-			background: button.backgroundColor,
-			height: button.height,
-			check: getComputedStyle(document.querySelector(".ui-checkbox > input")!, "::before").clipPath.slice(0, 7),
-			body: getComputedStyle(document.body).backgroundColor,
-			// 앱이 `element.hidden = true` 로 숨긴 것은 숨어 있어야 한다. 앱의 reset 이 가려 주지 않는 여기서 잰다.
-			shownWhenHidden: [...document.querySelectorAll("body > div *:not(svg *)")].filter((element) => {
-				element.setAttribute("hidden", "");
-				return getComputedStyle(element).display !== "none";
-			}).length,
-		};
-	});
-	// 고대비 모드에서 막대의 길이가 보이는가. 막대는 스크립트로 못 읽으므로 그림이 달라지는지 본다.
-	await plain.reload();
-	await plain.emulateMedia({ forcedColors: "active" });
-	const bar = plain.locator("progress").first();
-	const before = await bar.screenshot();
-	await bar.evaluate((element) => ((element as HTMLProgressElement).value = 5));
-	const meterVisible = !before.equals(await bar.screenshot());
-	const plainExpected = {
-		background: "rgb(44, 199, 168)",
-		height: "36px",
-		check: "polygon",
-		body: "rgb(15, 23, 42)",
-		shownWhenHidden: 0,
-	};
-	judge(
-		"K:plain",
-		plainErrors.length === 0 && meterVisible && JSON.stringify(plainLook) === JSON.stringify(plainExpected),
-		`콘솔 오류 ${plainErrors.length}건${plainErrors[0] ? ` (${plainErrors[0].slice(0, 160)})` : ""} · 고대비 막대 ${meterVisible ? "보임" : "안 보임"} · ${JSON.stringify(plainLook)}`,
-	);
 
 	// D:family — README 의 안내대로 `--ui-font` 를 덮으면 부품이 그 글꼴로 그려지는가. 안 덮으면 시스템 글꼴이다.
 	const fontOf = () =>

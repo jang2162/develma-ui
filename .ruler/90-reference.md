@@ -5,7 +5,6 @@
 | 언제                                                       | 읽을 문서                                                              |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
 | 부품의 색, 크기, 모양을 고치거나 새 부품을 만들 때         | `docs/guides/design-system.md`                                         |
-| 순수 CSS 의 클래스와 견본을 찾을 때                        | `docs/manual/css-classes.md` — 생성물. `pnpm gen:css-docs`             |
 | 버전을 올릴 때, 변경이 major·minor·patch 중 무엇인지 볼 때 | `docs/guides/versioning.md` — **"화면이 바뀌는가"가 따로 있는 축**이다 |
 | 배포할 때                                                  | `docs/guides/releasing.md`                                             |
 | 릴리스에 무엇이 들어갔는지 볼 때, 릴리스 노트를 쓸 때      | `CHANGELOG.md`                                                         |

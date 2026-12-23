@@ -1,8 +1,7 @@
 /**
  * 이 빌드의 판. 태그를 단 커밋에서 만든 것만 `0.7.0` 이고, 나머지는 `0.7.0-dev+c1515e3` 이다.
  *
- * `develma-ui css` 가 만든 파일 머리에 적힌다. 버전을 올리기 전에 만든 것과 정식판이 같은 이름이면 앱에 든 파일이
- * 어디서 왔는지 알 수 없다. 고친 채 커밋하지 않은 것이 있으면 `.dirty` 가 붙는다.
+ * `dist/build.json` 에 적히고, 배포 직전 `release-version.mjs` 가 정식판인지 본다. 고친 채 커밋하지 않은 것이 있으면 `.dirty` 가 붙는다.
  */
 import { execFileSync } from "node:child_process";
 

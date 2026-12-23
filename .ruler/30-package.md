@@ -70,10 +70,7 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 - 비활성은 `opacity` 가 아니라 `disabled-bg`, `disabled-fg` 다. 누를 때 `scale` 을 쓰지 않는다. 그림자는 떠 있는 창에만 있다.
 - **`calc()` 의 `-` 와 `+` 양쪽에 `_` 를 넣는다**: `calc(var(--a)_-_var(--b))`. 빼면 Tailwind 가 못 푼 선언을
   경고만 찍고 버린다. 스위치 손잡이가 안 움직인 적이 있다. `pnpm build` 가 이 경고를 실패로 친다.
-- **순수 CSS(`components.css`)는 같은 `cva` 에서 뽑는다.** 목록은 `src/css/recipes.ts`, 뽑는 코드는 `scripts/css/components.mjs` 다.
-  배치만 하고 앱의 요소를 꾸미지 않는 것은 `layoutOnly` 를 단다. 안 달면 앱의 제목과 목록까지 reset 된다.
-  부품의 모양을 고치면 `.ui-*` 도 함께 바뀌고, 두 결과가 어긋나면 `Tests/CssParity` 가 실패한다. 클래스는 `*.tsx` 안에 흩지 말고
-  `*.styles.ts` 에 둔다. `.ui-*` 이름과 견본 HTML 은 앱이 베껴 쓰는 공개 계약이다.
+- 클래스는 `*.tsx` 안에 흩지 말고 `*.styles.ts` 에 둔다.
 - 옛 이름(`surface-0`, `primary` 등)이 다시 들어오면 `Tests/NoLegacyStyle` 이 막는다.
 - 확인 창은 `ConfirmDialog` 와 `useConfirm`, 되돌리기는 `toast.undo` 다. 채운 빨강(`DANGER_CONFIRM`)은 확인 창의 마지막 단추에만 쓴다.
 
@@ -82,7 +79,7 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 
 ### 엔진 셋 — Chromium 만 보면 놓친다
 
-`pnpm test` 는 Chromium 이다. **입력, 표, CSS 뽑기, 링크를 고쳤으면 `pnpm test:webkit` 과 `pnpm test:firefox` 도 돌린다**(각각 약 25초, 40초).
+`pnpm test` 는 Chromium 이다. **입력, 표, 링크, 끌기를 고쳤으면 `pnpm test:webkit` 과 `pnpm test:firefox` 도 돌린다**(각각 약 25초, 40초).
 macOS 의 Tauri 앱 화면은 WebKit 이다. 브라우저는 한 번 받아 둔다: `pnpm exec playwright install webkit firefox`.
 CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 
@@ -200,7 +197,7 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 
 ### 각 최상위 그룹
 
-- **Foundations** — 디자인 시스템 기반 문서(mdx 전용). `Colors`, `Typography`, `Layout`(크기 3단계), `CSS`(순수 CSS 쓰는 법과 클래스 견본). **마크다운 표를 쓰지 말고 `test-utils/DocTable` 을 쓴다** — Storybook 의 MDX 는 표를 글자로 흘린다. 사용자에게 보여주는 문서다.
+- **Foundations** — 디자인 시스템 기반 문서(mdx 전용). `Colors`, `Typography`, `Layout`(크기 3단계). **마크다운 표를 쓰지 말고 `test-utils/DocTable` 을 쓴다** — Storybook 의 MDX 는 표를 글자로 흘린다. 사용자에게 보여주는 문서다.
 - **Primitives** — 저수준 컴포넌트 스토리. 하위 그룹을 쓴다(가장 큰 그룹).
 - **Components** — primitives 를 조합한 상위 컴포넌트. 예: `Components/Field`. **primitive 를 Field 로 감싸는 조합 데모는 여기(Field 스토리)에 둔다** — primitive 스토리는 상위 컴포넌트를 import 하면 안 되므로, 그룹 데모는 `aria-label` 로 순수하게 하고 Field 조합은 Components 에서 한다.
 - **Examples** — 부품이 아니라 규칙으로 두는 것의 예시(`Examples/PermissionRequest`). **Templates** 는 선언만 되어 있다.
@@ -255,7 +252,7 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
   스냅샷 안의 `ae-forgotten-export` 경고가 그 목록이고, 경고가 늘면 사각지대가 는 것이다.
 - **TypeScript 와 `vite-plugin-dts` 를 올릴 때는 `pnpm api:check` 를 함께 본다.** api-extractor 는 자기가 품은 TypeScript 로 `.d.ts` 를
   읽어서, 새 문법이 나오면 죽는다.
-- **토큰 이름(`--ui-*`), `.ui-*` 클래스, 명령의 인자와 종료 코드, `exports` 경로도 공개 API 다.**
+- **토큰 이름(`--ui-*`), `data-ui-*` 속성, 명령의 인자와 종료 코드, `exports` 경로도 공개 API 다.**
 
 ### CSS
 
@@ -267,8 +264,8 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
 
 ### 명령
 
-- `bin` 은 셋이다: `develma-ui`(`init`, `upgrade`, `theme`, `css`), `develma-ui-storybook`, `develma-ui-issue`. 이름을 없애면 major 다.
-- **앱의 파일을 쓰는 것은 `init` 의 포인터와 `css` 의 결과뿐이다.** 포인터는 생성물이거나 gitignore 된 파일에는 쓰지 않고, git 이 답을 못
+- `bin` 은 셋이다: `develma-ui`(`init`, `upgrade`, `theme`), `develma-ui-storybook`, `develma-ui-issue`. 이름을 없애면 major 다.
+- **앱의 파일을 쓰는 것은 `init` 의 포인터뿐이다.** 포인터는 생성물이거나 gitignore 된 파일에는 쓰지 않고, git 이 답을 못
   하면(모르면) 안 쓴다. 까닭은 `scripts/cli/pointer.mjs` 머리에 있다.
 - **레지스트리를 만지는 `npm` 호출은 앱의 워크스페이스 최상위에서 돌린다.** npm 은 `.npmrc` 를 위로 훑지 않는다. pnpm 은 훑는다.
 - 앱에 찍어 주는 명령은 `version-probe.mjs` 의 `invocationFor()` 를 거친다. 워크스페이스에서는 맨 `pnpm exec` 가 안 돈다.

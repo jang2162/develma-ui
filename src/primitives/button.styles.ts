@@ -79,7 +79,7 @@ const buttonCva = cva({
 /**
  * 되돌릴 수 없는 일의 마지막 단추. 채운 빨강은 여기뿐이다.
  *
- * `ConfirmDialog` 안에서만 쓴다. 순수 CSS 에서는 `.ui-dialog` 안의 `.ui-button--danger-confirm` 이다.
+ * `ConfirmDialog` 안에서만 쓴다.
  */
 const DANGER_CONFIRM =
 	"ui:border-danger-fill ui:bg-danger-fill ui:text-on-danger-fill ui:hovered:border-danger-fill-hover ui:hovered:bg-danger-fill-hover ui:hovered:overlay-none ui:pressed:border-danger-fill-press ui:pressed:bg-danger-fill-press ui:pressed:overlay-none";

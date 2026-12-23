@@ -9,8 +9,6 @@
 			"import": "./dist/index.js",
 			"types": "./dist/index.d.ts"
 		},
-		"./components.css": "./dist/components.css",
-		"./icons/*.svg": "./dist/icons/*.svg",
 		"./package.json": "./package.json",
 		"./styles.css": "./dist/styles.css",
 		"./tailwind.css": "./dist/tailwind.css",
@@ -19,10 +17,6 @@
 			"types": "./dist/theme/index.d.ts"
 		},
 		"./theme-boot.js": "./dist/theme-boot.js",
-		"./theme-watch.js": {
-			"import": "./dist/theme-watch.js",
-			"types": "./dist/theme/watch.d.ts"
-		},
 		"./tokens.css": "./dist/tokens.css"
 	},
 	"files": [

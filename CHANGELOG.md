@@ -38,7 +38,7 @@
 
 - **이름**: 패키지가 `@pkg/ui` 에서 `@develma/ui` 로 바뀐다. 명령은 `pkg-ui`, `pkg-ui-storybook`, `pkg-ui-issue` 에서
   `develma-ui`, `develma-ui-storybook`, `develma-ui-issue` 로, `package.json` 의 `pkgUi` 는 `develmaUi` 로,
-  `PKG_UI_STORYBOOK_PORT` 는 `DEVELMA_UI_STORYBOOK_PORT` 로 바뀐다. `--ui-*`, `ui:`, `.ui-*` 는 그대로다.
+  `PKG_UI_STORYBOOK_PORT` 는 `DEVELMA_UI_STORYBOOK_PORT` 로 바뀐다. `--ui-*` 와 `ui:` 는 그대로다.
   옛 `pkg-ui upgrade` 는 이 판을 찾지 못하므로 이동 절차대로 직접 옮긴다.
 - **CSS 진입점**: `theme.css` 대신 `@develma/ui/styles.css` 를 `tailwindcss` 보다 먼저 부른다. 앱에 Tailwind 가 없어도 된다.
   `presets/green.css` 와 `pkg-ui-gen-palette` 는 없어지고 `develma-ui theme --accent …` 이 대신한다.
@@ -60,12 +60,9 @@
 
 ### 더해진 것
 
-- **React 없이 쓰는 CSS**: `develma-ui css` 가 `tokens.css` 와 `components.css` 를 라이선스 고지와 함께 앱 폴더에 넣고
-  `--check` 가 낡은 것을 잡는다. React 판과 모양이 같다. 문서는 카탈로그의 `Foundations/CSS`.
-- 화면을 짜는 것: `AppHeader`, `CodeBlock`, `Table` 의 `verticalAlign`, `Cell` 의 `nowrap` 과 `wide`. CSS 판에는 `.ui-stack`,
-  `.ui-toolbar__group`, `.ui-card__end` 도 있다.
+- 화면을 짜는 것: `AppHeader`, `CodeBlock`, `Table` 의 `verticalAlign`, `Cell` 의 `nowrap` 과 `wide`.
 - `readColor`: CSS 변수의 색을 `rgb()` 로 읽는다. 차트처럼 `var()` 와 `oklch()` 를 모르는 그림에 쓴다. `watchMode` 와 함께
-  `@develma/ui/theme` 과 2KB 짜리 `theme-watch.js` 에 있다.
+  `@develma/ui/theme` 에 있다.
 - `ConfirmDialog`, `useConfirm`, `CopyField`, `NativeSelect`, `SettingsGroup`, `SettingsRow`.
 - `toast` 의 `id`(같은 알림 바꾸기), `toast.update`, `progress` 와 `onCancel`, `toast.undo`.
 - `UIProvider`, `UIScope`, `useDensity`. `@develma/ui/theme` 의 `createTheme`, `applyTheme`, `setThemePreference`, `watchMode`. 첫 화면이

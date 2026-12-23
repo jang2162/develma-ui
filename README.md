@@ -1,9 +1,9 @@
 # @develma/ui
 
-강조색 하나와 크기 하나만 고르면 회색, 배경, 글자색, 다크까지 나오는 디자인 시스템이다. React 부품과, React 없이 쓰는 CSS 를 한
-원본에서 낸다. 부품의 기본 문구는 한국어이고 prop 으로 바꾼다.
+강조색 하나와 크기 하나만 고르면 회색, 배경, 글자색, 다크까지 나오는 React 디자인 시스템이다. 부품의 기본 문구는 한국어이고
+prop 으로 바꾼다.
 
-_A design system for React and plain CSS: pick one accent colour and one density, get a contrast-checked light and dark theme.
+_A React design system: pick one accent colour and one density, get a contrast-checked light and dark theme.
 Docs and default strings are in Korean; every default string can be overridden by a prop. Issues in English are welcome._
 
 ![라이트와 다크로 그린 예시 화면](https://raw.githubusercontent.com/jang2162/develma-ui/main/docs/manual/images/overview.png)
@@ -13,11 +13,6 @@ Docs and default strings are in Korean; every default string can be overridden b
 - **대비를 도구가 맞춘다.** 글자 4.5:1, 조작 요소의 테두리 3:1.
 - **Tailwind 가 없어도 된다.** 있으면 함께 쓴다. 부품의 클래스는 `ui:` 로 시작해 앱의 것과 섞이지 않는다.
 - React 19 이상과 CSS 레이어를 아는 브라우저가 필요하다. 1.0 전이라 버전마다 화면이나 API 가 바뀔 수 있다.
-
-| 앱                                 | 쓰는 것                                                             |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| React 앱                           | `@develma/ui` 와 `@develma/ui/styles.css`                           |
-| 서버 HTML, 템플릿, 순수 TypeScript | `develma-ui css` 가 넣어 주는 CSS 두 파일. [아래](#react-없이-쓰기) |
 
 ## 설치
 
@@ -185,42 +180,9 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 
 내장 아이콘은 `<UIProvider icons={{ close: <MyClose /> }}>` 로 바꾼다. 준 이름만 바뀐다.
 
-## React 없이 쓰기
-
-```bash
-pnpm --package=@develma/ui dlx develma-ui css --out static/ui --accent '#00708c'
-```
-
-`tokens.css` 와 `components.css` 를 폴더에 넣는다. 커밋하고 앱 CSS 보다 먼저, 이 순서로 부른다. 라이선스 고지
-`develma-ui-LICENSE.txt` 와 `develma-ui-THIRD_PARTY.md` 도 함께 넣는다. 앱과 함께 배포한다.
-
-```html
-<html lang="ko" data-ui-density="regular" data-ui-theme="light">
-	<head>
-		<link rel="stylesheet" href="/static/ui/tokens.css" />
-		<link rel="stylesheet" href="/static/ui/components.css" />
-	</head>
-	<body class="ui-root">
-		<button class="ui-button ui-button--primary">저장</button>
-		<label class="ui-checkbox"><input type="checkbox" checked /> 자동 저장</label>
-	</body>
-</html>
-```
-
-`data-ui-theme="light"` 를 빼면 OS 설정을 따라 어두워진다. 다크를 준비한 앱만 뺀다.
-
-- React 판과 모양이 같다. 메뉴, 자동 완성, 달력 같은 **동작은 없다.**
-- **`.ui-button` 의 기본은 회색 테두리 단추다.** React `Button` 의 기본은 주요 단추라 이 점만 다르다.
-- 배치도 클래스로 있다: 앱 머리글 `.ui-app-header`, 세로 쌓기 `.ui-stack`, 짝지은 입력 `.ui-toolbar__group`, 위로 맞춘 표
-  `.ui-table--top` 과 넓은 칸 `.ui-table__wide`.
-- 차트를 그리면 `--with-theme-watch` 를 준다. `theme-watch.js`(2KB)가 색을 `rgb()` 로 읽어 주고 다크 전환을 알린다.
-- 파일 머리에 만든 판이 적힌다. `0.7.0` 은 정식판, `0.7.0-dev+c1515e3` 은 그 커밋에서 만든 개발판이다.
-- CI 에서 `develma-ui css --out static/ui --check` 를 돌리면 손으로 고쳤거나 낡은 파일을 잡는다.
-- 클래스 전부와 견본은 [docs/manual/css-classes.md](https://github.com/jang2162/develma-ui/blob/main/docs/manual/css-classes.md) 에 있다. 아이콘은 `dist/icons/*.svg` 다.
-
 ## 엄격한 CSP
 
-CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다. React 앱은 `<head>` 에 한 줄을 더한다.
+CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다. `<head>` 에 한 줄을 더한다.
 react-aria 가 넣으려는 `<style>` 을 막아 콘솔 오류를 없앤다. 그 규칙은 `styles.css` 에 들어 있다.
 
 ```html

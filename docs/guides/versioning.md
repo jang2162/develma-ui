@@ -67,18 +67,18 @@ npm 의 caret(`^`) 범위는 **1.0.0 미만에서는 patch 만** 허용한다. �
 
 아래를 건드리면 위 표(major/minor)의 대상이다.
 
-| 무엇                   | 어디                                                                                                                                                                    | 건드리면                                                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 배럴 export            | `src/index.ts`                                                                                                                                                          | 제거·개명 = major, 추가 = minor                                                                           |
-| `exports` 경로         | `.` · `./theme` · `./theme-watch.js` · `./theme-boot.js` · `./styles.css` · `./tokens.css` · `./components.css` · `./tailwind.css` · `./icons/*.svg` · `./package.json` | 경로 제거 = major, 경로 추가 = minor                                                                      |
-| `bin` (CLI)            | `develma-ui` (서브커맨드 `init`·`upgrade`·`theme`·`css`) · `develma-ui-storybook` · `develma-ui-issue`                                                                  | 인자 형태 변경·종료코드 계약 변경·CLI 제거 = major, 인자 추가(하위 호환)·CLI 추가·서브커맨드 추가 = minor |
-| `files`                | `CHANGELOG.md` · `THIRD_PARTY.md` · `dist` · `src` · `scripts/color-math.mjs` · `scripts/cli` · `.github/ISSUE_TEMPLATE`                                                | 경로 제거 = major(`bin` 이 찾는 형제 모듈이 빠지면 CLI 가 죽는다), 경로 추가 = minor                      |
-| `peerDependencies`     | `react`·`react-dom`·`react-aria`·`react-aria-components` (필수) · `tailwindcss`·storybook 툴체인 6종 (optional)                                                         | 하한 상향·필수화(optional 해제)·제거 = major, 새 optional peer 추가·하한 유지 = minor                     |
-| 토큰 이름              | `src/styles/tokens.css` 의 `--ui-*` 와 `tailwind.css` 의 `--color-ui-*`. `--_ui-*` 는 내부용이라 아니다                                                                 | 이름 제거·변경 = major, 이름 추가 = minor. **값** 변경은 화면이 바뀌므로 minor                            |
-| CSS 클래스             | `components.css` 의 `.ui-*` 와 `data-ui-*` 속성(`Foundations/CSS`)                                                                                                      | 이름 제거·변경, 견본 HTML 의 구조 변경 = major, 추가 = minor                                              |
-| 컴포넌트 prop 타입     | `src/primitives/**`·`src/form/**`·`src/components/**` 의 공개 컴포넌트                                                                                                  | 제거·타입 좁힘 = major, 추가 = minor                                                                      |
-| 컴포넌트 리터럴 기본값 | 위와 동일 파일들의 `defaultProps`/기본 인자                                                                                                                             | 값 변경 = minor (화면이 바뀜)                                                                             |
-| 색 규칙과 크기 표      | `src/theme/createTheme.ts`, `src/theme/density.ts`                                                                                                                      | 값 변경 = minor (화면이 바뀜)                                                                             |
+| 무엇                   | 어디                                                                                                                     | 건드리면                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| 배럴 export            | `src/index.ts`                                                                                                           | 제거·개명 = major, 추가 = minor                                                                           |
+| `exports` 경로         | `.` · `./theme` · `./theme-boot.js` · `./styles.css` · `./tokens.css` · `./tailwind.css` · `./package.json`              | 경로 제거 = major, 경로 추가 = minor                                                                      |
+| `bin` (CLI)            | `develma-ui` (서브커맨드 `init`·`upgrade`·`theme`) · `develma-ui-storybook` · `develma-ui-issue`                         | 인자 형태 변경·종료코드 계약 변경·CLI 제거 = major, 인자 추가(하위 호환)·CLI 추가·서브커맨드 추가 = minor |
+| `files`                | `CHANGELOG.md` · `THIRD_PARTY.md` · `dist` · `src` · `scripts/color-math.mjs` · `scripts/cli` · `.github/ISSUE_TEMPLATE` | 경로 제거 = major(`bin` 이 찾는 형제 모듈이 빠지면 CLI 가 죽는다), 경로 추가 = minor                      |
+| `peerDependencies`     | `react`·`react-dom`·`react-aria`·`react-aria-components` (필수) · `tailwindcss`·storybook 툴체인 6종 (optional)          | 하한 상향·필수화(optional 해제)·제거 = major, 새 optional peer 추가·하한 유지 = minor                     |
+| 토큰 이름              | `src/styles/tokens.css` 의 `--ui-*` 와 `tailwind.css` 의 `--color-ui-*`. `--_ui-*` 는 내부용이라 아니다                  | 이름 제거·변경 = major, 이름 추가 = minor. **값** 변경은 화면이 바뀌므로 minor                            |
+| 문서에 적는 속성       | `data-ui-theme`, `data-ui-density`, `data-ui-density-lock`, `class="ui-root"`                                            | 이름 제거·변경 = major, 추가 = minor                                                                      |
+| 컴포넌트 prop 타입     | `src/primitives/**`·`src/form/**`·`src/components/**` 의 공개 컴포넌트                                                   | 제거·타입 좁힘 = major, 추가 = minor                                                                      |
+| 컴포넌트 리터럴 기본값 | 위와 동일 파일들의 `defaultProps`/기본 인자                                                                              | 값 변경 = minor (화면이 바뀜)                                                                             |
+| 색 규칙과 크기 표      | `src/theme/createTheme.ts`, `src/theme/density.ts`                                                                       | 값 변경 = minor (화면이 바뀜)                                                                             |
 
 `files` 와 `peerDependencies` 가 표에 있는 이유는 **소비처 코드가 그것으로 깨지기 때문**이다.
 `files` 는 tarball 에 무엇이 실리는가이고, `bin` 대상 파일은 packlist 가 `files` 와 무관하게
@@ -97,7 +97,6 @@ peer 를 자동 설치하지 않으므로 기존 소비처의 설치 그래프�
 `src/stories/story-groups.ts` 가 정확히 그 자리다: 배포물 안에 있지만 읽는 것은 우리 CLI 뿐이라
 `exports` 경로 계약이 아니고, 위 표의 판단 대상도 아니다.
 
-토큰 이름이 공개 API 인 이유는 앱의 CSS 가 그 이름을 부르기 때문이다. React 없는 앱은 `.ui-*` 클래스와 견본의 HTML 구조까지
-자기 저장소에 적으므로 그것도 계약이다.
+토큰 이름이 공개 API 인 이유는 앱의 CSS 가 그 이름을 부르기 때문이다.
 
 버전을 실제로 올리고 배포하는 순서는 `docs/guides/releasing.md` 에 있다.
