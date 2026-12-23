@@ -60,6 +60,8 @@
 
 ### 더해진 것
 
+- 여러 앱이 따로 만들던 것: `ResizeHandle`(패널 폭 손잡이), `ReorderList`(끌어서 순서 바꾸기), `Toolbar` 와 `ToolbarGroup`,
+  `EditableText`(그 자리에서 이름 바꾸기), `CopyButton`.
 - 화면을 짜는 것: `AppHeader`, `CodeBlock`, `Table` 의 `verticalAlign`, `Cell` 의 `nowrap` 과 `wide`.
 - `readColor`: CSS 변수의 색을 `rgb()` 로 읽는다. 차트처럼 `var()` 와 `oklch()` 를 모르는 그림에 쓴다. `watchMode` 와 함께
   `@develma/ui/theme` 에 있다.

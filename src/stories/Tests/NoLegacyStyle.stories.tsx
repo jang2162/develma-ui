@@ -23,7 +23,8 @@ const BANNED: Record<string, [pattern: RegExp, allowed?: string[]]> = {
 	// 색 견본은 앱이 준 색이라 비활성 색으로 바꿀 수 없다.
 	"흐리게 만들기": [/\bopacity-(?!0\b|100\b)\d/, ["color-picker.styles.ts"]],
 	"글꼴 아이콘": [/\bgl=|material-symbols/i],
-	"고정 px 높이": [/ui:(?:min-)?h-\[\d+px\]/],
+	// 손잡이의 9px 은 부품의 높이가 아니라 선 둘레의 잡는 자리다.
+	"고정 px 높이": [/ui:(?:min-)?h-\[\d+px\]/, ["resize-handle.styles.ts"]],
 };
 
 const withoutComments = (source: string) => source.replaceAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");

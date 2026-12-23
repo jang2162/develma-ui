@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { ControlGroup } from "../../primitives/control-group/ControlGroup.tsx";
 import { TextInput, type TextInputProps } from "../../primitives/input/TextInput.tsx";
 import { twMerge } from "../../tw.ts";
+import { SwapLabel } from "./SwapLabel.tsx";
+import { useCopy } from "./useCopy.ts";
 
 type CopyFieldProps = {
 	/** 보이고 복사할 값 */
@@ -22,8 +24,6 @@ type CopyFieldProps = {
 	onCopied?: () => void;
 } & Omit<TextInputProps, "value" | "defaultValue" | "onChange" | "readonly" | "prefix" | "suffix" | "inputFieldStyle">;
 
-const COPIED_MS = 2000;
-
 /** 한 번 보이는 링크나 토큰처럼 **읽기만 하는 값**과 복사 단추. */
 const CopyField = ({
 	value,
@@ -35,32 +35,19 @@ const CopyField = ({
 	size,
 	...rest
 }: CopyFieldProps) => {
-	const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+	const { state, copy, reset } = useCopy();
 	const root = useRef<HTMLDivElement>(null);
-	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-	useEffect(() => () => clearTimeout(timer.current), []);
 
 	// 토큰을 다시 만들면 새 값 옆에 앞 값의 「복사됨」이 남으면 안 된다.
 	const [copiedValue, setCopiedValue] = useState(value);
 	if (copiedValue !== value) {
 		setCopiedValue(value);
-		setState("idle");
+		reset();
 	}
 
-	const copy = async () => {
-		clearTimeout(timer.current);
-		try {
-			// `https` 가 아닌 주소에서는 `clipboard` 자체가 없다. 그때도 아래로 떨어진다.
-			await navigator.clipboard.writeText(value);
-		} catch {
-			setState("failed");
-			root.current?.querySelector("input")?.select();
-			return;
-		}
-		setState("copied");
-		timer.current = setTimeout(() => setState("idle"), COPIED_MS);
-		onCopied?.();
+	const copyValue = async () => {
+		if (await copy(value)) onCopied?.();
+		else root.current?.querySelector("input")?.select();
 	};
 
 	const isCopied = state === "copied";
@@ -82,23 +69,9 @@ const CopyField = ({
 					color="neutral"
 					disabled={rest.disabled}
 					startIcon={<SystemIcon name={isCopied ? "check" : "copy"} />}
-					onClick={() => void copy()}
+					onClick={() => void copyValue()}
 				>
-					{/* 두 글을 겹쳐 두어 바뀔 때 단추 폭이 움직이지 않는다. */}
-					<span className="ui:grid">
-						{[copyLabel, copiedLabel].map((label, index) => {
-							const isShown = index === (isCopied ? 1 : 0);
-							return (
-								<span
-									key={index}
-									aria-hidden={!isShown || undefined}
-									className={twMerge("ui:col-start-1 ui:row-start-1", !isShown && "ui:invisible")}
-								>
-									{label}
-								</span>
-							);
-						})}
-					</span>
+					<SwapLabel labels={[copyLabel, copiedLabel]} shown={isCopied ? 1 : 0} />
 				</Button>
 			</ControlGroup>
 			<span role="status" className={state === "failed" ? "ui:text-sub ui:text-danger-text" : "ui:sr-only"}>

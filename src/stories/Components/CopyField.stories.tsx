@@ -4,6 +4,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { CopyField } from "../../components/copy-field/CopyField.tsx";
 import { Field } from "../../form/Field.tsx";
+import { withClipboard } from "../test-utils/clipboard.ts";
 
 const meta: Meta<typeof CopyField> = {
 	component: CopyField,
@@ -25,16 +26,6 @@ const meta: Meta<typeof CopyField> = {
 };
 export default meta;
 type Story = StoryObj<typeof CopyField>;
-
-/** 시험이 브라우저의 클립보드를 건드리지 않게 바꿔 끼운다. */
-const withClipboard = async (writeText: () => Promise<void>, run: () => Promise<void>) => {
-	Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-	try {
-		await run();
-	} finally {
-		Reflect.deleteProperty(navigator, "clipboard");
-	}
-};
 
 /** 복사하면 2초 동안 「복사됨」이고 낭독기가 읽는다. 단추의 폭은 그대로다. */
 export const Playground: Story = {

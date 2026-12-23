@@ -22,6 +22,7 @@ import { DetailedReactHTMLElement } from 'react';
 import { DragEventHandler } from 'react';
 import { FocusEventHandler } from 'react';
 import { FormEvent } from 'react';
+import { GridListProps } from 'react-aria-components';
 import { HTMLAttributes } from 'react';
 import { ImgHTMLAttributes } from 'react';
 import { InputEventHandler } from 'react';
@@ -719,6 +720,20 @@ export type ControlGroupProps = {
 export const ControlSizeContext: Context<CONTROL_SIZE | null>;
 
 // @public
+export const CopyButton: (input: CopyButtonProps) => JSX.Element;
+
+// @public (undocumented)
+export type CopyButtonProps = {
+    value: string | (() => string);
+    label?: string;
+    copiedLabel?: string;
+    failedLabel?: string;
+    isIconOnly?: boolean;
+    buttonStyle?: "outline" | "plain";
+    onCopied?: () => void;
+} & Pick<ButtonProps, "size" | "shape" | "disabled" | "className">;
+
+// @public
 export const CopyField: (input: CopyFieldProps) => JSX.Element;
 
 // @public (undocumented)
@@ -841,6 +856,25 @@ export const Drawer: (input: DrawerProps) => JSX.Element;
 export type DrawerProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName"> & {
     placement?: "start" | "end" | "top" | "bottom";
     size?: "sm" | "md" | "lg";
+    className?: string;
+};
+
+// @public
+export const EditableText: (input: EditableTextProps) => JSX.Element;
+
+// @public (undocumented)
+export type EditableTextProps = {
+    value: string;
+    onSave: (value: string) => void;
+    label: string;
+    editLabel?: string;
+    validate?: (value: string) => string | undefined;
+    isEditing?: boolean;
+    onEditingChange?: (isEditing: boolean) => void;
+    hidesButton?: boolean;
+    children?: ReactNode;
+    size?: CONTROL_SIZE;
+    isDisabled?: boolean;
     className?: string;
 };
 
@@ -1823,6 +1857,42 @@ export type RadioProps = {
     children?: ReactNode;
     className?: string;
     isDisabled?: boolean;
+};
+
+// @public
+export const ReorderList: <T>(input: ReorderListProps<T>) => JSX.Element;
+
+// @public (undocumented)
+export type ReorderListProps<T> = {
+    label: string;
+    items: readonly T[];
+    getKey: (item: T) => Key;
+    getText: (item: T) => string;
+    onReorder: (items: T[]) => void;
+    children: (item: T) => ReactNode;
+    isDisabled?: boolean;
+    emptyState?: ReactNode;
+    className?: string;
+} & Pick<GridListProps<object>, "selectionMode" | "selectionBehavior" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
+
+// @public
+export const ResizeHandle: (input: ResizeHandleProps) => JSX.Element;
+
+// @public (undocumented)
+export type ResizeHandleProps = {
+    label: string;
+    value: number;
+    minValue: number;
+    maxValue: number;
+    defaultValue?: number;
+    onChange: (value: number) => void;
+    onChangeEnd?: (value: number) => void;
+    panel?: "start" | "end";
+    orientation?: "vertical" | "horizontal";
+    step?: number;
+    formatValue?: (value: number) => string;
+    isDisabled?: boolean;
+    className?: string;
 };
 
 // @public
@@ -2827,6 +2897,27 @@ export type ToggleButtonProps = ToggleButtonBase & ({
     children?: undefined;
     label: string;
 });
+
+// @public
+export const Toolbar: (input: ToolbarProps) => JSX.Element;
+
+// @public
+export const ToolbarGroup: (input: ToolbarGroupProps) => JSX.Element;
+
+// @public (undocumented)
+export type ToolbarGroupProps = {
+    label?: string;
+    children: ReactNode;
+} & Omit<HTMLAttributes<HTMLDivElement>, "role" | "aria-label">;
+
+// @public (undocumented)
+export type ToolbarProps = {
+    label: string;
+    size?: CONTROL_SIZE;
+    orientation?: "horizontal" | "vertical";
+    className?: string;
+    children: ReactNode;
+};
 
 // @public (undocumented)
 export const Tooltip: (input: TooltipProps) => JSX.Element;
