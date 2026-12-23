@@ -25,7 +25,7 @@
 	},
 	"files": [
 		"CHANGELOG.md",
-		"THIRD_PARTY.md",
+		"NOTICE.md",
 		"dist",
 		"src",
 		"scripts/color-math.mjs",

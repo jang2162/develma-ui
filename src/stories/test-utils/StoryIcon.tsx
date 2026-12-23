@@ -1,7 +1,7 @@
 /*
  * 스토리에서 쓰는 아이콘. 앱이 자기 SVG 를 `Icon` 에 넣는 꼴 그대로다.
  *
- * 그림은 lucide 1.33.0 의 것이다. ISC License, 전문은 저장소의 THIRD_PARTY.md 에 있다.
+ * 그림은 lucide 1.33.0 의 것이다. ISC License, 전문은 저장소의 NOTICE.md 에 있다.
  */
 import type { ReactNode } from "react";
 
