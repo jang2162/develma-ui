@@ -108,6 +108,7 @@ export * from "./components/empty-state/EmptyState.tsx";
 export * from "./components/list/List.tsx";
 export * from "./components/list/ListItem.tsx";
 export * from "./components/nav-bar/NavBar.tsx";
+export * from "./components/page-header/PageHeader.tsx";
 export * from "./components/reorder-list/ReorderList.tsx";
 export * from "./components/resize-handle/ResizeHandle.tsx";
 export * from "./components/result/Result.tsx";
