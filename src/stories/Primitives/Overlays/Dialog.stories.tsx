@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
+import { List } from "../../../components/list/List.tsx";
+import { ListItem } from "../../../components/list/ListItem.tsx";
 import { Button } from "../../../primitives/Button.tsx";
 import { TextInput } from "../../../primitives/input/TextInput.tsx";
 import { Dialog } from "../../../primitives/modal/Dialog.tsx";
@@ -9,6 +11,7 @@ import { DENSITIES } from "../../../theme/density.ts";
 import { UIScope } from "../../../UIScope.tsx";
 import { settleMotion } from "../../test-utils/motion.ts";
 import { uiColor } from "../../test-utils/uiColor.ts";
+import { atViewport } from "../../test-utils/vitestBrowser.ts";
 
 const meta: Meta<typeof Dialog> = {
 	component: Dialog,
@@ -18,13 +21,23 @@ const meta: Meta<typeof Dialog> = {
 	// 스타일·동작 prop 만 컨트롤로 노출(children·footer·trigger·className 등은 제외).
 	parameters: {
 		controls: {
-			include: ["title", "size", "showCloseButton", "isDismissable", "isKeyboardDismissDisabled"],
+			include: [
+				"title",
+				"size",
+				"flush",
+				"isMaximizable",
+				"showCloseButton",
+				"isDismissable",
+				"isKeyboardDismissDisabled",
+			],
 		},
 	},
 
 	argTypes: {
 		title: { control: "text" },
-		size: { control: "select", options: ["sm", "md", "lg", "xl"] },
+		size: { control: "select", options: ["sm", "md", "lg", "xl", "2xl", "window"] },
+		flush: { control: "boolean" },
+		isMaximizable: { control: "boolean" },
 		showCloseButton: { control: "boolean" },
 		isDismissable: { control: "boolean" },
 		isKeyboardDismissDisabled: { control: "boolean" },
@@ -520,5 +533,157 @@ export const Densities: Story = {
 			["16px", "14px", "16px", "8px"],
 			["20px", "16px", "18px", "10px"],
 		]);
+	},
+};
+
+const SettingsWindow = (args: Partial<ComponentProps<typeof Dialog>>) => {
+	const [page, setPage] = useState("일반");
+	return (
+		<Dialog
+			title="설정"
+			size="window"
+			isMaximizable
+			trigger={<Button label="설정 열기" />}
+			headerEnd={<Button label="기본값으로" size="sm" color="neutral" />}
+			nav={
+				<nav aria-label="설정 묶음">
+					<List>
+						{["일반", "모양", "단축키"].map((name) => (
+							<ListItem key={name} title={name} isCurrent={page === name} onClick={() => setPage(name)} />
+						))}
+					</List>
+				</nav>
+			}
+			{...args}
+		>
+			{args.children ?? <div style={{ height: page === "단축키" ? 2000 : 40 }}>{page} 내용</div>}
+		</Dialog>
+	);
+};
+
+const openWindow = async (name = "설정") => {
+	await userEvent.click(screen.getByRole("button", { name: "설정 열기" }));
+	const dialog = await screen.findByRole("dialog", { name });
+	await settleMotion();
+	return dialog;
+};
+
+const rect = (element: Element) => element.getBoundingClientRect();
+
+const boxOf = (element: Element) => {
+	const { left, top, width, height } = rect(element);
+	return { left, top, width, height };
+};
+
+/** 설정처럼 안을 오가는 창. 왼쪽 목록과 본문이 따로 스크롤되고, 내용이 바뀌어도 창의 크기는 그대로다. */
+export const Window: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SettingsWindow />,
+	play: async () => {
+		await atViewport(1600, 1000, async () => {
+			const dialog = await openWindow();
+			const panel = dialog.parentElement!;
+			const before = boxOf(panel);
+			await expect(before).toEqual({ left: 200, top: 70, width: 1200, height: 860 });
+
+			const nav = screen.getByRole("navigation", { name: "설정 묶음" });
+			const body = screen.getByText("일반 내용").parentElement!;
+			await expect(nav.getBoundingClientRect().right).toBeLessThanOrEqual(body.getBoundingClientRect().left);
+
+			await userEvent.click(screen.getByRole("button", { name: "단축키" }));
+			await expect(boxOf(panel)).toEqual(before);
+			await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+			await expect(body.getBoundingClientRect().bottom).toBeLessThanOrEqual(before.top + before.height);
+
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(dialog).not.toBeInTheDocument());
+		});
+	},
+};
+
+/** 「크게 보기」는 화면을 채우고, 다시 누르면 돌아온다. 누른 상태는 `aria-pressed` 로 읽힌다. */
+export const Maximize: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SettingsWindow />,
+	play: async () => {
+		await atViewport(1000, 700, async () => {
+			const panel = (await openWindow()).parentElement!;
+			const before = boxOf(panel);
+			await expect(before).toEqual({ left: 16, top: 16, width: 968, height: 668 });
+
+			const button = screen.getByRole("button", { name: "크게 보기" });
+			await expect(button).toHaveAttribute("aria-pressed", "false");
+			await userEvent.click(button);
+			await expect(button).toHaveAttribute("aria-pressed", "true");
+			await expect(button).toHaveFocus();
+			await expect(boxOf(panel)).toEqual({ left: 0, top: 0, width: 1000, height: 700 });
+
+			await userEvent.click(button);
+			await expect(boxOf(panel)).toEqual(before);
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** 좁은 화면에서는 화면을 채운다. 목록은 본문 위로, 머리의 도구는 제목 아래로 가고, 닫기는 제목 줄에 남는다. */
+export const WindowOnNarrowScreen: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SettingsWindow />,
+	play: async () => {
+		await atViewport(390, 700, async () => {
+			const dialog = await openWindow();
+			await expect(boxOf(dialog.parentElement!)).toEqual({ left: 0, top: 0, width: 390, height: 700 });
+			await expect(screen.queryByRole("button", { name: "크게 보기" })).toBeNull();
+
+			const title = rect(screen.getByRole("heading", { name: "설정" }));
+			const close = rect(screen.getByRole("button", { name: "닫기" }));
+			const tool = rect(screen.getByRole("button", { name: "기본값으로" }));
+			const nav = rect(screen.getByRole("navigation", { name: "설정 묶음" }));
+			const body = rect(screen.getByText("일반 내용"));
+			await expect(close.top).toBeLessThan(title.bottom);
+			await expect(tool.top).toBeGreaterThanOrEqual(title.bottom);
+			await expect(nav.top).toBeGreaterThanOrEqual(tool.bottom);
+			await expect(body.top).toBeGreaterThanOrEqual(nav.bottom);
+			await expect(dialog.scrollWidth).toBeLessThanOrEqual(390);
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** `flush` 는 본문의 여백을 없앤다. 안에서 `flex-1` 을 주면 그림이 남은 높이를 다 쓴다. */
+export const Flush: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<SettingsWindow nav={undefined} headerEnd={undefined} title="그래프" flush>
+			<div data-testid="canvas" className="bg-track flex-1" />
+		</SettingsWindow>
+	),
+	play: async () => {
+		await atViewport(1000, 700, async () => {
+			const dialog = await openWindow("그래프");
+			const panel = boxOf(dialog);
+			const canvas = boxOf(screen.getByTestId("canvas"));
+			await expect([canvas.left, canvas.width]).toEqual([panel.left, panel.width]);
+			await expect(Math.abs(canvas.top + canvas.height - panel.top - panel.height)).toBeLessThan(1);
+			await expect(canvas.height).toBeGreaterThan(500);
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** 목록이나 `flush` 가 없는 창은 예전 그대로 머리와 본문을 나누는 선이 없다. `2xl` 은 896px 까지 넓어지고 높이는 내용을 따른다. */
+export const WideByContent: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SettingsWindow size="2xl" nav={undefined} title="미리보기" isMaximizable={false} />,
+	play: async () => {
+		await atViewport(1200, 700, async () => {
+			const dialog = await openWindow("미리보기");
+			const { width, height } = boxOf(dialog.parentElement!);
+			await expect(width).toBe(896);
+			await expect(height).toBeLessThan(200);
+			const header = screen.getByRole("heading", { name: "미리보기" }).parentElement!;
+			await expect(getComputedStyle(header).borderBottomWidth).toBe("0px");
+			await userEvent.keyboard("{Escape}");
+		});
 	},
 };

@@ -82,4 +82,18 @@ const trustedUserEvent = async () => {
 	return withFixedTargets((await import("vitest/browser")).userEvent);
 };
 
-export { browserCommands, isVitestBrowser, trustedUserEvent };
+/** 화면 크기를 바꿔 놓고 `run` 을 돌린 뒤 되돌린다. 화면 폭으로 갈리는 모양(`max-[640px]`)을 잴 때 쓴다. 러너 밖이면 돌리지 않는다. */
+const atViewport = async (width: number, height: number, run: () => Promise<void>): Promise<void> => {
+	if (!isVitestBrowser()) return;
+
+	const { page } = await import("vitest/browser");
+	const before = [window.innerWidth, window.innerHeight] as const;
+	await page.viewport(width, height);
+	try {
+		await run();
+	} finally {
+		await page.viewport(...before);
+	}
+};
+
+export { atViewport, browserCommands, isVitestBrowser, trustedUserEvent };

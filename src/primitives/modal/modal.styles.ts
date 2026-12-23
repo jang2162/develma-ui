@@ -20,6 +20,9 @@ const modalOverlayCva = cva({
 			top: "ui:items-start ui:justify-center",
 			bottom: "ui:items-end ui:justify-center",
 		},
+
+		/** 창이 화면을 채우는가. `narrow` 는 640px 아래에서만 */
+		fill: { always: "ui:p-0", narrow: "ui:max-[640px]:p-0", never: "" },
 	},
 
 	defaultVariants: { placement: "center" },
@@ -29,6 +32,12 @@ const modalOverlayCva = cva({
 const MODAL_PANEL_BASE = `${OVERLAY_SURFACE_BASE} ui:flex ui:max-h-full ui:flex-col ui:overflow-hidden`;
 
 /** Dialog 패널 — 중앙 배치, max-width 로 크기를 정한다 */
+const FILL =
+	"ui:max-w-none ui:max-h-none ui:rounded-none ui:border-0 ui:pt-[env(safe-area-inset-top)] ui:pb-[env(safe-area-inset-bottom)]";
+
+const FILL_NARROW =
+	"ui:max-[640px]:max-w-none ui:max-[640px]:max-h-none ui:max-[640px]:rounded-none ui:max-[640px]:border-0 ui:max-[640px]:pt-[env(safe-area-inset-top)] ui:max-[640px]:pb-[env(safe-area-inset-bottom)]";
+
 const dialogPanelCva = cva({
 	base: [
 		MODAL_PANEL_BASE,
@@ -42,10 +51,15 @@ const dialogPanelCva = cva({
 			md: "ui:max-w-md",
 			lg: "ui:max-w-lg",
 			xl: "ui:max-w-2xl",
+			"2xl": "ui:max-w-[896px]",
+			// 안을 오가도 창이 커졌다 작아졌다 하지 않게 높이를 내용이 아니라 화면에서 정한다. `*:grow` 는 안의 dialog 를 그 높이로 편다.
+			window: "ui:h-full ui:max-h-[860px] ui:max-w-[1200px] ui:*:grow",
 		},
+
+		fill: { always: FILL, narrow: FILL_NARROW, never: "" },
 	},
 
-	defaultVariants: { size: "md" },
+	defaultVariants: { size: "md", fill: "never" },
 });
 
 /**
@@ -94,27 +108,62 @@ const drawerPanelCva = cva({
  *
  * 본문의 끝에서 뒤 화면이 따라 스크롤되지 않게 한다. react-aria 도 iOS 에서 `<style>` 로 넣지만 엄격한 CSP 에서는 막힌다.
  */
+const MODAL_HEADER_BOX = "ui:@container/modal-header ui:shrink-0";
+
 const modalHeaderCva = cva({
-	base: "ui:flex ui:items-center ui:gap-2 ui:px-(--_ui-dialog-p) ui:pt-(--_ui-dialog-p) ui:pb-1",
-});
-
-const MODAL_TITLE = "ui:grow ui:text-title";
-
-const modalBodyCva = cva({
-	base: "ui:grow ui:overflow-auto ui:overscroll-contain ui:px-(--_ui-dialog-p) ui:py-1 ui:text-base",
+	base: "ui:flex ui:items-center ui:gap-2 ui:px-(--_ui-dialog-p) ui:@max-[512px]/modal-header:flex-wrap",
 	variants: {
-		first: { true: "ui:pt-(--_ui-dialog-p)", false: "" },
-		last: { true: "ui:pb-(--_ui-dialog-p)", false: "" },
+		divided: { true: "ui:border-b ui:border-border ui:py-2", false: "ui:pt-(--_ui-dialog-p) ui:pb-1" },
 	},
 });
 
+const MODAL_TITLE = "ui:min-w-0 ui:flex-1 ui:text-title";
+
+/** 머리의 도구. 좁으면 줄 하나를 따로 쓴다. 창의 단추는 언제나 제목 줄의 끝에 남는다. */
+const MODAL_HEADER_END =
+	"ui:flex ui:min-w-0 ui:flex-wrap ui:items-center ui:gap-2 ui:@max-[512px]/modal-header:order-1 ui:@max-[512px]/modal-header:w-full";
+
+const MODAL_HEADER_CONTROLS = "ui:-me-1 ui:flex ui:shrink-0 ui:items-center ui:gap-1";
+
+const MODAL_MAIN_BOX = "ui:@container/modal-main ui:flex ui:min-h-0 ui:grow ui:flex-col";
+
+const MODAL_MAIN = "ui:flex ui:min-h-0 ui:grow ui:@max-[560px]/modal-main:flex-col";
+
+const MODAL_NAV =
+	"ui:w-56 ui:shrink-0 ui:overflow-auto ui:overscroll-contain ui:border-e ui:border-border ui:p-2 ui:@max-[560px]/modal-main:max-h-2/5 ui:@max-[560px]/modal-main:w-full ui:@max-[560px]/modal-main:border-e-0 ui:@max-[560px]/modal-main:border-b";
+
+/** 여백은 겹치는 클래스를 두지 않고 갈래마다 따로 준다. 같은 자리에 둘이 붙으면 뒤에 적힌 CSS 가 이긴다. */
+const modalBodyCva = cva({
+	base: "ui:min-w-0 ui:grow ui:overflow-auto ui:overscroll-contain ui:text-base",
+	variants: {
+		flush: { true: "ui:flex ui:flex-col", false: "ui:px-(--_ui-dialog-p)" },
+		first: { true: "", false: "" },
+		last: { true: "", false: "" },
+	},
+	compoundVariants: [
+		{ flush: false, first: true, className: "ui:pt-(--_ui-dialog-p)" },
+		{ flush: false, first: false, className: "ui:pt-1" },
+		{ flush: false, last: true, className: "ui:pb-(--_ui-dialog-p)" },
+		{ flush: false, last: false, className: "ui:pb-1" },
+	],
+});
+
 const modalFooterCva = cva({
-	base: "ui:flex ui:flex-wrap ui:justify-end ui:gap-2 ui:p-(--_ui-dialog-p) ui:pt-3",
+	base: "ui:flex ui:flex-wrap ui:justify-end ui:gap-2 ui:px-(--_ui-dialog-p)",
+	variants: {
+		divided: { true: "ui:border-t ui:border-border ui:py-3", false: "ui:pt-3 ui:pb-(--_ui-dialog-p)" },
+	},
 });
 
 export {
 	dialogPanelCva,
 	drawerPanelCva,
+	MODAL_HEADER_BOX,
+	MODAL_HEADER_CONTROLS,
+	MODAL_HEADER_END,
+	MODAL_MAIN,
+	MODAL_MAIN_BOX,
+	MODAL_NAV,
 	MODAL_PANEL_BASE,
 	MODAL_TITLE,
 	modalBodyCva,

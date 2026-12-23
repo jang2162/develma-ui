@@ -2,7 +2,7 @@ import { twMerge } from "../../tw.ts";
 import { drawerPanelCva, modalOverlayCva } from "./modal.styles.ts";
 import { ModalShell, type ModalShellProps } from "./ModalShell.tsx";
 
-type DrawerProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName"> & {
+type DrawerProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" | "controls" | "nav"> & {
 	/** 가장자리 배치 */
 	placement?: "start" | "end" | "top" | "bottom";
 

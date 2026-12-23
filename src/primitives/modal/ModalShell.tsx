@@ -3,8 +3,20 @@ import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } fro
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useScopeAttributes } from "../../UIScope.tsx";
+import { hasContent } from "../../utils.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
-import { MODAL_TITLE, modalBodyCva, modalFooterCva, modalHeaderCva } from "./modal.styles.ts";
+import {
+	MODAL_HEADER_BOX,
+	MODAL_HEADER_CONTROLS,
+	MODAL_HEADER_END,
+	MODAL_MAIN,
+	MODAL_MAIN_BOX,
+	MODAL_NAV,
+	MODAL_TITLE,
+	modalBodyCva,
+	modalFooterCva,
+	modalHeaderCva,
+} from "./modal.styles.ts";
 
 /** 슬롯을 값으로도, close 를 받는 함수로도 줄 수 있다 */
 type ModalCloseRender<T> = T | ((opts: { close: () => void }) => T);
@@ -18,6 +30,15 @@ type ModalShellProps = {
 
 	/** 하단 액션 영역. 함수면 { close } 를 받는다 */
 	footer?: ModalCloseRender<ReactNode>;
+
+	/** 머리의 제목 옆 도구. 좁으면 제목 아래로 내려간다 */
+	headerEnd?: ReactNode;
+
+	/** 본문 왼쪽의 목록. `<nav>` 안에 `List` 를 넣는다. 좁으면 본문 위로 간다. 본문과 따로 스크롤된다 */
+	nav?: ReactNode;
+
+	/** 본문의 여백을 없앤다. 그림이나 표가 창 끝까지 닿는다. 안에서 `flex-1` 을 주면 남은 높이를 채운다 */
+	flush?: boolean;
 
 	/** 트리거 요소 — 주면 DialogTrigger 로 감싼다 */
 	trigger?: ReactNode;
@@ -74,6 +95,9 @@ type ModalShellProps = {
 
 	/** 패널 className — 호출자의 cva 결과 */
 	panelClassName?: string;
+
+	/** 닫기 단추 왼쪽에 둘 창의 단추 */
+	controls?: ReactNode;
 
 	/** 답을 꼭 받아야 하는 창이면 `alertdialog`. 설명을 `aria-describedby` 로 함께 이어 준다 */
 	role?: "dialog" | "alertdialog";
@@ -198,13 +222,26 @@ const ModalShell = ({
 	isKeyboardDismissDisabled = false,
 	overlayClassName,
 	panelClassName,
+	headerEnd,
+	nav,
+	flush = false,
+	controls,
 	role,
 	"aria-label": ariaLabel,
 	"aria-describedby": ariaDescribedby,
 }: ModalShellProps) => {
 	const scope = useScopeAttributes();
 
-	const hasHeader = title !== undefined || showCloseButton;
+	const hasNav = hasContent(nav);
+	const hasHeader = title !== undefined || showCloseButton || hasContent(headerEnd) || hasContent(controls);
+	// 목록이나 창 끝까지 닿는 본문은 머리와 나뉘어 보여야 한다. 여느 창은 여백이 나눈다.
+	const isDivided = hasHeader && (hasNav || flush);
+
+	const renderBody = (close: () => void) => (
+		<div className={modalBodyCva({ first: !hasHeader || isDivided, last: footer === undefined, flush })}>
+			{renderSlot(children, close)}
+		</div>
+	);
 
 	// 상태를 여기서 쥔다. react-aria 에 맡기면 닫힘을 되물릴 자리가 없다.
 	const [ownOpen, setOwnOpen] = useState(defaultOpen ?? false);
@@ -237,32 +274,49 @@ const ModalShell = ({
 							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
 							<KeepAutoFocus />
 							{hasHeader ? (
-								<div className={modalHeaderCva()}>
-									{title !== undefined ? (
-										<Heading slot="title" className={MODAL_TITLE}>
-											{title}
-										</Heading>
-									) : (
-										<span className="ui:grow" />
-									)}
+								<div className={MODAL_HEADER_BOX}>
+									<div className={modalHeaderCva({ divided: isDivided })}>
+										{title !== undefined ? (
+											<Heading slot="title" className={MODAL_TITLE}>
+												{title}
+											</Heading>
+										) : (
+											<span className="ui:grow" />
+										)}
 
-									{showCloseButton ? (
-										<InsetIconButton
-											icon={<SystemIcon name="close" />}
-											label={closeLabel}
-											size="sm"
-											onClick={close}
-											className="ui:-me-1"
-										/>
-									) : null}
+										{hasContent(headerEnd) ? <div className={MODAL_HEADER_END}>{headerEnd}</div> : null}
+
+										{hasContent(controls) || showCloseButton ? (
+											<div className={MODAL_HEADER_CONTROLS}>
+												{controls}
+												{showCloseButton ? (
+													<InsetIconButton
+														icon={<SystemIcon name="close" />}
+														label={closeLabel}
+														size="sm"
+														onClick={close}
+													/>
+												) : null}
+											</div>
+										) : null}
+									</div>
 								</div>
 							) : null}
 
-							<div className={modalBodyCva({ first: !hasHeader, last: footer === undefined })}>
-								{renderSlot(children, close)}
-							</div>
+							{hasNav ? (
+								<div className={MODAL_MAIN_BOX}>
+									<div className={MODAL_MAIN}>
+										<div className={MODAL_NAV}>{nav}</div>
+										{renderBody(close)}
+									</div>
+								</div>
+							) : (
+								renderBody(close)
+							)}
 
-							{footer !== undefined ? <div className={modalFooterCva()}>{renderSlot(footer, close)}</div> : null}
+							{footer !== undefined ? (
+								<div className={modalFooterCva({ divided: hasNav || flush })}>{renderSlot(footer, close)}</div>
+							) : null}
 						</>
 					)}
 				</AriaDialog>
