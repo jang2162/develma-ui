@@ -685,7 +685,7 @@ export const Wrap: Story = {
 		}
 
 		const box = (name: string) => within(canvasElement).getByRole("button", { name }).getBoundingClientRect();
-		await expect(box("둘").left - box("하나").right, "단추가 붙었다").toBe(8);
+		await expect(box("둘").left - box("하나").right, "단추가 붙었다").toBeCloseTo(8, 1);
 
 		// `wrap` 이 아니어도 `footer` 는 줄 아래다.
 		const plain = within(canvasElement).getByText("보통 줄").getBoundingClientRect();

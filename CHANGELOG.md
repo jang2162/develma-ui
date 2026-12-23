@@ -24,15 +24,6 @@
 - 아이콘 라이선스 파일이 `THIRD_PARTY.md` 에서 `NOTICE.md` 로 바뀐다. 흔한 라이선스 수집 도구는 `LICENSE*` 와 `NOTICE*` 만 모아서
   빠졌었다. 파일 이름으로 직접 읽던 앱만 고치면 된다.
 
-### 고친 것
-
-- `ConfirmDialog` 가 닫히는 움직임 동안의 누르기를 받지 않는다. WebKit 과 Firefox 에서 빠르게 두 번 누르면 두 번 확인됐었다.
-- `ConfirmDialog` 의 첫 내용이 `Select` 나 `DatePicker` 면 첫 포커스가 취소 단추로 간다. 숨은 입력으로 갔었다.
-- `ConfirmDialog` 를 치운 뒤에 `onConfirm` 이 끝나도 `onOpenChange` 를 부르지 않는다. 그사이 연 다른 창이 닫혔었다.
-- 창에서 창을 이어 열어도 닫으면 처음 연 자리로 포커스가 돌아간다. `returnFocusRef` 가 앱이 이미 옮긴 포커스를 빼앗지 않는다.
-- `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `NativeSelect`, `CopyField` 의 타입에 `ref` 가 있다. 안의
-  네이티브 요소를 준다. `NumberInput` 은 타입을 속여 넘겨도 바깥 상자가 왔었다.
-
 ### 더해진 것
 
 - `NavBar`, `NavBarItem`: 가로로 놓는 화면 메뉴. 링크이고, 지금 화면을 표시하고, 좁으면 다음 줄로 내려간다.
@@ -42,6 +33,12 @@
 - `Grid` 의 `minColWidth`: 놓인 자리에 들어가는 만큼 칸을 놓는다.
 - `SystemIcon`: 부품이 쓰는 내장 아이콘을 앱에서도 쓴다.
 - 엄격한 CSP 에서 react-aria 의 `<style>` 을 nonce 나 해시로 허락하는 방법을 README 에 적었다.
+- `ConfirmDialog` 가 닫히는 움직임 동안의 누르기를 받지 않는다. WebKit 과 Firefox 에서 빠르게 두 번 누르면 두 번 확인됐었다.
+- `ConfirmDialog` 의 첫 내용이 `Select` 나 `DatePicker` 면 첫 포커스가 취소 단추로 간다. 숨은 입력으로 갔었다.
+- `ConfirmDialog` 를 치운 뒤에 `onConfirm` 이 끝나도 `onOpenChange` 를 부르지 않는다. 그사이 연 다른 창이 닫혔었다.
+- 창에서 창을 이어 열어도 닫으면 처음 연 자리로 포커스가 돌아간다. `returnFocusRef` 가 앱이 이미 옮긴 포커스를 빼앗지 않는다.
+- `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `NativeSelect`, `CopyField` 의 타입에 `ref` 가 있다. 안의
+  네이티브 요소를 준다. `NumberInput` 은 타입을 속여 넘겨도 바깥 상자가 왔었다.
 
 ## 0.7.0
 
