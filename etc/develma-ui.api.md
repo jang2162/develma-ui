@@ -105,6 +105,7 @@ export type AlertProps = {
     onClose?: () => void;
     closeLabel?: string;
     live?: "polite" | "assertive";
+    ref?: Ref<HTMLDivElement>;
     className?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "color" | "title" | "className" | "children">;
 
@@ -369,6 +370,7 @@ export type CellProps = {
     align?: TableAlign;
     nowrap?: boolean;
     wide?: boolean;
+    label?: string;
     className?: string;
     children: ReactNode;
 };
@@ -389,6 +391,8 @@ export type CheckboxGroupProps = {
     isDisabled?: boolean;
     isInvalid?: boolean;
     isRequired?: boolean;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
     className?: string;
     children: ReactNode;
 };
@@ -787,9 +791,11 @@ export type DatePickerProps = {
     isReadOnly?: boolean;
     isRequired?: boolean;
     isInvalid?: boolean;
+    incompleteLabel?: string;
     id?: string;
     name?: string;
     "aria-label"?: string;
+    "aria-labelledby"?: string;
 };
 
 // @public (undocumented)
@@ -2573,6 +2579,7 @@ export type TableProps = {
     onSortChange?: (descriptor: SortDescriptor) => void;
     striped?: boolean;
     verticalAlign?: "middle" | "top";
+    narrow?: "scroll" | "stack";
     className?: string;
     children: ReactNode;
 };
@@ -2987,9 +2994,11 @@ export type TimeInputProps = {
     isReadOnly?: boolean;
     isRequired?: boolean;
     isInvalid?: boolean;
+    incompleteLabel?: string;
     id?: string;
     name?: string;
     "aria-label"?: string;
+    "aria-labelledby"?: string;
 };
 
 // @public

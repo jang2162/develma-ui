@@ -226,6 +226,21 @@ react-aria 가 `<style>` 을 둘 넣으려 하고,
 <meta id="react-aria-pressable-style" />
 ```
 
+## 날짜와 언어
+
+날짜 부품의 순서와 표기, 막힌 까닭의 글은 브라우저의 언어를 따른다. 한국어로 고정하려면 앱을 react-aria 의 `I18nProvider` 로 감싼다.
+
+```tsx
+import { I18nProvider } from "react-aria-components";
+
+<I18nProvider locale="ko-KR">
+	<App />
+</I18nProvider>;
+```
+
+묶음을 줄이려고 `@react-aria/optimize-locales-plugin` 을 쓰면 `ko-KR` 과 함께 `en-US` 를 남긴다. `ko-KR` 만 남기면 영어 브라우저에서 날짜
+검증이 화면을 멈춘다.
+
 ## 글꼴
 
 기본은 시스템 글꼴이다. 웹폰트를 쓰려면 앱이 `@font-face` 를 두고 변수 둘을 덮는다.

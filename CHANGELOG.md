@@ -20,10 +20,16 @@ prop 은 없다.
   글자씩 세로로 접혔었다. 제목과 설명이 왼쪽에 맞고, 설명이 없는 단계의 번호도 나란하다.
 - 펼친 `SidebarHeader` 의 내용이 메뉴의 아이콘과 같은 자리에서 시작한다. 8px 에서 시작해 어긋나 있었다. 앱이 직접 밀어 두었으면
   그 여백을 지운다.
+- `DatePicker` 와 `TimeInput` 은 몇 칸만 채우고 떠나면 테두리가 빨개지고 아래에 까닭이 나온다. 범위 밖이거나 비어서 전송이 막혔을 때의
+  까닭도 `Field` 없이 보인다. `Field` 나 앱이 이미 오류를 보이면 겹쳐 적지 않는다.
 - `<List divider flush>` 의 구분선이 카드의 글과 나란하다. 카드 끝에 닿을 듯 말 듯 하게 끊겼었다.
 
 ### 더해진 것
 
+- **`DatePicker` 의 날짜에서 「일」만 지운 채 보내면 지우기 전 날짜가 실렸다.** `TimeInput` 도 같았다. 이제 다 채울 때까지 폼이 전송되지
+  않는다. `onChange` 로 값을 받는 앱은 폼이 없으면 막을 수 없으므로 `Form` 이나 `<form>` 안에 둔다.
+- `Field` 가 다시 그려질 때 안쪽 부품이 스스로 건 전송 막음을 지우지 않는다.
+- `Table` 의 `narrow="stack"`: 640px 보다 좁은 자리에서 줄마다 접어 「열 이름, 값」으로 쌓는다. 단추가 든 칸에는 `<Cell label="">` 을 준다.
 - `DocTabList`: 닫을 수 있고 순서를 바꿀 수 있는 문서 탭 띠. `Tabs` 안에서 `TabList` 자리에 둔다.
 - `VirtualList`: 수천 줄이어도 보이는 줄만 그리는, 고르는 목록. Vitest 의 브라우저 모드로 시험하는 앱은 설정에
   `define: { "process.env.VIRT_ON": '"1"' }` 을 넣는다. 없으면 react-aria 가 `process is not defined` 로 멈춘다.
@@ -34,6 +40,7 @@ prop 은 없다.
 - `PageHeader`: 화면 맨 위의 제목 줄. 경로, 제목, 상태, 설명, 오른쪽 단추.
 - `Steps` 의 `allowsAnyStep`(아직 안 간 단계도 누를 수 있다)과 `Step` 의 `isDisabled`. 오류가 난 지난 단계로도 돌아갈 수 있다.
 - `ListItem` 의 `rootRef`: `footer` 까지 담은 `<li>`. 링크 항목도 `onClick` 을 받는다.
+- `DatePicker`, `TimeInput` 의 `aria-labelledby` 와 `incompleteLabel`, `CheckboxGroup` 의 `aria-label`, `Alert` 의 `ref`.
 - `FileUpload` 의 `onReject`: 형식이 맞지 않아 받지 않은 파일. `SystemIcon` 의 `redo`.
 - `Heading`, `Text`, `Code`, `CodeBlock`, `Kbd`, `Link` 의 타입에 `ref` 가 있다.
 - 서버에서 그린 HTML 에 엄격한 CSP 를 걸어도 `Checkbox`, `Switch`, `RadioGroup`, `Select`, `DatePicker`, `Slider`, `FileUpload` 의
