@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { EditableText } from "../../components/editable-text/EditableText.tsx";
 import { reorder } from "../../components/reorder-list/reorder.ts";
 import { ReorderList, type ReorderListProps } from "../../components/reorder-list/ReorderList.tsx";
+import { dragTo } from "../test-utils/dragTo.ts";
 import { expectSelectedLook } from "../test-utils/selectedLook.ts";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
@@ -62,7 +63,7 @@ export const Playground: Story = {
 		const user = await trustedUserEvent();
 		if (!user) return;
 		const { height } = row("배경").getBoundingClientRect();
-		await user.dragAndDrop(grip("제목"), row("배경"), { targetPosition: { x: 60, y: height - 3 } });
+		await dragTo(grip("제목"), row("배경"), { x: 60, y: height - 3 });
 		await waitFor(() => expect(names()).toEqual(["그림", "배경", "제목"]));
 		await expect(args.onReorder).toHaveBeenCalledTimes(1);
 		// Playwright 의 WebKit 은 끌기 바로 뒤의 첫 `pointerdown` 을 빠뜨린다(맨 HTML 에서도 그렇다). 다음 시험의 클릭이

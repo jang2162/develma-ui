@@ -10,6 +10,7 @@ import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { TabPanel, Tabs } from "../../primitives/tabs/Tabs.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
+import { dragTo } from "../test-utils/dragTo.ts";
 import { eventually } from "../test-utils/eventually.ts";
 import { settleMotion } from "../test-utils/motion.ts";
 import { primePointerModality } from "../test-utils/pointerModality.ts";
@@ -384,7 +385,7 @@ export const DragToReorder: Story = {
 		if (!user) return;
 		const target = hit("장보기");
 		const { width, height } = target.getBoundingClientRect();
-		await user.dragAndDrop(hit("회의록"), target, { targetPosition: { x: width - 4, y: height / 2 } });
+		await dragTo(hit("회의록"), target, { x: width - 4, y: height / 2 });
 		await waitFor(() => expect(names()).toEqual(["할 일", "장보기", "회의록", "여행 계획"]));
 		await expect(args.onReordered).toHaveBeenCalledTimes(1);
 		await expect(tab("회의록")).toHaveAttribute("aria-selected", "true");
@@ -538,7 +539,7 @@ export const FirstClickAfterReorder: Story = {
 		if (!user) return;
 		const target = box(hit("여행 계획"));
 		const { width, height } = target.getBoundingClientRect();
-		await user.dragAndDrop(hit("회의록"), target, { targetPosition: { x: width - 4, y: height / 2 } });
+		await dragTo(hit("회의록"), target, { x: width - 4, y: height / 2 });
 		await waitFor(() => expect(args.onReordered).toHaveBeenCalled());
 		await user.click(hit("장보기"));
 		await waitFor(() => expect(tab("장보기")).toHaveAttribute("aria-selected", "true"));
