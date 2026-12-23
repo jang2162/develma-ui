@@ -1,6 +1,6 @@
 import { parseDate } from "@internationalized/date";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, screen, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Button } from "../../primitives/Button.tsx";
@@ -305,6 +305,72 @@ export const HeaderField: Story = {
 		await user.keyboard("{ArrowRight}{ArrowDown}Da");
 		expect(filter).toHaveFocus();
 		expect(filter.value).toBe("abcDa");
+	},
+};
+
+const onSort = fn();
+const onSelect = fn();
+
+/** 고르고 정렬하는 표에서도 입력의 Space 와 Enter 는 입력의 것이다. 줄을 고르거나 정렬하지 않는다. */
+export const SpaceAndEnterStay: Story = {
+	render: () => (
+		<Table aria-label="고르기" selectionMode="multiple" onSelectionChange={onSelect} onSortChange={onSort}>
+			<TableHeader>
+				<Column id="name" isRowHeader allowsSorting>
+					<TextInput aria-label="이름 거르기" />
+				</Column>
+				<Column id="memo">메모</Column>
+				<Column id="note">설명</Column>
+			</TableHeader>
+			<TableBody>
+				{NAMES.map((name) => (
+					<Row key={name} id={name}>
+						<Cell>{name}</Cell>
+						<Cell>
+							<TextInput aria-label={`${name} 메모`} />
+						</Cell>
+						<Cell>
+							<Textarea aria-label={`${name} 설명`} />
+						</Cell>
+					</Row>
+				))}
+			</TableBody>
+		</Table>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		onSort.mockClear();
+		const filter = input("이름 거르기");
+		await user.click(filter);
+		await expect(filter).toHaveFocus();
+		await user.keyboard("a b{Enter}");
+		await expect(filter.value).toBe("a b");
+		await expect(onSort).not.toHaveBeenCalled();
+
+		for (const [name, text] of [
+			["가람 메모", "a b"],
+			["가람 설명", "a b\n"],
+		] as const) {
+			const field = input(name);
+			await user.click(field);
+			await expect(field).toHaveFocus();
+			onSelect.mockClear();
+			await user.keyboard("a b{Enter}");
+			await expect(field.value, name).toBe(text);
+			await expect(onSelect, name).not.toHaveBeenCalled();
+		}
+
+		// 고르기 체크박스를 지나 다음 줄의 입력까지 간다.
+		await user.keyboard("{Tab}{Tab}");
+		await waitFor(() => expect(input("나래 메모")).toHaveFocus());
+		await user.keyboard("{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}");
+		await waitFor(() => expect(input("가람 설명")).toHaveFocus());
+
+		// 머리글의 다른 자리를 누르면 정렬한다.
+		const header = filter.closest("th")!.getBoundingClientRect();
+		await user.click(filter.closest("th")!, { position: { x: header.width - 4, y: 4 } } as never);
+		await waitFor(() => expect(onSort).toHaveBeenCalledTimes(1));
 	},
 };
 

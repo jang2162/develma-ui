@@ -152,6 +152,7 @@ const TableHeader = <T extends object>({ columns, className, children }: TableHe
 			{selectionBehavior === "toggle" && (
 				<AriaColumn
 					data-selection-cell=""
+					render={renderColumn as never}
 					className={twMerge(headerCellCva(), SELECTION_CELL, stack && HEADER_CELL_STACK)}
 				>
 					{selectionMode === "multiple" && <Checkbox slot="selection" />}
@@ -280,6 +281,7 @@ const Row = <T extends object>({ id, columns, className, children }: RowProps<T>
 			{selectionBehavior === "toggle" && (
 				<AriaCell
 					data-selection-cell=""
+					render={renderCell as never}
 					className={twMerge(bodyCellCva({ top }), SELECTION_CELL, stack && CELL_STACK, stack && SELECTION_CELL_STACK)}
 				>
 					<Checkbox slot="selection" />

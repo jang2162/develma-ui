@@ -1,18 +1,27 @@
-import type { ComponentProps, KeyboardEvent, KeyboardEventHandler } from "react";
+import type { ComponentProps, KeyboardEvent, KeyboardEventHandler, SyntheticEvent } from "react";
 
 const VERTICAL = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
 const HORIZONTAL = ["ArrowLeft", "ArrowRight"];
 
+/** 칸과 머리글이 누름으로 받는 키. 입력에서는 빈칸과 줄바꿈이다. */
+const PRESS = [" ", "Enter"];
+
 /** 화살표 없이는 못 쓰는 것. 글과 숫자와 날짜 입력, 콤보 상자, 라디오, 슬라이더, 탭. 메뉴 단추는 Enter 로 열리므로 넣지 않는다. */
 const FIELD =
-	"input:not([type=checkbox], [type=button], [type=submit], [type=reset], [type=image], [type=file], [type=color]), textarea, [contenteditable]:not([contenteditable=false]), [role=textbox], [role=searchbox], [role=combobox]:not(select), [role=spinbutton], [role=slider], [role=radio], [role=tab]";
+	"input:not([type=checkbox], [type=button], [type=submit], [type=reset], [type=image], [type=file], [type=color], [type=hidden]), textarea, [contenteditable]:not([contenteditable=false]), [role=textbox], [role=searchbox], [role=combobox]:not(select), [role=spinbutton], [role=slider], [role=radio], [role=tab]";
 
 const isField = (target: Element): boolean => target.tagName === "SELECT" || target.matches(FIELD);
+
+/** 입력이 있는 표인가. 그런 표에서는 `Tab` 이 단추와 체크박스를 지나 다음 입력까지 간다. */
+const hasField = (target: Element): boolean =>
+	target.closest("table")?.querySelector(`tbody :is(select:not([aria-hidden] *), ${FIELD})`) != null;
 
 /** 칸 안의 부품이 스스로 쓰는 키인가. `Escape` 는 표와 바깥의 창이 함께 쓰므로 막지 않는다. */
 const isFieldKey = (event: KeyboardEvent): boolean => {
 	const target = event.target as Element;
+	if (event.key === "Tab" && target !== event.currentTarget && hasField(target)) return true;
 	if (!isField(target)) return false;
+	if (PRESS.includes(event.key)) return true;
 	// 선택 상자는 좌우를 안 써도 된다. 옆 칸으로 가는 길로 남긴다.
 	if (HORIZONTAL.includes(event.key)) return target.tagName !== "SELECT";
 	return VERTICAL.includes(event.key) || event.key === "Tab" || (event.key === "a" && (event.metaKey || event.ctrlKey));
@@ -41,15 +50,33 @@ const withFieldKeys = <P extends KeyHandlers>(props: P): P => {
 			if (!isFieldKey(event)) onKeyDownCapture?.(event);
 		},
 		onKeyDown: (event: KeyboardEvent) => {
-			onKeyDown?.(event);
-			if (isFieldKey(event)) event.isPropagationStopped = () => true;
+			const isOwn = isFieldKey(event);
+			if (!isOwn || !PRESS.includes(event.key)) onKeyDown?.(event);
+			if (isOwn) event.isPropagationStopped = () => true;
 		},
 	};
 };
 
 /** react-aria 가 만든 칸의 속성을 그대로 받아 그린다. */
 const renderCell = (props: ComponentProps<"td">) => <td {...withFieldKeys(props)} />;
-const renderColumn = (props: ComponentProps<"th">) => <th {...withFieldKeys(props)} />;
+
+const outsideField =
+	<E extends SyntheticEvent>(handler: ((event: E) => void) | undefined) =>
+	(event: E) => {
+		if (!isField(event.target as Element)) handler?.(event);
+	};
+
+/** 정렬하는 머리글은 눌린 자리를 가리지 않는다. 안의 입력을 누른 것은 정렬이 아니다. */
+const renderColumn = ({ onPointerDown, onMouseDown, onClick, ...props }: ComponentProps<"th">) => {
+	return (
+		<th
+			{...withFieldKeys(props)}
+			onPointerDown={outsideField(onPointerDown)}
+			onMouseDown={outsideField(onMouseDown)}
+			onClick={outsideField(onClick)}
+		/>
+	);
+};
 
 /** 입력에 치는 글자인가. `Escape` 같은 이름 있는 키는 표가 그대로 받는다. */
 const isTyping = (event: KeyboardEvent): boolean =>
