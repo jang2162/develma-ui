@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useInsertionEffect, useRef, useState } from "react";
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -143,6 +143,44 @@ const ReturnFocus = ({ to, fallback }: Record<"to" | "fallback", RefObject<HTMLE
 	return <span ref={marker} hidden />;
 };
 
+/**
+ * 창 위에 띄운 창에서도 안의 `autoFocus` 가 듣게 한다.
+ *
+ * React 는 요소를 붙이면서 `autoFocus` 를 준다. 그때는 아래 창이 아직 포커스를 가두고 있어 곧바로 되가져가고, react-aria 는 안에
+ * 포커스가 없다고 보고 창 자체에 준다. 어디에 주려 했는지 적어 두었다가 창이 자리를 잡은 뒤 다시 준다.
+ */
+const KeepAutoFocus = () => {
+	const marker = useRef<HTMLSpanElement>(null);
+	const wanted = useRef<HTMLElement | null>(null);
+
+	// 요소가 붙고 `autoFocus` 가 불리기 전이다. `useLayoutEffect` 는 그 뒤라 늦다.
+	useInsertionEffect(() => {
+		const onFocusIn = (event: FocusEvent) => {
+			const target = event.target as HTMLElement;
+			const dialog = target.closest(DIALOG);
+			if (dialog && dialog !== target && !dialog.contains(marker.current) && marker.current) return;
+			if (dialog && dialog !== target) wanted.current ??= target;
+		};
+		document.addEventListener("focusin", onFocusIn, true);
+		const stop = () => document.removeEventListener("focusin", onFocusIn, true);
+		queueMicrotask(stop);
+		return stop;
+	}, []);
+
+	useEffect(() => {
+		const dialog = marker.current?.closest(DIALOG);
+		const target = wanted.current;
+		if (!dialog || !target || !dialog.contains(target)) return;
+		// 창 자체에 준 뒤다. 그 사이 사람이 다른 칸으로 갔으면 두고, 창에 머물러 있을 때만 옮긴다.
+		const frame = requestAnimationFrame(() => {
+			if (!dialog.contains(document.activeElement) || document.activeElement === dialog) target.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, []);
+
+	return <span ref={marker} hidden />;
+};
+
 const ModalShell = ({
 	title,
 	children,
@@ -197,6 +235,7 @@ const ModalShell = ({
 					{({ close }) => (
 						<>
 							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
+							<KeepAutoFocus />
 							{hasHeader ? (
 								<div className={modalHeaderCva()}>
 									{title !== undefined ? (
