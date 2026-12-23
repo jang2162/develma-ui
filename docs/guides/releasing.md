@@ -18,7 +18,21 @@
 5. 워크플로가 끝나면 [npmjs.com](https://www.npmjs.com) 의 Staged Packages 에서 내용을 보고 승인한다(2단계 인증).
 6. `pnpm issue:close --released <버전>` 으로 실려 나간 이슈를 닫는다.
 
-태그, `package.json`, `dist/build.json` 의 버전이 다르거나 1과 2가 빠지면 올리기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
+다음 가운데 하나라도 걸리면 올리기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
+
+- 태그, `package.json`, `dist/build.json` 의 버전이 서로 다르다.
+- 태그를 단 커밋이 `main` 에 없다.
+- 그 버전이 npm 에 이미 있다.
+- 1이나 2가 빠졌다.
+
+## 연습
+
+같은 길을 가되 npm 에 아무것도 올리지 않는다(`--dry-run`). 배포 신원과 `npm` 환경도 받지 않는다.
+
+- `package.json` 의 버전이나 배포 스크립트를 바꾼 PR 에서 저절로 돈다.
+- 손으로 부르려면 `gh workflow run release.yml` 이다.
+
+연습은 아래의 「이틀 안에 첫 배포」에 들지 않는다.
 
 ## 인증 — 토큰을 두지 않는다
 
@@ -40,6 +54,8 @@ npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다.
 
 1. GitHub 저장소의 설정을 한다.
    - Settings → Environments 에 `npm` 을 만들고, 배포할 수 있는 태그를 `v*` 로 제한한다.
+   - Settings → Rules 에 `v*` 태그의 ruleset 을 만든다. 만들기, 바꾸기, 지우기를 관리자만 할 수 있게 한다. 워크플로 안의 검사는 그
+     태그 커밋의 것이 돌아서, 검사를 지운 커밋에 태그를 달면 뚫린다. ruleset 이 그것을 막는다.
    - Settings → Security 에서 비공개 취약점 신고(Private vulnerability reporting)를 켠다. 안 켜면 `SECURITY.md` 의 링크가 안 된다.
    - `pnpm issue:labels --sync` 로 이슈 라벨을 만든다.
 2. npm 계정에 2단계 인증을 켜고 `npm login` 을 한다. 계정이 `develma` 조직에 쓰기 권한을 가져야 한다.

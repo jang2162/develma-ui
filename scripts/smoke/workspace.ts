@@ -581,6 +581,16 @@ function main(): number {
 			read(legacySource).includes("<!-- develma-ui:포인터 -->") &&
 			!read(legacySource).includes("<!-- pkg-ui:포인터 -->");
 
+		// (5) 공용 지침(`guideline.json`)을 받는 저장소에서는 `ruler apply` 만으로 받은 지침이 빠진다. 그 저장소의 명령을 안내한다.
+		rmSync(legacySource, { force: true });
+		write(join(gen, "guideline.json"), '{ "version": 3, "form": "ruler" }\n');
+		const guidelineRun = runAllowFail(wrapperBin, ["init", "--yes"], gen);
+		const saidGuideline =
+			guidelineRun.code === 0 &&
+			read(source).includes("<!-- develma-ui:포인터 -->") &&
+			guidelineRun.stdout.includes("pnpm exec guideline apply") &&
+			!guidelineRun.stdout.includes("ruler apply");
+
 		judge(
 			"W:pointer:생성물",
 			refuse.code === 0 &&
@@ -593,10 +603,11 @@ function main(): number {
 				saidApply &&
 				survived &&
 				propagated &&
-				legacyReplaced,
+				legacyReplaced &&
+				saidGuideline,
 			`exit=${refuse.code}/${rulerRun.code}/${applied.code} 생성물에안씀=${notWritten} 이유명시=${saidIgnored} 블록제공=${gaveBlock} · ` +
 				`ruler소스에씀=${wroteSource} 생성물여전히무변경=${stillNotWritten} 커밋가능=${committable} ` +
-				`apply안내=${saidApply} · apply후생존=${survived} 생성물반영=${propagated} · 옛이름소스교체=${legacyReplaced}` +
+				`apply안내=${saidApply} · apply후생존=${survived} 생성물반영=${propagated} · 옛이름소스교체=${legacyReplaced} 공용지침안내=${saidGuideline}` +
 				(notWritten ? "" : " — gitignore 된 생성물에 썼다(커밋되지 않고 다음 재생성이 지운다)") +
 				(rulerRedirected ? "" : " — ruler 저장소인데 소스(.ruler/90-develma-ui.md)로 안 갔다") +
 				(!rulerRedirected || survived ? "" : " — ruler apply 가 포인터를 지웠다") +

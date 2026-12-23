@@ -4,7 +4,7 @@
 
 바꾸는 절: `github-release/npm/02-publish-job.md` 「pnpm 워크스페이스는 설치 뒤 `pnpm pack` 한 tarball 을 올린다」
 
-게시 잡은 `npm publish` 가 아니라 `npm stage publish --ignore-scripts` 를 폴더에서 바로 부른다. 관리자가 npm 에서 승인해야 공개된다. Trusted Publisher 에는 `npm stage publish` 만 허용하고 `npm publish` 는 끈다. 순서와 명령은 `docs/releasing.md` 가 정본이다.
+게시 잡은 `npm publish` 가 아니라 `npm stage publish --ignore-scripts` 를 폴더에서 바로 부른다. 관리자가 npm 에서 승인해야 공개된다. Trusted Publisher 에는 `npm stage publish` 만 허용하고 `npm publish` 는 끈다. 순서와 명령은 `docs/guides/releasing.md` 가 정본이다.
 
 - **Why:** 공개한 버전은 되돌리기 어려워 사람이 한 번 본다. 단일 패키지이고 `workspace:` 의존이 없어 미리 팩할 까닭이 없다.
 

@@ -66,7 +66,7 @@
 // `.ruler/` 가 있으면 `.ruler/90-develma-ui.md` 에 쓴다. ruler 는 `.ruler/*.md` 를 이름순으로
 // 글로브하므로(실측: 새 파일을 만들고 `ruler apply` → 두 생성물에 `Source:` 헤더와 함께
 // 들어왔다) 목록에 등록할 필요가 없고, 그 파일은 무시 대상이 아니라 **커밋된다**.
-// 대신 심는 것만으로는 생성물에 안 나타나므로 호출자가 `ruler apply` 를 안내해야 한다.
+// 대신 심는 것만으로는 생성물에 안 나타나므로 호출자가 `applyCommand` 를 안내해야 한다.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -301,6 +301,13 @@ export const unsafeReason = (filePath, root) =>
 /** ruler 소비처에서 포인터가 갈 **소스** 파일 이름. 이름순 글로브라 뒤로 간다. */
 export const RULER_SOURCE = "90-develma-ui.md";
 
+/**
+ * `.ruler/` 소스를 생성물에 반영하는 명령. 공용 지침을 받는 저장소(`guideline.json`)는 `guideline apply` 가 받은 지침을
+ * 펼친 뒤 ruler 까지 돌린다. 거기서 `ruler apply` 만 돌리면 받은 지침이 낡거나 빠진 채로 생성물이 나온다.
+ */
+export const applyCommand = (root) =>
+	existsSync(join(root, "guideline.json")) ? "pnpm exec guideline apply" : "pnpm exec ruler apply";
+
 /** 옛 이름으로 심긴 파일. 있으면 새로 만들지 않고 그 안을 갈아 끼운다 — 둘이면 ruler 가 둘 다 주입한다. */
 const LEGACY_RULER_SOURCE = "90-pkg-ui.md";
 
@@ -308,7 +315,7 @@ const LEGACY_RULER_SOURCE = "90-pkg-ui.md";
  * 포인터를 **실제로 써도 되는 곳**을 정한다. 쓰기 전에 반드시 이것을 거친다.
  *
  * 반환 `mode`:
- *   · `"ruler"` — `.ruler/` 가 있다. `targets` 는 그 안의 소스 하나. 쓰고 나서 `ruler apply`
+ *   · `"ruler"` — `.ruler/` 가 있다. `targets` 는 그 안의 소스 하나. 쓰고 나서 `applyCommand`
  *     가 필요하다(호출자가 안내한다)
  *   · `"직접"`  — 살아남는 지침 파일이 있다. `targets` 가 그것들
  *   · `"거부"`  — 쓸 수 있는 자리가 없다. `targets` 는 비고 호출자는 §안내로 떨어진다

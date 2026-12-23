@@ -73,4 +73,5 @@
 - `Button`, `IconButton`, `Tab`, `Chip`, `Card`, `Pagination` 의 `href`. `IconButton` 의 `tooltip` 과 `shortcut`. `Checkbox` 의 `isInvalid`.
 - `MenuItem` 의 단축키와 막힌 까닭, `MenuSection` 의 켜고 끄는 항목, `Pagination` 의 한 줄 꼴.
 - iframe 안에 넣은 앱을 Firefox 로 열면 `href` 부품이 라우터를 거치지 않고 페이지를 새로 열던 것을 고친다.
+- `develma-ui init` 이 공용 지침(`guideline.json`)을 받는 저장소에는 `ruler apply` 대신 `guideline apply` 를 안내한다.
 - `develma-ui-storybook` 이 Storybook 11 에서 사이드바 순서를 지킨다. 10 도 그대로 된다.

@@ -17,7 +17,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { planPointer, pointerBody, pointerState, writePointer } from "./pointer.mjs";
+import { applyCommand, planPointer, pointerBody, pointerState, writePointer } from "./pointer.mjs";
 import { collect, findRoots, invocationFor, invocationPlanFor } from "./version-probe.mjs";
 
 const PKG = "@develma/ui";
@@ -190,7 +190,7 @@ export const runInit = (argv) => {
 	// `CLAUDE.md`·`AGENTS.md` 에 반영된다 — 안 돌리면 이번에도 아무에게도 전달되지 않는다.
 	if (plan.mode === "ruler" && docs.length > 0) {
 		console.log(
-			`${++n}. **\`pnpm exec ruler apply\` 를 돌린다** — .ruler/ 소스는 그래야 CLAUDE.md·AGENTS.md 에 반영된다.`,
+			`${++n}. **\`${applyCommand(pointerRoot)}\` 를 돌린다** — .ruler/ 소스는 그래야 CLAUDE.md·AGENTS.md 에 반영된다.`,
 		);
 		console.log(`${++n}. ${relative(pointerRoot, plan.targets[0])} 를 커밋한다 (생성물은 커밋하지 않는다).`);
 	}

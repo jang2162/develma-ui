@@ -1,5 +1,8 @@
-# `v0.7.0` 같은 태그에서만 돈다. 검사를 다 통과하면 npm 에 올려 두고, 관리자가 npm 에서 승인해야 공개된다.
+# `v0.7.0` 같은 태그를 밀면 돈다. 검사를 다 통과하면 npm 에 올려 두고, 관리자가 npm 에서 승인해야 공개된다.
 # 처음 한 번 필요한 설정과 순서는 `docs/guides/releasing.md` 에 있다.
+#
+# 손으로 부르거나(workflow_dispatch) 배포에 쓰는 파일을 바꾼 PR 에서는 **늘 연습**이다. 같은 길을 가되 아무것도 올리지 않는다.
+# 연습을 끄는 입력은 두지 않는다. 두면 태그 없이 아무 브랜치에서나 올릴 수 있다.
 #
 # **이 파일 이름과 `npm` 환경 이름은 npm 의 Trusted Publishing 설정에 적혀 있다.** 바꾸면 인증이 안 된다.
 name: Release
@@ -7,34 +10,75 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release-*.mjs
+      - scripts/build-info.mjs
+      - package.json
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
-  cancel-in-progress: false
+  group: release-${{ github.event_name == 'push' && 'publish' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # 태그를 민 것만 진짜다. 태그를 골라 손으로 부른 것도 연습이다.
+  REHEARSAL: ${{ github.event_name != 'push' && '--rehearsal' || '' }}
 
 jobs:
-  # 문서가 빠졌으면 다른 검사를 기다리지 않고 바로 멈춘다.
-  docs:
+  # 버전이나 문서가 틀렸으면 긴 검사를 기다리지 않고 바로 멈춘다.
+  plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # 태그가 main 의 커밋인지 보려면 이력이 있어야 한다
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           package-manager-cache: false
-      - run: node scripts/release-docs.mjs
+      - run: node scripts/release-version.mjs $REHEARSAL
+      - run: node scripts/release-docs.mjs "$(node -p 'require("./package.json").version')"
 
   verify:
-    needs: docs
+    needs: plan
     uses: ./.github/workflows/ci.yml
 
+  # `publish` 와 같은 명령을 `--dry-run` 으로 돌린다. 배포 신원도 `npm` 환경도 주지 않는다.
+  rehearse:
+    if: github.event_name != 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      # 의존을 설치하지 않는다. 배포 권한을 가진 자리에서 남의 코드를 돌리지 않기 위해서다.
+      - &dist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - &version
+        name: 받은 빌드의 버전을 본다
+        run: node scripts/release-version.mjs --dist $REHEARSAL
+      - run: npm stage publish --ignore-scripts --dry-run
+
   publish:
+    if: github.event_name == 'push'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -43,19 +87,9 @@ jobs:
       contents: read
       id-token: write # npm 이 이 워크플로를 알아보는 데 쓴다. 저장소에 토큰을 두지 않는다
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26"
-          package-manager-cache: false
-      # 의존을 설치하지 않는다. 배포 권한을 가진 자리에서 남의 코드를 돌리지 않기 위해서다.
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dist
-          path: dist
-      - name: 태그, package.json, 빌드의 버전이 같은지 본다
-        run: node scripts/release-version.mjs
+      - *checkout
+      - *node
+      - *dist
+      - *version
       # `--ignore-scripts` 가 없으면 `prepare` 가 돌면서 설치하지 않은 도구를 찾다가 멈춘다.
       - run: npm stage publish --ignore-scripts
