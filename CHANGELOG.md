@@ -9,6 +9,36 @@
 
 ## Unreleased
 
+여러 앱이 따로 만들던 부품 다섯을 더하고, 서버에서 HTML 을 그리는 앱과 좁은 화면에서 어긋나던 것을 고쳤다. 없어진 부품과
+prop 은 없다.
+
+### 화면이 바뀐다
+
+- 좁은 `AppHeader`(640px 아래)에서 `NavBar` 의 항목이 넷 이상이면 메뉴가 아랫줄 하나로 가고 가로로 밀린다. 지금 화면의 항목이
+  보이게 놓이고, 더 있는 쪽이 흐려진다. 여러 줄로 접혔었다. 셋까지와 넓은 화면은 그대로다.
+- `Steps` 는 자리가 모자라면 지금 단계의 글만 보이고 나머지는 번호만 남는다. 낭독기에는 이름이 그대로 있다. 넘치거나 글이 한
+  글자씩 세로로 접혔었다. 제목과 설명이 왼쪽에 맞고, 설명이 없는 단계의 번호도 나란하다.
+- `<List divider flush>` 의 구분선이 카드의 글과 나란하다. 카드 끝에 닿을 듯 말 듯 하게 끊겼었다.
+
+### 더해진 것
+
+- `DocTabList`: 닫을 수 있고 순서를 바꿀 수 있는 문서 탭 띠. `Tabs` 안에서 `TabList` 자리에 둔다.
+- `VirtualList`: 수천 줄이어도 보이는 줄만 그리는, 고르는 목록. Vitest 의 브라우저 모드로 시험하는 앱은 설정에
+  `define: { "process.env.VIRT_ON": '"1"' }` 을 넣는다. 없으면 react-aria 가 `process is not defined` 로 멈춘다.
+- `StatusBar`, `StatusBarItem`, `StatusBarButton`: 창 아래의 상태 줄.
+- `ShortcutInput`: 누른 단축키를 받는 입력. 저장 형식은 앱이 정할 수 있고 기본은 `CmdOrCtrl+Shift+N` 꼴이다.
+- `DiffView`: 바뀐 곳을 줄 단위로 보인다. unified diff 글자는 `parseUnifiedDiff` 로 바꾼다. 긴 줄은 꺾거나(`wrap`) 상자 안에서
+  밀고, 긴 차이는 접는다(`maxRows`).
+- `Steps` 의 `allowsAnyStep`(아직 안 간 단계도 누를 수 있다)과 `Step` 의 `isDisabled`. 오류가 난 지난 단계로도 돌아갈 수 있다.
+- `ListItem` 의 `rootRef`: `footer` 까지 담은 `<li>`.
+- `Heading`, `Text`, `Code`, `CodeBlock`, `Kbd`, `Link` 의 타입에 `ref` 가 있다.
+- 서버에서 그린 HTML 에 엄격한 CSP 를 걸어도 `Checkbox`, `Switch`, `RadioGroup`, `Select`, `DatePicker`, `Slider`, `FileUpload` 의
+  네이티브 입력이 드러나지 않는다. `Progress`, `Meter`, `Slider`, `Skeleton`, `ColorPicker`, `UIScope` 처럼 값에 따라 폭과 색이
+  정해지는 부품도 스크립트가 이어받으면 제 모양이 된다. CSP 에 넣었던 `'unsafe-hashes'` 는 지워도 된다.
+- 스크립트가 꺼져 있어도 단추에 포커스 테두리가 보인다.
+- WebKit 에서 끌어 놓은 뒤 첫 클릭이 무시되던 것을 고쳤다. `UIProvider` 안에서만 된다.
+- `CopyButton`, `CopyField` 는 완료 문구가 남아 있을 때 다시 복사해도 낭독기가 읽는다.
+
 ## 0.8.0
 
 앱이 부품을 쓰면서 따로 만들던 것을 `ui` 에 넣었다. 없어진 부품과 prop 은 없다.

@@ -30,6 +30,8 @@ import { InputHTMLAttributes } from 'react';
 import { JSX } from 'react';
 import { Key } from 'react-aria-components';
 import { KeyboardEventHandler } from 'react';
+import { ListBoxProps } from 'react-aria-components';
+import { MouseEvent as MouseEvent_2 } from 'react';
 import { MouseEventHandler } from 'react';
 import { PointerEventHandler } from 'react';
 import { ReactElement } from 'react';
@@ -51,6 +53,12 @@ import { TreeProps as TreeProps_2 } from 'react-aria-components';
 import { UIEventHandler } from 'react';
 import { UNSTABLE_ToastQueue } from 'react-aria-components';
 import { WheelEventHandler } from 'react';
+
+// @public
+export const acceleratorFromPress: (press: ShortcutPress) => string | null | undefined;
+
+// @public
+export const acceleratorKeys: (accelerator: string, isMac: boolean) => string[];
 
 // @public
 export const Accordion: (input: AccordionProps) => JSX.Element;
@@ -482,6 +490,7 @@ export const CodeBlock: (input: CodeBlockProps) => JSX.Element;
 
 // @public (undocumented)
 export type CodeBlockProps = {
+    ref?: Ref<HTMLPreElement>;
     variant?: "box" | "plain";
     className?: string;
     children?: ReactNode;
@@ -489,6 +498,7 @@ export type CodeBlockProps = {
 
 // @public (undocumented)
 export type CodeProps = {
+    ref?: Ref<HTMLElement>;
     size?: MONO_SIZE;
     color?: TEXT_COLOR;
     className?: string;
@@ -840,6 +850,31 @@ export type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClass
     className?: string;
 };
 
+// @public (undocumented)
+export type DiffLineKind = "added" | "removed" | "unchanged";
+
+// @public (undocumented)
+export type DiffRow = {
+    kind: DiffLineKind | "gap";
+    text: ReactNode;
+};
+
+// @public
+export const DiffView: (input: DiffViewProps) => JSX.Element;
+
+// @public (undocumented)
+export type DiffViewProps = {
+    rows: readonly DiffRow[];
+    wrap?: boolean;
+    maxRows?: number;
+    moreLabel?: (count: number) => ReactNode;
+    emptyLabel?: ReactNode;
+    addedLabel?: string;
+    removedLabel?: string;
+    unchangedLabel?: string;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">;
+
 // @public
 export type DISABLED_MODE = "native" | "aria";
 
@@ -851,6 +886,29 @@ export type DividerProps = {
     orientation?: "horizontal" | "vertical";
     className?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "role" | "aria-orientation">;
+
+// @public
+export const DocTabList: <T>(props: DocTabListProps<T>) => JSX.Element;
+
+// @public (undocumented)
+export type DocTabListProps<T> = {
+    label: string;
+    items: readonly T[];
+    getKey: (item: T) => Key;
+    getText: (item: T) => string;
+    onClose: (item: T) => void;
+    closeLabel?: (name: string) => string;
+    isUnsaved?: (item: T) => boolean;
+    unsavedLabel?: string;
+    onReorder?: (items: T[]) => void;
+    reorderHint?: string;
+    getIcon?: (item: T) => ReactNode;
+    getBadge?: (item: T) => ReactNode;
+    getTooltip?: (item: T) => ReactNode;
+    onContextMenu?: (item: T, event: MouseEvent_2<HTMLElement>) => void;
+    size?: CONTROL_SIZE;
+    className?: string;
+};
 
 // @public (undocumented)
 export const Drawer: (input: DrawerProps) => JSX.Element;
@@ -1000,38 +1058,22 @@ export const hasContent: (node: ReactNode) => boolean;
 // @public
 export const Heading: (input: HeadingProps) => DetailedReactHTMLElement<    {
 className: string;
+ref?: Ref<HTMLHeadingElement>;
 id?: string | undefined | undefined;
 "aria-labelledby"?: string | undefined | undefined;
 "aria-describedby"?: string | undefined | undefined;
 "aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
 "aria-label"?: string | undefined | undefined;
 slot?: string | undefined | undefined;
-title?: string | undefined | undefined;
-content?: string | undefined | undefined;
-translate?: "yes" | "no" | undefined | undefined;
-prefix?: string | undefined | undefined;
 style?: CSSProperties | undefined;
-rel?: string | undefined | undefined;
-onClick?: MouseEventHandler<HTMLHeadingElement> | undefined;
-autoFocus?: boolean | undefined | undefined;
-onFocus?: FocusEventHandler<HTMLHeadingElement> | undefined;
-onBlur?: FocusEventHandler<HTMLHeadingElement> | undefined;
-onKeyDown?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
-onKeyUp?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
-"aria-disabled"?: (boolean | "false" | "true") | undefined;
-"aria-expanded"?: (boolean | "false" | "true") | undefined;
-"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
-"aria-controls"?: string | undefined | undefined;
-"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
-"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
-"aria-details"?: string | undefined | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoCapitalize?: "off" | "none" | "on" | "sentences" | "words" | "characters" | undefined | (string & {}) | undefined;
-contentEditable?: (boolean | "false" | "true") | "inherit" | "plaintext-only" | undefined;
+autoFocus?: boolean | undefined | undefined;
+contentEditable?: "inherit" | (boolean | "false" | "true") | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "false" | "true") | undefined;
@@ -1041,12 +1083,17 @@ lang?: string | undefined | undefined;
 nonce?: string | undefined | undefined;
 spellCheck?: (boolean | "false" | "true") | undefined;
 tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
 radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
 about?: string | undefined | undefined;
+content?: string | undefined | undefined;
 datatype?: string | undefined | undefined;
 inlist?: any;
+prefix?: string | undefined | undefined;
 property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
 resource?: string | undefined | undefined;
 rev?: string | undefined | undefined;
 typeof?: string | undefined | undefined;
@@ -1080,11 +1127,17 @@ part?: string | undefined | undefined;
 "aria-colindex"?: number | undefined | undefined;
 "aria-colindextext"?: string | undefined | undefined;
 "aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
 "aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
+"aria-disabled"?: (boolean | "false" | "true") | undefined;
 "aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
 "aria-errormessage"?: string | undefined | undefined;
+"aria-expanded"?: (boolean | "false" | "true") | undefined;
 "aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "false" | "true") | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "false" | "true") | undefined;
 "aria-keyshortcuts"?: string | undefined | undefined;
 "aria-level"?: number | undefined | undefined;
@@ -1096,6 +1149,7 @@ part?: string | undefined | undefined;
 "aria-owns"?: string | undefined | undefined;
 "aria-placeholder"?: string | undefined | undefined;
 "aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "false" | "true") | undefined;
 "aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "false" | "true") | undefined;
@@ -1126,7 +1180,9 @@ onCompositionStart?: CompositionEventHandler<HTMLHeadingElement> | undefined;
 onCompositionStartCapture?: CompositionEventHandler<HTMLHeadingElement> | undefined;
 onCompositionUpdate?: CompositionEventHandler<HTMLHeadingElement> | undefined;
 onCompositionUpdateCapture?: CompositionEventHandler<HTMLHeadingElement> | undefined;
+onFocus?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onFocusCapture?: FocusEventHandler<HTMLHeadingElement> | undefined;
+onBlur?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onBlurCapture?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onChange?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined;
 onChangeCapture?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined;
@@ -1144,9 +1200,11 @@ onLoad?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onLoadCapture?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onError?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onErrorCapture?: ReactEventHandler<HTMLHeadingElement> | undefined;
+onKeyDown?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
 onKeyDownCapture?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
 onKeyPress?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
 onKeyPressCapture?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
+onKeyUp?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
 onKeyUpCapture?: KeyboardEventHandler<HTMLHeadingElement> | undefined;
 onAbort?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onAbortCapture?: ReactEventHandler<HTMLHeadingElement> | undefined;
@@ -1194,6 +1252,7 @@ onWaiting?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onWaitingCapture?: ReactEventHandler<HTMLHeadingElement> | undefined;
 onAuxClick?: MouseEventHandler<HTMLHeadingElement> | undefined;
 onAuxClickCapture?: MouseEventHandler<HTMLHeadingElement> | undefined;
+onClick?: MouseEventHandler<HTMLHeadingElement> | undefined;
 onClickCapture?: MouseEventHandler<HTMLHeadingElement> | undefined;
 onContextMenu?: MouseEventHandler<HTMLHeadingElement> | undefined;
 onContextMenuCapture?: MouseEventHandler<HTMLHeadingElement> | undefined;
@@ -1277,7 +1336,7 @@ onTransitionRun?: TransitionEventHandler<HTMLHeadingElement> | undefined;
 onTransitionRunCapture?: TransitionEventHandler<HTMLHeadingElement> | undefined;
 onTransitionStart?: TransitionEventHandler<HTMLHeadingElement> | undefined;
 onTransitionStartCapture?: TransitionEventHandler<HTMLHeadingElement> | undefined;
-}, HTMLElement>;
+}, HTMLHeadingElement>;
 
 // @public
 export type HEADING_LEVEL = 1 | 2 | 3 | 4 | 5 | 6;
@@ -1287,6 +1346,7 @@ export type HEADING_SIZE = "display" | "lg" | "md" | "sm" | "title";
 
 // @public (undocumented)
 export type HeadingProps = {
+    ref?: Ref<HTMLHeadingElement>;
     level: HEADING_LEVEL;
     size?: HEADING_SIZE;
     color?: TEXT_COLOR;
@@ -1418,6 +1478,7 @@ export const Kbd: (input: KbdProps) => JSX.Element;
 
 // @public
 export type KbdProps = {
+    ref?: Ref<HTMLElement>;
     size?: MONO_SIZE;
     className?: string;
 } & ({
@@ -1448,6 +1509,7 @@ export type LINK_UNDERLINE = "always" | "hover" | "none";
 
 // @public (undocumented)
 export type LinkProps = {
+    ref?: Ref<HTMLAnchorElement>;
     href: string;
     size?: TEXT_SIZE;
     color?: LINK_COLOR;
@@ -1484,6 +1546,7 @@ export type ListItemOwnProps = {
     icon?: ReactNode;
     action?: ReactNode;
     footer?: ReactNode;
+    rootRef?: Ref<HTMLLIElement>;
     isCurrent?: boolean;
     isDisabled?: boolean;
     className?: string;
@@ -1766,6 +1829,9 @@ export const paginationRange: (input: {
     siblingCount: number;
     boundaryCount: number;
 }) => Array<number | "ellipsis">;
+
+// @public
+export const parseUnifiedDiff: (text: string) => DiffRow[];
 
 // @public (undocumented)
 export const PasswordInput: (props: PasswordInputProps) => JSX.Element;
@@ -2084,6 +2150,44 @@ export type SettingsRowProps = {
 export type SettingsRowStatus = "saved" | "changed";
 
 // @public
+export const ShortcutInput: (input: ShortcutInputProps) => JSX.Element;
+
+// @public (undocumented)
+export type ShortcutInputProps = {
+    value: string | null;
+    onChange: (value: string | null) => void;
+    read?: (press: ShortcutPress) => string | null | undefined;
+    keysOf?: (value: string, isMac: boolean) => readonly string[];
+    isMac?: boolean;
+    isRecording?: boolean;
+    onRecordingChange?: (isRecording: boolean) => void;
+    isClearable?: boolean;
+    emptyLabel?: string;
+    recordingLabel?: string;
+    clearLabel?: string;
+    valueLabel?: string;
+    size?: CONTROL_SIZE;
+    isDisabled?: boolean;
+    isInvalid?: boolean;
+    ref?: Ref<HTMLButtonElement>;
+    id?: string;
+    className?: string;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    "aria-describedby"?: string;
+};
+
+// @public
+export type ShortcutPress = {
+    code: string;
+    ctrlKey: boolean;
+    altKey: boolean;
+    shiftKey: boolean;
+    metaKey: boolean;
+    isMac: boolean;
+};
+
+// @public
 export const Sidebar: (input: SidebarProps) => JSX.Element;
 
 // @public
@@ -2317,6 +2421,40 @@ export type StatProps = {
 export type STATUS_COLOR = "default" | "danger" | "warn" | "success" | "info";
 
 // @public
+export const StatusBar: (input: StatusBarProps) => JSX.Element;
+
+// @public
+export const StatusBarButton: (input: StatusBarButtonProps) => JSX.Element;
+
+// @public (undocumented)
+export type StatusBarButtonProps = StatusBarItemOwnProps & Omit<HeadlessButtonProps, "color" | "children" | "className">;
+
+// @public
+export const StatusBarItem: (input: StatusBarItemProps) => JSX.Element;
+
+// @public (undocumented)
+export type StatusBarItemOwnProps = {
+    icon?: ReactNode;
+    color?: STATUS_COLOR;
+    children?: ReactNode;
+    className?: string;
+};
+
+// @public (undocumented)
+export type StatusBarItemProps = {
+    isLive?: boolean;
+    ref?: Ref<HTMLSpanElement>;
+} & StatusBarItemOwnProps & Omit<HTMLAttributes<HTMLSpanElement>, "role" | "color" | "children" | "className">;
+
+// @public (undocumented)
+export type StatusBarProps = {
+    label?: string;
+    children?: ReactNode;
+    end?: ReactNode;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLElement>, "aria-label" | "children" | "className">;
+
+// @public
 export const Step: (input: StepProps) => JSX.Element | null;
 
 // @public (undocumented)
@@ -2325,6 +2463,7 @@ export type STEP_STATUS = "complete" | "current" | "pending" | "error";
 // @public (undocumented)
 export type StepProps = {
     error?: boolean;
+    isDisabled?: boolean;
     description?: ReactNode;
     children: ReactNode;
     className?: string;
@@ -2338,6 +2477,7 @@ export type StepsProps = {
     current: number;
     orientation?: ORIENTATION;
     onStepChange?: (index: number) => void;
+    allowsAnyStep?: boolean;
     "aria-label"?: string;
     children: ReactNode;
     className?: string;
@@ -2479,38 +2619,22 @@ export type TabsProps = {
 // @public
 const Text_2: (input: TextProps) => DetailedReactHTMLElement<    {
 className: string;
+ref?: Ref<HTMLElement>;
 id?: string | undefined | undefined;
 "aria-labelledby"?: string | undefined | undefined;
 "aria-describedby"?: string | undefined | undefined;
 "aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
 "aria-label"?: string | undefined | undefined;
 slot?: string | undefined | undefined;
-title?: string | undefined | undefined;
-content?: string | undefined | undefined;
-translate?: "yes" | "no" | undefined | undefined;
-prefix?: string | undefined | undefined;
 style?: CSSProperties | undefined;
-rel?: string | undefined | undefined;
-onClick?: MouseEventHandler<HTMLElement> | undefined;
-autoFocus?: boolean | undefined | undefined;
-onFocus?: FocusEventHandler<HTMLElement> | undefined;
-onBlur?: FocusEventHandler<HTMLElement> | undefined;
-onKeyDown?: KeyboardEventHandler<HTMLElement> | undefined;
-onKeyUp?: KeyboardEventHandler<HTMLElement> | undefined;
-"aria-disabled"?: (boolean | "false" | "true") | undefined;
-"aria-expanded"?: (boolean | "false" | "true") | undefined;
-"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
-"aria-controls"?: string | undefined | undefined;
-"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
-"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
-"aria-details"?: string | undefined | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoCapitalize?: "off" | "none" | "on" | "sentences" | "words" | "characters" | undefined | (string & {}) | undefined;
-contentEditable?: (boolean | "false" | "true") | "inherit" | "plaintext-only" | undefined;
+autoFocus?: boolean | undefined | undefined;
+contentEditable?: "inherit" | (boolean | "false" | "true") | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "false" | "true") | undefined;
@@ -2520,12 +2644,17 @@ lang?: string | undefined | undefined;
 nonce?: string | undefined | undefined;
 spellCheck?: (boolean | "false" | "true") | undefined;
 tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
 radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
 about?: string | undefined | undefined;
+content?: string | undefined | undefined;
 datatype?: string | undefined | undefined;
 inlist?: any;
+prefix?: string | undefined | undefined;
 property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
 resource?: string | undefined | undefined;
 rev?: string | undefined | undefined;
 typeof?: string | undefined | undefined;
@@ -2559,11 +2688,17 @@ part?: string | undefined | undefined;
 "aria-colindex"?: number | undefined | undefined;
 "aria-colindextext"?: string | undefined | undefined;
 "aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
 "aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
+"aria-disabled"?: (boolean | "false" | "true") | undefined;
 "aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
 "aria-errormessage"?: string | undefined | undefined;
+"aria-expanded"?: (boolean | "false" | "true") | undefined;
 "aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "false" | "true") | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "false" | "true") | undefined;
 "aria-keyshortcuts"?: string | undefined | undefined;
 "aria-level"?: number | undefined | undefined;
@@ -2575,6 +2710,7 @@ part?: string | undefined | undefined;
 "aria-owns"?: string | undefined | undefined;
 "aria-placeholder"?: string | undefined | undefined;
 "aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "false" | "true") | undefined;
 "aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "false" | "true") | undefined;
@@ -2605,7 +2741,9 @@ onCompositionStart?: CompositionEventHandler<HTMLElement> | undefined;
 onCompositionStartCapture?: CompositionEventHandler<HTMLElement> | undefined;
 onCompositionUpdate?: CompositionEventHandler<HTMLElement> | undefined;
 onCompositionUpdateCapture?: CompositionEventHandler<HTMLElement> | undefined;
+onFocus?: FocusEventHandler<HTMLElement> | undefined;
 onFocusCapture?: FocusEventHandler<HTMLElement> | undefined;
+onBlur?: FocusEventHandler<HTMLElement> | undefined;
 onBlurCapture?: FocusEventHandler<HTMLElement> | undefined;
 onChange?: ChangeEventHandler<HTMLElement, Element> | undefined;
 onChangeCapture?: ChangeEventHandler<HTMLElement, Element> | undefined;
@@ -2623,9 +2761,11 @@ onLoad?: ReactEventHandler<HTMLElement> | undefined;
 onLoadCapture?: ReactEventHandler<HTMLElement> | undefined;
 onError?: ReactEventHandler<HTMLElement> | undefined;
 onErrorCapture?: ReactEventHandler<HTMLElement> | undefined;
+onKeyDown?: KeyboardEventHandler<HTMLElement> | undefined;
 onKeyDownCapture?: KeyboardEventHandler<HTMLElement> | undefined;
 onKeyPress?: KeyboardEventHandler<HTMLElement> | undefined;
 onKeyPressCapture?: KeyboardEventHandler<HTMLElement> | undefined;
+onKeyUp?: KeyboardEventHandler<HTMLElement> | undefined;
 onKeyUpCapture?: KeyboardEventHandler<HTMLElement> | undefined;
 onAbort?: ReactEventHandler<HTMLElement> | undefined;
 onAbortCapture?: ReactEventHandler<HTMLElement> | undefined;
@@ -2673,6 +2813,7 @@ onWaiting?: ReactEventHandler<HTMLElement> | undefined;
 onWaitingCapture?: ReactEventHandler<HTMLElement> | undefined;
 onAuxClick?: MouseEventHandler<HTMLElement> | undefined;
 onAuxClickCapture?: MouseEventHandler<HTMLElement> | undefined;
+onClick?: MouseEventHandler<HTMLElement> | undefined;
 onClickCapture?: MouseEventHandler<HTMLElement> | undefined;
 onContextMenu?: MouseEventHandler<HTMLElement> | undefined;
 onContextMenuCapture?: MouseEventHandler<HTMLElement> | undefined;
@@ -2793,6 +2934,7 @@ export type TextInputProps = Omit<InputBoxProps, "children" | "invalid" | "align
 
 // @public (undocumented)
 export type TextProps = {
+    ref?: Ref<HTMLElement>;
     as?: TEXT_ELEMENT;
     size?: TEXT_SIZE;
     color?: TEXT_COLOR;
@@ -3003,7 +3145,7 @@ export const TreeExpandButton: (input: {
     isLoading?: boolean;
 }) => JSX.Element;
 
-// @public
+// @public (undocumented)
 export const TreeItem: (input: TreeItemProps) => JSX.Element;
 
 // @public (undocumented)
@@ -3189,6 +3331,30 @@ export type Validate = (value: string) => string | null | undefined;
 
 // @public
 export const viewTransitionWrapUpdate: WrapUpdate;
+
+// @public
+export const VirtualList: <T extends object>(input: VirtualListProps<T>) => JSX.Element;
+
+// @public (undocumented)
+export type VirtualListHandle = {
+    scrollTo: (key: Key) => void;
+    focus: (key: Key) => void;
+};
+
+// @public (undocumented)
+export type VirtualListProps<T extends object> = {
+    label: string;
+    items: readonly T[];
+    getKey: (item: T) => Key;
+    getText: (item: T) => string;
+    children: (item: T) => ReactNode;
+    onAction?: (item: T) => void;
+    size?: CONTROL_SIZE;
+    estimatedRowHeight?: number;
+    emptyState?: ReactNode;
+    className?: string;
+    ref?: Ref<VirtualListHandle>;
+} & Pick<ListBoxProps<object>, "selectionMode" | "selectionBehavior" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
 
 // @public (undocumented)
 export type WrapUpdate = (fn: () => void, action: ToastUpdateAction) => void;

@@ -197,7 +197,13 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 
 ## 엄격한 CSP
 
-CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다. 다만 react-aria 가 `<style>` 을 둘 넣으려 하고,
+CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 그려진다.
+
+**서버에서 그린 HTML** 의 `style` 속성은 CSP 가 막는다. 숨은 입력은 CSS 가 대신 숨기고, 막대의 폭처럼 값에 따라 달라지는 것은
+스크립트가 이어받을 때 다시 넣는다. 그 전까지 막대는 비어 있다. 막힌 `style` 마다 콘솔에 CSP 경고가 남지만 화면은 맞다.
+`'unsafe-inline'` 이나 `'unsafe-hashes'` 는 필요 없다.
+
+react-aria 가 `<style>` 을 둘 넣으려 하고,
 막히면 콘솔 오류가 남는다. 막혀도 부품은 동작한다.
 
 | 언제 넣나              | 무엇                                  | 막히면                                                   |
