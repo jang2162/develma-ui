@@ -96,11 +96,27 @@ const emulateColorScheme: BrowserCommand<[scheme: "light" | "dark" | null]> = as
 // Playwright 의 `emulateMedia` 에는 `pointer` 가 없다. CDP 의 터치와 모바일 흉내가 함께 켜져야 `coarse` 가 된다.
 // 세션을 닫으면 흉내도 풀리므로 켜 둔 동안 붙들고 있는다.
 const touchSessions = new WeakMap<Page, CDPSession>();
+
+/**
+ * 흉내가 화면에 반영될 때까지 기다린다. CDP 의 답은 그 전에 온다. 「껐다」는 답을 받고 바로 읽으면 Linux 에서 100번에 한 번쯤
+ * 아직 `coarse` 였다.
+ */
+const waitForPointer = async (page: Page, isCoarse: boolean) => {
+	await Promise.all(
+		page
+			.frames()
+			.map((frame) =>
+				frame.waitForFunction((want) => matchMedia("(pointer: coarse)").matches === want, isCoarse, { polling: "raf" }),
+			),
+	);
+};
+
 const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, enabled) => {
 	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
 	if (!enabled) {
 		await touchSessions.get(page)?.detach();
 		touchSessions.delete(page);
+		await waitForPointer(page, false);
 		return;
 	}
 	const cdp = await page.context().newCDPSession(page);
@@ -108,6 +124,7 @@ const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, e
 	const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
 	await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
 	await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+	await waitForPointer(page, true);
 };
 
 /** 어느 엔진으로 돌릴지. `pnpm test:webkit`, `pnpm test:firefox` 가 준다. */
