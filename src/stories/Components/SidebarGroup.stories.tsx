@@ -6,13 +6,11 @@ import { Sidebar } from "../../components/sidebar/Sidebar.tsx";
 import { SidebarGroup } from "../../components/sidebar/SidebarGroup.tsx";
 import { SidebarItem } from "../../components/sidebar/SidebarItem.tsx";
 import { SidebarNav } from "../../components/sidebar/SidebarNav.tsx";
+import { duringMotion, settleMotion } from "../test-utils/motion.ts";
 import { hoverTrigger } from "../test-utils/pointerModality.ts";
 import { expectSelectedLook } from "../test-utils/selectedLook.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
 import { uiColor } from "../test-utils/uiColor.ts";
-
-/** 폭·높이 transition 이 끝나기를 기다린다(--motion-* 는 200ms). */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
 
 const meta: Meta<typeof SidebarGroup> = {
 	component: SidebarGroup,
@@ -138,7 +136,7 @@ export const PanelGeometry: Story = {
 		const panel = panelId ? document.getElementById(panelId) : null;
 		if (!panel) throw new Error("패널을 찾지 못했다 — aria-controls 배선이 깨졌다.");
 
-		await settle();
+		await settleMotion();
 		await expect(panel.getBoundingClientRect().height).toBe(0);
 
 		// 패널에 패딩이 붙으면 접힘이 0 이 아니라 패딩 높이에서 멈춘다(Accordion 과 같은 함정).
@@ -146,12 +144,12 @@ export const PanelGeometry: Story = {
 		await expect(getComputedStyle(panel).paddingBottom).toBe("0px");
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 		await expect(panel.getBoundingClientRect().height).toBeGreaterThan(0);
 
 		// 높이가 --disclosure-panel-height 를 실제로 읽는다 — 절대값으로 잰다.
 		panel.style.setProperty("--disclosure-panel-height", "77px");
-		await settle();
+		await settleMotion();
 		await expect(panel.getBoundingClientRect().height).toBe(77);
 	},
 };
@@ -187,7 +185,7 @@ export const TabOrder: Story = {
 		const inner = canvas.getByTestId("inner-link");
 		const after = canvas.getByRole("link", { name: "뒤 항목" });
 
-		await settle();
+		await settleMotion();
 
 		// 기준점 — 트리거는 포커스를 받는다.
 		trigger.focus();
@@ -204,7 +202,7 @@ export const TabOrder: Story = {
 
 		// 펼치면 안쪽 링크가 도달 가능해진다(양방향).
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 		inner.focus();
 		await expect(inner).toHaveFocus();
 	},
@@ -269,31 +267,32 @@ export const CollapsingPanelIsInert: Story = {
 		const list = await listOf(panel);
 		const inner = () => canvas.getByTestId("inner");
 
-		await settle();
+		await settleMotion();
 
 		// 측정 수단 검증 — 펼친 상태에서는 안쪽이 실제로 포커스를 받는다.
 		// (이게 없으면 focus() 가 애초에 안 먹는 고장 상태에서도 아래가 통과한다)
 		inner().focus();
 		await expect(document.activeElement, "펼친 패널 안이 포커스를 못 받습니다.").toBe(inner());
 
-		await userEvent.click(trigger);
+		await duringMotion(async () => {
+			await userEvent.click(trigger);
 
-		// (a) 전이 창 안임을 확정한다 — aria-hidden 은 이미 섰고, hidden 은 아직 없고,
-		//     패널은 아직 높이를 갖고 있다(접힘이 이미 끝났으면 창이 아니다).
-		await expect(panel.getAttribute("aria-hidden"), "접기 직후 aria-hidden 이 서지 않았습니다.").toBe("true");
-		await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
-		await expect(panel.getBoundingClientRect().height, "패널이 이미 0 이라 전이 창이 아닙니다.").toBeGreaterThan(0);
+			// (a) 전이 창 안임을 확정한다 — aria-hidden 은 이미 섰고, hidden 은 아직 없고,
+			//     패널은 아직 높이를 갖고 있다(접힘이 이미 끝났으면 창이 아니다).
+			await expect(panel.getAttribute("aria-hidden"), "접기 직후 aria-hidden 이 서지 않았습니다.").toBe("true");
+			await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
+			await expect(panel.getBoundingClientRect().height, "패널이 이미 0 이라 전이 창이 아닙니다.").toBeGreaterThan(0);
 
-		// (b) 그 창 안에서 내부는 포커스를 받을 수 없어야 한다.
-		await expect(list.hasAttribute("inert"), "접기 중 패널 목록에 inert 가 없습니다.").toBe(true);
+			// (b) 그 창 안에서 내부는 포커스를 받을 수 없어야 한다.
+			await expect(list.hasAttribute("inert"), "접기 중 패널 목록에 inert 가 없습니다.").toBe(true);
 
-		inner().focus();
-		// 절대값으로 잰다 — 접기 경로가 트리거 클릭이라 포커스는 트리거에 그대로 남는다(실측).
-		await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 가져갔습니다.").toBe(trigger);
-		await expect(panel.contains(document.activeElement), "포커스가 aria-hidden 패널 안에 있습니다.").toBe(false);
+			inner().focus();
+			// 절대값으로 잰다 — 접기 경로가 트리거 클릭이라 포커스는 트리거에 그대로 남는다(실측).
+			await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 가져갔습니다.").toBe(trigger);
+			await expect(panel.contains(document.activeElement), "포커스가 aria-hidden 패널 안에 있습니다.").toBe(false);
+		});
 
 		// 전이가 끝나면 hidden 이 붙고 inert 도 그대로 유지된다.
-		await settle();
 		await expect(panel.hasAttribute("hidden")).toBe(true);
 		await expect(list.hasAttribute("inert")).toBe(true);
 
@@ -351,7 +350,7 @@ export const RailGroupExpands: Story = {
 
 		// 레일 트리거는 펼침 토글이 아니다.
 		await expect(trigger).not.toHaveAttribute("aria-expanded");
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByTestId("shell").getBoundingClientRect().width).toBe(53);
 
 		// 자식은 마운트된 채 접근성 트리에서만 빠진다.
@@ -367,7 +366,7 @@ export const RailGroupExpands: Story = {
 		await expect(labelledBy ? document.getElementById(labelledBy) : null).toBe(trigger);
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		// 사이드바가 펼쳐지고 그 그룹이 열려 자식이 도달 가능해진다.
 		await expect(canvas.getByTestId("shell").getBoundingClientRect().width).toBe(256);
@@ -430,33 +429,34 @@ export const RailCollapseIsInert: Story = {
 		const panel = panelOf(groupTrigger());
 		const list = await listOf(panel);
 
-		await settle();
+		await settleMotion();
 
 		// 측정 수단 검증 + 포커스를 패널 **안에** 두고 시작한다.
 		inner().focus();
 		await expect(document.activeElement, "펼친 패널 안이 포커스를 못 받습니다.").toBe(inner());
 
-		await userEvent.click(railToggle);
+		await duringMotion(async () => {
+			await userEvent.click(railToggle);
 
-		/*
-		 * 창 진입을 기다린다. 레일 접기는 셸 상태를 한 번 거치므로 클릭 직후 프레임에는 아직
-		 * aria-hidden 이 서지 않는다(실측: t=0 에서 "false", t=30 에서 "true").
-		 */
-		await waitFor(async () => {
-			await expect(panel.getAttribute("aria-hidden")).toBe("true");
+			/*
+			 * 창 진입을 기다린다. 레일 접기는 셸 상태를 한 번 거치므로 클릭 직후 프레임에는 아직
+			 * aria-hidden 이 서지 않는다(실측: t=0 에서 "false", t=30 에서 "true").
+			 */
+			await waitFor(async () => {
+				await expect(panel.getAttribute("aria-hidden")).toBe("true");
+			});
+			await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
+			await expect(panel.getBoundingClientRect().height, "패널이 이미 0 이라 전이 창이 아닙니다.").toBeGreaterThan(0);
+
+			// 창 안에서 목록이 inert 여야 하고, 안쪽은 포커스를 되찾을 수 없어야 한다.
+			await expect(list.hasAttribute("inert"), "레일 접기 중 패널 목록에 inert 가 없습니다.").toBe(true);
+
+			inner().focus();
+			// 절대값 — 포커스는 누른 레일 토글에 그대로 있고, inert 라 패널이 되받지 못한다.
+			await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 가져갔습니다.").toBe(railToggle);
+			await expect(panel.contains(document.activeElement), "포커스가 aria-hidden 패널 안에 있습니다.").toBe(false);
 		});
-		await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
-		await expect(panel.getBoundingClientRect().height, "패널이 이미 0 이라 전이 창이 아닙니다.").toBeGreaterThan(0);
 
-		// 창 안에서 목록이 inert 여야 하고, 안쪽은 포커스를 되찾을 수 없어야 한다.
-		await expect(list.hasAttribute("inert"), "레일 접기 중 패널 목록에 inert 가 없습니다.").toBe(true);
-
-		inner().focus();
-		// 절대값 — 포커스는 누른 레일 토글에 그대로 있고, inert 라 패널이 되받지 못한다.
-		await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 가져갔습니다.").toBe(railToggle);
-		await expect(panel.contains(document.activeElement), "포커스가 aria-hidden 패널 안에 있습니다.").toBe(false);
-
-		await settle();
 		await expect(panel.hasAttribute("hidden")).toBe(true);
 		await expect(list.hasAttribute("inert")).toBe(true);
 		// 레일 트리거는 슬롯을 소비하지 않는다 — 여기가 레일 분기임을 못박는다.
@@ -473,7 +473,7 @@ export const RailCollapseIsInert: Story = {
 
 		// 되돌리기 ② — 레일에서 그룹 트리거를 눌러 사이드바째 펼치는 경로.
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 		await expect(list.hasAttribute("inert")).toBe(true);
 
 		await userEvent.click(groupTrigger());
@@ -481,7 +481,7 @@ export const RailCollapseIsInert: Story = {
 			await expect(panel.getAttribute("aria-hidden")).toBe("false");
 		});
 		await expect(list.hasAttribute("inert"), "레일 트리거로 펼쳤는데 inert 가 남아 있습니다.").toBe(false);
-		await settle();
+		await settleMotion();
 		inner().focus();
 		await expect(document.activeElement, "레일 트리거로 펼친 뒤 패널 안이 포커스를 못 받습니다.").toBe(inner());
 	},
@@ -647,7 +647,7 @@ export const AutoExpandOnlyOnTransition: Story = {
 		// 무관한 리렌더를 두 번 일으켜도 되살아나지 않는다.
 		await userEvent.click(canvas.getByRole("button", { name: /리렌더/ }));
 		await userEvent.click(canvas.getByRole("button", { name: /리렌더/ }));
-		await settle();
+		await settleMotion();
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 	},
 };
@@ -711,12 +711,12 @@ export const RailRoundTripKeepsManualCollapse: Story = {
 
 		// 레일로 접는다 — 트리거가 레일 버전으로 갈아끼워진다(aria-expanded 없음).
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByRole("button", { name: "시스템" })).not.toHaveAttribute("aria-expanded");
 
 		// 다시 펼친다.
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 
 		// 접어 둔 상태가 살아 있어야 한다 — 자동 펼침이 다시 튀면 여기서 깨진다.
 		await expect(canvas.getByRole("button", { name: "시스템" })).toHaveAttribute("aria-expanded", "false");
@@ -780,12 +780,12 @@ export const NestedRailRoundTripKeepsManualCollapse: Story = {
 
 		// 레일로 접는다.
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByRole("button", { name: "바깥" })).not.toHaveAttribute("aria-expanded");
 
 		// 다시 펼친다.
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 
 		// 접어 둔 상태가 살아 있어야 한다.
 		await expect(canvas.getByRole("button", { name: "바깥" })).toHaveAttribute("aria-expanded", "false");
@@ -841,9 +841,9 @@ export const NestedRailRoundTripKeepsManualExpand: Story = {
 
 		// 레일로 접었다 다시 펼친다.
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 		await userEvent.click(railToggle);
-		await settle();
+		await settleMotion();
 
 		// 둘 다 펼쳐진 채여야 한다 — 안쪽이 닫혀 있으면 서브트리가 언마운트된 것이다.
 		await expect(canvas.getByRole("button", { name: "바깥" })).toHaveAttribute("aria-expanded", "true");
@@ -898,7 +898,7 @@ export const RailGroupTooltip: Story = {
 
 		// 확장 상태에서는 라벨이 이미 보이므로 툴팁을 달지 않는다(양방향).
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 		// 레일에서 열려 있던 툴팁이 닫히기를 먼저 기다린다 — 아래 부정 단언이 "직전 툴팁이
 		// 아직 안 닫혔다"를 잡는 일이 없도록 정리 단계와 측정 단계를 분리한다.
 		await waitFor(async () => {
@@ -970,12 +970,12 @@ export const AutoExpandKeepsManualCollapseAcrossControlFlip: Story = {
 
 		// 소비자가 제어를 가져간다 — effect 가 재실행되지만 전이는 없다.
 		await userEvent.click(canvas.getByRole("button", { name: "제어 켜기" }));
-		await settle();
+		await settleMotion();
 		await expect(trigger()).toHaveAttribute("aria-expanded", "false");
 
 		// 제어를 되돌린다 — 여기서 ref 검사가 없으면 자동 펼침이 재발한다.
 		await userEvent.click(canvas.getByRole("button", { name: "제어 끄기" }));
-		await settle();
+		await settleMotion();
 		await expect(trigger()).toHaveAttribute("aria-expanded", "false");
 	},
 };
@@ -1022,20 +1022,20 @@ export const ControlledNoAutoExpand: Story = {
 		const trigger = () => canvas.getByRole("button", { name: "시스템" });
 
 		// 활성 자손이 있어도 제어 모드면 자동 펼침이 없다.
-		await settle();
+		await settleMotion();
 		await expect(trigger()).toHaveAttribute("aria-expanded", "false");
 		// 자동 펼침은 setUncontrolledExpanded 를 직접 부르므로 콜백이 오지 않는 것도 계약이다.
 		await expect(onControlledGroupExpandedChange).not.toHaveBeenCalled();
 
 		// 사용자가 눌러도 라이브러리는 제어값을 바꾸지 않는다 — 콜백만 나간다.
 		await userEvent.click(trigger());
-		await settle();
+		await settleMotion();
 		await expect(onControlledGroupExpandedChange).toHaveBeenCalledWith(true);
 		await expect(trigger()).toHaveAttribute("aria-expanded", "false");
 
 		// 제어를 해제하면 내부 state 가 드러난다 — 오염됐다면 여기서 열린다.
 		await userEvent.click(canvas.getByRole("button", { name: "제어 해제" }));
-		await settle();
+		await settleMotion();
 		await expect(trigger()).toHaveAttribute("aria-expanded", "false");
 	},
 };
@@ -1085,7 +1085,7 @@ export const DisabledTrigger: Story = {
 
 		// 레일 분기 — 트리거가 통째로 갈아끼워져도 계속 비활성이다.
 		await userEvent.click(canvas.getByRole("button", { name: "레일 토글" }));
-		await settle();
+		await settleMotion();
 		await expect(disabledTrigger().disabled).toBe(true);
 		await expect(enabledTrigger().disabled).toBe(false);
 	},
@@ -1115,7 +1115,7 @@ export const ActiveHint: Story = {
 	play: async ({ canvasElement }) => {
 		const trigger = (name: string) =>
 			within(within(canvasElement).getByRole("navigation", { name })).getByRole("button", { name: "시스템" });
-		await settle();
+		await settleMotion();
 		const style = getComputedStyle(trigger("펼침"));
 		await expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
 		await expect(style.color).toBe(uiColor("accent-text"));

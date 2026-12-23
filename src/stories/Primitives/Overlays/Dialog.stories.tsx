@@ -7,6 +7,7 @@ import { TextInput } from "../../../primitives/input/TextInput.tsx";
 import { Dialog } from "../../../primitives/modal/Dialog.tsx";
 import { DENSITIES } from "../../../theme/density.ts";
 import { UIScope } from "../../../UIScope.tsx";
+import { settleMotion } from "../../test-utils/motion.ts";
 import { uiColor } from "../../test-utils/uiColor.ts";
 
 const meta: Meta<typeof Dialog> = {
@@ -238,6 +239,7 @@ export const WithLongContent: Story = {
 		await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
 
 		// 푸터 버튼이 뷰포트 안에 실제로 보여야 한다(잘려서 탭 순서에만 남으면 안 됨)
+		await settleMotion();
 		const rect = confirmButton.getBoundingClientRect();
 		await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
 		await expect(rect.top).toBeGreaterThanOrEqual(0);
@@ -263,25 +265,26 @@ export const Sizes: Story = {
 	play: async () => {
 		await expect(screen.getAllByRole("button")).toHaveLength(4);
 
-		// 창은 96% 에서 커지며 나타난다. `getBoundingClientRect` 는 그 도중의 폭을 돌려주므로 `offsetWidth` 로 잰다.
 		// sm 패널을 열어 너비를 측정한 뒤 닫는다
 		await userEvent.click(screen.getByRole("button", { name: "sm" }));
 		const smDialog = await screen.findByRole("dialog", { name: "size: sm" });
-		const smWidth = smDialog.offsetWidth;
+		await settleMotion();
+		const smWidth = smDialog.getBoundingClientRect().width;
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
 		// xl 패널을 열어 너비를 측정한다 — size 가 실제로 cva 에 배선됐다면 더 넓어야 한다
 		await userEvent.click(screen.getByRole("button", { name: "xl" }));
 		const xlDialog = await screen.findByRole("dialog", { name: "size: xl" });
-		const xlWidth = xlDialog.offsetWidth;
+		await settleMotion();
+		const xlWidth = xlDialog.getBoundingClientRect().width;
 
 		await expect(xlWidth).toBeGreaterThan(smWidth);
 
 		// 루트 글자가 13px, 14px 인 앱에서도 폭이 그대로다.
 		document.documentElement.style.fontSize = "13px";
 		try {
-			await expect(xlDialog.offsetWidth).toBe(xlWidth);
+			await expect(xlDialog.getBoundingClientRect().width).toBe(xlWidth);
 		} finally {
 			document.documentElement.style.fontSize = "";
 		}

@@ -4,6 +4,7 @@ import type { Key } from "react-aria-components";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Accordion, AccordionItem } from "../../../primitives/accordion/Accordion.tsx";
+import { duringMotion, settleMotion } from "../../test-utils/motion.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
 
 /**
@@ -16,17 +17,6 @@ const panelOf = (trigger: HTMLElement) => {
 	if (!panel) throw new Error("패널을 찾지 못했다 — aria-controls 배선이 깨졌다.");
 	return panel;
 };
-
-/**
- * transition 이 끝나기를 기다린다.
- *
- * --ui-motion-disclosure 은 200ms 다. 그 도중에 재면 보간 중간값이 나와
- * "접혔는데 높이가 남아 있다"로 오독하기 딱 좋다(색 측정 400ms).
- * 게다가 RAC 는 getAnimations().finished 를 기다린 뒤에야 패널 높이를
- * --disclosure-panel-height:auto 로 바꾸므로 rAF 2회로는 부족하다.
- * 넉넉히 두 배 이상 기다린다.
- */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
 
 const meta: Meta<typeof Accordion> = {
 	component: Accordion,
@@ -177,13 +167,13 @@ export const ToggleByMouse: Story = {
 		await expect(panel.getBoundingClientRect().height).toBe(0);
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(panel.getBoundingClientRect().height).toBeGreaterThan(0);
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		await expect(panel.getBoundingClientRect().height).toBe(0);
@@ -215,17 +205,17 @@ export const ToggleByKeyboard: Story = {
 		await expect(trigger).toHaveFocus();
 
 		await userEvent.keyboard("{Enter}");
-		await settle();
+		await settleMotion();
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(panel.getBoundingClientRect().height).toBeGreaterThan(0);
 
 		await userEvent.keyboard("{Enter}");
-		await settle();
+		await settleMotion();
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		await expect(panel.getBoundingClientRect().height).toBe(0);
 
 		await userEvent.keyboard(" ");
-		await settle();
+		await settleMotion();
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(panel.getBoundingClientRect().height).toBeGreaterThan(0);
 	},
@@ -256,7 +246,7 @@ export const PanelPaddingCollapse: Story = {
 		await expect(getComputedStyle(panel).paddingBottom).toBe("0px");
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		// 펼친 뒤에는 안쪽 래퍼가 패딩을 갖는다.
 		const inner = panel.firstElementChild as HTMLElement;
@@ -329,7 +319,7 @@ export const ChevronRotate: Story = {
 		await expect(getComputedStyle(chevron).rotate).toBe("none");
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		// 펼침: 180deg 회전. transform 은 여전히 none 이다(rotate 프로퍼티가 담당).
 		await expect(getComputedStyle(chevron).rotate).toBe("180deg");
@@ -366,9 +356,9 @@ export const SingleVsMultiple: Story = {
 		const singleB = canvas.getByRole("button", { name: "단일 B" });
 
 		await userEvent.click(singleA);
-		await settle();
+		await settleMotion();
 		await userEvent.click(singleB);
-		await settle();
+		await settleMotion();
 
 		// 단일 모드 — B 를 열면 A 가 닫힌다.
 		await expect(singleA).toHaveAttribute("aria-expanded", "false");
@@ -378,9 +368,9 @@ export const SingleVsMultiple: Story = {
 		const multiB = canvas.getByRole("button", { name: "다중 B" });
 
 		await userEvent.click(multiA);
-		await settle();
+		await settleMotion();
 		await userEvent.click(multiB);
-		await settle();
+		await settleMotion();
 
 		// 다중 모드 — 둘 다 열린 채로 남는다.
 		await expect(multiA).toHaveAttribute("aria-expanded", "true");
@@ -430,7 +420,7 @@ export const ControlledKeys: Story = {
 		await expect(b).toHaveAttribute("aria-expanded", "false");
 
 		await userEvent.click(b);
-		await settle();
+		await settleMotion();
 
 		// 콜백이 실제로 부모 상태를 갱신했다 — 화면 표시로 확인한다.
 		await expect(canvas.getByTestId("keys")).toHaveTextContent("b");
@@ -461,7 +451,7 @@ export const DisabledItem: Story = {
 		await expect(trigger).toHaveAttribute("data-disabled");
 
 		await userEvent.click(trigger);
-		await settle();
+		await settleMotion();
 
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		await expect(panel.getBoundingClientRect().height).toBe(0);
@@ -498,6 +488,7 @@ export const CollapsingPanelIsInert: Story = {
 		const canvas = within(canvasElement);
 		const trigger = canvas.getByRole("button", { name: "접기" });
 		const panel = panelOf(trigger);
+		const body = panel.firstElementChild as HTMLElement;
 		const inside = canvas.getByTestId("inside");
 
 		// 펼친 상태에서는 내부가 정상적으로 포커스를 받는다 — 측정 수단 검증.
@@ -505,28 +496,28 @@ export const CollapsingPanelIsInert: Story = {
 		inside.focus();
 		await expect(document.activeElement, "펼친 패널 안이 포커스를 못 받습니다.").toBe(inside);
 
-		await userEvent.click(trigger);
+		await duringMotion(async () => {
+			await userEvent.click(trigger);
 
-		// (a) 전이 창 안임을 확정한다 — aria-hidden 은 이미 섰고 hidden 은 아직 없다.
-		await expect(panel.getAttribute("aria-hidden"), "접기 직후 aria-hidden 이 서지 않았습니다.").toBe("true");
-		await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
+			// (a) 전이 창 안임을 확정한다 — aria-hidden 은 이미 섰고 hidden 은 아직 없다.
+			await expect(panel.getAttribute("aria-hidden"), "접기 직후 aria-hidden 이 서지 않았습니다.").toBe("true");
+			await expect(panel.hasAttribute("hidden"), "이미 hidden 이 붙어 전이 창이 아닙니다.").toBe(false);
 
-		// (b) 그 창 안에서 내부는 포커스를 받을 수 없어야 한다.
-		const body = panel.firstElementChild as HTMLElement;
-		await expect(body.hasAttribute("inert"), "접기 중 패널 본문에 inert 가 없습니다.").toBe(true);
+			// (b) 그 창 안에서 내부는 포커스를 받을 수 없어야 한다.
+			await expect(body.hasAttribute("inert"), "접기 중 패널 본문에 inert 가 없습니다.").toBe(true);
 
-		inside.focus();
-		await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 받았습니다.").not.toBe(inside);
+			inside.focus();
+			await expect(document.activeElement, "aria-hidden 인 패널 안 요소가 포커스를 받았습니다.").not.toBe(inside);
+		});
 
 		// 전이가 끝나면 hidden 이 붙고 inert 도 그대로 유지된다.
-		await settle();
 		await expect(panel.hasAttribute("hidden")).toBe(true);
 		await expect(body.hasAttribute("inert")).toBe(true);
 
 		// 다시 펼치면 inert 가 즉시 사라져 내부가 도로 조작 가능해진다.
 		await userEvent.click(trigger);
 		await expect(body.hasAttribute("inert"), "펼쳤는데 inert 가 남아 있습니다.").toBe(false);
-		await settle();
+		await settleMotion();
 		inside.focus();
 		await expect(document.activeElement).toBe(inside);
 	},

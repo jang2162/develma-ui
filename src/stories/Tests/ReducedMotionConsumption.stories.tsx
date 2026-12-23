@@ -95,7 +95,7 @@ export const SpinnerAnimationFlips: Story = {
  * 회귀 가드 — `Sidebar` 셸이 폭 전이에 `--ui-motion-sidebar` **토큰을 실제로 소비**한다.
  *
  * `ReducedMotion.stories.tsx` 는 토큰 **값**(ui.css 의 컴파일된 선언)만 검사하고,
- * 사이드바 가드들(`RailGeometry` 등)은 `settle()` 후 **최종 폭**만 잰다. 그래서
+ * 사이드바 가드들(`RailGeometry` 등)은 `settleMotion()` 후 **최종 폭**만 잰다. 그래서
  * `sidebar.styles.ts` 의 `duration-[var(--ui-motion-sidebar)]` 를 `duration-200`
  * 리터럴로 바꿔도 **전부 통과했다** — reduced-motion 사용자에게 폭 전이가 200ms 로 남아
  * 접근성 계약이 무증상으로 깨지는데 아무도 못 잡는 상태였다.

@@ -6,6 +6,7 @@ import { Button } from "../../../primitives/Button.tsx";
 import { createToaster, toast, viewTransitionWrapUpdate } from "../../../primitives/toast/toaster.ts";
 import { ToastRegion } from "../../../primitives/toast/ToastRegion.tsx";
 import { colorDifference, contrastRatio, deltaE00 } from "../../test-utils/colorMetrics.ts";
+import { settleMotion } from "../../test-utils/motion.ts";
 import { hoverTrigger } from "../../test-utils/pointerModality.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
 import { uiColor } from "../../test-utils/uiColor.ts";
@@ -1349,6 +1350,7 @@ export const FirstLineAligned: Story = {
 		alignToaster({ title: "저장했습니다", color: "success" });
 		alignToaster.undo({ title: "지웠습니다", onUndo: undo });
 		await waitFor(() => expect(toastCount()).toBe(2));
+		await settleMotion();
 		const middle = (element: Element) => {
 			const { top, height } = element.getBoundingClientRect();
 			return top + height / 2;

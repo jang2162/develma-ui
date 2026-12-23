@@ -10,6 +10,7 @@ import {
 } from "../../components/command-palette/CommandPalette.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { normalizeBoxAlignment } from "../test-utils/boxAlignment.ts";
+import { settleMotion } from "../test-utils/motion.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
 
 const meta: Meta<typeof CommandPalette> = {
@@ -443,6 +444,7 @@ export const TopAligned: Story = {
 		await expect(overlayStyle.justifyContent).toBe("center");
 
 		// 패널이 뷰포트 상단부에 있다(중앙보다 위).
+		await settleMotion();
 		const top = panel.getBoundingClientRect().top;
 		await expect(top).toBeGreaterThan(0);
 		await expect(top).toBeLessThan(window.innerHeight / 2);
@@ -498,6 +500,7 @@ export const ShortcutHint: Story = {
 
 		// 단축키 텍스트는 시각적으로 존재하고, 항목 오른쪽 끝에 위치한다.
 		const hint = within(item).getByText("⌘S");
+		await settleMotion();
 		const itemRect = item.getBoundingClientRect();
 		const hintRect = hint.getBoundingClientRect();
 		// 힌트 오른쪽 끝이 라벨보다 뒤(justify-between 로 우측 정렬).

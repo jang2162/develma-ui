@@ -11,16 +11,10 @@ import { Button } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { Drawer } from "../../primitives/modal/Drawer.tsx";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
+import { settleMotion } from "../test-utils/motion.ts";
 import { hoverTrigger } from "../test-utils/pointerModality.ts";
 import { expectHoverOverlay, expectSelectedLook } from "../test-utils/selectedLook.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
-
-/**
- * 폭 transition 이 끝나기를 기다린다.
- * --ui-motion-sidebar 은 200ms 다. 도중에 재면 보간 중간값이 나와
- * "레일이 안 켜졌다"로 오독하기 딱 좋다(색 측정 400ms).
- */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
 
 /**
  * 서브트리의 모든 `<li>` 가 리스트 조상(`<ul>`/`<ol>`/`<menu>`)을 갖는지 실측한다.
@@ -94,11 +88,11 @@ export const RailGeometry: Story = {
 		const canvas = within(canvasElement);
 		const shell = canvas.getByTestId("shell");
 
-		await settle();
+		await settleMotion();
 		await expect(shell.getBoundingClientRect().width).toBe(256); // w-64
 
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 		await expect(shell.getBoundingClientRect().width).toBe(53); // 줄 36 + 여백 16 + 테두리 1
 	},
 };
@@ -123,7 +117,7 @@ export const UncontrolledCollapse: Story = {
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByTestId("shell").getBoundingClientRect().width).toBe(53);
 	},
 };
@@ -197,26 +191,26 @@ export const ExpandContract: Story = {
 
 		// 제어 모드 — expand() 는 콜백만 부르고 폭은 그대로다.
 		const controlledShell = canvas.getByTestId("controlled-shell");
-		await settle();
+		await settleMotion();
 		await expect(controlledShell.getBoundingClientRect().width).toBe(53);
 
 		await userEvent.click(canvas.getByRole("button", { name: "제어-펼치기" }));
-		await settle();
+		await settleMotion();
 		await expect(onControlledChange).toHaveBeenCalledWith(false);
 		await expect(controlledShell.getBoundingClientRect().width).toBe(53);
 
 		// 제어 해제 — 내부 state 가 실제로 오염되지 않았는지 드러낸다.
 		await userEvent.click(canvas.getByRole("button", { name: "제어 해제" }));
-		await settle();
+		await settleMotion();
 		await expect(controlledShell.getBoundingClientRect().width).toBe(53);
 
 		// 비제어 모드 — expand() 는 실제로 펼치고 콜백도 함께 온다.
 		const uncontrolledShell = canvas.getByTestId("uncontrolled-shell");
-		await settle();
+		await settleMotion();
 		await expect(uncontrolledShell.getBoundingClientRect().width).toBe(53);
 
 		await userEvent.click(canvas.getByRole("button", { name: "비제어-펼치기" }));
-		await settle();
+		await settleMotion();
 		await expect(uncontrolledShell.getBoundingClientRect().width).toBe(256);
 		await expect(onUncontrolledChange).toHaveBeenCalledWith(false);
 	},
@@ -313,7 +307,7 @@ export const SectionLabelling: Story = {
 
 		// 레일: 라벨은 시각적으로만 숨고 접근명은 그대로다.
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByRole("list", { name: "관리" })).toBeInTheDocument();
 	},
 };
@@ -532,7 +526,7 @@ export const RailAccessibleName: Story = {
 		await expect(expanded).toHaveAccessibleName("대시보드");
 
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 
 		const railed = canvas.getByRole("link");
 		await expect(railed).toHaveAccessibleName("대시보드");
@@ -591,7 +585,7 @@ export const IconFallbackInitial: Story = {
 
 		// 확장하면 폴백은 사라진다(양방향).
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByRole("link").querySelector("[aria-hidden='true']")).toBeNull();
 	},
 };
@@ -645,7 +639,7 @@ export const RailTooltip: Story = {
 
 		// 확장 상태에서는 라벨이 이미 보이므로 툴팁을 달지 않는다(양방향).
 		await userEvent.click(canvas.getByRole("button", { name: "토글" }));
-		await settle();
+		await settleMotion();
 		await hoverTrigger(canvas.getByRole("link", { name: "대시보드" }));
 		// Tooltip 의 기본 open delay(700ms) 가 지난 뒤에도 계속 없어야 한다 — 호버 직후
 		// 즉시 조회만으로는 "아직 안 열렸다"와 "절대 안 열린다"를 구분하지 못한다(딜레이
@@ -750,7 +744,7 @@ export const CollapseToggle: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: "사이드바 접기" }));
-		await settle();
+		await settleMotion();
 		await expect(canvas.getByRole("button", { name: "사이드바 펼치기" })).toBeInTheDocument();
 	},
 };

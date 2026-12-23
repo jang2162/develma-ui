@@ -60,4 +60,4 @@ const settleTransitions = async (element: Element, options?: { subtree?: boolean
 	);
 };
 
-export { settleTransitions };
+export { nextFrame, settleTransitions };

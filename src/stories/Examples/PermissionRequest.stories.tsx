@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { Code } from "../../primitives/typography/Code.tsx";
+import { settleMotion } from "../test-utils/motion.ts";
 
 /**
  * 허락을 묻는 창. 부품이 아니라 규칙이다.
@@ -65,6 +66,7 @@ export const Dialogue: Story = {
 		const [deny, allow] = ["거부", "허용"].map((name) => screen.getByRole("button", { name }));
 		await waitFor(() => expect(deny).toHaveFocus());
 		await expect(look(deny!)).toEqual(look(allow!));
+		await settleMotion();
 		await expect(deny!.getBoundingClientRect().left).toBeLessThan(allow!.getBoundingClientRect().left);
 
 		await userEvent.keyboard("{Enter}");

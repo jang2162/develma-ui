@@ -3,6 +3,7 @@ import { expect, screen, userEvent, waitFor } from "storybook/test";
 
 import { Button } from "../../../primitives/Button.tsx";
 import { Drawer } from "../../../primitives/modal/Drawer.tsx";
+import { settleMotion } from "../../test-utils/motion.ts";
 
 const meta: Meta<typeof Drawer> = {
 	component: Drawer,
@@ -68,16 +69,18 @@ export const Placements: Story = {
 	play: async () => {
 		await expect(screen.getAllByRole("button")).toHaveLength(4);
 
-		// start 드로어는 왼쪽 가장자리에 붙는다 — left ≈ 0
+		// start 드로어는 왼쪽 가장자리에 붙는다. 테두리가 있는 바깥 상자로 잰다
 		await userEvent.click(screen.getByRole("button", { name: "start" }));
 		const startDrawer = await screen.findByRole("dialog", { name: "placement: start" });
-		await expect(startDrawer.getBoundingClientRect().left).toBeLessThan(1);
+		await settleMotion();
+		await expect(startDrawer.parentElement!.getBoundingClientRect().left).toBe(0);
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
-		// end 드로어는 오른쪽 가장자리에 붙는다 — right ≈ innerWidth
+		// end 드로어는 오른쪽 가장자리에 붙는다
 		await userEvent.click(screen.getByRole("button", { name: "end" }));
 		const endDrawer = await screen.findByRole("dialog", { name: "placement: end" });
-		await expect(endDrawer.getBoundingClientRect().right).toBeGreaterThan(window.innerWidth - 1);
+		await settleMotion();
+		await expect(endDrawer.parentElement!.getBoundingClientRect().right).toBe(window.innerWidth);
 	},
 };

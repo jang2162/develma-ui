@@ -5,6 +5,7 @@ import { expect, fireEvent, fn, screen, userEvent, waitFor } from "storybook/tes
 import { EditableText, type EditableTextProps } from "../../components/editable-text/EditableText.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
+import { settleMotion } from "../test-utils/motion.ts";
 
 const Demo = (props: EditableTextProps) => {
 	const [value, setValue] = useState(props.value);
@@ -158,8 +159,8 @@ export const InsideDialog: Story = {
 		await expect(input()).toHaveFocus();
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(edit()).toHaveFocus());
-		// 닫히는 중이면 120ms 뒤에 사라진다. 그보다 오래 기다린 뒤에도 남아 있어야 한다.
-		await new Promise((resolve) => setTimeout(resolve, 300));
+		// 닫히는 중이면 움직임이 끝난 뒤 사라진다. 다 멈춘 뒤에도 남아 있어야 한다.
+		await settleMotion();
 		await expect(screen.getByRole("dialog")).toBeVisible();
 	},
 };

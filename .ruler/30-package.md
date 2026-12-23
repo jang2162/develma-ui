@@ -77,6 +77,9 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 시험은 클래스가 아니라 계산된 값으로 잰다. `test-utils/` 의 `uiColor`, `densityRows`, `selectedLook` 을 쓴다.
 네이티브 요소의 `:hover` 는 합성 이벤트로 안 선다. 그 변형은 `Tests/StateVariants` 가 신뢰 이벤트로 잰다.
 
+**창을 열거나 칸을 펼친 뒤 크기와 자리를 재기 전에 `test-utils/motion.ts` 의 `settleMotion()` 을 부른다.** 움직이는 도중의 값을 재면
+빠른 기계에서는 통과하고 느린 CI 에서만 가끔 실패한다. 시간을 정해 기다리지 않는다. 도중을 일부러 재려면 `duringMotion` 으로 붙들어 둔다.
+
 ### 엔진 셋 — Chromium 만 보면 놓친다
 
 `pnpm test` 는 Chromium 이다. **입력, 표, 링크, 끌기를 고쳤으면 `pnpm test:webkit` 과 `pnpm test:firefox` 도 돌린다**(각각 약 25초, 40초).
