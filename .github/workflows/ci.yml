@@ -61,6 +61,18 @@ jobs:
       - *install
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
       - run: pnpm ${{ matrix.engine == 'chromium' && 'test' || format('test:{0}', matrix.engine) }}
+        env:
+          UI_TEST_TRACES: ${{ matrix.engine == 'firefox' && '1' || '' }}
+      # 드물게 실패하는 시험은 다시 돌려 넘기지 않고 이것으로 까닭을 찾는다.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-failures-${{ matrix.engine }}
+          path: |
+            src/**/__traces__/
+            src/**/__screenshots__/
+          retention-days: 30
+          if-no-files-found: ignore
 
   build:
     runs-on: ubuntu-latest

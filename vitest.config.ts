@@ -146,6 +146,14 @@ const ENGINES = ["chromium", "firefox", "webkit"] as const;
 const engine = ENGINES.find((name) => name === (process.env["UI_TEST_ENGINE"] ?? "chromium"));
 if (engine === undefined) throw new Error(`UI_TEST_ENGINE 은 ${ENGINES.join(", ")} 가운데 하나다.`);
 
+/**
+ * 실패한 시험의 Playwright 기록을 시험 파일 옆 `__traces__/` 에 남긴다. CI 의 Firefox 가 켠다. 드물게 멈추는 시험은 다시 돌리면
+ * 까닭이 사라지므로 처음 실패를 남긴다. <https://trace.playwright.dev> 에서 연다. 화면과 DOM 은 뺀다. 넣으면 두 배 가까이 느려진다.
+ *
+ * `tracesDir` 로 한곳에 모으지 않는다. 이름에 파일이 안 들어가서 이름이 같은 스토리끼리 덮어쓴다.
+ */
+const keepsTraces = Boolean(process.env["UI_TEST_TRACES"]);
+
 export default defineConfig({
 	plugins: [
 		react(),
@@ -164,11 +172,14 @@ export default defineConfig({
 		testTimeout: 90_000,
 		// Firefox 는 한 브라우저의 페이지들이 마우스 하나를 나눠 쓴다. 까닭은 `scripts/test-firefox.mjs` 에 있다.
 		fileParallelism: engine !== "firefox",
+		// Storybook 의 플러그인이 서버의 주소를 바꾸면 Vitest 는 바깥에 열렸다고 보고 쓰기를 막는다. 기록을 남길 때만 연다.
+		...(keepsTraces ? { api: { allowWrite: true } } : null),
 		browser: {
 			enabled: true,
 			provider: playwright(),
 			headless: true,
 			instances: [{ browser: engine }],
+			...(keepsTraces ? { trace: { mode: "retain-on-failure", screenshots: false, snapshots: false } } : null),
 			commands: {
 				composeAndPressEnter,
 				emulateColorScheme,

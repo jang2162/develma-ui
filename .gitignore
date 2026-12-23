@@ -35,6 +35,11 @@ storybook-static
 .playwright/
 .pnpm-store/
 
+# 실패한 시험의 기록(`UI_TEST_TRACES`)과 화면
+/.vitest/
+__traces__/
+__screenshots__/
+
 # 작업용 워크트리
 /.worktrees/
 
