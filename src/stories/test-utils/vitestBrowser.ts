@@ -41,6 +41,32 @@ const browserCommands = async () => {
 	return (await import("vitest/browser")).commands;
 };
 
+let fixedCount = 0;
+
+/**
+ * 누를 요소에 잠깐 표식을 달아, 둘레의 글이 바뀌어도 그 요소를 찾게 한다.
+ *
+ * 요소를 넘기면 Vitest 는 Playwright 가 찾을 주소를 만든다. 같은 단추가 여럿이면 둘레의 글까지 넣는다(「`2024. 01. 일.` 이 적힌
+ * 폼의 단추」). 주소를 만든 뒤 화면이 다시 그려져 그 글이 바뀌면 요소가 그대로 있어도 못 찾고 시험의 제한 시간까지 멈춘다.
+ * `data-testid` 가 있으면 그것만 쓴다. 잠금: `Tests/TrustedTarget`.
+ */
+const withFixedTargets = <T extends object>(user: T): T =>
+	new Proxy(user, {
+		get: (target, key) => {
+			const method: unknown = Reflect.get(target, key);
+			if (typeof method !== "function") return method;
+			return async (...args: unknown[]) => {
+				const marked = args.filter((arg) => arg instanceof Element && !arg.hasAttribute("data-testid")) as Element[];
+				for (const element of marked) element.setAttribute("data-testid", `fixed-target-${++fixedCount}`);
+				try {
+					return await (method.apply(target, args) as unknown);
+				} finally {
+					for (const element of marked) element.removeAttribute("data-testid");
+				}
+			};
+		},
+	});
+
 /**
  * Playwright 를 경유하는 **신뢰 사용자 이벤트**(`isTrusted=true`).
  *
@@ -53,7 +79,7 @@ const trustedUserEvent = async () => {
 	// `@vitest/browser/context` 가 아니라 `vitest/browser` 다. 앞의 것은 Vitest 4 부터 호환용
 	// 껍데기이고, Storybook 10 의 `@storybook/addon-vitest` 만 그것을 가상 모듈로 풀어 줬다 —
 	// 11 은 그 처리를 빼서 껍데기가 그대로 실려 던진다(7건 실패).
-	return (await import("vitest/browser")).userEvent;
+	return withFixedTargets((await import("vitest/browser")).userEvent);
 };
 
 export { browserCommands, isVitestBrowser, trustedUserEvent };
