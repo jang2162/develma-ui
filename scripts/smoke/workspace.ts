@@ -26,6 +26,7 @@ import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { startRegistry } from "./registry.ts";
+import "./clean-git-env.ts";
 import { packTarball } from "./tarball.ts";
 
 const REPO = resolve(import.meta.dirname, "../..");

@@ -27,7 +27,7 @@ concurrency:
 
 env:
   # 태그를 민 것만 진짜다. 태그를 골라 손으로 부른 것도 연습이다.
-  REHEARSAL: ${{ github.event_name != 'push' && '--rehearsal' || '' }}
+  REHEARSAL: ${{ github.event_name != 'push' }}
 
 jobs:
   # 버전이나 문서가 틀렸으면 긴 검사를 기다리지 않고 바로 멈춘다.
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: "26"
           package-manager-cache: false
-      - run: node scripts/release-version.mjs $REHEARSAL
+      - run: node scripts/release-version.mjs
       - run: node scripts/release-docs.mjs "$(node -p 'require("./package.json").version')"
 
   verify:
@@ -74,7 +74,7 @@ jobs:
           path: dist
       - &version
         name: 받은 빌드의 버전을 본다
-        run: node scripts/release-version.mjs --dist $REHEARSAL
+        run: node scripts/release-version.mjs --dist
       - run: npm stage publish --ignore-scripts --dry-run
 
   publish:

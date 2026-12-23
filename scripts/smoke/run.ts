@@ -17,6 +17,7 @@ import { join, relative, resolve } from "node:path";
 import { chromium } from "playwright";
 
 import { buildVersion } from "../build-info.mjs";
+import "./clean-git-env.ts";
 import { packTarball } from "./tarball.ts";
 
 const REPO = resolve(import.meta.dirname, "../..");

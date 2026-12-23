@@ -63,6 +63,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 
 import { extractGuardGroup, extractStoryGroups } from "../cli/story-groups.mjs";
+import "./clean-git-env.ts";
 import { packTarball } from "./tarball.ts";
 
 const REPO = resolve(import.meta.dirname, "../..");

@@ -4,7 +4,7 @@
  * - 맨 앞(인자 없음): 이름, 태그, 태그가 `main` 위의 커밋인지, npm 에 이미 있는 버전인지. 긴 검사 전에 멈춘다.
  * - 올리기 직전(`--dist`): 받은 `dist/build.json` 이 그 버전의 정식판인지.
  *
- * `--rehearsal` 은 태그가 없는 연습이다. 태그 대신 `package.json` 의 버전을 쓰고, 개발판(`0.7.0-dev+…`) `dist` 를 받는다.
+ * 환경 변수 `REHEARSAL=true` 는 태그가 없는 연습이다. 태그 대신 `package.json` 의 버전을 쓰고, 개발판(`0.7.0-dev+…`) `dist` 를 받는다.
  * 이미 공개한 버전이어도 알리기만 한다. npm 에 한 번 공개한 버전은 고칠 수 없다.
  */
 import { spawnSync } from "node:child_process";
@@ -16,12 +16,12 @@ const read = (path) => JSON.parse(readFileSync(resolve(REPO, path), "utf8"));
 const run = (command, args) => spawnSync(command, args, { cwd: REPO, encoding: "utf8" });
 
 const args = process.argv.slice(2);
-const unknown = args.filter((arg) => arg !== "--dist" && arg !== "--rehearsal");
+const unknown = args.filter((arg) => arg !== "--dist");
 if (unknown.length > 0) {
 	console.error(`모르는 인자: ${unknown.join(" ")}`);
 	process.exit(1);
 }
-const isRehearsal = args.includes("--rehearsal");
+const isRehearsal = process.env.REHEARSAL === "true";
 const { name, version } = read("package.json");
 const problems = [];
 
