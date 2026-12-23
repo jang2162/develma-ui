@@ -16,6 +16,7 @@ import {
 
 import type { COLOR } from "../../constant.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { isMacPlatform } from "../../platform.ts";
 import { menuSectionLabelCva } from "../../primitives/menu/menu.styles.ts";
 import { Kbd } from "../../primitives/typography/Kbd.tsx";
 import { twMerge } from "../../tw.ts";
@@ -36,9 +37,6 @@ import {
  * 모듈 밖으로 내보내지 않는다(공개 API 는 컴포지션 3종뿐).
  */
 const CommandPaletteContext = createContext<{ close: () => void }>({ close: () => {} });
-
-const isMacPlatform = (): boolean =>
-	typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 /**
  * "mod+k" 같은 단축키 문자열이 keydown 이벤트와 일치하는지 판정한다.
