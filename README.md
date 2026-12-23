@@ -228,6 +228,10 @@ react-aria 가 `<style>` 을 둘 넣으려 하고,
 
 ## 날짜와 언어
 
+`DatePicker` 와 `TimeInput` 은 `Form` 이나 `<form>` 안에 둔다. 덜 채운 날짜와 없는 날짜는 폼이 전송되지 않게 막는다. react-aria 는 칸을
+일부만 지우면 `onChange` 를 부르지 않으므로, `onChange` 의 값만 저장하거나 `new FormData(form)` 을 직접 읽으면 지우기 전의 날짜가 나온다.
+저장하기 전에 `form.reportValidity()` 를 부르면 같은 막음을 쓸 수 있다.
+
 날짜 부품의 순서와 표기, 막힌 까닭의 글은 브라우저의 언어를 따른다. 한국어로 고정하려면 앱을 react-aria 의 `I18nProvider` 로 감싼다.
 
 ```tsx

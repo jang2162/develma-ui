@@ -993,6 +993,8 @@ export type FieldControlProps = {
     isDisabled?: boolean;
     isReadOnly?: boolean;
     isRequired?: boolean;
+    isSelfReported?: boolean;
+    onEdited?: () => void;
 };
 
 // @public (undocumented)
@@ -1066,6 +1068,7 @@ export const hasContent: (node: ReactNode) => boolean;
 export const Heading: (input: HeadingProps) => DetailedReactHTMLElement<    {
 className: string;
 ref?: Ref<HTMLHeadingElement>;
+onChange?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined;
 id?: string | undefined | undefined;
 "aria-labelledby"?: string | undefined | undefined;
 "aria-describedby"?: string | undefined | undefined;
@@ -1191,7 +1194,6 @@ onFocus?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onFocusCapture?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onBlur?: FocusEventHandler<HTMLHeadingElement> | undefined;
 onBlurCapture?: FocusEventHandler<HTMLHeadingElement> | undefined;
-onChange?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined;
 onChangeCapture?: ChangeEventHandler<HTMLHeadingElement, Element> | undefined;
 onBeforeInput?: InputEventHandler<HTMLHeadingElement> | undefined;
 onBeforeInputCapture?: InputEventHandler<HTMLHeadingElement> | undefined;
@@ -2644,6 +2646,7 @@ export type TabsProps = {
 const Text_2: (input: TextProps) => DetailedReactHTMLElement<    {
 className: string;
 ref?: Ref<HTMLElement>;
+onChange?: ChangeEventHandler<HTMLElement, Element> | undefined;
 id?: string | undefined | undefined;
 "aria-labelledby"?: string | undefined | undefined;
 "aria-describedby"?: string | undefined | undefined;
@@ -2769,7 +2772,6 @@ onFocus?: FocusEventHandler<HTMLElement> | undefined;
 onFocusCapture?: FocusEventHandler<HTMLElement> | undefined;
 onBlur?: FocusEventHandler<HTMLElement> | undefined;
 onBlurCapture?: FocusEventHandler<HTMLElement> | undefined;
-onChange?: ChangeEventHandler<HTMLElement, Element> | undefined;
 onChangeCapture?: ChangeEventHandler<HTMLElement, Element> | undefined;
 onBeforeInput?: InputEventHandler<HTMLElement> | undefined;
 onBeforeInputCapture?: InputEventHandler<HTMLElement> | undefined;
