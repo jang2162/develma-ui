@@ -6,6 +6,7 @@ import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { DocTabList, type DocTabListProps } from "../../components/doc-tabs/DocTabList.tsx";
 import { Badge } from "../../primitives/badge/Badge.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
+import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { TabPanel, Tabs } from "../../primitives/tabs/Tabs.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
@@ -485,5 +486,61 @@ export const Densities: Story = {
 			["32px", "12px"],
 			["40px", "14px"],
 		]);
+	},
+};
+
+/** 대화상자 안에 둔 띠에서도 곧바로 앱이 고른 탭으로 간다. 닫을지 묻는 창만 기다린다. */
+export const InsideDialog: Story = {
+	parameters: { controls: { disable: true } },
+	args: { selectsLast: true },
+	render: (args) => (
+		<UIProvider>
+			<Dialog title="문서" isOpen onOpenChange={() => {}}>
+				<Demo {...args} />
+			</Dialog>
+		</UIProvider>
+	),
+	play: async () => {
+		await screen.findByRole("dialog");
+		tab("회의록").focus();
+		await fireEvent.keyDown(document.activeElement!, { key: "Delete" });
+		// 기다리는 시간(1초)보다 훨씬 먼저다.
+		await waitFor(() => expect(tab("여행 계획")).toHaveFocus(), { timeout: 400 });
+	},
+};
+
+const BareDemo = ({ onReordered }: Pick<DemoProps, "onReordered">) => {
+	const [docs, setDocs] = useState(DOCS);
+	const [current, setCurrent] = useState("a");
+	return (
+		<Tabs selectedKey={current} onSelectionChange={(key) => setCurrent(String(key))}>
+			<DocTabList
+				label="열린 문서"
+				items={docs}
+				getKey={(doc) => doc.id}
+				getText={(doc) => doc.name}
+				onClose={() => {}}
+				onReorder={(next) => {
+					setDocs(next);
+					onReordered?.(next.map(({ id }) => id));
+				}}
+			/>
+		</Tabs>
+	);
+};
+
+/** `UIProvider` 밖에서 써도 순서를 바꾼 뒤 첫 클릭이 듣는다. WebKit 은 이때 `pointerdown` 을 보내지 않는다. */
+export const FirstClickAfterReorder: Story = {
+	parameters: { controls: { disable: true } },
+	render: ({ onReordered }) => <BareDemo onReordered={onReordered} />,
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const target = box(hit("여행 계획"));
+		const { width, height } = target.getBoundingClientRect();
+		await user.dragAndDrop(hit("회의록"), target, { targetPosition: { x: width - 4, y: height / 2 } });
+		await waitFor(() => expect(args.onReordered).toHaveBeenCalled());
+		await user.click(hit("장보기"));
+		await waitFor(() => expect(tab("장보기")).toHaveAttribute("aria-selected", "true"));
 	},
 };

@@ -16,18 +16,22 @@ const ENGINES = { chromium, firefox, webkit };
 
 const APP = `
 import {
-	Button, Checkbox, ColorPicker, DatePicker, FileUpload, Meter, Progress, Radio, RadioGroup, Select, SelectItem, Slider, Switch,
-	Tree, TreeItem, UIProvider, UIScope,
+	Button, Checkbox, ColorPicker, DatePicker, DiffView, DocTabList, FileUpload, Meter, NavBar, NavBarItem, PageHeader, Progress, Radio,
+	RadioGroup, Select, SelectItem, ShortcutInput, Slider, StatusBar, StatusBarItem, Step, Steps, Switch, Tabs, TimeInput, Tree, TreeItem,
+	UIProvider, UIScope, VirtualList,
 } from "@develma/ui";
 import { useState } from "react";
 
+const ROWS = Array.from({ length: 500 }, (_, index) => ({ id: "r" + index }));
+
 export const App = () => {
 	const [count, setCount] = useState(0);
+	const [isDragShown, setIsDragShown] = useState(true);
 	return (
 		<UIProvider>
 			<Button id="press" onPress={() => setCount((n) => n + 1)}>누름 {count}</Button>
-			<div id="drag" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", "x")}>끌기</div>
-			<div id="drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()}>놓기</div>
+			{isDragShown ? <div id="drag" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", "x")}>끌기</div> : null}
+			<div id="drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); setIsDragShown(false); }}>놓기</div>
 			<Checkbox>체크</Checkbox>
 			<Switch>스위치</Switch>
 			<RadioGroup aria-label="라디오"><Radio value="a">가</Radio></RadioGroup>
@@ -39,6 +43,15 @@ export const App = () => {
 			<Meter aria-label="용량" value={40} />
 			<ColorPicker aria-label="색" />
 			<Tree aria-label="트리" defaultExpandedKeys={["a"]}><TreeItem id="a" title="위"><TreeItem id="b" title="아래" /></TreeItem></Tree>
+			<TimeInput aria-label="시각" name="time" />
+			<PageHeader title="제목" />
+			<NavBar aria-label="메뉴"><NavBarItem href="#a" isCurrent>가</NavBarItem></NavBar>
+			<Steps current={1}><Step>정보</Step><Step>확인</Step></Steps>
+			<Tabs defaultSelectedKey="r0"><DocTabList label="문서" items={ROWS.slice(0, 2)} getKey={(row) => row.id} getText={(row) => row.id} onClose={() => {}} /></Tabs>
+			<ShortcutInput aria-label="단축키" value="CmdOrCtrl+K" onChange={() => {}} />
+			<DiffView rows={[{ kind: "added", text: "가" }]} />
+			<VirtualList label="목록" items={ROWS} getKey={(row) => row.id} getText={(row) => row.id} className="list">{(row) => row.id}</VirtualList>
+			<StatusBar><StatusBarItem>준비</StatusBarItem></StatusBar>
 			<UIScope vars={{ "--ui-accent": "#00708c" }}><Button id="scoped">범위</Button></UIScope>
 		</UIProvider>
 	);
@@ -94,6 +107,9 @@ const inspect = (page: Page, isHydrated: boolean) =>
 			const swatches = [...document.querySelectorAll('[role="option"] [role="img"]')].map(
 				(el) => getComputedStyle(el).backgroundColor,
 			);
+			// 500줄 × 36px. 안쪽 상자의 높이가 막히면 보이는 만큼만 밀린다.
+			const list = document.querySelector('[role="listbox"][aria-label="목록"]')!;
+			if (list.scrollHeight < 17000) problems.push(`긴 목록이 ${list.scrollHeight}px 까지만 밀린다`);
 			if (new Set(swatches).size < 5) problems.push(`색 견본이 ${new Set(swatches).size}가지`);
 		}
 		return problems;
@@ -139,13 +155,14 @@ const clickAfterDrag = async (page: Page) => {
 
 const checkSsr = async (dir: string): Promise<string[]> => {
 	writeFileSync(join(dir, "ssr-app.tsx"), APP);
+	writeFileSync(join(dir, "ssr-app.css"), ".list { height: 200px }\n");
 	writeFileSync(
 		join(dir, "ssr-server.tsx"),
 		'import { renderToString } from "react-dom/server";\nimport { App } from "./ssr-app.tsx";\nexport const html = renderToString(<App />);\n',
 	);
 	writeFileSync(
 		join(dir, "ssr-client.tsx"),
-		'import "@develma/ui/styles.css";\nimport { hydrateRoot } from "react-dom/client";\nimport { App } from "./ssr-app.tsx";\nhydrateRoot(document.getElementById("app")!, <App />, { onRecoverableError: (error) => console.error("hydrate", error) });\ndocument.documentElement.dataset.ready = "";\n',
+		'import "@develma/ui/styles.css";\nimport "./ssr-app.css";\nimport { hydrateRoot } from "react-dom/client";\nimport { App } from "./ssr-app.tsx";\nhydrateRoot(document.getElementById("app")!, <App />, { onRecoverableError: (error) => console.error("hydrate", error) });\ndocument.documentElement.dataset.ready = "";\n',
 	);
 	writeFileSync(
 		join(dir, "ssr.config.mjs"),

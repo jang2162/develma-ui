@@ -26,6 +26,7 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { usePressAfterDrag } from "../../press-after-drag.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { twMerge } from "../../tw.ts";
@@ -107,7 +108,11 @@ const defaultCloseLabel = (name: string) => `${name} 닫기`;
 /** 닫을지 물은 창이 사라지는 동안 기다리는 시간. 창 안에 있던 포커스는 창이 다 사라진 뒤에야 갈 곳을 잃는다. */
 const DIALOG_EXIT_MS = 1000;
 
-const isInDialog = () => document.activeElement?.closest('[role="dialog"], [role="alertdialog"]') != null;
+/** 포커스가 띠의 바깥에 뜬 창에 있는가. 띠를 담은 대화상자는 기다릴 창이 아니다. */
+const isInOtherDialog = (strip: HTMLElement) => {
+	const dialog = document.activeElement?.closest('[role="dialog"], [role="alertdialog"]');
+	return dialog != null && !dialog.contains(strip);
+};
 
 const DropMark = ({ target }: { target: ItemDropTarget }) => {
 	const { hooks, dropState } = use(StripContext)!;
@@ -296,7 +301,7 @@ const useFocusAfterClose = (ref: RefObject<HTMLElement | null>, keys: Key[], sel
 		const rescue = () => {
 			const strip = ref.current;
 			if (strip === null) return stop();
-			if (isInDialog() && performance.now() < deadline) {
+			if (isInOtherDialog(strip) && performance.now() < deadline) {
 				requestAnimationFrame(rescue);
 				return;
 			}
@@ -386,6 +391,7 @@ const Strip = <T,>({
 	}, []);
 
 	useFocusAfterClose(ref, items.map(getKey), selectedKey);
+	usePressAfterDrag();
 
 	return (
 		<StripContext value={{ hooks, dragState, dropState, hintId }}>

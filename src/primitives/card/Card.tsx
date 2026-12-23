@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ImgHTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ImgHTMLAttributes, ReactNode, Ref } from "react";
 
 import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
@@ -131,7 +131,8 @@ type CardMediaProps = {
  * 사이에 요소가 끼어든다.
  */
 const CardMedia = ({ src, alt, ratio = "16 / 9", className, style, ...rest }: CardMediaProps) => {
-	const live = useUnblockedStyle({ aspectRatio: ratio, ...style });
+	// 타입에는 없지만 `ref` 를 넘기던 앱이 있다. 안에서 쓰는 것에 덮이지 않게 합친다.
+	const live = useUnblockedStyle({ aspectRatio: ratio, ...style }, (rest as { ref?: Ref<HTMLElement> }).ref);
 	return <img {...rest} src={src} alt={alt} {...live} className={twMerge(cardMediaCva(), className)} />;
 };
 

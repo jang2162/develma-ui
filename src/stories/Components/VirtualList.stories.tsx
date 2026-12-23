@@ -298,3 +298,40 @@ export const Dark: Story = {
 		</UIScope>
 	),
 };
+
+const pageHandle: { current: VirtualListHandle | null } = { current: null };
+
+/** 높이를 안 주면 목록을 담은 화면이 밀린다. `scrollTo` 와 `focus` 도 그 화면을 민다. */
+export const HandleMovesOuterScroller: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div data-testid="outer" style={{ height: 240, overflow: "auto" }}>
+			<div style={{ height: 100 }}>머리</div>
+			<VirtualList
+				ref={(handle) => {
+					pageHandle.current = handle;
+				}}
+				label="메모"
+				items={MEMOS}
+				getKey={(memo) => memo.id}
+				getText={(memo) => memo.name}
+				selectionMode="single"
+			>
+				{(memo) => memo.name}
+			</VirtualList>
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const outer = canvas.getByTestId("outer");
+		const isShown = (element: HTMLElement) => {
+			const [box, inner] = [outer.getBoundingClientRect(), element.getBoundingClientRect()];
+			return inner.top >= box.top - 1 && inner.bottom <= box.bottom + 1;
+		};
+		await waitFor(() => expect(row(1)).toBeVisible());
+		pageHandle.current!.focus(MEMOS[1499]!.id);
+		await waitFor(() => expect(row(1500)).toHaveFocus());
+		await expect(isShown(row(1500))).toBe(true);
+		pageHandle.current!.scrollTo(MEMOS[0]!.id);
+		await waitFor(() => expect(isShown(row(1))).toBe(true));
+	},
+};

@@ -1,11 +1,14 @@
 import {
 	type CSSProperties,
 	type HTMLAttributes,
+	type Ref,
 	type RefCallback,
 	useCallback,
 	useLayoutEffect,
+	useMemo,
 	useState,
 } from "react";
+import { mergeRefs } from "react-aria";
 
 /**
  * 엄격한 CSP 는 서버가 그린 HTML 의 `style` 속성을 막고, 이어받는 React 는 값이 그대로라 다시 넣지 않는다. 그러면 40% 막대가
@@ -16,14 +19,16 @@ import {
 const isBlocked = (element: Element) =>
 	element instanceof HTMLElement && element.hasAttribute("style") && element.style.length === 0;
 
-/** 막혔으면 `style` 을 한 번 비웠다가 다시 준다. 그래야 React 가 값을 넣는다. */
+/** 막혔으면 `style` 을 한 번 비웠다가 다시 준다. 그래야 React 가 값을 넣는다. 앱이 준 `ref` 도 함께 부른다. */
 const useUnblockedStyle = (
 	style: CSSProperties | undefined,
+	appRef?: Ref<HTMLElement>,
 ): { ref: RefCallback<HTMLElement>; style: CSSProperties | undefined } => {
 	const [isCleared, setIsCleared] = useState(false);
-	const ref = useCallback((element: HTMLElement | null) => {
+	const check = useCallback((element: HTMLElement | null) => {
 		if (element !== null && isBlocked(element)) setIsCleared(true);
 	}, []);
+	const ref = useMemo(() => (appRef ? (mergeRefs(check, appRef) as RefCallback<HTMLElement>) : check), [check, appRef]);
 	useLayoutEffect(() => {
 		if (isCleared) setIsCleared(false);
 	}, [isCleared]);
@@ -31,8 +36,8 @@ const useUnblockedStyle = (
 };
 
 /** 막힐 수 있는 `style` 을 받는 `<div>` */
-const StyledDiv = ({ style, ...rest }: HTMLAttributes<HTMLDivElement>) => (
-	<div {...rest} {...useUnblockedStyle(style)} />
+const StyledDiv = ({ style, ref, ...rest }: HTMLAttributes<HTMLDivElement> & { ref?: Ref<HTMLElement> }) => (
+	<div {...rest} {...useUnblockedStyle(style, ref)} />
 );
 
 /**

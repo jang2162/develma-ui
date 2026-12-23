@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, type Ref, use, useImperativeHandle, useMemo, useRef } from "react";
+import { createContext, type ReactNode, type Ref, use, useCallback, useImperativeHandle, useMemo, useRef } from "react";
 import {
 	type Key,
 	ListBox as AriaListBox,
@@ -8,6 +8,7 @@ import {
 	Virtualizer,
 } from "react-aria-components";
 
+import { useRedrawWhenBlocked } from "../../blocked-style.tsx";
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
 import { useDensity } from "../../UIScope.tsx";
@@ -65,6 +66,14 @@ const RowContext = createContext<(item: never) => ReactNode>(() => null);
 
 const RowContent = ({ item }: { item: object }) => use(RowContext)(item as never);
 
+/** 실제로 밀리는 상자. 높이를 안 준 목록은 스스로 밀리지 않고 그것을 담은 상자나 화면이 밀린다. */
+const scrollerOf = (list: HTMLElement): Element => {
+	for (let box: HTMLElement | null = list; box !== null; box = box.parentElement) {
+		if (box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
+	}
+	return document.scrollingElement ?? document.documentElement;
+};
+
 /** 어림한 높이로 밀고, 그 자리의 줄을 재면 자리가 바뀐다. 두 프레임 이어 그대로일 때까지 다시 맞춘다. */
 const MAX_CORRECTIONS = 20;
 
@@ -72,6 +81,8 @@ const MAX_CORRECTIONS = 20;
  * 수천 줄의 목록. 보이는 줄만 그리지만 낭독기에는 전체 개수와 몇 번째인지를 알린다.
  *
  * 한 겹의 고르는 목록만 맡는다. 수백 줄까지는 `List`, 열이 있으면 `Table`, 계층이 있으면 `Tree` 다.
+ *
+ * 그린 뒤에 높이가 바뀌는 줄은 `react-aria-components` 1.20 부터 다시 잰다.
  */
 const VirtualList = <T extends object>({
 	label,
@@ -93,6 +104,16 @@ const VirtualList = <T extends object>({
 	const estimated = estimatedRowHeight ?? (size === "sm" ? heightSm : height);
 	const isInteractive = onAction !== undefined || (selection.selectionMode ?? "none") !== "none";
 
+	// 서버가 그린 안쪽 상자의 높이가 CSP 에 막히면 목록이 끝까지 밀리지 않는다.
+	const { key: drawn, ref: checkBlocked } = useRedrawWhenBlocked();
+	const root = useCallback(
+		(element: HTMLDivElement | null) => {
+			list.current = element;
+			checkBlocked(element);
+		},
+		[checkBlocked],
+	);
+
 	useImperativeHandle(ref, () => {
 		let turn = 0;
 		const reveal = (key: Key, isFocused: boolean) => {
@@ -104,10 +125,21 @@ const VirtualList = <T extends object>({
 				const element = list.current;
 				const rect = layout.getLayoutInfo(key)?.rect;
 				if (mine !== turn || element === null || rect === undefined) return;
-				const before = element.scrollTop;
-				if (rect.y < before || rect.height > element.clientHeight) element.scrollTop = rect.y;
-				else if (rect.maxY > before + element.clientHeight) element.scrollTop = rect.maxY - element.clientHeight;
-				steady = element.scrollTop === before ? steady + 1 : 0;
+				const scroller = scrollerOf(element);
+				const before = scroller.scrollTop;
+				// 밀리는 상자 안에서 목록의 첫 줄이 있는 자리. 스스로 밀리면 0 이다.
+				const page = scroller === document.scrollingElement;
+				const start =
+					element.getBoundingClientRect().top -
+					element.scrollTop -
+					(page ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop) +
+					before +
+					element.clientTop;
+				const top = start + rect.y;
+				const bottom = start + rect.maxY;
+				if (top < before || rect.height > scroller.clientHeight) scroller.scrollTop = top;
+				else if (bottom > before + scroller.clientHeight) scroller.scrollTop = bottom - scroller.clientHeight;
+				steady = Math.abs(scroller.scrollTop - before) < 1 ? steady + 1 : 0;
 				left -= 1;
 				if (steady < 2 && left > 0) {
 					requestAnimationFrame(step);
@@ -123,13 +155,14 @@ const VirtualList = <T extends object>({
 	return (
 		<RowContext value={children}>
 			<Virtualizer
+				key={drawn}
 				layout={layout}
 				layoutOptions={useMemo(() => ({ estimatedRowHeight: estimated }), [estimated])}
 				shouldObserveItemSize
 			>
 				<AriaListBox
 					{...selection}
-					ref={list}
+					ref={root}
 					aria-label={label}
 					items={items as readonly object[]}
 					dependencies={[size, isInteractive]}
