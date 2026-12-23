@@ -213,3 +213,74 @@ export const ManyItems: Story = {
 		await expect(within(wide!).getByRole("list")).not.toHaveAttribute("data-more");
 	},
 };
+
+const ResizeDemo = ({ start, current }: { start: number; current: string }) => {
+	const [width, setWidth] = useState(start);
+	const [count, setCount] = useState(MANY.length);
+	return (
+		<>
+			<div style={{ width }}>
+				<AppHeader brand="회의록">
+					<NavBar aria-label="주 메뉴">
+						{MANY.slice(0, count).map((page) => (
+							<NavBarItem key={page} href={`#${page}`} isCurrent={page === current}>
+								{page}
+							</NavBarItem>
+						))}
+					</NavBar>
+				</AppHeader>
+			</div>
+			<button type="button" onClick={() => setWidth(360)}>
+				좁게
+			</button>
+			<button type="button" onClick={() => setCount(4)}>
+				넷만
+			</button>
+			<button type="button" onClick={() => setCount(MANY.length)}>
+				모두
+			</button>
+		</>
+	);
+};
+
+/** 창을 좁히거나 항목이 늘어도 지금 화면의 항목이 보이고, 더 있는 쪽이 흐려진다. */
+export const FollowsResize: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <ResizeDemo start={1100} current="토큰" />,
+	play: async ({ canvas }) => {
+		const press = (name: string) => userEvent.click(canvas.getByRole("button", { name }));
+		const bar = canvas.getByRole("list");
+		const isShown = () => {
+			const [box, item] = [bar, canvas.getByRole("link", { name: "토큰" })].map((each) => each.getBoundingClientRect());
+			return item!.left >= box!.left - 1 && item!.right <= box!.right + 1;
+		};
+		await expect(bar).not.toHaveAttribute("data-more");
+		await press("좁게");
+		await waitFor(() => expect(isShown()).toBe(true));
+		await expect(bar).toHaveAttribute("data-more");
+
+		// 사람이 밀어 둔 자리는 다시 그려도 빼앗지 않는다.
+		bar.scrollLeft = 0;
+		await waitFor(() => expect(bar).toHaveAttribute("data-more", "end"));
+		await expect(bar.scrollLeft).toBe(0);
+
+		await press("넷만");
+		await press("모두");
+		await waitFor(() => expect(bar).toHaveAttribute("data-more"));
+		await waitFor(() => expect(isShown()).toBe(true));
+	},
+};
+
+/** 지금 항목이 그대로여도, 항목이 늘어 넘치면 더 있는 쪽이 흐려진다. */
+export const FadesWhenItemsGrow: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <ResizeDemo start={360} current="프로젝트" />,
+	play: async ({ canvas }) => {
+		const press = (name: string) => userEvent.click(canvas.getByRole("button", { name }));
+		const bar = canvas.getByRole("list");
+		await press("넷만");
+		await waitFor(() => expect(bar).not.toHaveAttribute("data-more"));
+		await press("모두");
+		await waitFor(() => expect(bar).toHaveAttribute("data-more", "end"));
+	},
+};

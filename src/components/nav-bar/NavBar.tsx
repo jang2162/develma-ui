@@ -32,6 +32,16 @@ type NavBarProps = {
 	className?: string;
 } & Omit<HTMLAttributes<HTMLElement>, "className" | "children">;
 
+const currentOf = (list: HTMLElement | null) => list?.querySelector('[aria-current="page"]')?.closest("li") ?? null;
+
+/** `scrollIntoView` 는 메뉴를 담은 화면까지 함께 민다. */
+const reveal = (list: HTMLElement, current: Element | null) => {
+	if (current === null || list.scrollWidth <= list.clientWidth) return;
+	const box = list.getBoundingClientRect();
+	const item = current.getBoundingClientRect();
+	list.scrollLeft += item.left + item.width / 2 - (box.left + box.width / 2);
+};
+
 /**
  * 한 줄로 미는 메뉴에서 지금 화면의 항목이 보이게 하고, 어느 쪽에 더 있는지 `data-more` 로 단다. 줄바꿈되는 메뉴에서는 넘치지
  * 않아 아무 일도 하지 않는다.
@@ -42,14 +52,10 @@ const useScrollingList = () => {
 
 	useLayoutEffect(() => {
 		const list = ref.current;
-		const current = list?.querySelector('[aria-current="page"]')?.closest("li") ?? null;
+		const current = currentOf(list);
 		if (list === null || current === shown.current) return;
 		shown.current = current;
-		if (current === null || list.scrollWidth <= list.clientWidth) return;
-		// `scrollIntoView` 는 메뉴를 담은 화면까지 함께 민다.
-		const box = list.getBoundingClientRect();
-		const item = current.getBoundingClientRect();
-		list.scrollLeft += item.left + item.width / 2 - (box.left + box.width / 2);
+		reveal(list, current);
 	});
 
 	useEffect(() => {
@@ -63,12 +69,31 @@ const useScrollingList = () => {
 			if (more === null) list.removeAttribute("data-more");
 			else list.setAttribute("data-more", more);
 		};
-		const observer = new ResizeObserver(update);
-		observer.observe(list);
-		for (const item of list.children) observer.observe(item);
+		// 자리의 폭이나 항목이 바뀌면 지금 항목을 다시 맞춘다. 그 밖에는 사람이 밀어 둔 자리를 빼앗지 않는다.
+		let width = list.clientWidth;
+		const observer = new ResizeObserver(() => {
+			if (list.clientWidth !== width) {
+				width = list.clientWidth;
+				reveal(list, currentOf(list));
+			}
+			update();
+		});
+		const observeAll = () => {
+			observer.disconnect();
+			observer.observe(list);
+			for (const item of list.children) observer.observe(item);
+		};
+		observeAll();
+		const children = new MutationObserver(() => {
+			observeAll();
+			reveal(list, currentOf(list));
+			update();
+		});
+		children.observe(list, { childList: true });
 		list.addEventListener("scroll", update, { passive: true });
 		return () => {
 			observer.disconnect();
+			children.disconnect();
 			list.removeEventListener("scroll", update);
 		};
 	}, []);

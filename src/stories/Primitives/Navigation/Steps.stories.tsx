@@ -277,3 +277,35 @@ export const Narrow: Story = {
 		}
 	},
 };
+
+/** 내용에 맞춰 줄어드는 상자 안에서도 지금 단계의 글이 읽힌다. */
+export const ShrinkToFit: StoryObj = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<div data-testid="inline" style={{ display: "inline-block" }}>
+				<Steps current={1}>
+					<Step>정보</Step>
+					<Step>확인</Step>
+					<Step>완료</Step>
+				</Steps>
+			</div>
+			<div style={{ width: 200 }}>
+				<div data-testid="tight" style={{ display: "flex" }}>
+					<Steps current={1}>
+						<Step>정보</Step>
+						<Step>확인</Step>
+						<Step>완료</Step>
+					</Steps>
+				</div>
+			</div>
+		</>
+	),
+	play: async ({ canvas }) => {
+		const inline = canvas.getByTestId("inline");
+		await expect(inline.getBoundingClientRect().width).toBeGreaterThan(200);
+		await expect(within(inline).getByText("확인").getBoundingClientRect().width).toBeGreaterThan(20);
+		// 최소 폭이 아니다. 더 좁은 자리에서는 넘치지 않고 줄어든다.
+		await expect(canvas.getByTestId("tight").scrollWidth).toBeLessThanOrEqual(200);
+	},
+};

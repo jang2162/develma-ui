@@ -23,6 +23,7 @@ import {
 	bodyCellCva,
 	CELL_STACK,
 	EMPTY_BODY,
+	EMPTY_BODY_STACK,
 	emptyStateCva,
 	HEADER_CELL_STACK,
 	HEADER_STACK,
@@ -80,6 +81,29 @@ type TableProps = {
 	children: ReactNode;
 };
 
+/** 앱이 `label` 을 주지 않아 우리가 이름을 적는 칸 */
+const labelled = new WeakSet<Element>();
+
+/** 열 머리의 글을 칸에 적어 둔다. 칸은 자기 열을 모르고, 열 머리는 그려진 뒤에야 글이 된다. */
+const copyColumnLabel = (cell: HTMLTableCellElement | null) => {
+	if (cell === null || cell.getAttribute("role") === "rowheader") return;
+	if (cell.hasAttribute("data-label") && !labelled.has(cell)) return;
+	labelled.add(cell);
+	const column = cell.closest("table")?.tHead?.rows[0]?.cells[cell.cellIndex];
+	cell.setAttribute("data-label", column?.textContent.trim() ?? "");
+};
+
+/** 열 머리가 바뀌면(언어, 열 더하기) 이미 적은 이름도 다시 적는다. 칸은 그때 다시 그려지지 않는다. */
+const watchColumns = (head: HTMLTableSectionElement | null) => {
+	if (head === null) return;
+	const observer = new MutationObserver(() => {
+		const cells = head.closest("table")?.querySelectorAll<HTMLTableCellElement>("td[data-label]") ?? [];
+		for (const cell of cells) copyColumnLabel(cell);
+	});
+	observer.observe(head, { childList: true, characterData: true, subtree: true });
+	return () => observer.disconnect();
+};
+
 /**
  * RAC `Table` 위의 데이터 테이블. role·aria·키보드 탐색은 전부 RAC 가 소유한다.
  *
@@ -124,7 +148,7 @@ const TableHeader = <T extends object>({ columns, className, children }: TableHe
 	const { selectionBehavior, selectionMode } = useTableOptions();
 	const { stack } = useContext(TableLookContext);
 	return (
-		<AriaTableHeader className={twMerge(stack && HEADER_STACK, className)}>
+		<AriaTableHeader {...(stack ? { ref: watchColumns } : null)} className={twMerge(stack && HEADER_STACK, className)}>
 			{selectionBehavior === "toggle" && (
 				<AriaColumn
 					data-selection-cell=""
@@ -206,11 +230,12 @@ const TableBody = <T extends object>({
 	className,
 	children,
 }: TableBodyProps<T>) => {
+	const { stack } = useContext(TableLookContext);
 	return (
 		<AriaTableBody
 			items={items}
 			dependencies={dependencies}
-			className={twMerge(EMPTY_BODY, className)}
+			className={twMerge(EMPTY_BODY, stack && EMPTY_BODY_STACK, className)}
 			// 블록 래퍼여야 한다 — 소비자가 넣는 것은 `EmptyState` 같은 **블록** 콘텐츠이고
 			// `<span>` 은 phrasing content 만 담을 수 있어 콘텐츠 모델 위반이 된다. RAC 는 이
 			// 반환값을 `<td role="rowheader" colspan=N>` 안에 넣으므로(실측) 그 자리의 콘텐츠
@@ -289,13 +314,6 @@ type CellProps = {
 	className?: string;
 
 	children: ReactNode;
-};
-
-/** 열 머리의 글을 칸에 적어 둔다. 칸은 자기 열을 모르고, 열 머리는 그려진 뒤에야 글이 된다. */
-const copyColumnLabel = (cell: HTMLTableCellElement | null) => {
-	if (cell === null || cell.hasAttribute("data-label") || cell.getAttribute("role") === "rowheader") return;
-	const column = cell.closest("table")?.tHead?.rows[0]?.cells[cell.cellIndex];
-	cell.setAttribute("data-label", column?.textContent.trim() ?? "");
 };
 
 const Cell = ({ align = "start", nowrap = false, wide = false, label, className, children, ...rest }: CellProps) => {

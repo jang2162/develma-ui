@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMemo, useState } from "react";
 import type { Key, Selection, SortDescriptor } from "react-aria-components";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Badge } from "../../primitives/badge/Badge.tsx";
@@ -845,5 +845,65 @@ export const StacksWhenNarrow: Story = {
 		const wide = within(canvasElement).getByRole("grid", { name: "넓은 표" });
 		await expect(getComputedStyle(within(wide).getAllByRole("gridcell")[1]!).display).toBe("table-cell");
 		await expect(nameTag(within(wide).getAllByRole("gridcell")[1]!)).toBe("none");
+	},
+};
+
+const RenamedTable = () => {
+	const [isEnglish, setIsEnglish] = useState(false);
+	return (
+		<>
+			<button type="button" onClick={() => setIsEnglish(true)}>
+				영어로
+			</button>
+			<div style={{ width: 390 }}>
+				<Table aria-label="사람" narrow="stack">
+					<TableHeader>
+						<Column isRowHeader>{isEnglish ? "Name" : "이름"}</Column>
+						<Column>{isEnglish ? "Role" : "역할"}</Column>
+						<Column>{isEnglish ? "Fixed" : "고정"}</Column>
+					</TableHeader>
+					<TableBody>
+						<Row id="a">
+							<Cell>가람</Cell>
+							<Cell>편집자</Cell>
+							<Cell label="앱이 준 이름">값</Cell>
+						</Row>
+					</TableBody>
+				</Table>
+			</div>
+		</>
+	);
+};
+
+/** 접힌 칸 앞의 이름은 열 머리를 따라 바뀐다. 앱이 준 이름은 그대로다. */
+export const StackLabelsFollowHeader: StoryObj = {
+	parameters: { controls: { disable: true } },
+	render: () => <RenamedTable />,
+	play: async ({ canvas }) => {
+		const labels = () => canvas.getAllByRole("gridcell").map((cell) => cell.getAttribute("data-label"));
+		await waitFor(() => expect(labels()).toEqual(["역할", "앱이 준 이름"]));
+		await userEvent.click(canvas.getByRole("button", { name: "영어로" }));
+		await waitFor(() => expect(labels()).toEqual(["Role", "앱이 준 이름"]));
+	},
+};
+
+/** 접힌 표가 비었을 때의 글도 가운데에 온다. */
+export const StackEmptyIsCentered: StoryObj = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 390 }}>
+			<Table aria-label="빈 표" narrow="stack">
+				<TableHeader>
+					<Column isRowHeader>이름</Column>
+					<Column>역할</Column>
+				</TableHeader>
+				<TableBody renderEmptyState={() => "아직 없습니다."}>{[]}</TableBody>
+			</Table>
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const table = canvas.getByRole("grid").parentElement!.getBoundingClientRect();
+		const empty = canvas.getByText("아직 없습니다.").getBoundingClientRect();
+		await expect(empty.width).toBeGreaterThan(table.width - 10);
 	},
 };

@@ -118,6 +118,10 @@ const headerCellCva = cva({
 const EMPTY_BODY =
 	"ui:data-[empty]:[&>tr>td]:border-0 ui:data-[empty]:[&>tr>td]:bg-transparent ui:data-[empty]:[&>tr>td]:p-0";
 
+/** 접힌 표의 몸통은 블록이라, 표의 줄로 남은 빈 칸이 제 글의 폭으로 줄어든다. */
+const EMPTY_BODY_STACK =
+	"ui:@max-[640px]/table:data-[empty]:[&>tr]:block ui:@max-[640px]/table:data-[empty]:[&>tr>td]:block";
+
 const emptyStateCva = cva({
 	base: "ui:block ui:py-6 ui:text-center ui:break-keep ui:text-muted",
 });
@@ -127,6 +131,7 @@ export {
 	bodyCellCva,
 	CELL_STACK,
 	EMPTY_BODY,
+	EMPTY_BODY_STACK,
 	emptyStateCva,
 	HEADER_CELL_STACK,
 	HEADER_STACK,

@@ -2,10 +2,19 @@ import { cva } from "cva";
 
 import { LIST_RESET } from "../list-reset.styles.ts";
 
+/**
+ * `@container` 는 내용의 폭을 0 으로 친다. 내용에 맞춰 줄어드는 상자(`inline-block`, 가운데로 모은 flex)에 두면 통째로 사라지므로,
+ * 지금 단계의 글까지 보이는 폭을 제 폭이라고 알려 준다. 최소 폭이 아니라서 더 좁은 자리에서는 줄어든다.
+ */
+const FIT_WIDTH = "ui:[contain-intrinsic-inline-size:260px] ui:min-w-0";
+
 const stepsListCva = cva({
 	base: ["ui:flex", LIST_RESET],
 	variants: {
-		orientation: { horizontal: "ui:@container/steps ui:w-full ui:flex-row ui:items-center", vertical: "ui:flex-col" },
+		orientation: {
+			horizontal: ["ui:@container/steps ui:w-full ui:flex-row ui:items-center", FIT_WIDTH],
+			vertical: "ui:flex-col",
+		},
 	},
 	defaultVariants: { orientation: "horizontal" },
 });
