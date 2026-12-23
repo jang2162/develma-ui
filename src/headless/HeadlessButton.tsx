@@ -10,6 +10,7 @@ import {
 } from "react-aria";
 
 import type { ELEMENT_STATE } from "../constant";
+import { passKeysOn } from "./passKeysOn.ts";
 
 /**
  * 비활성 상태를 무엇으로 표현할지. 아래 `HeadlessButtonOwnProps.disabledMode` 가 계약 본문이다.
@@ -340,6 +341,8 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 	const { buttonProps, isPressed } = useButton(
 		{
 			...props,
+			onKeyDown: passKeysOn(props.onKeyDown),
+			onKeyUp: passKeysOn(props.onKeyUp),
 			isDisabled: props.disabled,
 			preventFocusOnPress: false,
 			elementType: "button",

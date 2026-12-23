@@ -4,6 +4,7 @@ import { Link as AriaLink, type LinkProps as AriaLinkProps } from "react-aria-co
 import type { BUTTON_SIZING, BUTTON_STYLE, DEFAULT_SHAPE } from "../constant.ts";
 import { IconSizeContext } from "../contexts.ts";
 import { HeadlessButton, type HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
+import { passKeysOn } from "../headless/passKeysOn.ts";
 import { twMerge } from "../tw.ts";
 import { type BUTTON_COLOR, type BUTTON_CORE_SIZE, buttonCva } from "./button.styles.ts";
 import { Spinner } from "./Spinner.tsx";
@@ -93,6 +94,7 @@ const ButtonCore = ({
 				<AriaLink
 					{...(rest as unknown as Omit<AriaLinkProps, "className" | "children">)}
 					{...{ href, target, rel, download, ...shared }}
+					{...({ onKeyDown: passKeysOn(rest.onKeyDown), onKeyUp: passKeysOn(rest.onKeyUp) } as object)}
 					{...(keepsFocus ? { onPress: undefined, onClick: undefined } : {})}
 					// react-aria 의 링크는 모르는 속성을 말없이 버린다. 단추와 같은 속성을 받는다고 했으니 여기서 단다.
 					render={(props) => {
