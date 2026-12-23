@@ -263,24 +263,25 @@ export const Sizes: Story = {
 	play: async () => {
 		await expect(screen.getAllByRole("button")).toHaveLength(4);
 
+		// 창은 96% 에서 커지며 나타난다. `getBoundingClientRect` 는 그 도중의 폭을 돌려주므로 `offsetWidth` 로 잰다.
 		// sm 패널을 열어 너비를 측정한 뒤 닫는다
 		await userEvent.click(screen.getByRole("button", { name: "sm" }));
 		const smDialog = await screen.findByRole("dialog", { name: "size: sm" });
-		const smWidth = smDialog.getBoundingClientRect().width;
+		const smWidth = smDialog.offsetWidth;
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
 		// xl 패널을 열어 너비를 측정한다 — size 가 실제로 cva 에 배선됐다면 더 넓어야 한다
 		await userEvent.click(screen.getByRole("button", { name: "xl" }));
 		const xlDialog = await screen.findByRole("dialog", { name: "size: xl" });
-		const xlWidth = xlDialog.getBoundingClientRect().width;
+		const xlWidth = xlDialog.offsetWidth;
 
 		await expect(xlWidth).toBeGreaterThan(smWidth);
 
 		// 루트 글자가 13px, 14px 인 앱에서도 폭이 그대로다.
 		document.documentElement.style.fontSize = "13px";
 		try {
-			await expect(xlDialog.getBoundingClientRect().width).toBe(xlWidth);
+			await expect(xlDialog.offsetWidth).toBe(xlWidth);
 		} finally {
 			document.documentElement.style.fontSize = "";
 		}
