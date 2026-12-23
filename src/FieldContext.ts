@@ -132,7 +132,9 @@ export const useFieldToggleControl = <T extends object>(
 	const ctx = useContext(FieldContext);
 	const validated = useFieldValidatedControl(props);
 	const plain = useFieldGroupControl(props);
-	const merged = isSelfValidated ? validated : plain;
+	// 스위치도 값이 바뀐 것은 알린다. 마우스로 누르면 `input` 이벤트가 나지 않는다.
+	const { onChange } = validated as { onChange?: unknown };
+	const merged = isSelfValidated ? validated : { ...plain, ...(onChange === undefined ? null : { onChange }) };
 	// `slot` 이 있으면 표나 트리의 것이다. 그 부품이 이름과 상태를 준다.
 	if ("slot" in props && props.slot) return props as typeof merged;
 	return ownTextId !== undefined && ctx?.labelId && merged["aria-labelledby"] === ctx.labelId

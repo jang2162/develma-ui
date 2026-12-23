@@ -255,7 +255,8 @@ const useFormField = (options: {
 		);
 		for (const each of marked) each.setAttribute("aria-invalid", "true");
 		return () => {
-			for (const each of marked) each.removeAttribute("aria-invalid");
+			// 같은 차례에 부품이 제 검사로 틀렸다고 달았으면 남긴다. 지우면 React 는 값이 그대로인 줄 알고 다시 달지 않는다.
+			for (const each of marked) if (!each.closest("[data-invalid]")) each.removeAttribute("aria-invalid");
 		};
 	}, [isAnswered, wrapperRef]);
 

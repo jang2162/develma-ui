@@ -185,7 +185,7 @@ export const FocusOnInvalid: Story = {
 			const host = canvasElement.querySelector(`[data-shell="${name}"]`)!;
 			const shell = host.querySelector<HTMLElement>(find)!;
 			const target = host.querySelector<HTMLElement>(
-				'input:not([type="hidden"]), select, [role="spinbutton"], button',
+				'input:not([type="hidden"], [hidden]), select, [role="spinbutton"], button',
 			)!;
 			target.focus();
 			await settleTransitions(shell);

@@ -16,6 +16,7 @@ import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { Checkbox, CheckboxGroup } from "../../primitives/selection/Checkbox.tsx";
 import { Radio, RadioGroup } from "../../primitives/selection/RadioGroup.tsx";
+import { Switch } from "../../primitives/selection/Switch.tsx";
 import { casesOf } from "../test-utils/cases.ts";
 import { uiColor } from "../test-utils/uiColor.ts";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
@@ -190,6 +191,14 @@ const SERVER: Record<string, { control: ReactNode; value: string }> = {
 		),
 		value: "a",
 	},
+	Switch: {
+		control: (
+			<Switch name="x" value="on" defaultSelected>
+				켜기
+			</Switch>
+		),
+		value: "on",
+	},
 	Checkbox: {
 		control: (
 			<Checkbox name="x" value="yes" defaultSelected>
@@ -335,6 +344,8 @@ export const ServerErrorKeepsRange: Story = {
 			await waitFor(() => expect(errorOf(root), name).not.toBe(REASON));
 			await expect(errorOf(root), name).toBeTruthy();
 			await expect(onSubmit, `${name}: 범위 밖의 값이 나갔다`).toHaveBeenCalledTimes(1);
+			// 서버의 답이 지워지면서 부품이 스스로 단 표시까지 지우지 않는다.
+			for (const spin of spins()) await expect(spin, name).toHaveAttribute("aria-invalid", "true");
 
 			// 칸에 머문 채 다 고치면 글이 사라진다. 서버의 글이 다른 자리에서 되살아나지 않는다.
 			await user.click(spins()[0]!);
@@ -399,6 +410,20 @@ const VALIDATED: Record<string, ReactNode> = {
 			나
 		</Checkbox>
 	),
+};
+
+/** 마우스로 누른 스위치도 고친 것으로 친다. 그때는 `input` 이벤트가 나지 않는다. */
+export const SwitchClearsAnswer: Story = {
+	render: () => <ServerForm control={SERVER["Switch"]!.control} />,
+	play: async ({ canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(button(canvasElement, "보내기"));
+		await waitFor(() => expect(errorOf(canvasElement)).toBe(REASON));
+		await user.click(within(canvasElement).getByText("켜기"));
+		await expect(within(canvasElement).getByRole("switch")).not.toBeChecked();
+		await waitFor(() => expect(errorOf(canvasElement)).toBeNull());
+	},
 };
 
 /** 라디오와 체크박스의 `validate` 는 고른 값을 받는다. 아무것도 안 골랐으면 빈 글이다. */
