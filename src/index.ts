@@ -100,6 +100,7 @@ export * from "./components/copy-field/CopyButton.tsx";
 export * from "./components/copy-field/CopyField.tsx";
 export * from "./components/description-list/DescriptionItem.tsx";
 export * from "./components/description-list/DescriptionList.tsx";
+export * from "./components/diff-view/DiffView.tsx";
 export * from "./components/editable-text/EditableText.tsx";
 export * from "./components/empty-state/EmptyState.tsx";
 export * from "./components/list/List.tsx";

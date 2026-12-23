@@ -1,0 +1,44 @@
+import { cva } from "cva";
+
+/** `CodeBlock` 의 상자와 같은 모양이다. 줄의 바탕이 끝까지 차도록 좌우 여백은 줄이 갖는다. */
+const diffViewCva = cva({
+	base: "ui:block ui:overflow-hidden ui:rounded ui:border ui:border-border ui:bg-sunken ui:py-1 ui:text-base ui:whitespace-pre-wrap ui:break-keep ui:wrap-anywhere ui:text-fg",
+});
+
+/** 이어진 같은 종류의 줄 묶음. `relative` 가 없으면 낭독기용 글이 화면 밖에 놓여 바깥에 스크롤이 생긴다. */
+const diffRunCva = cva({
+	base: "ui:relative ui:block",
+	variants: {
+		kind: {
+			added: "ui:bg-success-soft",
+			removed: "ui:bg-danger-soft",
+			unchanged: "",
+		},
+	},
+});
+
+/**
+ * 한 줄. 꺾인 줄은 표시 아래가 아니라 글 아래에서 이어진다. 부분 reset 이 요소마다 글꼴을 되돌려서 등폭은 여기서 준다.
+ *
+ * 표시를 `::before` 로 그린다. 글이 아니라서 어느 엔진에서도 복사되지 않는다. 낭독기는 읽으므로 묶음 가운데로 들어온
+ * 사람도 어느 쪽 줄인지 안다.
+ */
+const diffLineCva = cva({
+	base: "ui:block ui:font-mono ui:before:font-mono ui:pr-(--ui-gap) ui:pl-[calc(var(--ui-gap)_+_2ch)] ui:before:-ml-[2ch] ui:before:inline-block ui:before:w-[2ch]",
+	variants: {
+		kind: {
+			added: "ui:before:text-success-text ui:before:content-['+']",
+			removed: "ui:before:text-danger-text ui:before:content-['−']",
+			unchanged: "ui:before:content-['']",
+		},
+	},
+});
+
+/** 건너뛴 곳. 파일의 글이 아니라서 복사되지 않는다. */
+const diffGapCva = cva({
+	base: "ui:block ui:font-mono ui:px-(--ui-gap) ui:py-1 ui:text-sub ui:text-muted ui:select-none",
+});
+
+const diffEmptyCva = cva({ base: "ui:block ui:px-(--ui-gap) ui:py-1 ui:text-muted" });
+
+export { diffEmptyCva, diffGapCva, diffLineCva, diffRunCva, diffViewCva };
