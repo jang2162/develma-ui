@@ -255,6 +255,8 @@ export const Pressed: Story = {
 			<IconButton icon={<SystemIcon name="search" />} label="켜짐" aria-pressed />
 			<IconButton icon={<SystemIcon name="search" />} label="꺼짐" aria-pressed={false} />
 			<IconButton icon={<SystemIcon name="search" />} label="테두리" buttonStyle="outline" aria-pressed="true" />
+			<IconButton icon={<SystemIcon name="search" />} label="주요" color="primary" aria-pressed />
+			<IconButton icon={<SystemIcon name="search" />} label="위험" color="danger" aria-pressed />
 			<IconButton icon={<SystemIcon name="search" />} label="막힘" aria-pressed disabled />
 		</div>
 	),
@@ -262,6 +264,11 @@ export const Pressed: Story = {
 		const button = (name: string) => canvas.getByRole("button", { name });
 		await expectSelectedLook(button("켜짐"));
 		await expectSelectedLook(button("테두리"));
+		// 색이 있던 단추도 켜지면 같다. 채운 바탕의 올림 색이 남으면 글자가 묻힌다.
+		for (const name of ["주요", "위험"]) {
+			await expectSelectedLook(button(name));
+			await expect(getComputedStyle(button(name)).borderTopColor).toBe(uiColor("control"));
+		}
 		await expect(button("꺼짐")).toHaveAttribute("aria-pressed", "false");
 		await expect(getComputedStyle(button("꺼짐")).backgroundColor).toBe(TRANSPARENT);
 		// 막힌 단추는 켜져 있어도 막힌 글자색이다.

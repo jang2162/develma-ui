@@ -97,7 +97,8 @@ const IconButton = ({
 			aria-label={label}
 			keepsName={false}
 			sizing="square"
-			color={color ?? "neutral"}
+			// 켜진 단추는 제 색을 벗는다. 채운 바탕의 올림 색이나 빨간 테두리가 남으면 고른 모양과 섞인다.
+			color={isPressed ? "neutral" : (color ?? "neutral")}
 			// 아이콘 단추는 여러 개가 붙어 있는 일이 많아, 색을 안 주면 테두리 없이 그린다.
 			buttonStyle={buttonStyle ?? (color === undefined ? "plain" : defaultButtonStyle(color))}
 			size={size ?? groupSize ?? config.size ?? "md"}
