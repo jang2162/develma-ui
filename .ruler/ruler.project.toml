@@ -1,0 +1,19 @@
+# 에이전트 지침의 설정. `AGENTS.md` 와 `.claude/skills/` 등은 생성물이다.
+# 적용은 `pnpm exec guideline apply` 다. `ruler apply` 만 돌리면 공용 지침이 빠진다.
+#
+# `nested` 는 켜지 않는다. 단일 패키지라 `.ruler/` 가 루트 하나뿐이고, 켜면 `scripts/smoke/fixture/` 같은 자리에 생성물이 생긴다.
+default_agents = ["claude", "codex"]
+
+[mcp]
+enabled = true
+merge_strategy = "merge"
+
+[gitignore]
+enabled = true
+
+# 생성물의 `.bak` 을 만들지 않는다.
+[backup]
+enabled = false
+
+[agents.claude]
+output_path = "AGENTS.md"

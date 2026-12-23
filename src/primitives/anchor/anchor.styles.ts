@@ -17,7 +17,7 @@ const anchorListCva = cva({ base: ["ui:flex ui:flex-col", LIST_RESET] });
  *
  * **포커스 링은 `outline-0` + `focus-visible:outline-2`** — `outline-none` 이 아니다.
  * `outline-none` 은 `--tw-outline-style` 을 `none` 으로 고정해 뒤에 오는 `outline-2` 가
- * 굵기만 주고 스타일은 계속 `none` 으로 resolve 된다(ui/CLAUDE.md "스타일 관례").
+ * 굵기만 주고 스타일은 계속 `none` 으로 resolve 된다(`.ruler/30-package.md` "스타일 관례").
  *
  * **RAC 의 `data-focus-visible` 이 아니라 CSS `:focus-visible` 을 쓴다** — 이 링크는 순수
  * `<a href>` 라 RAC 이 상태 속성을 방출하지 않는다. `data-focus-visible:` 을 그대로 베끼면

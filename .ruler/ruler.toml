@@ -1,7 +1,0 @@
-# ruler 설정 — `.ruler/*.md` 를 에이전트별 생성물로 펼친다.
-#
-# 적용: 저장소 루트에서 `pnpm exec ruler apply`
-#       (`package.json` 의 `prepare` 에도 걸려 있지만 그건 install 할 때만 돈다)
-#
-# `nested` 는 켜지 않는다. 단일 패키지라 `.ruler/` 가 루트 하나뿐이고, 켜면 `scripts/smoke/fixture/` 같은 자리에 생성물이 생긴다.
-default_agents = ["claude", "codex"]

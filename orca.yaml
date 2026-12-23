@@ -1,0 +1,16 @@
+# Orca 가 새 워크트리를 만들 때 도는 스크립트. 주 체크아웃의 이 파일만 읽힌다.
+setupAgentStartupPolicy: wait-for-setup
+scripts:
+  # 런타임을 먼저 맞추고 의존성을 설치한다. `prepare` 가 훅과 `guideline apply`(AGENTS.md 생성)를 맡는다.
+  # 워크트리의 `mise.toml` 과 함께 주 체크아웃의 것도 신뢰해야 mise 가 돈다.
+  setup: |
+    set -e
+    if command -v mise >/dev/null; then
+      mise trust --quiet "$ORCA_ROOT_PATH/mise.toml"
+      mise trust --quiet
+      mise install
+      eval "$(mise env -s bash)"
+    else
+      echo 'mise 가 없어 런타임 버전을 맞추지 못했다'
+    fi
+    pnpm install --frozen-lockfile

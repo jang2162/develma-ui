@@ -272,7 +272,7 @@ export const PanelPaddingCollapse: Story = {
  * --tw-outline-style 이 none 으로 고정되어 data-focus-visible:outline-2 가 굵기·색을
  * 줘도 outline-style 은 계속 none 으로 resolve 된다 — 클래스는 다 붙는데 화면엔
  * 링이 없다. `toHaveClass` 로는 절대 못 잡으므로 **computed style** 을 본다
- * (CLAUDE.md 스타일 관례 · Select.stories.tsx 의 FocusVisibleRing 과 동일 패턴).
+ * (`.ruler/30-package.md` 스타일 관례 · Select.stories.tsx 의 FocusVisibleRing 과 동일 패턴).
  *
  * RAC useFocusRing 은 키보드 모달리티에서만 data-focus-visible 을 세우므로 진짜
  * Tab 키를 재현한다(click 으로는 링이 안 선다).

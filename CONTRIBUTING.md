@@ -49,6 +49,8 @@ PR 을 열면 GitHub Actions 가 같은 것을 돌린다.
 - 고친 것을 되돌렸을 때 그 시험이 실패하는지 본다.
 - 색과 크기는 `--ui-*` 변수로만 쓴다. 규칙은 [docs/design-system.md](docs/design-system.md) 에 있다.
 - 앱에 보이는 변화는 `CHANGELOG.md` 의 `## Unreleased` 에 적는다.
-- 자세한 관례는 [.ruler/](.ruler) 에 있다. 코딩 에이전트도 같은 것을 읽는다(`pnpm install` 이 `AGENTS.md` 와 `CLAUDE.md` 로 펼친다).
+- 자세한 관례는 [.ruler/](.ruler) 에 있다. 코딩 에이전트도 같은 것을 읽는다(`pnpm install` 이 `AGENTS.md` 로 펼친다).
+- `.guideline/` 은 여러 저장소가 함께 쓰는 에이전트 지침의 사본이라 고치지 않는다. 이 저장소만의 규칙은 `.ruler/*.md` 에 쓰고
+  `pnpm exec guideline apply` 를 돌린다.
 
 기여한 것은 [MIT 라이선스](LICENSE)로 배포된다.

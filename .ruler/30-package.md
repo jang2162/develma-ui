@@ -1,20 +1,10 @@
 # UI 패키지
 
-## 기여자 부트스트랩
+## 새로 클론했을 때
 
-새로 클론했으면 아래 순서로 맞춘다.
-
-```bash
-mise trust && mise install   # 이 저장소가 고정한 node/pnpm 런타임으로 맞춘다
-pnpm install                 # devDependencies 설치 + prepare 가 lefthook 훅을 심고 ruler apply 를 돌린다
-```
-
-`pnpm install` 이 끝나면 `.git/hooks/pre-commit`·`pre-push` 가 생겨 있어야 하고, 루트에
-`AGENTS.md`·`CLAUDE.md` 가 있어야 한다(`package.json` 의
-`prepare: lefthook install && ruler apply`). 안 생겼으면 `pnpm exec lefthook install` ·
-`pnpm exec ruler apply` 를 손으로 돌리고, 왜 `prepare` 가 안 돈 것인지부터 확인할 것 —
-훅은 push 전에 `pnpm smoke`·포맷 검사를 돌리고, `ruler apply`
-는 지침이 에이전트에게 주입되는 유일한 경로다(`.ruler/00-policy.md` "지침 문서 관리").
+`mise trust && mise install && pnpm install` 을 차례로 돌린다. 끝나면 `.git/hooks/pre-commit`·`pre-push` 와 루트의 `AGENTS.md` 가 있어야 한다.
+없으면 `prepare` 가 왜 안 돌았는지부터 본다. 훅은 push 전에 `pnpm smoke` 와 포맷을 보고, `AGENTS.md` 는 지침이 에이전트에게 닿는 유일한
+길이다.
 
 ## 소스 계층 규칙
 

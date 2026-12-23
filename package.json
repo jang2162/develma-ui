@@ -64,7 +64,7 @@
 		"registry": "https://registry.npmjs.org/"
 	},
 	"scripts": {
-		"prepare": "lefthook install && ruler apply",
+		"prepare": "lefthook install && guideline apply",
 		"build": "tsc -p tsconfig.build.json && vite build && node scripts/build-assets.mjs",
 		"api:report": "node scripts/api-surface.mjs --write",
 		"api:check": "node scripts/api-surface.mjs",
@@ -111,6 +111,7 @@
 		"@vitest/browser": "^5.1.2",
 		"@vitest/browser-playwright": "^5.1.2",
 		"glob": "^15.0.9",
+		"guideline-manage": "0.30.0",
 		"lefthook": "^2.3.3",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",

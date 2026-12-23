@@ -150,7 +150,7 @@ export const Clickable: Story = {
 		await expect(canvas.queryByRole("button", { name: /대기/ })).toBeNull();
 		// clickable step 의 포커스 링은 outline-0 → outline-style 이 살아있어야(solid) 포커스 시
 		// data-focus-visible:outline-2 가 실제 링을 그린다. outline-none 이면 style 이 none 으로
-		// 고정돼 링이 안 보인다(ui/CLAUDE.md). getComputedStyle 로 절대 대조.
+		// 고정돼 링이 안 보인다(`.ruler/30-package.md`). getComputedStyle 로 절대 대조.
 		const btn = canvas.getByRole("button", { name: /완료1/ });
 		await expect(getComputedStyle(btn).outlineStyle).toBe("solid");
 	},

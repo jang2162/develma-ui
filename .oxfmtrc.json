@@ -1,4 +1,5 @@
 {
+	"ignorePatterns": [".guideline/**", "guideline.json", "guideline-lock.json"],
 	"useTabs": true,
 	"tabWidth": 2,
 	"printWidth": 120,

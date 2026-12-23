@@ -46,9 +46,9 @@ import { assertOneLabelPerAxis, ISSUE_LABELS } from "../../../scripts/cli/issue-
  *   함께 뒀다. 하지만 그것은 *전부* 사라진 경우만 잡는다. 셋 중 하나만 표기가 바뀌면 남은
  *   둘로 접지가 통과하고 그 하나는 안 잰다
  * - 훑는 것은 **소스**뿐이다(`.ruler/*.md` · `docs/*.md` 한 겹 · `scripts/` 의 issue 계열 다섯).
- *   생성물 `AGENTS.md`·`CLAUDE.md` 는 gitignore 라 `?raw` 대상이 아니고, 어차피
- *   `.ruler/*.md` 를 이어붙인 것이라 소스를 잡으면 따라온다. 다만 **`ruler apply` 를 안 돌린
- *   상태**는 여기서 안 보인다 — 그 자리는 `.ruler/00-policy.md` 규칙 2 가 든다
+ *   생성물 `AGENTS.md` 는 gitignore 라 `?raw` 대상이 아니고, 어차피 `.ruler/*.md` 를
+ *   이어붙인 것이라 소스를 잡으면 따라온다. 다만 **`guideline apply` 를 안 돌린 상태**는
+ *   여기서 안 보인다
  * - 위 범위 **밖에 새로 생긴 파일**은 자동으로 안 들어온다. 새 `docs/` 문서는 한 겹 글로브가
  *   받지만, 다른 디렉터리에 개수를 적으면 글로브를 함께 늘려야 한다
  */
@@ -151,8 +151,8 @@ export const AxisShapeAndExclusivity: StoryObj = {
  *
  * 범위를 넷으로 잡은 근거 —
  *
- * - `.ruler/*.md` · `docs/*.md`: 사람과 에이전트가 실제로 읽는 두 층이다(`.ruler/00-policy.md`
- *   "문서 체계"). 앞의 것은 항상 주입되고 뒤의 것은 지도를 보고 찾아간다
+ * - `.ruler/*.md` · `docs/*.md`: 사람과 에이전트가 실제로 읽는 두 층이다. 앞의 것은 항상 주입되고 뒤의
+ *   것은 `.ruler/90-reference.md` 를 보고 찾아간다
  * - `scripts/issue-*.mjs` · `scripts/cli/issue*.mjs`: 이 개수를 말할 이유가 있는 코드 전부
  */
 const COUNT_CLAIM_SOURCES = {

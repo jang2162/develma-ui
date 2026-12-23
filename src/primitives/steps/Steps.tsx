@@ -98,7 +98,7 @@ const Step = ({ description, children, className }: StepProps) => {
 			{onSelect !== undefined ? (
 				// 자체 <button>(HeadlessButton) — 포커스 링은 outline-0(NOT outline-none) +
 				// data-focus-visible:outline-2. outline-none 을 쓰면 --tw-outline-style 이 none 으로
-				// 고정돼 뒤에 오는 outline-2 변형이 붙어도 화면엔 링이 안 보인다(ui/CLAUDE.md 참고).
+				// 고정돼 뒤에 오는 outline-2 변형이 붙어도 화면엔 링이 안 보인다(`.ruler/30-package.md` 참고).
 				<HeadlessButton
 					onPress={onSelect}
 					className="ui:outline-focus ui:flex ui:items-center ui:gap-2 ui:rounded ui:outline-0 ui:focusvisible:outline-2 ui:focusvisible:-outline-offset-2"

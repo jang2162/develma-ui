@@ -10,7 +10,7 @@ import { cva } from "cva";
  * 링을 숨길 때 `outline-none` 이 아니라 **`outline-0`** 을 쓴다. Tailwind v4 의 `outline-none`
  * 은 `--tw-outline-style` 을 `none` 으로 **고정**하므로, 뒤에 오는 `focus-visible:outline-2` 가
  * 굵기·색을 줘도 `outline-style` 은 계속 `none` 으로 resolve 된다 — 클래스는 전부 붙는데 링만
- * 안 보인다(패키지 `AGENTS.md` "스타일 관례", `Select` 에서 실제로 났던 결함).
+ * 안 보인다(`.ruler/30-package.md` "스타일 관례", `Select` 에서 실제로 났던 결함).
  */
 const contextMenuTriggerCva = cva({
 	base: "ui:outline-focus ui:rounded ui:outline-0 ui:focusvisible:outline-2",

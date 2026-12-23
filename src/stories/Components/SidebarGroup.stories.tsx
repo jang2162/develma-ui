@@ -90,7 +90,7 @@ export const TriggerKeyboard: Story = {
  * sidebarGroupTriggerCva 의 링은 outline-0 기반이다. outline-none 으로 바꾸면
  * --tw-outline-style 이 none 으로 고정되어 data-focus-visible:outline-2 가 굵기·색을
  * 줘도 outline-style 은 계속 none 으로 resolve 된다 — 클래스는 다 붙는데 화면엔 링이
- * 없다. toHaveClass 로는 원리적으로 못 잡으므로 computed style 을 본다(패키지 CLAUDE.md).
+ * 없다. toHaveClass 로는 원리적으로 못 잡으므로 computed style 을 본다(`.ruler/30-package.md`).
  *
  * RAC useFocusRing 은 키보드 모달리티에서만 data-focus-visible 을 세우므로 진짜 Tab 을
  * 쓴다(click 으로는 링이 안 선다). 여기서는 hidden 경계를 넘지 않는다 — 트리거가 캔버스의

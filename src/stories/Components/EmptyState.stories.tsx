@@ -119,7 +119,7 @@ export const IconIsDecorative: Story = {
  * 회귀 가드 — 액션 버튼의 포커스 링이 살아 있다.
  *
  * 컨테이너에 `outline-none` 이 박히면 클래스는 전부 붙은 채 링만 사라진다
- * (AGENTS.md 의 `outline-0` vs `outline-none` 함정). `toHaveClass` 로는 못 잡으므로
+ * (`.ruler/30-package.md` 의 `outline-0` vs `outline-none` 함정). `toHaveClass` 로는 못 잡으므로
  * computed `outlineStyle` 을 본다.
  */
 export const ActionFocusRing: Story = {
