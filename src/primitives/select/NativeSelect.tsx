@@ -1,4 +1,4 @@
-import { type SelectHTMLAttributes, useContext } from "react";
+import { type SelectHTMLAttributes, useContext, type Ref } from "react";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
@@ -15,6 +15,9 @@ type NativeSelectProps = {
 
 	/** 오류 상태. `Field` 안에서는 저절로 받는다 */
 	isInvalid?: boolean;
+
+	/** 안의 `<select>` */
+	ref?: Ref<HTMLSelectElement>;
 } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "multiple">;
 
 /**

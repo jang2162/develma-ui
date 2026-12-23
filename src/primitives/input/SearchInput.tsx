@@ -1,4 +1,4 @@
-import { type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent, useState } from "react";
+import { type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent, useState, type Ref } from "react";
 
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -8,6 +8,9 @@ import { InputBox, type InputBoxProps } from "./InputBox.tsx";
 
 type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 	Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix" | "type"> & {
+		/** 안의 `<input>` */
+		ref?: Ref<HTMLInputElement>;
+
 		/** clear 시 호출 */
 		onClear?: () => void;
 

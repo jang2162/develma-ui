@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, useState } from "react";
+import { type InputHTMLAttributes, useState, type Ref } from "react";
 
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -8,6 +8,9 @@ import { InputBox, type InputBoxProps } from "./InputBox.tsx";
 
 type PasswordInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 	Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix" | "type"> & {
+		/** 안의 `<input>` */
+		ref?: Ref<HTMLInputElement>;
+
 		/** 표시 토글 버튼 aria-label(숨김 상태) */
 		showLabel?: string;
 

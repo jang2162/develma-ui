@@ -1,4 +1,4 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { TextareaHTMLAttributes, Ref } from "react";
 
 import type { DEFAULT_SHAPE } from "../../constant.ts";
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
@@ -8,6 +8,9 @@ import { InputBox, type InputBoxProps } from "./InputBox.tsx";
 
 type TextareaProps = Omit<InputBoxProps, "children" | "invalid" | "align" | "shape"> &
 	Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "prefix"> & {
+		/** 안의 `<textarea>` */
+		ref?: Ref<HTMLTextAreaElement>;
+
 		/** 여러 줄 입력에는 pill 이 부적합하므로 제외 */
 		shape?: Exclude<DEFAULT_SHAPE, "pill">;
 	};

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { PressEvent } from "react-aria";
 import { ButtonContext, Input, NumberField as AriaNumberField, useSlottedContext } from "react-aria-components";
 
@@ -11,6 +11,9 @@ import { InsetIconButton } from "../InsetIconButton.tsx";
 import { type INPUT_COLOR, InputBox } from "./InputBox.tsx";
 
 type NumberInputProps = {
+	/** 안의 `<input>` */
+	ref?: Ref<HTMLInputElement>;
+
 	className?: string;
 
 	/** 입력필드 색상 */
@@ -28,15 +31,14 @@ type NumberInputProps = {
 	/**
 	 * 값 **앞**에 붙는 보조 표시. 통화 기호처럼 앞에 오는 단위에 쓴다.
 	 *
-	 * 색을 직접 줘야 한다 — `<span className="text-on-surface-caption">₩</span>`.
-	 * 안 주면 본문색으로 떠서 입력값과 구분되지 않는다.
+	 * 색은 보조 글자색으로 준다.
 	 */
 	prefix?: ReactNode;
 
 	/**
 	 * 값 **뒤**에 붙는 보조 표시. `kg`·`%` 같은 단위에 쓴다. 스텝퍼보다 앞에 놓인다.
 	 *
-	 * 색은 `prefix` 와 같다. **스크린리더에 단위를 알리려면 라벨에 넣을 것** —
+	 * **스크린리더에 단위를 알리려면 라벨에 넣을 것** —
 	 * `<Field label="무게 (kg)">`. 입력에 `aria-describedby` 를 직접 주면
 	 * `useFieldGroupControl` 이 props 우선(교체)이라 **Field 의 설명·에러가 조용히
 	 * 사라진다**(`FieldContext.ts` 병합 규칙).
@@ -120,7 +122,7 @@ const StepperButton = ({ slot, icon, label }: { slot: "increment" | "decrement";
 const NumberInput = (props: NumberInputProps) => {
 	// prefix·suffix 는 여기서 반드시 꺼낸다 — `rest` 로 새면 `AriaNumberField` 를 거쳐
 	// DOM 에 알 수 없는 속성으로 흘러간다.
-	const { className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, ...rest } = props;
+	const { ref, className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, ...rest } = props;
 
 	const control = useFieldGroupControl(rest);
 
@@ -147,7 +149,7 @@ const NumberInput = (props: NumberInputProps) => {
 					</>
 				}
 			>
-				<Input placeholder={placeholder} className={INPUT_ELEMENT} />
+				<Input ref={ref} placeholder={placeholder} className={INPUT_ELEMENT} />
 			</InputBox>
 		</AriaNumberField>
 	);

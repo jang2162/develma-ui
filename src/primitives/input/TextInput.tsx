@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, useContext } from "react";
+import { type InputHTMLAttributes, useContext, type Ref } from "react";
 
 import { ControlSizeContext } from "../../contexts.ts";
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
@@ -7,7 +7,10 @@ import { INPUT_ELEMENT, NATIVE_INPUT_KINDS } from "../input-shell.styles.ts";
 import { InputBox, type InputBoxProps } from "./InputBox.tsx";
 
 type TextInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
-	Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix">;
+	Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {
+		/** 안의 `<input>` */
+		ref?: Ref<HTMLInputElement>;
+	};
 
 const TextInput = (props: TextInputProps) => {
 	const {
