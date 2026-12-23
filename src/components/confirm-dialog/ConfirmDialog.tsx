@@ -57,6 +57,12 @@ const confirmsOnEnter = (target: EventTarget): boolean =>
 	target.form === null &&
 	target.getAttribute("role") !== "combobox";
 
+/**
+ * 두 번 빠르게 누른 것의 둘째인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 둘째 누름이 막 뜬 창에
+ * 떨어진다. 같은 자리의 이어진 누름은 브라우저가 `detail` 로 센다. 키보드는 0 이다.
+ */
+const isRepeat = (event: { detail: number }): boolean => event.detail > 1;
+
 /** 내용을 그린 뒤 첫 포커스를 정한다. 입력이 있으면 그 입력, 없으면 취소다. */
 const InitialFocus = ({ cancel }: { cancel: RefObject<HTMLButtonElement | null> }) => {
 	const marker = useRef<HTMLSpanElement>(null);
@@ -183,7 +189,9 @@ const ConfirmDialog = ({
 						label={cancelLabel}
 						disabled={isPending}
 						disabledMode="aria"
-						onClick={() => onOpenChange(false)}
+						onClick={(event) => {
+							if (!isRepeat(event)) onOpenChange(false);
+						}}
 					/>
 					<Button
 						ref={confirmButton}
@@ -193,7 +201,9 @@ const ConfirmDialog = ({
 						loading={isPending}
 						disabled={isConfirmDisabled}
 						disabledMode="aria"
-						onClick={() => void confirm()}
+						onClick={(event) => {
+							if (!isRepeat(event)) void confirm();
+						}}
 					/>
 				</>
 			}

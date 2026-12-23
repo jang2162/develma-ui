@@ -17,6 +17,7 @@ import { UIProvider } from "../../UIProvider.tsx";
 import { UIScope } from "../../UIScope.tsx";
 import { engine } from "../test-utils/engine.ts";
 import { eventually } from "../test-utils/eventually.ts";
+import { settleMotion } from "../test-utils/motion.ts";
 import { uiColor } from "../test-utils/uiColor.ts";
 import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
@@ -672,5 +673,62 @@ export const FocusReturnsAfterChain: Story = {
 			await eventually(() => expect(opener).toHaveFocus());
 			await new Promise((resolve) => setTimeout(resolve, 600));
 		}
+	},
+};
+
+/** 묻는 단추를 확인 단추가 설 자리에 둔다. */
+const Overlapping = ({ onConfirm }: { onConfirm: () => void }) => {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<>
+			<button type="button" data-ask="" style={{ position: "fixed", left: 0, top: 0 }} onClick={() => setOpen(true)}>
+				지우기
+			</button>
+			<ConfirmDialog
+				isOpen={isOpen}
+				onOpenChange={setOpen}
+				tone="danger"
+				title="지울까요?"
+				confirmLabel="지웁니다"
+				onConfirm={onConfirm}
+			/>
+		</>
+	);
+};
+
+/** 묻는 단추를 두 번 빠르게 눌러도 둘째 누름이 막 뜬 창의 단추에 답하지 않는다. */
+export const DoublePressOnlyAsks: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <Overlapping onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args, canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
+		for (const label of ["지웁니다", "취소"]) {
+			Object.assign(ask.style, { left: "0px", top: "0px", width: "60px", height: "30px" });
+			await user.click(ask);
+			const answer = await screen.findByRole("button", { name: label });
+			await settleMotion();
+			const box = answer.getBoundingClientRect();
+			await user.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+			Object.assign(ask.style, {
+				left: `${box.left}px`,
+				top: `${box.top}px`,
+				width: `${box.width}px`,
+				height: `${box.height}px`,
+			});
+			await user.dblClick(ask);
+			await screen.findByRole("alertdialog");
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			await expect(args.onConfirm).not.toHaveBeenCalled();
+			await expect(screen.getByRole("alertdialog")).toBeVisible();
+			if (label === "취소") await user.click(screen.getByRole("button", { name: "지웁니다" }));
+			else await user.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		}
+		await expect(args.onConfirm).toHaveBeenCalledTimes(1);
 	},
 };
