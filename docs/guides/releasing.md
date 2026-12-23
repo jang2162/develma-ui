@@ -21,6 +21,9 @@
    npm view @develma/ui@0.7.1 version dist.attestations
    ```
 
+   pnpm 12 는 나온 지 하루가 안 된 버전을 스스로 고르지 않는다. `pnpm add @develma/ui` 만 하면 앞 버전이 들어온다. 그날 올리는 앱은
+   `develma-ui upgrade --yes` 를 쓰거나 버전을 적는다(`pnpm add @develma/ui@0.7.1`).
+
 6. `pnpm issue:close --released <버전>` 으로 실려 나간 이슈를 닫는다.
 
 다음 가운데 하나라도 걸리면 공개하기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
