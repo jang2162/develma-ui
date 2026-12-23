@@ -15,7 +15,8 @@
    git push origin v0.7.1
    ```
 
-5. 워크플로가 끝나면 [npmjs.com](https://www.npmjs.com) 의 Staged Packages 에서 내용을 보고 승인한다(2단계 인증).
+5. 워크플로가 끝나면 [npmjs.com](https://www.npmjs.com) 의 Staged Packages 에서 내용을 보고 승인한다(2단계 인증). 올린 직후에는 상태가
+   `validating` 이다. `staged` 로 바뀐 뒤에 승인한다.
 6. `pnpm issue:close --released <버전>` 으로 실려 나간 이슈를 닫는다.
 
 다음 가운데 하나라도 걸리면 올리기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
@@ -50,7 +51,13 @@ npm 의 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) 을 쓴�
 
 ## 맨 처음 한 번
 
-npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다. 그래서 이름을 먼저 만든다. npm 11.15 이상이 필요하다.
+`@develma/ui` 는 2026-12-23 에 이 순서로 첫 배포를 마쳤다. 설정을 다시 만들거나 새 패키지를 낼 때 본다.
+
+npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다. 그래서 **이름 만들기, `npm trust`, 첫 배포, 승인** 순서로 한다. npm 11.15
+이상이 필요하다.
+
+> **이름을 만들려고 올려 둔 버전을 거절(`npm stage reject`)하지 않는다.** 정식 버전이 하나도 없을 때 거절하면 npm 이 패키지 이름까지
+> 지운다(Unpublished). 그 뒤 `npm trust` 는 404 로 실패하고, 지워진 버전 번호는 다시 쓸 수 없다.
 
 1. GitHub 저장소의 설정을 한다.
    - Settings → Environments 에 `npm` 을 만들고, 배포할 수 있는 태그를 `v*` 로 제한한다.
@@ -59,21 +66,31 @@ npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다.
    - Settings → Security 에서 비공개 취약점 신고(Private vulnerability reporting)를 켠다. 안 켜면 `SECURITY.md` 의 링크가 안 된다.
    - `pnpm issue:labels --sync` 로 이슈 라벨을 만든다.
 2. npm 계정에 2단계 인증을 켜고 `npm login` 을 한다. 계정이 `develma` 조직에 쓰기 권한을 가져야 한다.
-3. 빈 폴더에서 이름만 만든다. npm 이 자리 표시용 `0.0.0-stage` 를 공개한다. 올려 둔 `0.0.1` 은 승인하지 말고 거절한다.
+3. 빈 폴더에서 이름만 만든다. npm 이 자리 표시용 `0.0.0-stage` 를 공개하고, `0.0.1` 은 올려 둔 채로 남는다. **승인도 거절도 하지 않는다.**
 
    ```bash
    mkdir /tmp/develma-ui-name && cd /tmp/develma-ui-name
    echo '{"name":"@develma/ui","version":"0.0.1","license":"MIT"}' > package.json
    npm stage publish --access public
-   npm stage list @develma/ui          # 나온 id 를 아래에 넣는다
-   npm stage reject <id>
+   npm view @develma/ui versions       # 이름이 생겼는지 본다
    ```
 
-4. Trusted Publishing 을 건다.
+   만든 직후 1분쯤은 `npm view` 가 404 일 수 있다. 다시 올리지 말고 기다린다.
+
+4. Trusted Publishing 을 건다. 404 가 나오면 이름이 아직 없거나 지워진 것이다.
 
    ```bash
    npm trust github @develma/ui --repo jang2162/develma-ui --file release.yml --env npm --allow-stage-publish
    ```
 
-5. 이틀 안에 위 「매번 하는 일」의 4부터 한다.
+5. 이틀 안에 위 「매번 하는 일」의 4와 5를 한다. 승인해야 첫 정식 버전이 생긴다.
 6. 공개된 뒤 npm 의 패키지 설정에서 Publishing access 를 「Require two-factor authentication and disallow tokens」로 바꾼다.
+
+### 이름이 지워졌을 때
+
+3을 다시 하되 버전 번호를 올린다. 이 패키지도 `0.0.1` 을 거절했다가 이름이 지워져 `0.0.2` 로 다시 만들었다.
+
+### 남아 있는 `0.0.2`
+
+이름을 만들 때 올린 `0.0.2` 가 아직 `staged` 로 남아 있다. **승인도 거절도 하지 말고 그대로 둔다.** 정식 버전이 있을 때는 거절해도 이름이
+안 지워지는지 확인하지 못했다. 남아 있어도 앱이 설치하는 버전에는 영향이 없다.
