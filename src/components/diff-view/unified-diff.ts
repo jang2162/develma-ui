@@ -2,54 +2,105 @@ import type { DiffRow } from "./DiffView.tsx";
 
 const HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
 
+/** 줄이 없어도 바뀐 것을 말해 주는 머리. */
+const CHANGE = /^(?:(?:rename|copy) (?:from|to) |(?:old|new) mode |Binary files |GIT binary patch)/;
+
+/** 파일이 생기거나 없어졌다는 머리. 줄이 있으면 군더더기라 빈 파일일 때만 쓴다. */
+const EXISTENCE = /^(?:new|deleted) file mode /;
+
+const ESCAPES: Record<string, string> = { a: "\x07", b: "\b", t: "\t", n: "\n", v: "\v", f: "\f", r: "\r" };
+
+/** git 은 ASCII 가 아닌 이름을 따옴표로 싸고 UTF-8 의 바이트를 8진수로 적는다. */
+const unquote = (text: string) =>
+	text.replace(/"((?:\\.|[^"\\])*)"/g, (_, body: string) => {
+		const bytes: number[] = [];
+		const encoder = new TextEncoder();
+		for (const [part, octal, escaped] of body.matchAll(/\\([0-7]{3})|\\(.)|[^\\]+/g)) {
+			if (octal !== undefined) bytes.push(Number.parseInt(octal, 8));
+			else bytes.push(...encoder.encode(escaped === undefined ? part : (ESCAPES[escaped] ?? escaped)));
+		}
+		return new TextDecoder().decode(new Uint8Array(bytes));
+	});
+
+const withoutSide = (path: string) => path.replace(/^[ab]\//, "");
+
 /** `+++ b/src/a.ts\t2026-01-01` 에서 파일 이름만 */
-const nameOf = (line: string) =>
-	line
-		.slice(4)
-		.split("\t")[0]!
-		.replace(/^[ab]\//, "");
+const nameOf = (line: string) => withoutSide(unquote(line.slice(4).split("\t")[0]!));
+
+/** `diff --git a/x b/x` 의 이름. 이름에 빈칸이 있으면 두 쪽이 같아지는 자리에서 가른다. */
+const gitNameOf = (line: string) => {
+	const paths = unquote(line.slice("diff --git ".length));
+	const middle = (paths.length - 1) / 2;
+	const [before, after] = [paths.slice(0, middle), paths.slice(middle + 1)];
+	if (withoutSide(before) === withoutSide(after)) return withoutSide(after);
+	return paths.slice(paths.lastIndexOf(" b/") + 3);
+};
+
+type DiffFile = {
+	name: string;
+	rows: DiffRow[];
+	/** `EXISTENCE` 줄. 다른 줄이 하나도 없으면 보인다. */
+	existence: string | null;
+	/** `diff --git` 이 연 파일. 뒤따르는 `---`, `+++` 는 이 파일의 것이다. */
+	isOpen: boolean;
+};
 
 /**
  * unified diff 글자를 `DiffView` 의 `rows` 로 바꾼다. `diff -u`, `git diff` 와 그 모양을 내는 라이브러리의 글을 읽는다.
  *
- * `@@` 줄은 건너뛴 곳이 된다. 파일이 여럿이면 파일마다 이름이 한 줄 앞에 온다. 하나면 이름을 빼므로 앱이 제목으로 적는다.
+ * `@@` 줄은 건너뛴 곳이 된다. 파일이 여럿이면 파일마다 이름이 한 줄 앞에 온다. 하나면 이름을 빼므로 앱이 제목으로 적는다. 이름이나
+ * 권한만 바뀐 파일, 바이너리 파일, 빈 파일은 git 이 적은 머리를 그대로 남긴다.
  *
  * 머리는 자리로 가른다. `@@` 가 적은 줄 수만큼은 `---` 로 시작해도 내용이다.
  */
 const parseUnifiedDiff = (text: string): DiffRow[] => {
-	const files: { name: string; rows: DiffRow[] }[] = [];
+	const files: DiffFile[] = [];
+	const open = (name: string, isOpen: boolean) => files.push({ name, rows: [], existence: null, isOpen });
 	let oldName = "";
 	let before = 0;
 	let after = 0;
 
 	for (const line of text.split(/\r?\n/)) {
-		const rows = files[files.length - 1]?.rows;
-		if (rows !== undefined && (before > 0 || after > 0)) {
+		const file = files[files.length - 1];
+		if (file !== undefined && (before > 0 || after > 0)) {
 			const mark = line[0];
 			if (mark === "\\") {
-				rows.push({ kind: "gap", text: line });
+				file.rows.push({ kind: "gap", text: line });
 				continue;
 			}
 			if (mark !== "+") before -= 1;
 			if (mark !== "-") after -= 1;
-			rows.push({ kind: mark === "+" ? "added" : mark === "-" ? "removed" : "unchanged", text: line.slice(1) });
+			file.rows.push({ kind: mark === "+" ? "added" : mark === "-" ? "removed" : "unchanged", text: line.slice(1) });
 			continue;
 		}
 
 		const hunk = HUNK.exec(line);
 		if (hunk !== null) {
 			// 파일 머리 없이 `@@` 부터 시작하는 글도 있다.
-			if (files.length === 0) files.push({ name: "", rows: [] });
-			files[files.length - 1]!.rows.push({ kind: "gap", text: line });
+			if (file === undefined) open("", false);
+			const current = files[files.length - 1]!;
+			current.isOpen = false;
+			current.rows.push({ kind: "gap", text: line });
 			before = Number(hunk[1] ?? 1);
 			after = Number(hunk[2] ?? 1);
-		} else if (line.startsWith("--- ")) oldName = nameOf(line);
+		} else if (line.startsWith("diff --git ")) open(gitNameOf(line), true);
+		else if (line.startsWith("--- ")) oldName = nameOf(line);
 		else if (line.startsWith("+++ ")) {
 			const name = nameOf(line);
-			files.push({ name: name === "/dev/null" ? oldName : name, rows: [] });
-		} else if (line.startsWith("\\") && rows !== undefined) rows.push({ kind: "gap", text: line });
+			const shown = name === "/dev/null" ? oldName : name;
+			if (file?.isOpen) file.name = shown;
+			else open(shown, false);
+		} else if (file?.isOpen && EXISTENCE.test(line)) file.existence = line;
+		else if ((file?.isOpen && CHANGE.test(line)) || line.startsWith("Binary files ")) {
+			// `diff -r` 은 머리 없이 이 줄만 적는다.
+			if (file === undefined) open("", false);
+			files[files.length - 1]!.rows.push({ kind: "gap", text: unquote(line) });
+		} else if (line.startsWith("\\") && file !== undefined) file.rows.push({ kind: "gap", text: line });
 	}
 
+	for (const file of files) {
+		if (file.rows.length === 0 && file.existence !== null) file.rows.push({ kind: "gap", text: file.existence });
+	}
 	return files.length === 1
 		? files[0]!.rows
 		: files.flatMap(({ name, rows }): DiffRow[] => [{ kind: "gap", text: name }, ...rows]);

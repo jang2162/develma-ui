@@ -408,3 +408,84 @@ export const Folded: Story = {
 		await expect(within(long!).getByText("마")).toBeVisible();
 	},
 };
+
+/** 줄이 없는 바뀜도 바뀐 것이다. 말없이 빼면 「바뀐 내용이 없습니다」가 뜬다. */
+export const FilesWithoutLines: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<DiffView
+			aria-label="이름만"
+			rows={parseUnifiedDiff(
+				"diff --git a/옛것.txt b/새것.txt\nsimilarity index 100%\nrename from 옛것.txt\nrename to 새것.txt\n",
+			)}
+		/>
+	),
+	play: async ({ canvas }) => {
+		await expect(canvas.getByRole("group", { name: "이름만" })).toHaveTextContent(/rename from 옛것\.txt/);
+		const gap = (text: string) => ({ kind: "gap", text });
+		await expect(
+			parseUnifiedDiff("diff --git a/x.png b/x.png\nindex 1..2 100644\nBinary files a/x.png and b/x.png differ\n"),
+		).toEqual([gap("Binary files a/x.png and b/x.png differ")]);
+		await expect(parseUnifiedDiff("diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n")).toEqual([
+			gap("old mode 100644"),
+			gap("new mode 100755"),
+		]);
+		await expect(
+			parseUnifiedDiff("diff --git a/빈.txt b/빈.txt\nnew file mode 100644\nindex 0000000..e69de29\n"),
+		).toEqual([gap("new file mode 100644")]);
+		// 다른 파일과 섞여도 이름이 남는다. 줄이 있는 파일의 「새 파일」 표시는 군더더기라 뺀다.
+		await expect(
+			parseUnifiedDiff(
+				[
+					"diff --git a/a b.txt b/c.txt",
+					"rename from a b.txt",
+					"rename to c.txt",
+					"diff --git a/new.txt b/new.txt",
+					"new file mode 100644",
+					"--- /dev/null",
+					"+++ b/new.txt",
+					"@@ -0,0 +1 @@",
+					"+가",
+					"diff --git a/z.bin b/z.bin",
+					"GIT binary patch",
+					"literal 3",
+					"KcmZQzU|?ckU|;|M00aO50RR9100000000000",
+				].join("\n"),
+			),
+		).toEqual([
+			gap("c.txt"),
+			gap("rename from a b.txt"),
+			gap("rename to c.txt"),
+			gap("new.txt"),
+			gap("@@ -0,0 +1 @@"),
+			{ kind: "added", text: "가" },
+			gap("z.bin"),
+			gap("GIT binary patch"),
+		]);
+	},
+};
+
+const QUOTED = [
+	String.raw`diff --git "a/\355\225\234.txt" "b/\355\225\234.txt"`,
+	String.raw`--- "a/\355\225\234.txt"`,
+	String.raw`+++ "b/\355\225\234.txt"`,
+	"@@ -1 +1 @@",
+	"-가",
+	"+나",
+	String.raw`diff --git "a/\355\225\234.txt" b/b.txt`,
+	String.raw`rename from "\355\225\234.txt"`,
+	"rename to b.txt",
+].join("\n");
+
+/** git 은 한글 파일 이름을 8진수로 적는다. 읽을 수 있게 푼다. */
+export const KoreanFileNames: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <DiffView rows={parseUnifiedDiff(QUOTED)} />,
+	play: async () => {
+		const names = parseUnifiedDiff(QUOTED)
+			.filter(({ text }) => typeof text === "string" && !text.startsWith("@@"))
+			.filter(({ kind }) => kind === "gap")
+			.map(({ text }) => text);
+		await expect(names).toEqual(["한.txt", "b.txt", "rename from 한.txt", "rename to b.txt"]);
+	},
+};
