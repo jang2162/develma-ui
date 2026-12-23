@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { AppHeader } from "../../components/app-header/AppHeader.tsx";
 import { NavBar, NavBarItem } from "../../components/nav-bar/NavBar.tsx";
@@ -150,5 +150,66 @@ export const Densities: Story = {
 			["36px/14px/12px/6px", "32px/12px/12px/6px"],
 			["44px/16px/16px/8px", "40px/14px/16px/8px"],
 		]);
+	},
+};
+
+const MANY = ["프로젝트", "그룹", "공통 지침", "스택 지침", "스킬", "제안", "사용자", "토큰", "설정"];
+
+const Many = ({ width, current }: { width: number; current: string }) => (
+	<div style={{ width }}>
+		<AppHeader brand="회의록" end={<button type="button">로그아웃</button>}>
+			<NavBar aria-label="많은 메뉴">
+				{MANY.map((page) => (
+					<NavBarItem key={page} href={`#${page}`} isCurrent={page === current}>
+						{page}
+					</NavBarItem>
+				))}
+			</NavBar>
+		</AppHeader>
+	</div>
+);
+
+const ManyDemo = () => {
+	const [current, setCurrent] = useState("제안");
+	return (
+		<>
+			<Many width={358} current={current} />
+			<button type="button" onClick={() => setCurrent("프로젝트")}>
+				처음으로
+			</button>
+			<Many width={900} current="토큰" />
+		</>
+	);
+};
+
+/**
+ * 좁은 `AppHeader` 에서 항목이 넷 이상이면 메뉴가 한 줄로 밀린다. 로고와 오른쪽 자리는 윗줄에 함께 남고, 지금 화면의 항목이
+ * 보이게 놓인다. 넓으면 밀리지 않는다.
+ */
+export const ManyItems: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <ManyDemo />,
+	play: async ({ canvasElement }) => {
+		const [narrow, wide] = within(canvasElement).getAllByRole("banner");
+		const list = within(narrow!).getByRole("list");
+		const box = () => list.getBoundingClientRect();
+		const link = (name: string) => within(narrow!).getByRole("link", { name }).getBoundingClientRect();
+
+		await expect(narrow!.scrollWidth).toBeLessThanOrEqual(358);
+		await expect(narrow!.getBoundingClientRect().height, "두 줄을 넘었다").toBeLessThan(110);
+		await expect(new Set(MANY.map((name) => link(name).top)).size, "메뉴가 줄바꿈됐다").toBe(1);
+		const brand = within(narrow!).getByText("회의록").getBoundingClientRect();
+		const end = within(narrow!).getByRole("button").getBoundingClientRect();
+		await expect(end.top).toBeLessThan(brand.bottom);
+		await expect(box().top).toBeGreaterThan(end.bottom - 3);
+
+		await expect(link("제안").left).toBeGreaterThanOrEqual(box().left);
+		await expect(link("제안").right).toBeLessThanOrEqual(box().right);
+		await waitFor(() => expect(list).toHaveAttribute("data-more", "both"));
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "처음으로" }));
+		await expect(link("프로젝트").left).toBeGreaterThanOrEqual(box().left);
+		await waitFor(() => expect(list).toHaveAttribute("data-more", "end"));
+
+		await expect(within(wide!).getByRole("list")).not.toHaveAttribute("data-more");
 	},
 };

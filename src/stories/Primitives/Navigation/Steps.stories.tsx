@@ -178,3 +178,102 @@ export const RestToRoot: Story = {
 		await expect(root).toHaveAttribute("role", "group");
 	},
 };
+
+const onAnyStep = fn();
+
+/** `allowsAnyStep` 이면 아직 안 간 단계로도 간다. `isDisabled` 인 단계만 막힌다. 오류가 난 지난 단계로는 언제나 돌아간다. */
+export const AnyStep: Story = {
+	args: { current: 1, children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<Steps current={1} onStepChange={onAnyStep} allowsAnyStep aria-label="아무 단계">
+				<Step error>에이전트</Step>
+				<Step>공통</Step>
+				<Step isDisabled>스택</Step>
+				<Step>확인</Step>
+			</Steps>
+			<Steps current={1} onStepChange={onAnyStep} aria-label="지나온 단계">
+				<Step error>이름</Step>
+				<Step>주소</Step>
+				<Step>끝</Step>
+			</Steps>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		onAnyStep.mockClear();
+		const names = (label: string) =>
+			within(within(canvasElement).getByRole("list", { name: label }))
+				.getAllByRole("button")
+				.map((button) => button.textContent);
+		await expect(names("아무 단계")).toEqual(["에이전트", "2공통", "4확인"]);
+		await expect(names("지나온 단계")).toEqual(["이름", "2주소"]);
+		await userEvent.click(within(canvasElement).getByRole("button", { name: "확인" }));
+		await expect(onAnyStep).toHaveBeenCalledWith(3);
+	},
+};
+
+const GUIDE = [
+	["에이전트", "지침을 받을 도구를 고릅니다"],
+	["공통", "모든 프로젝트의 규칙"],
+	["스택", "쓰는 도구에 맞는 규칙"],
+	["스킬", "필요할 때 부르는 절차"],
+	["확인", undefined],
+] as const;
+
+/**
+ * 자리가 모자라면 지금 단계의 글만 보이고 나머지는 동그라미만 남는다. 넘치지도, 글이 한 글자씩 접히지도 않는다. 낭독기에는
+ * 이름이 그대로 있다. 제목과 설명은 왼쪽이 맞는다.
+ */
+export const Narrow: Story = {
+	args: { current: 0, children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			{[0, 2, 4].map((current) => (
+				<div key={current} style={{ width: 358, marginBottom: 16 }}>
+					<Steps current={current} onStepChange={() => {}} aria-label={`좁은 ${current}`}>
+						{GUIDE.map(([name, description]) => (
+							<Step key={name} description={description}>
+								{name}
+							</Step>
+						))}
+					</Steps>
+				</div>
+			))}
+			<div style={{ width: 1000 }}>
+				<Steps current={2} onStepChange={() => {}} aria-label="넓은">
+					{GUIDE.map(([name, description]) => (
+						<Step key={name} description={description}>
+							{name}
+						</Step>
+					))}
+				</Steps>
+			</div>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		for (const current of [0, 2, 4]) {
+			const list = within(canvasElement).getByRole("list", { name: `좁은 ${current}` });
+			await expect(list.scrollWidth, `${current} 에서 넘쳤다`).toBeLessThanOrEqual(358);
+			for (const [index, [name]] of GUIDE.entries()) {
+				const label = within(list).getByText(name).getBoundingClientRect();
+				const hidden = within(list).getByText(name).parentElement!.getBoundingClientRect().width <= 1;
+				await expect(hidden, `${current} 의 ${name}`).toBe(index !== current);
+				if (!hidden) await expect(label.height, "제목이 접혔다").toBeLessThan(30);
+			}
+			// 이름은 남는다.
+			await expect(within(list).getByRole("button", { name: /에이전트/ })).toBeInTheDocument();
+		}
+		const wide = within(canvasElement).getByRole("list", { name: "넓은" });
+		await expect(wide.scrollWidth).toBeLessThanOrEqual(1000);
+		for (const [name, description] of GUIDE.slice(0, 3)) {
+			const range = document.createRange();
+			const leftOf = (text: string) => {
+				range.selectNodeContents(within(wide).getByText(text));
+				return range.getBoundingClientRect().left;
+			};
+			await expect(leftOf(name), `${name} 의 제목과 설명이 어긋났다`).toBeCloseTo(leftOf(description!), 0);
+		}
+	},
+};
