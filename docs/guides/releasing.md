@@ -1,34 +1,45 @@
 # 배포 절차
 
-`v<버전>` 태그를 밀면 GitHub Actions(`.github/workflows/release.yml`)가 검사하고, 빌드하고, npm 에 **올려 두기**까지 한다.
-관리자가 npm 에서 승인해야 공개된다. 공개한 버전은 되돌리기 어려워서 사람이 한 번 본다.
+`v<버전>` 태그를 밀면 GitHub Actions(`.github/workflows/release.yml`)가 검사하고, 빌드하고, npm 에 **바로 공개한다.** 중간에 사람의
+승인이 없다. **공개한 버전은 되돌리기 어려우니 태그를 밀기 전에 `main` 의 CI 와 연습이 통과한 것을 본다.**
 
 ## 매번 하는 일
 
 1. `CHANGELOG.md` 의 `## Unreleased` 내용을 새 `## <버전>` 절로 옮긴다. 어느 자리를 올릴지는 `docs/guides/versioning.md` 로 정한다.
 2. `MINOR` 가 오르면 `docs/manual/migration/<이전>-to-<지금>.md` 를 쓰고 그 절에서 절대 주소로 링크한다.
 3. `package.json` 의 `version` 을 올려 커밋하고 `main` 에 넣는다.
-4. 태그를 만들어 민다.
+4. 그 커밋의 CI 와 연습(`gh workflow run release.yml`)이 끝까지 통과한 것을 보고 태그를 만들어 민다. 관리자만 할 수 있다.
 
    ```bash
    git tag -a v0.7.1 -m "0.7.1"
    git push origin v0.7.1
    ```
 
-5. 워크플로가 끝나면 [npmjs.com](https://www.npmjs.com) 의 Staged Packages 에서 내용을 보고 승인한다(2단계 인증). 올린 직후에는 상태가
-   `validating` 이다. `staged` 로 바뀐 뒤에 승인한다.
+5. 워크플로가 끝나면 공개됐는지 본다. 몇 분은 안 보일 수 있다. 다시 배포하지 말고 기다린다.
+
+   ```bash
+   npm view @develma/ui@0.7.1 version dist.attestations
+   ```
+
 6. `pnpm issue:close --released <버전>` 으로 실려 나간 이슈를 닫는다.
 
-다음 가운데 하나라도 걸리면 올리기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
+다음 가운데 하나라도 걸리면 공개하기 전에 멈춘다. 그때는 태그를 지우고 고친 뒤 다시 만든다.
 
 - 태그, `package.json`, `dist/build.json` 의 버전이 서로 다르다.
 - 태그를 단 커밋이 `main` 에 없다.
 - 그 버전이 npm 에 이미 있다.
 - 1이나 2가 빠졌다.
 
+잘못 나간 버전은 지우지 않고 고친 다음 버전을 낸다. 지워도 같은 번호는 다시 쓸 수 없다. 문제 버전에는 안내를 단다.
+
+```bash
+npm deprecate @develma/ui@0.7.1 "<사유>. 0.7.2 를 쓴다"
+```
+
 ## 연습
 
-같은 길을 가되 npm 에 아무것도 올리지 않는다(`--dry-run`). 배포 신원과 `npm` 환경도 받지 않는다.
+같은 길을 가되 npm 에 아무것도 올리지 않는다(`--dry-run`). 배포 신원과 `npm` 환경도 받지 않는다. 이미 공개한 버전이면 npm 이 거절하므로
+번호를 하나 올려 본다.
 
 - `package.json` 의 버전이나 배포 스크립트를 바꾼 PR 에서 저절로 돈다.
 - 손으로 부르려면 `gh workflow run release.yml` 이다.
@@ -40,21 +51,21 @@
 npm 의 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) 을 쓴다. GitHub Actions 가 그때그때 짧은 인증을 받아 올리므로
 저장소에 npm 토큰이 없다. 출처 증명(provenance)도 저절로 붙는다. npm 쪽 설정은 이렇다.
 
-| 항목             | 값                                            |
-| ---------------- | --------------------------------------------- |
-| 저장소           | `jang2162/develma-ui`                         |
-| 워크플로 파일    | `release.yml`                                 |
-| GitHub 환경 이름 | `npm`                                         |
-| 허용             | `npm stage publish` 만. `npm publish` 는 끈다 |
+| 항목             | 값                    |
+| ---------------- | --------------------- |
+| 저장소           | `jang2162/develma-ui` |
+| 워크플로 파일    | `release.yml`         |
+| GitHub 환경 이름 | `npm`                 |
+| 허용             | `npm publish`         |
 
-**설정하고 이틀 안에 첫 배포가 성공해야 한다.** 승인까지 이틀 안에 끝낸다. 넘기면 설정이 만료되어 지우고 다시 만들어야 한다.
+**설정하고 이틀 안에 첫 배포가 성공해야 한다.** 넘기면 설정이 만료되어 지우고 다시 만들어야 한다.
 
 ## 맨 처음 한 번
 
 `@develma/ui` 는 2026-12-23 에 이 순서로 첫 배포를 마쳤다. 설정을 다시 만들거나 새 패키지를 낼 때 본다.
 
-npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다. 그래서 **이름 만들기, `npm trust`, 첫 배포, 승인** 순서로 한다. npm 11.15
-이상이 필요하다.
+npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다. 그래서 **이름 만들기, `npm trust`, 첫 배포** 순서로 한다. npm 11.15
+이상이 필요하다. 첫 배포는 올려 두고 승인하는 방식으로 했고, `0.8.0` 부터 바로 공개한다.
 
 > **이름을 만들려고 올려 둔 버전을 거절(`npm stage reject`)하지 않는다.** 정식 버전이 하나도 없을 때 거절하면 npm 이 패키지 이름까지
 > 지운다(Unpublished). 그 뒤 `npm trust` 는 404 로 실패하고, 지워진 버전 번호는 다시 쓸 수 없다.
@@ -80,10 +91,10 @@ npm 은 **이미 있는 패키지에만** Trusted Publishing 을 걸 수 있다.
 4. Trusted Publishing 을 건다. 404 가 나오면 이름이 아직 없거나 지워진 것이다.
 
    ```bash
-   npm trust github @develma/ui --repo jang2162/develma-ui --file release.yml --env npm --allow-stage-publish
+   npm trust github @develma/ui --repo jang2162/develma-ui --file release.yml --env npm --allow-publish
    ```
 
-5. 이틀 안에 위 「매번 하는 일」의 4와 5를 한다. 승인해야 첫 정식 버전이 생긴다.
+5. 이틀 안에 위 「매번 하는 일」의 4와 5를 한다.
 6. 공개된 뒤 npm 의 패키지 설정에서 Publishing access 를 「Require two-factor authentication and disallow tokens」로 바꾼다.
 
 ### 이름이 지워졌을 때

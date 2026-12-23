@@ -61,7 +61,7 @@ if (problems.length > 0) {
 
 const summary = isRehearsal
 	? `${name}@${version} 배포 연습. npm 에 아무것도 올리지 않는다.`
-	: `${name}@${version} 배포. npm 에 올려 두고 관리자의 승인을 기다린다.`;
+	: `${name}@${version} 배포. 검사를 통과하면 npm 에 바로 공개한다.`;
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY && !args.includes("--dist")) {
 	appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
