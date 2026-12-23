@@ -307,6 +307,18 @@ const ARIA_DISABLED_ATTRS = {
 	"aria-disabled": true,
 } as const;
 
+/**
+ * `preventFocusOnPress` 를 우리가 한다. 누를 때 포커스가 옮겨 가는 것만 막는다.
+ *
+ * react-aria 에 맡기면 포커스가 옮겨 갔다 되돌아오는 동안의 이벤트를 문서 전체에서 없앤다. 포커스가 안 옮겨 간 누름에서는 다음
+ * 그림까지 그대로라, 그 사이에 앱이 부른 `blur()` 도 사라져 치던 값이 저장에서 빠진다. 잠금: `Tests/PressKeepsFocus`.
+ */
+const KEEP_FOCUS_HANDLERS = {
+	onMouseDown: (event: MouseEvent<HTMLButtonElement>) => {
+		if (event.button === 0) event.preventDefault();
+	},
+} as const;
+
 /** 네이티브 경로에서 `mergeProps` 에 넘길 빈 자리 — 렌더마다 새 객체를 만들지 않는다. */
 const EMPTY_PROPS = {} as const;
 
@@ -329,6 +341,7 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 		{
 			...props,
 			isDisabled: props.disabled,
+			preventFocusOnPress: false,
 			elementType: "button",
 		},
 		ref,
@@ -386,6 +399,7 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 				isAriaDisabled ? refocusProps : EMPTY_PROPS,
 				focusProps,
 				hoverProps,
+				props.preventFocusOnPress ? KEEP_FOCUS_HANDLERS : EMPTY_PROPS,
 				isAriaDisabled ? ARIA_DISABLED_HANDLERS : EMPTY_PROPS,
 			)}
 			ref={ref}
