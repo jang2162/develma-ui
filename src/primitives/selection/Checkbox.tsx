@@ -50,6 +50,9 @@ type CheckboxGroupProps = {
 	isDisabled?: boolean;
 	isInvalid?: boolean;
 	isRequired?: boolean;
+	/** `Field` 없이 쓸 때의 이름 */
+	"aria-label"?: string;
+	"aria-labelledby"?: string;
 	className?: string;
 	children: ReactNode;
 };

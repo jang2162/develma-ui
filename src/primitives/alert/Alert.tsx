@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -25,6 +25,8 @@ type AlertProps = {
 	closeLabel?: string;
 	/** live-region 발화 강도. 미지정=비-live(role 없음). */
 	live?: "polite" | "assertive";
+	/** 바깥 상자. 처리 결과로 포커스를 옮길 때 `tabIndex={-1}` 과 함께 쓴다. */
+	ref?: Ref<HTMLDivElement>;
 	className?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "color" | "title" | "className" | "children">;
 
