@@ -428,8 +428,17 @@ export const Decorated: Story = {
 		const user = await trustedUserEvent();
 		if (!user) return;
 		primePointerModality();
-		await user.hover(hit("회의록"));
-		await expect(await screen.findByRole("tooltip")).toHaveTextContent("/문서/회의록.md");
+		// 툴팁은 0.7초를 올려 둬야 열린다. Firefox 는 다른 시험과 함께 돌 때 그 사이에 마우스를 페이지 밖으로 빼 가기도 한다. 그때만
+		// 다시 올린다. 마우스가 위에 있는데도 안 열리면 실패다.
+		for (let attempt = 0; screen.queryByRole("tooltip") === null; attempt += 1) {
+			await user.hover(hit("회의록"));
+			try {
+				await eventually(() => screen.getByRole("tooltip"));
+			} catch (error) {
+				if (attempt >= 4 || hit("회의록").matches(":hover")) throw error;
+			}
+		}
+		await expect(screen.getByRole("tooltip")).toHaveTextContent("/문서/회의록.md");
 		await user.click(hit("장보기 3"), { button: "right" });
 		await expect(args.onContextMenu).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }), expect.anything());
 		await expect(tab("회의록")).toHaveAttribute("aria-selected", "true");
