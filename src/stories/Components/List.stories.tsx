@@ -637,6 +637,15 @@ export const Wrap: Story = {
 			<WrapDemo width={280} />
 			<WrapDemo width={640} />
 			<List aria-label="보통">
+				<ListItem
+					title="단추 둘"
+					action={
+						<>
+							<Button size="sm" label="하나" />
+							<Button size="sm" label="둘" />
+						</>
+					}
+				/>
 				<ListItem title="보통 줄" footer={<p>보통 줄의 아래</p>} />
 			</List>
 		</>
@@ -674,6 +683,9 @@ export const Wrap: Story = {
 			const next = canvas.getByText("짧은 이름").closest("li")!.getBoundingClientRect();
 			await expect(next.top - revoke.bottom).toBeGreaterThanOrEqual(4);
 		}
+
+		const box = (name: string) => within(canvasElement).getByRole("button", { name }).getBoundingClientRect();
+		await expect(box("둘").left - box("하나").right, "단추가 붙었다").toBe(8);
 
 		// `wrap` 이 아니어도 `footer` 는 줄 아래다.
 		const plain = within(canvasElement).getByText("보통 줄").getBoundingClientRect();
