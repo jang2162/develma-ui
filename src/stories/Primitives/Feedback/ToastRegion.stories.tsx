@@ -6,6 +6,7 @@ import { Button } from "../../../primitives/Button.tsx";
 import { createToaster, toast, viewTransitionWrapUpdate } from "../../../primitives/toast/toaster.ts";
 import { ToastRegion } from "../../../primitives/toast/ToastRegion.tsx";
 import { colorDifference, contrastRatio, deltaE00 } from "../../test-utils/colorMetrics.ts";
+import { eventually } from "../../test-utils/eventually.ts";
 import { settleMotion } from "../../test-utils/motion.ts";
 import { hoverTrigger } from "../../test-utils/pointerModality.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
@@ -613,7 +614,7 @@ export const AutoDismiss: Story = {
 		// waitForElementToBeRemoved(element) 는 쓰지 않는다 — RAC 이 리전 포털
 		// 서브트리를 통째로 언마운트해서 testing-library 의 element-reference 형태가
 		// stale ancestor 의 contains() 로 판정하다 타임아웃까지 매달린다.
-		await waitFor(async () => expect(screen.queryByRole("alertdialog")).toBeNull(), { timeout: 3000 });
+		await eventually(() => expect(screen.queryByRole("alertdialog")).toBeNull(), 3000);
 	},
 };
 
@@ -651,7 +652,7 @@ export const HoverPausesTimer: Story = {
 
 		// 떠나면 다시 흐른다
 		await userEvent.unhover(toastEl);
-		await waitFor(async () => expect(screen.queryByRole("alertdialog")).toBeNull(), { timeout: 3000 });
+		await eventually(() => expect(screen.queryByRole("alertdialog")).toBeNull(), 3000);
 	},
 };
 
@@ -917,7 +918,7 @@ export const ClearAfterTimeoutFiresOnce: Story = {
 		await screen.findByRole("alertdialog", { name: "자동" });
 
 		// 타임아웃이 먼저 닫는다 — 1회.
-		await waitFor(() => expect(closed).toHaveBeenCalledTimes(1), { timeout: 3000 });
+		await eventually(() => expect(closed).toHaveBeenCalledTimes(1), 3000);
 
 		// 이미 사라진 뒤의 clear() 는 다시 부르지 않는다.
 		clearTimeoutToaster.clear();
@@ -1270,7 +1271,7 @@ export const ProgressToast: Story = {
 		await screen.findByRole("alertdialog", { name: "올렸습니다" });
 		await expect(screen.queryByRole("progressbar")).toBeNull();
 		await expect(screen.queryByRole("button", { name: "취소" })).toBeNull();
-		await waitFor(() => expect(toastCount()).toBe(0), { timeout: 2000 });
+		await eventually(() => expect(toastCount()).toBe(0), 2000);
 
 		progressToaster({ title: "내보내는 중", progress: "indeterminate", onCancel: cancelUpload });
 		await expect(await screen.findByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
@@ -1334,7 +1335,7 @@ export const UndoToast: Story = {
 		await expect(toastCount()).toBe(1);
 		(document.activeElement as HTMLElement).blur();
 		await userEvent.unhover(screen.getByRole("alertdialog"));
-		await waitFor(() => expect(toastCount()).toBe(0), { timeout: 2000 });
+		await eventually(() => expect(toastCount()).toBe(0), 2000);
 		await expect(undo).toHaveBeenCalledTimes(1);
 	},
 };
@@ -1388,7 +1389,7 @@ export const FocusSurvivesProgressEnd: Story = {
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		await expect(toastCount()).toBe(1);
 		canvas.getByRole("button", { name: "밖" }).focus();
-		await waitFor(() => expect(toastCount()).toBe(0), { timeout: 2000 });
+		await eventually(() => expect(toastCount()).toBe(0), 2000);
 	},
 };
 
@@ -1424,6 +1425,6 @@ export const SyncUpdatesStillExpire: Story = {
 		syncToaster.clear();
 		syncToaster({ title: "잠깐" }, { timeout: 200 });
 		await expect(toastCount()).toBe(1);
-		await waitFor(() => expect(toastCount()).toBe(0), { timeout: 2000 });
+		await eventually(() => expect(toastCount()).toBe(0), 2000);
 	},
 };

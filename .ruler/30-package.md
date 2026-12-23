@@ -75,6 +75,7 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 - 확인 창은 `ConfirmDialog` 와 `useConfirm`, 되돌리기는 `toast.undo` 다. 채운 빨강(`DANGER_CONFIRM`)은 확인 창의 마지막 단추에만 쓴다.
 
 시험은 클래스가 아니라 계산된 값으로 잰다. `test-utils/` 의 `uiColor`, `densityRows`, `selectedLook` 을 쓴다.
+부품의 타이머가 정한 시간에 도는지는 `waitFor` 의 `timeout` 이 아니라 `test-utils/eventually.ts` 로 잰다. 느린 CI 가 멈춘 시간을 세지 않는다.
 네이티브 요소의 `:hover` 는 합성 이벤트로 안 선다. 그 변형은 `Tests/StateVariants` 가 신뢰 이벤트로 잰다.
 
 **창을 열거나 칸을 펼친 뒤 크기와 자리를 재기 전에 `test-utils/motion.ts` 의 `settleMotion()` 을 부른다.** 움직이는 도중의 값을 재면

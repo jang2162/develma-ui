@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 import { CopyField } from "../../components/copy-field/CopyField.tsx";
 import { Field } from "../../form/Field.tsx";
 import { withClipboard } from "../test-utils/clipboard.ts";
+import { eventually } from "../test-utils/eventually.ts";
 
 const meta: Meta<typeof CopyField> = {
 	component: CopyField,
@@ -44,7 +45,7 @@ export const Playground: Story = {
 			await expect(writeText).toHaveBeenCalledWith(args.value);
 			await expect(screen.getByRole("status")).toHaveTextContent("복사됨");
 			await expect(copy.getBoundingClientRect().width).toBe(width);
-			await waitFor(() => expect(copy).toHaveAccessibleName("복사"), { timeout: 3000 });
+			await eventually(() => expect(copy).toHaveAccessibleName("복사"));
 		});
 	},
 };

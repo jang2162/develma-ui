@@ -5,6 +5,7 @@ import { Sidebar, SidebarHeader } from "../../components/sidebar/Sidebar.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { Progress } from "../../primitives/progress/Progress.tsx";
+import { eventually } from "../test-utils/eventually.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
 import { browserCommands } from "../test-utils/vitestBrowser.ts";
 
@@ -233,15 +234,12 @@ export const ProgressIndeterminateBarFlips: Story = {
 
 			// ② 시간축 — opacity 가 실제로 변한다(= 멈춘 것으로 읽히지 않는다).
 			const first = getComputedStyle(bar as HTMLElement).opacity;
-			await waitFor(
-				async () => {
-					await expect(
-						getComputedStyle(bar as HTMLElement).opacity,
-						"reduced-motion 에서 바가 완전히 정지했습니다 — 진행 중이라는 정보가 사라집니다.",
-					).not.toBe(first);
-				},
-				{ timeout: 3000 },
-			);
+			await eventually(async () => {
+				await expect(
+					getComputedStyle(bar as HTMLElement).opacity,
+					"reduced-motion 에서 바가 완전히 정지했습니다 — 진행 중이라는 정보가 사라집니다.",
+				).not.toBe(first);
+			});
 		} finally {
 			await commands.emulateReducedMotion(null);
 		}

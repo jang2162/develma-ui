@@ -3,6 +3,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
 import { withClipboard } from "../test-utils/clipboard.ts";
+import { eventually } from "../test-utils/eventually.ts";
 
 const meta: Meta<typeof CopyButton> = {
 	component: CopyButton,
@@ -36,7 +37,7 @@ export const Playground: Story = {
 			await expect(writeText).toHaveBeenCalledWith(args.value);
 			await expect(screen.getByRole("status")).toHaveTextContent("복사됨");
 			await expect(copy.getBoundingClientRect().width).toBe(width);
-			await waitFor(() => expect(copy).toHaveAccessibleName("주소 복사"), { timeout: 3000 });
+			await eventually(() => expect(copy).toHaveAccessibleName("주소 복사"));
 			await expect(screen.getByRole("status")).toBeEmptyDOMElement();
 		});
 	},
@@ -110,7 +111,7 @@ export const Duration: Story = {
 				await userEvent.click(screen.getByRole("button", { name: "짧게" }));
 				await screen.findByRole("button", { name: "짧게 됨" });
 				// 기본값(2초)이면 이 안에 안 돌아온다.
-				await screen.findByRole("button", { name: "짧게" }, { timeout: 1200 });
+				await eventually(() => screen.getByRole("button", { name: "짧게" }), 1200);
 				await expect(screen.getByRole("button", { name: "계속 됨" })).toBeVisible();
 			},
 		);
