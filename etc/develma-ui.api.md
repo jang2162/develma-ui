@@ -1012,6 +1012,7 @@ export type FileUploadProps = {
     value?: File[];
     defaultValue?: File[];
     onChange?: (files: File[]) => void;
+    onReject?: (files: File[]) => void;
     acceptedFileTypes?: readonly string[];
     allowsMultiple?: boolean;
     isDisabled?: boolean;
@@ -1530,7 +1531,7 @@ export const ListItem: (props: ListItemProps) => JSX.Element;
 // @public
 export type ListItemInteractionProps = ({
     href: string;
-    onClick?: never;
+    onClick?: MouseEventHandler<HTMLAnchorElement>;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className" | "children" | "title" | "onClick" | "color">) | ({
     href?: never;
     onClick: MouseEventHandler<HTMLButtonElement>;
@@ -1801,6 +1802,22 @@ export type NumberInputProps = {
     placeholder?: string;
     "aria-label"?: string;
 };
+
+// @public
+export const PageHeader: (input: PageHeaderProps) => JSX.Element;
+
+// @public (undocumented)
+export type PageHeaderProps = {
+    title: ReactNode;
+    breadcrumb?: ReactNode;
+    badge?: ReactNode;
+    children?: ReactNode;
+    end?: ReactNode;
+    level?: HeadingProps["level"];
+    size?: HeadingProps["size"];
+    titleRef?: Ref<HTMLHeadingElement>;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLElement>, "title" | "children" | "className">;
 
 // @public (undocumented)
 export const Pagination: (props: PaginationProps) => JSX.Element;
