@@ -94,7 +94,7 @@ export const useFieldGroupControl = <T extends object>(props: T) => {
  * - 컨트롤의 입력에서 읽은 오류: react-aria 가 `Invalid value.` 로 다시 적고 `Field` 가 그것을 또 읽어, 값을 채워도 영영 막힌다.
  * - 서버의 답: 고칠 곳이 다른 칸이어도 이 칸을 건드릴 때까지 다시 보낼 수 없다.
  *
- * 그래서 둘 다 빼고 준다. 빨간 테두리는 react-aria 가 같은 검사와 같은 서버의 답(`FormValidationContext`)으로 스스로 단다. 잠금:
+ * 그래서 둘 다 빼고 준다. 빨간 테두리는 앞의 것은 react-aria 가 같은 검사로 달고, 뒤의 것은 `Field` 의 `data-ui-answered` 가 단다. 잠금:
  * `Tests/FieldRecovery`, `Tests/FieldTyping`.
  */
 export const useFieldValidatedControl = <T extends object>(

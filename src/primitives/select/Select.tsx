@@ -75,13 +75,14 @@ const KeepValueOnReset = () => {
 		latest.current = value;
 	});
 	useEffect(() => {
-		// react-aria 는 항목을 모으려고 내용을 화면 밖에서 한 번 더 그린다. 거기에는 부모가 없다.
-		const native = ref.current?.parentElement?.querySelector("select");
-		const form = native?.form;
-		if (!native || !form) return;
+		// react-aria 는 항목을 모으려고 내용을 화면 밖에서 한 번 더 그린다. 거기에는 폼이 없다.
+		const form = ref.current?.closest("form");
+		if (!form) return;
 		const onReset = () => {
 			setTimeout(() => {
-				native.value = String(latest.current);
+				// 항목이 300개를 넘는 동안에는 `<select>` 가 없다. 그때그때 찾는다.
+				const native = ref.current?.parentElement?.querySelector("select");
+				if (native) native.value = String(latest.current);
 			});
 		};
 		form.addEventListener("reset", onReset);

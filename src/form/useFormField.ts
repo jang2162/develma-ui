@@ -1,4 +1,14 @@
-import { type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+	type ReactNode,
+	type RefObject,
+	useCallback,
+	useContext,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { FormValidationContext } from "react-aria-components";
 
 import { afterPointerHold, usePointerHold } from "../pointer-hold.ts";
@@ -18,23 +28,29 @@ type UseFormFieldResult = {
 
 	/** 값이 바뀌었다. 보이던 오류를 지우고 다시 잰다. */
 	onEdited: () => void;
+
+	/** 서버의 답을 보이고 있다. 칸의 모양은 `Field` 가 단다. */
+	isAnswered: boolean;
+
+	/**
+	 * 안쪽 부품에 줄 서버의 답. 이 필드의 것은 뺀다.
+	 *
+	 * react-aria 는 서버의 답이 있으면 그 칸을 고칠 때까지 폼을 막고, 그동안 범위 검사를 하지 않는다. 고칠 곳이 다른 칸이면 보낼 길이
+	 * 없고, 막는 것만 풀면 범위 밖의 값이 나간다. 아예 모르게 하고 보이는 일은 `Field` 가 맡는다.
+	 */
+	innerErrors: ValidationErrors;
 };
 
 const firstMessage = (value: string | string[] | undefined): string | undefined =>
 	Array.isArray(value) ? value[0] : value;
 
-/** react-aria 가 서버의 답으로 폼을 막을 때 적는 글. */
-const joinedMessage = (value: string | string[] | undefined): string =>
-	Array.isArray(value) ? value.join(" ") : (value ?? "");
-
 /** 덜 채운 날짜가 폼을 막으려고 두는 숨은 입력. 까닭은 그 부품이 스스로 보인다. */
 const GUARD = "[data-ui-guard]";
 
-type Validity = {
-	own: string;
-	/** 앱의 규칙이 막는 글과, 막지 않을 부품의 글(서버의 답) */
-	set: (own: string, ignored: string) => void;
-};
+/** `aria-invalid` 를 받는 것. 숨은 입력은 뺀다. */
+const ANNOUNCED = `:is([role=spinbutton], [role=radiogroup], input:not([type=hidden], [type=radio], ${GUARD}), textarea):not([aria-hidden=true] *, [hidden])`;
+
+type Validity = { own: string; set: (own: string) => void };
 
 const validities = new WeakMap<Element, Validity>();
 
@@ -43,28 +59,22 @@ const validities = new WeakMap<Element, Validity>();
  *
  * 그 자리는 하나뿐이라 나중에 쓴 쪽이 앞의 것을 지운다. react-aria 는 그릴 때마다 다시 쓰므로, 그냥 두면 앱이 막은 것이 포커스만
  * 옮겨도 풀리고 앱이 괜찮다고 한 것이 범위 밖의 날짜를 내보낸다.
- *
- * 서버의 답은 막지 않는다. react-aria 는 `FormValidationContext` 의 오류를 그 칸을 고칠 때까지 폼을 막는 데 쓰는데, 고칠 곳이 다른
- * 칸일 수 있다.
  */
 const validityOf = (control: HTMLInputElement): Validity => {
 	const known = validities.get(control);
 	if (known) return known;
 	const write = control.setCustomValidity.bind(control);
 	let theirs = control.validity.customError ? control.validationMessage : "";
-	let ignored = "";
-	const apply = () => write(validity.own || (theirs === ignored ? "" : theirs));
 	const validity: Validity = {
 		own: "",
-		set: (own, next) => {
+		set: (own) => {
 			validity.own = own;
-			ignored = next;
-			apply();
+			write(own || theirs);
 		},
 	};
 	control.setCustomValidity = (message) => {
 		theirs = message;
-		apply();
+		write(validity.own || theirs);
 	};
 	validities.set(control, validity);
 	return validity;
@@ -104,28 +114,18 @@ const useFormField = (options: {
 	const serverErrors = useContext(FormValidationContext) as ValidationErrors;
 	const serverError = name ? firstMessage(serverErrors[name]) : undefined;
 
-	const [nativeError, setNativeError] = useState("");
-	const [serverCleared, setServerCleared] = useState(false);
-
-	// 서버 에러를 다시 표시하는 두 신호(둘 다 serverCleared 리셋):
-	//
-	// (1) 내용 gate — 이 필드(name)의 서버 메시지 "내용" 이 바뀔 때. RAC Form 은
-	//     FormValidationContext 값으로 `validationErrors ?? {}` 를 매 렌더 새 객체로 주므로
-	//     (react-aria-components/dist/private/Form.mjs), container identity 로 gate 하면
-	//     인라인 `validationErrors={{...}}` 사용 시 무관한 부모 리렌더마다 숨긴 에러가 되살아난다.
-	// (2) 제출 generation — 서버가 **동일 문자열**을 다시 반환하는 재제출은 (1) 로 못 잡으므로
-	//     (내용 불변), 제출마다 증가하는 generation 변화로 리셋해 재표시한다. generation 은
-	//     제출에서만 바뀌고 일반 리렌더엔 안 바뀌므로 hide-on-edit·무관한 리렌더 유지와 충돌 없음.
+	// 지운 서버의 답을 다시 보이는 신호는 둘이다. 이 필드의 글이 바뀔 때와, 같은 글이라도 다시 전송했을 때. `validationErrors` 객체가
+	// 바뀐 것은 보지 않는다. 앱이 인라인으로 주면 상관없는 렌더마다 새 객체라 지운 오류가 되살아난다.
 	const submitGeneration = useContext(FormSubmitContext);
-	const [lastServerError, setLastServerError] = useState(serverError);
-	const [lastSubmitGeneration, setLastSubmitGeneration] = useState(submitGeneration);
-	if (serverError !== lastServerError || submitGeneration !== lastSubmitGeneration) {
-		setLastServerError(serverError);
-		setLastSubmitGeneration(submitGeneration);
-		setServerCleared(false);
-		// 전송됐다는 것은 검사를 통과했다는 뜻이다. 앱이 값을 직접 바꿔 고쳤으면 이때 지워진다.
-		if (submitGeneration !== lastSubmitGeneration) setNativeError("");
-	}
+	const answer = useMemo(() => ({ serverError, submitGeneration }), [serverError, submitGeneration]);
+
+	// 무엇을 지웠고 언제 막혔는지를 값에 함께 적는다. 참과 거짓만 두고 전송 때 되돌리면, 늦춘 「지우기」 나 React 가 남겨 둔 갱신이
+	// 전송 뒤에 적용돼 새 답을 숨기고 지운 오류를 되살린다.
+	const [clearedAnswer, setClearedAnswer] = useState<object | null>(null);
+	const [blocked, setBlocked] = useState({ message: "", submitGeneration });
+	// 전송됐다는 것은 검사를 통과했다는 뜻이라, 앞 전송의 오류는 보이지 않는다.
+	const nativeError = blocked.submitGeneration === submitGeneration ? blocked.message : "";
+	const setNativeError = (message: string) => setBlocked({ message, submitGeneration });
 
 	/** 값을 실은 입력들. `NumberInput` 처럼 보이는 입력과 따로인 부품이 있고, 라디오와 체크박스는 여럿이다. */
 	const findValues = (): HTMLInputElement[] =>
@@ -154,13 +154,8 @@ const useFormField = (options: {
 		if (!name) return;
 		const control = findControl();
 		if (!control || typeof control.setCustomValidity !== "function" || !control.form) return;
-		const own = validate?.(readValue(control)) ?? "";
-		const answer = joinedMessage(serverErrors[name]);
-		// 라디오와 체크박스는 react-aria 가 입력마다 막는다.
-		for (const each of new Set([control, ...findValues()])) {
-			if (each.type === "hidden" || (own === "" && answer === "" && !validities.has(each))) continue;
-			validityOf(each).set(each === control ? own : "", answer);
-		}
+		if (validate === undefined && !validities.has(control)) return;
+		validityOf(control).set(validate?.(readValue(control)) ?? "");
 	};
 
 	// mount + 매 렌더에서 customValidity 를 최신화(편집 안 한 무효 default 도 제출 차단되도록).
@@ -173,27 +168,26 @@ const useFormField = (options: {
 		applyCustomValidity();
 		const control = findControl();
 		const isSettled = !control || control.validity.valid || isGuarded(wrapperRef.current);
-		const next = isSettled ? "" : control.validationMessage;
-		// 같은 값은 쓰지 않는다. React 가 그것을 남겨 두었다가, 전송으로 지운 뒤에 다시 적용한다.
-		if (nativeError !== "" && next !== nativeError) setNativeError(next);
+		if (nativeError !== "") setNativeError(isSettled ? "" : control.validationMessage);
 	};
-	const latest = useRef({ recheck, applyCustomValidity });
-	useEffect(() => {
-		latest.current = { recheck, applyCustomValidity };
+	const latest = useRef({ recheck, applyCustomValidity, setNativeError, answer });
+	useLayoutEffect(() => {
+		latest.current = { recheck, applyCustomValidity, setNativeError, answer };
 	});
 	usePointerHold();
 	const cancel = useRef(() => {});
-	// 고치고 바로 보내면, 늦춰 둔 「지우기」 가 전송 뒤에 불려 서버의 새 답을 숨긴다.
-	useEffect(() => () => cancel.current(), [submitGeneration]);
+	useEffect(() => () => cancel.current(), []);
 	const onEdited = useCallback(() => {
 		cancel.current();
 		// 막는 일은 늦추지 않는다. 치고 바로 보내면 틀린 값이 나간다. React 가 새 값을 입력에 적은 다음이어야 한다.
 		queueMicrotask(() => latest.current.applyCustomValidity());
+		// 지우는 것은 고칠 때 보이던 답이다. 그사이 보내서 온 새 답이 아니다.
+		const { answer: edited } = latest.current;
 		// 한 박자 기다린다. `Combobox` 는 고른 글을 다음에 그릴 때 입력에 넣는다. `NumberInput` 은 칸을 떠나는 순간 값을 바꾸므로,
 		// 그때 오류를 지우면 누르던 단추가 움직인다.
 		const frame = requestAnimationFrame(() => {
 			cancel.current = afterPointerHold(() => {
-				setServerCleared(true);
+				setClearedAnswer(edited);
 				latest.current.recheck();
 			});
 		});
@@ -208,12 +202,14 @@ const useFormField = (options: {
 		if (!form) return; // Form 밖이면 자동 배선하지 않는다(기존 동작 유지).
 
 		const onInvalid = (event: Event) => {
+			// 지금 막은 까닭을 보인다. 서버의 답은 지난 값에 대한 것이다.
+			setClearedAnswer(latest.current.answer);
 			if (isGuarded(wrapperRef.current)) {
-				setNativeError("");
+				latest.current.setNativeError("");
 				event.preventDefault();
 				return;
 			}
-			setNativeError(control.validationMessage);
+			latest.current.setNativeError(control.validationMessage);
 			// 첫 무효 컨트롤이면 포커스를 복원한다(아래 preventDefault 가 브라우저 기본 포커스를 막으므로).
 			if (firstInvalidControl(form) === event.target) control.focus();
 			event.preventDefault(); // 브라우저 기본 검증 툴팁 억제.
@@ -225,8 +221,8 @@ const useFormField = (options: {
 			onEdited();
 		};
 		const onReset = () => {
-			setNativeError("");
-			setServerCleared(true);
+			latest.current.setNativeError("");
+			setClearedAnswer(latest.current.answer);
 			// 브라우저는 이 이벤트 다음에 값을 되돌린다.
 			setTimeout(() => latest.current.applyCustomValidity());
 		};
@@ -242,13 +238,34 @@ const useFormField = (options: {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [name, validate, onEdited]);
 
+	const innerErrors = useMemo(() => {
+		if (!name || !(name in serverErrors)) return serverErrors;
+		const { [name]: _own, ...others } = serverErrors;
+		return others;
+	}, [name, serverErrors]);
+
+	const isManual = manualIsInvalid !== undefined || manualErrorMessage !== undefined;
+	const isAnswered = !isManual && serverError !== undefined && serverError !== "" && clearedAnswer !== answer;
+
+	// 낭독기에도 틀린 칸이라고 알린다. react-aria 부품에는 이것만 따로 주는 길이 없다.
+	useLayoutEffect(() => {
+		if (!isAnswered) return;
+		const marked = [...wrapperRef.current!.querySelectorAll(ANNOUNCED)].filter(
+			(each) => !each.hasAttribute("aria-invalid"),
+		);
+		for (const each of marked) each.setAttribute("aria-invalid", "true");
+		return () => {
+			for (const each of marked) each.removeAttribute("aria-invalid");
+		};
+	}, [isAnswered, wrapperRef]);
+
 	// 우선순위: 수동 override > 서버 > 네이티브/커스텀.
-	const shared = { isDerived: false, onEdited };
-	if (manualIsInvalid !== undefined || manualErrorMessage !== undefined) {
+	const shared = { isDerived: false, onEdited, isAnswered, innerErrors };
+	if (isManual) {
 		return { ...shared, isInvalid: manualIsInvalid ?? false, errorMessage: manualErrorMessage };
 	}
-	if (serverError && !serverCleared) return { isInvalid: true, errorMessage: serverError, isDerived: true, onEdited };
-	if (nativeError) return { isInvalid: true, errorMessage: nativeError, isDerived: true, onEdited };
+	if (isAnswered) return { ...shared, isInvalid: true, errorMessage: serverError, isDerived: true };
+	if (nativeError) return { ...shared, isInvalid: true, errorMessage: nativeError, isDerived: true };
 	return { ...shared, isInvalid: false, errorMessage: undefined };
 };
 

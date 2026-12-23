@@ -263,9 +263,16 @@
 	&:where(:not([data-rac]))[aria-invalid="true"] {
 		@slot;
 	}
+	/* `Field` 가 서버의 답을 보이고 있다. react-aria 부품은 그것을 모른다. */
+	[data-ui-answered] & {
+		@slot;
+	}
 }
 @custom-variant boxinvalid {
 	[data-invalid] > & {
+		@slot;
+	}
+	[data-ui-answered] & {
 		@slot;
 	}
 	&:where(input)[aria-invalid="true"] {

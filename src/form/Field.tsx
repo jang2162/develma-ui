@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { useField } from "react-aria";
+import { FormValidationContext } from "react-aria-components";
 
 import { FieldContext, type FieldControlProps } from "../FieldContext.ts";
 import { twMerge } from "../tw.ts";
@@ -94,7 +95,7 @@ const Field = ({
 	const showError = resolvedInvalid && resolvedError;
 
 	return (
-		<div ref={wrapperRef} className={twMerge(FIELD_ROOT, className)}>
+		<div ref={wrapperRef} data-ui-answered={form.isAnswered || undefined} className={twMerge(FIELD_ROOT, className)}>
 			{label && (
 				<label {...labelProps} className={FIELD_LABEL}>
 					{label}
@@ -106,7 +107,9 @@ const Field = ({
 				</label>
 			)}
 
-			<FieldContext value={controlProps}>{children}</FieldContext>
+			<FormValidationContext value={form.innerErrors}>
+				<FieldContext value={controlProps}>{children}</FieldContext>
+			</FormValidationContext>
 
 			{/* 오류가 입력에 가장 가깝다. 설명은 고칠 때 필요하므로 오류가 있어도 남긴다. */}
 			{showError ? (

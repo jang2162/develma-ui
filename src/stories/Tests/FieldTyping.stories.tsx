@@ -1,6 +1,7 @@
 import { parseDate, parseTime } from "@internationalized/date";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
+import { I18nProvider } from "react-aria-components";
 import { expect, fn, waitFor, within } from "storybook/test";
 
 import { Field } from "../../form/Field.tsx";
@@ -16,6 +17,7 @@ import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { Checkbox, CheckboxGroup } from "../../primitives/selection/Checkbox.tsx";
 import { Radio, RadioGroup } from "../../primitives/selection/RadioGroup.tsx";
 import { casesOf } from "../test-utils/cases.ts";
+import { uiColor } from "../test-utils/uiColor.ts";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 /**
@@ -33,6 +35,14 @@ type Story = StoryObj;
 const onSubmit = fn<(value: FormDataEntryValue | null) => void>();
 const button = (root: HTMLElement, name: string) => within(root).getByRole("button", { name });
 const errorOf = (root: HTMLElement) => root.querySelector('[id][class*="text-danger-text"]')?.textContent ?? null;
+
+/** 칸의 테두리가 오류의 색인가. 사라지는 중의 색은 세지 않는다. */
+const hasBorder = (root: HTMLElement, color: string) => {
+	return [...root.querySelectorAll<HTMLElement>("*")].some((each) => {
+		const { borderTopColor, borderTopWidth } = getComputedStyle(each);
+		return borderTopWidth !== "0px" && borderTopColor === color;
+	});
+};
 
 const Controlled = ({ render }: { render: (value: string, set: (value: string) => void) => ReactNode }) => {
 	const [value, setValue] = useState("5");
@@ -230,6 +240,7 @@ export const ServerErrorDoesNotBlock: Story = {
 	play: async ({ canvasElement }) => {
 		const user = await trustedUserEvent();
 		if (!user) return;
+		const red = uiColor("danger-text");
 		for (const root of casesOf(canvasElement)) {
 			const name = root.dataset["case"]!;
 			const { value } = SERVER[name]!;
@@ -241,12 +252,138 @@ export const ServerErrorDoesNotBlock: Story = {
 				await waitFor(() => expect(errorOf(root), name).toBe(REASON));
 				// 글은 `Field` 가 한 번만 적고, 칸에는 빨간 테두리가 있다.
 				await expect(root.textContent!.split(REASON), name).toHaveLength(2);
-				await expect(root.querySelector("[data-invalid], [aria-invalid=true]"), name).not.toBeNull();
+				await waitFor(() => expect(hasBorder(root, red), name).toBe(true));
 			}
 			await user.click(button(root, "비우기"));
 			await waitFor(() => expect(errorOf(root), name).toBeNull());
-			await expect(root.querySelector("[data-invalid], [aria-invalid=true]"), name).toBeNull();
+			await waitFor(() => expect(hasBorder(root, red), name).toBe(false));
+			await expect(root.querySelector("[aria-invalid=true]"), name).toBeNull();
 		}
+	},
+};
+
+/** 「시작」 을 늦추면 「끝」 이 범위를 벗어난다. 끝에 서버의 답이 보이고 있어도 막혀야 한다. */
+const RANGES: Record<string, { bound: (isLate: boolean) => ReactNode; fix: string }> = {
+	DatePicker: {
+		bound: (isLate) => (
+			<DatePicker
+				name="x"
+				defaultValue={parseDate("2024-01-10")}
+				minValue={parseDate(isLate ? "2024-01-20" : "2024-01-01")}
+			/>
+		),
+		fix: "20240125",
+	},
+	TimeInput: {
+		bound: (isLate) => (
+			<TimeInput
+				name="x"
+				hourCycle={24}
+				defaultValue={parseTime("09:30")}
+				minValue={parseTime(isLate ? "10:00" : "08:00")}
+			/>
+		),
+		fix: "1130",
+	},
+};
+
+const RangeForm = ({ bound }: { bound: (isLate: boolean) => ReactNode }) => {
+	const [isLate, setIsLate] = useState(false);
+	const [errors, setErrors] = useState<Record<string, string[]>>({});
+	return (
+		<Form
+			validationErrors={errors}
+			onSubmit={(values) => {
+				onSubmit(values["x"] ?? null);
+				setErrors({ x: [REASON, "둘째 까닭"] });
+			}}
+		>
+			<Field label="끝" name="x">
+				{bound(isLate)}
+			</Field>
+			<button type="button" onClick={() => setIsLate(true)}>
+				시작을 늦추기
+			</button>
+			<button type="submit">보내기</button>
+		</Form>
+	);
+};
+
+export const ServerErrorKeepsRange: Story = {
+	render: () => (
+		<I18nProvider locale="ko-KR">
+			{Object.entries(RANGES).map(([name, { bound }]) => (
+				<div key={name} data-case={name}>
+					<RangeForm bound={bound} />
+				</div>
+			))}
+		</I18nProvider>
+	),
+	play: async ({ canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		for (const root of casesOf(canvasElement)) {
+			const name = root.dataset["case"]!;
+			const spins = () => [...root.querySelectorAll<HTMLElement>("[role=spinbutton]")];
+			onSubmit.mockClear();
+			await user.click(button(root, "보내기"));
+			await waitFor(() => expect(errorOf(root), name).toBe(REASON));
+			for (const spin of spins()) await expect(spin, name).toHaveAttribute("aria-invalid", "true");
+
+			await user.click(button(root, "시작을 늦추기"));
+			await user.click(button(root, "보내기"));
+			await waitFor(() => expect(errorOf(root), name).not.toBe(REASON));
+			await expect(errorOf(root), name).toBeTruthy();
+			await expect(onSubmit, `${name}: 범위 밖의 값이 나갔다`).toHaveBeenCalledTimes(1);
+
+			// 칸에 머문 채 다 고치면 글이 사라진다. 서버의 글이 다른 자리에서 되살아나지 않는다.
+			await user.click(spins()[0]!);
+			await user.keyboard(RANGES[name]!.fix);
+			await user.click(button(root, "보내기"));
+			await waitFor(() => expect(onSubmit, name).toHaveBeenCalledTimes(2));
+			await waitFor(() => expect(errorOf(root), name).toBe(REASON));
+			const last = spins().at(-1)!;
+			await user.click(last);
+			await user.keyboard("{ArrowUp}");
+			await waitFor(() => expect(errorOf(root), name).toBeNull());
+			await expect(root.textContent, name).not.toContain("까닭");
+			await expect(last, name).toHaveFocus();
+			await expect(last, name).not.toHaveAttribute("aria-invalid");
+		}
+	},
+};
+
+const Shrinking = () => {
+	const [count, setCount] = useState(400);
+	return (
+		<Form onSubmit={(values) => onSubmit(values["x"] ?? null)}>
+			<Select aria-label="항목" name="x" defaultSelectedKey="1">
+				{Array.from({ length: count }, (_, index) => (
+					<SelectItem key={index} id={String(index)}>
+						{`항목${index}`}
+					</SelectItem>
+				))}
+			</Select>
+			<button type="button" onClick={() => setCount(5)}>
+				줄이기
+			</button>
+			<button type="reset">되돌리기</button>
+			<button type="submit">보내기</button>
+		</Form>
+	);
+};
+
+/** react-aria 는 항목이 300개를 넘으면 `<select>` 를 안 쓴다. 줄어든 뒤에 되돌려도 보이는 값이 나간다. */
+export const ResetAfterShrinking: Story = {
+	render: () => <Shrinking />,
+	play: async ({ canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		onSubmit.mockClear();
+		await user.click(button(canvasElement, "줄이기"));
+		await user.click(button(canvasElement, "되돌리기"));
+		await user.click(button(canvasElement, "보내기"));
+		await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith("1"));
 	},
 };
 
