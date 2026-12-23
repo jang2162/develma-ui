@@ -3,10 +3,10 @@ import { DateInput as AriaDateInput, TimeField as AriaTimeField, type TimeValue 
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
-import { useFieldGroupControl } from "../../FieldContext.ts";
+import { useFieldValidatedControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { fieldCva } from "./date-picker.styles.ts";
-import { DateError, DateSegment, useIncomplete } from "./incomplete.tsx";
+import { DateError, DateSegment, IncompleteGuard, useIncomplete } from "./incomplete.tsx";
 
 type TimeInputProps = {
 	className?: string;
@@ -52,7 +52,11 @@ type TimeInputProps = {
 	isRequired?: boolean;
 	isInvalid?: boolean;
 
-	/** 몇 칸만 채우고 떠났을 때 아래에 보일 글. 그동안 폼은 전송되지 않는다. */
+	/**
+	 * 덜 채웠을 때 아래에 보일 글. 칸을 떠나거나 보내다 막히면 보인다. 다 채울 때까지 폼은 전송되지 않는다.
+	 *
+	 * 전송을 거치지 않고 `new FormData(form)` 을 직접 읽으면 막을 수 없다. 고치기 전의 시각이 나온다.
+	 */
 	incompleteLabel?: string;
 
 	id?: string;
@@ -83,34 +87,35 @@ type TimeInputProps = {
 const TimeInput = (props: TimeInputProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
-	const {
-		className,
-		size = ctxSize ?? "md",
-		shape = "rounded",
-		incompleteLabel = "시각을 끝까지 적어 주세요.",
-		...rest
-	} = props;
+	const { className, size = ctxSize ?? "md", shape = "rounded", incompleteLabel, ...rest } = props;
 
 	// Field 계약 소비 — Field 안에 놓이면 aria/상태가 자동 배선된다(DatePicker 와 동일).
-	const control = useFieldGroupControl(rest);
-	const incomplete = useIncomplete();
+	const control = useFieldValidatedControl(rest);
+	const partial = incompleteLabel ?? "시각을 끝까지 적어 주세요.";
+	const incomplete = useIncomplete({
+		partial,
+		// 「오전」은 안 골랐을 때도 자리 글로 보여, 다 적은 줄 안다.
+		period: incompleteLabel ?? "오전과 오후 가운데 골라 주세요.",
+		impossible: partial,
+	});
 
 	return (
 		// className 은 루트에 얹는다(`DatePicker` 와 동일) — `fieldCva` base 의 `w-full` 덕에
 		// `className="w-full"` 같은 폭 지정이 상자까지 그대로 전달된다.
 		<AriaTimeField
 			{...control}
-			isInvalid={incomplete.isBlocked || control.isInvalid}
+			isInvalid={incomplete.isShown || control.isInvalid}
 			onFocusChange={incomplete.onFocusChange}
 			className={twMerge("ui:inline-flex ui:flex-col", className)}
 		>
+			<IncompleteGuard message={incomplete.message} isDisabled={control.isDisabled} onRefused={incomplete.onRefused} />
 			<AriaDateInput className={twMerge(fieldCva({ size, shape }), "ui:justify-start ui:pe-(--ui-px)")}>
-				{(segment) => <DateSegment segment={segment} onIncomplete={incomplete.onIncomplete} />}
+				{(segment) => <DateSegment segment={segment} onReport={incomplete.report} />}
 			</AriaDateInput>
 
 			<DateError
-				incompleteLabel={incomplete.isShown ? incompleteLabel : null}
-				isExplained={control.isInvalid === true}
+				incompleteLabel={incomplete.isShown ? incomplete.message : null}
+				isExplained={control.isInvalid === true || incomplete.isExplained}
 			/>
 		</AriaTimeField>
 	);

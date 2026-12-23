@@ -25,7 +25,7 @@ const Switch = ({ children, className, ...rest }: SwitchProps) => {
 		isInvalid,
 		isRequired: _isRequired,
 		...control
-	} = useFieldToggleControl(rest, hasContent(children) ? textId : undefined);
+	} = useFieldToggleControl(rest, hasContent(children) ? textId : undefined, false);
 
 	// react-aria 의 스위치는 오류를 받지 않는다. 바깥의 `data-invalid` 가 모양을, 입력의 `aria-invalid` 가 뜻을 나른다.
 	const inputRef = useRef<HTMLInputElement>(null);

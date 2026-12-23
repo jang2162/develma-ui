@@ -63,13 +63,14 @@ const Field = ({
 	const wrapperRef = useRef<HTMLDivElement | null>(null);
 
 	// name + Form 안이면 자동 도출, 아니면 수동 값(override) 그대로. name 없으면 DOM 무접촉.
-	const { isInvalid: resolvedInvalid, errorMessage: resolvedError } = useFormField({
+	const form = useFormField({
 		name,
 		validate,
 		manualIsInvalid: isInvalid,
 		manualErrorMessage: errorMessage,
 		wrapperRef,
 	});
+	const { isInvalid: resolvedInvalid, errorMessage: resolvedError } = form;
 
 	const { labelProps, fieldProps, descriptionProps, errorMessageProps } = useField({
 		label,
@@ -86,6 +87,8 @@ const Field = ({
 		isRequired: isRequired || undefined,
 		isDisabled: isDisabled || undefined,
 		isReadOnly: isReadOnly || undefined,
+		isSelfReported: form.isSelfReported || undefined,
+		onEdited: form.onEdited,
 	};
 
 	const showError = resolvedInvalid && resolvedError;

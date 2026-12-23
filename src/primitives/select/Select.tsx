@@ -12,7 +12,7 @@ import {
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { CONTROL_ICON_SIZE, ControlSizeContext, IconSizeContext } from "../../contexts.ts";
-import { useFieldGroupControl } from "../../FieldContext.ts";
+import { useFieldValidatedControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -67,7 +67,7 @@ const Select = (props: SelectProps) => {
 
 	const { className, size = ctxSize ?? "md", shape = "rounded", placeholder, children, ...rest } = props;
 
-	const control = useFieldGroupControl(rest);
+	const control = useFieldValidatedControl(rest, "onSelectionChange");
 	const scope = useScopeAttributes();
 
 	return (

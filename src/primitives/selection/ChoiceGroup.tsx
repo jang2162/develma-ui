@@ -8,7 +8,7 @@ import {
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext, IconSizeContext } from "../../contexts.ts";
-import { useFieldGroupControl } from "../../FieldContext.ts";
+import { useFieldValidatedControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { segmentCva, segmentedTrackCva } from "../segmented-control/segmented-control.styles.ts";
 import { SteadyText } from "../SteadyText.tsx";
@@ -180,7 +180,7 @@ const SingleChoiceGroup = (props: SingleChoiceGroupProps) => {
 	// `useChoiceStyle` 에 넘겨 기본값 해석까지 한 번에 끝낸다.
 	const { selectionMode, orientation = "horizontal", size, shape, equalWidth, className, children, ...rest } = props;
 	const style = useChoiceStyle({ selectionMode, orientation, size, shape });
-	const control = useFieldGroupControl(rest);
+	const control = useFieldValidatedControl(rest);
 
 	return (
 		<AriaRadioGroup {...control} orientation={orientation} className={trackClassName(style, equalWidth, className)}>
@@ -192,7 +192,7 @@ const SingleChoiceGroup = (props: SingleChoiceGroupProps) => {
 const MultipleChoiceGroup = (props: MultipleChoiceGroupProps) => {
 	const { selectionMode, orientation = "horizontal", size, shape, equalWidth, className, children, ...rest } = props;
 	const style = useChoiceStyle({ selectionMode, orientation, size, shape });
-	const control = useFieldGroupControl(rest);
+	const control = useFieldValidatedControl(rest);
 
 	/*
 	 * 배치는 `segmentedTrackCva` 의 `orientation` 변형이 하고, **축은 선언하지 않는다.**

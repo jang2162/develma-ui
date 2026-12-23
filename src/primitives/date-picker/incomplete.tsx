@@ -1,4 +1,13 @@
-import { type ComponentProps, use, useEffect, useState } from "react";
+import {
+	type ComponentProps,
+	type ContextType,
+	type RefObject,
+	use,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import {
 	DateFieldStateContext,
 	DateSegment as AriaDateSegment,
@@ -6,43 +15,129 @@ import {
 	TimeFieldStateContext,
 } from "react-aria-components";
 
+import { FieldContext } from "../../FieldContext.ts";
 import { segmentCva } from "./date-picker.styles.ts";
 
-/** `partial` 은 몇 칸만 채운 것, `stale` 은 있던 값의 몇 칸을 지운 것이다. */
-type Incomplete = "none" | "partial" | "stale";
+/**
+ * `partial` 은 몇 칸이 빈 것, `period` 는 오전과 오후만 안 고른 것, `impossible` 은 2월 30일처럼 없는 날짜다. react-aria 는 없는
+ * 날짜를 칸을 떠날 때 고친다.
+ */
+type Incomplete = "none" | "partial" | "period" | "impossible";
 
-type SegmentProps = Pick<ComponentProps<typeof AriaDateSegment>, "segment"> & {
-	onIncomplete: (state: Incomplete) => void;
+type Report = (state: Incomplete, value: string) => void;
+
+type SegmentProps = Pick<ComponentProps<typeof AriaDateSegment>, "segment"> & { onReport: Report };
+
+type SegmentState = NonNullable<ContextType<typeof DateFieldStateContext> | ContextType<typeof TimeFieldStateContext>>;
+
+const DATE_PARTS = ["year", "month", "day"] as const;
+
+const incompleteOf = ({ segments, value }: SegmentState): Incomplete => {
+	const editable = segments.filter((each) => each.isEditable);
+	const empty = editable.filter((each) => each.isPlaceholder);
+	if (empty.length === editable.length) return "none";
+	if (empty.length > 0) return empty.every((each) => each.type === "dayPeriod") ? "period" : "partial";
+	if (value == null) return "impossible";
+	const shown = value as Partial<Record<(typeof DATE_PARTS)[number], number>>;
+	const isSame = DATE_PARTS.every((part) => {
+		const segment = editable.find((each) => each.type === part);
+		return segment === undefined || shown[part] === undefined || segment.value === shown[part];
+	});
+	return isSame ? "none" : "impossible";
 };
 
 /** 고쳐 쓰는 칸 하나. 전체가 덜 찼는지는 react-aria 의 상태에만 있고, 그 상태는 칸에서만 읽힌다. */
-const DateSegment = ({ segment, onIncomplete }: SegmentProps) => {
+const DateSegment = ({ segment, onReport }: SegmentProps) => {
 	const dateState = use(DateFieldStateContext);
 	const timeState = use(TimeFieldStateContext);
 	const state = dateState ?? timeState;
 
-	const editable = state?.segments.filter((each) => each.isEditable) ?? [];
-	const empty = editable.filter((each) => each.isPlaceholder).length;
-	const incomplete = empty === 0 || empty === editable.length ? "none" : state?.value == null ? "partial" : "stale";
-	useEffect(() => onIncomplete(incomplete), [incomplete, onIncomplete]);
+	const incomplete = state === null ? "none" : incompleteOf(state);
+	const value = String(state?.value ?? "");
+	useEffect(() => onReport(incomplete, value), [incomplete, value, onReport]);
 
 	return <AriaDateSegment segment={segment} className={segmentCva()} />;
 };
 
+type Labels = Record<Exclude<Incomplete, "none">, string>;
+
 /**
  * 덜 채운 날짜와 시각을 막는다. react-aria 는 몇 칸을 지워도 값을 옛것으로 두고 알리지 않아, 화면과 다른 값이 폼에 실린다.
  *
- * 있던 값이 남아 있으면 곧바로 막고, 새로 적는 중이면 칸을 떠난 뒤에 막는다. 까닭은 떠난 뒤에만 보인다.
+ * 막는 일은 `IncompleteGuard` 가 한다. 까닭은 칸을 떠난 뒤에, 그리고 보내다 막혔을 때 보인다. 고치는 중에는 나무라지 않는다.
  */
-const useIncomplete = () => {
+const useIncomplete = (labels: Labels) => {
 	const [incomplete, setIncomplete] = useState<Incomplete>("none");
+	const [value, setValue] = useState<string | null>(null);
 	const [isFocused, setIsFocused] = useState(false);
+	const [isAsked, setIsAsked] = useState(false);
+	if (isAsked && incomplete === "none") setIsAsked(false);
+
+	const report = useCallback<Report>((state, next) => {
+		setIncomplete(state);
+		setValue(next);
+	}, []);
+
+	// 값이 바뀌거나 칸을 지우면 `Field` 가 보이던 오류를 다시 잰다. 숨은 입력은 `input` 이벤트를 내지 않는다.
+	const field = use(FieldContext);
+	const onEdited = field?.onEdited;
+	const seen = useRef<string | null>(null);
+	useEffect(() => {
+		if (value === null) return;
+		const now = `${incomplete} ${value}`;
+		if (seen.current !== null && seen.current !== now) onEdited?.();
+		seen.current = now;
+	}, [incomplete, value, onEdited]);
+
 	return {
-		onIncomplete: setIncomplete,
+		report,
 		onFocusChange: setIsFocused,
-		isBlocked: incomplete === "stale" || (incomplete === "partial" && !isFocused),
-		isShown: incomplete !== "none" && !isFocused,
+		onRefused: () => setIsAsked(true),
+		/** 막을 때 브라우저에 주는 글. 막지 않으면 빈 글이다. */
+		message: incomplete === "none" ? "" : labels[incomplete],
+		isShown: incomplete !== "none" && (!isFocused || isAsked),
+		/** `Field` 가 이미 오류를 보이고 있다. */
+		isExplained: field?.isSelfReported === true,
 	};
+};
+
+type IncompleteGuardProps = {
+	message: string;
+	isDisabled: boolean | undefined;
+	/** 보내다가 막혔다. */
+	onRefused: () => void;
+};
+
+/**
+ * 폼을 막는 숨은 입력. 이름이 없어 폼에 실리지 않는다.
+ *
+ * 값을 실은 입력에 걸지 않는 것은 그 자리를 react-aria 와 `Field` 의 `validate` 가 함께 쓰기 때문이다. 다시 그려질 때마다 지워져
+ * 틀린 날짜가 나갔다. 잠금: `Tests/DateSubmit`.
+ */
+const IncompleteGuard = ({ message, isDisabled, onRefused }: IncompleteGuardProps) => {
+	const ref: RefObject<HTMLInputElement | null> = useRef(null);
+	useEffect(() => ref.current!.setCustomValidity(message), [message]);
+
+	return (
+		<input
+			ref={ref}
+			hidden
+			data-ui-guard=""
+			className="ui:hidden"
+			disabled={isDisabled}
+			onInvalid={(event) => {
+				event.preventDefault();
+				onRefused();
+				const { form, parentElement } = event.currentTarget;
+				const first = [...(form?.elements ?? [])].find((each) => (each as HTMLInputElement).validity?.valid === false);
+				if (first !== event.currentTarget) return;
+				const cells = [...parentElement!.querySelectorAll<HTMLElement>("[role=spinbutton]")];
+				const empty = cells.find((cell) => cell.hasAttribute("data-placeholder"));
+				if (empty) empty.focus();
+				else if (!cells.includes(document.activeElement as HTMLElement)) cells[0]?.focus();
+			}}
+		/>
+	);
 };
 
 type DateErrorProps = {
@@ -53,11 +148,16 @@ type DateErrorProps = {
 	isExplained: boolean;
 };
 
-/** 막힌 까닭. 범위 밖이거나 비었을 때의 글은 react-aria 가 준다. */
-const DateError = ({ incompleteLabel, isExplained }: DateErrorProps) => (
-	<AriaFieldError className="ui:mt-1 ui:block ui:text-sub ui:text-danger-text">
-		{({ validationErrors }) => (isExplained ? null : (incompleteLabel ?? (validationErrors.join(" ") || null)))}
-	</AriaFieldError>
-);
+/**
+ * 막힌 까닭. 범위 밖이거나 비었을 때의 글은 react-aria 가 준다.
+ *
+ * 감출 때 `null` 을 돌려주지 않고 아예 그리지 않는다. react-aria 는 빈 내용을 제 글로 채운다.
+ */
+const DateError = ({ incompleteLabel, isExplained }: DateErrorProps) =>
+	isExplained ? null : (
+		<AriaFieldError className="ui:mt-1 ui:block ui:text-sub ui:text-danger-text">
+			{incompleteLabel ?? undefined}
+		</AriaFieldError>
+	);
 
-export { DateError, DateSegment, useIncomplete };
+export { DateError, DateSegment, IncompleteGuard, useIncomplete };

@@ -1,9 +1,9 @@
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useContext } from "react";
 import type { PressEvent } from "react-aria";
 import { ButtonContext, Input, NumberField as AriaNumberField, useSlottedContext } from "react-aria-components";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE, INPUT_FIELD_STYLE } from "../../constant.ts";
-import { useFieldGroupControl } from "../../FieldContext.ts";
+import { FieldContext, useFieldValidatedControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
@@ -124,7 +124,8 @@ const NumberInput = (props: NumberInputProps) => {
 	// DOM 에 알 수 없는 속성으로 흘러간다.
 	const { ref, className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, ...rest } = props;
 
-	const control = useFieldGroupControl(rest);
+	const control = useFieldValidatedControl(rest);
+	const field = useContext(FieldContext);
 
 	return (
 		<AriaNumberField {...control} className="ui:inline-flex">
@@ -133,7 +134,7 @@ const NumberInput = (props: NumberInputProps) => {
 				{...{ color, size, shape, inputFieldStyle, prefix }}
 				readonly={control.isReadOnly}
 				disabled={control.isDisabled}
-				invalid={control.isInvalid}
+				invalid={control.isInvalid ?? field?.isInvalid}
 				suffix={
 					// 호출자 affix 가 먼저, 컴포넌트 자신의 컨트롤이 나중 —
 					// `SearchInput` 의 `<>{suffix}{clearBtn}</>` 과 같은 순서다.

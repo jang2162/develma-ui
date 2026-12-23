@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 import { Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup } from "react-aria-components";
 
-import { FieldContext, useFieldGroupControl, useFieldToggleControl } from "../../FieldContext.ts";
+import { FieldContext, useFieldToggleControl, useFieldValidatedControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import { checkboxBoxCva, selectionGroupCva, selectionLabelCva } from "./selection.styles.ts";
@@ -31,7 +31,7 @@ type CheckboxProps = {
 const Checkbox = ({ children, className, ...rest }: CheckboxProps) => {
 	const textId = useId();
 	// `Field` 나 설정 줄 안이면 라벨, 설명, 오류, 막힘을 받는다. 묶음과 표는 안쪽에 필드가 없다고 알린다.
-	const control = useFieldToggleControl(rest, hasContent(children) ? textId : undefined);
+	const control = useFieldToggleControl(rest, hasContent(children) ? textId : undefined, true);
 
 	return (
 		<AriaCheckbox {...control} className={twMerge(selectionLabelCva(), className)}>
@@ -59,7 +59,7 @@ type CheckboxGroupProps = {
 
 // 라벨·설명·에러는 Field가 제공한다. Field 없이 단독으로 사용하면 레이블 없는 그룹이 된다.
 const CheckboxGroup = ({ orientation = "vertical", className, children, ...rest }: CheckboxGroupProps) => {
-	const control = useFieldGroupControl(rest);
+	const control = useFieldValidatedControl(rest);
 
 	return (
 		<AriaCheckboxGroup {...control} className={twMerge(selectionGroupCva({ orientation }), className)}>

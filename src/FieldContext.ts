@@ -9,6 +9,12 @@ export type FieldControlProps = {
 	isDisabled?: boolean;
 	isReadOnly?: boolean;
 	isRequired?: boolean;
+
+	/** `isInvalid` 가 컨트롤의 입력에서 읽은 것인가. 스스로 검사하는 부품에는 되돌려주지 않는다. */
+	isSelfReported?: boolean;
+
+	/** 값이 바뀌었다. 보이던 오류를 다시 잰다. `input` 이벤트를 내지 않는 부품이 부른다. */
+	onEdited?: () => void;
 };
 
 export const FieldContext = createContext<FieldControlProps | null>(null);
@@ -36,6 +42,16 @@ export const useFieldControl = <T extends object>(props: T) => {
 	}
 
 	return merged as T & typeof fromCtx;
+};
+
+type FieldGroupProps = {
+	id?: string;
+	"aria-labelledby"?: string;
+	"aria-describedby"?: string;
+	isInvalid?: boolean;
+	isDisabled?: boolean;
+	isReadOnly?: boolean;
+	isRequired?: boolean;
 };
 
 /** RAC group 용: 원시값을 RAC props 로 변환해 병합한다. props 가 우선, 없으면 context 값. */
@@ -72,14 +88,48 @@ export const useFieldGroupControl = <T extends object>(props: T) => {
 };
 
 /**
+ * react-aria 가 폼 검사까지 맡는 부품 용(`Select`, `RadioGroup`, `DatePicker` …).
+ *
+ * `Field` 는 컨트롤의 입력에서 오류를 읽어 보인다. 그것을 `isInvalid` 로 되돌려주면 react-aria 가 `Invalid value.` 로 다시 적고
+ * `Field` 가 그것을 또 읽어, 값을 채워도 폼이 영영 막힌다. 그래서 컨트롤에서 읽은 오류는 빼고 준다. 빨간 테두리는 react-aria 가 같은
+ * 검사로 스스로 단다. 잠금: `Tests/FieldRecovery`.
+ */
+export const useFieldValidatedControl = <T extends object>(
+	props: T,
+	changeProp: "onChange" | "onSelectionChange" = "onChange",
+) => {
+	const ctx = useContext(FieldContext);
+	const merged = useFieldGroupControl(props) as Record<string, unknown>;
+	// `slot` 이 있으면 표나 트리의 것이다. 그 부품이 값과 상태를 준다.
+	if (ctx === null || ("slot" in props && props.slot)) return merged as T & FieldGroupProps;
+
+	const own = props as Record<string, unknown>;
+	if (ctx.isSelfReported && own["isInvalid"] === undefined) delete merged["isInvalid"];
+	if (ctx.onEdited) {
+		merged[changeProp] = (...args: unknown[]) => {
+			(own[changeProp] as ((...values: unknown[]) => void) | undefined)?.(...args);
+			ctx.onEdited?.();
+		};
+	}
+	return merged as T & FieldGroupProps;
+};
+
+/**
  * 혼자 놓인 체크박스와 스위치 용. 제 글이 있으면 그 글이 이름이다 — 「약관」 필드 안의 「동의합니다」가 「약관」으로
  * 읽히면 무엇에 동의하는지 사라진다. 설명, 오류, 막힘은 그대로 받는다.
  *
  * 필드의 `<label for>` 도 이름에 섞이므로 제 글의 id 를 `aria-labelledby` 로 못박는다.
  */
-export const useFieldToggleControl = <T extends object>(props: T, ownTextId: string | undefined) => {
+export const useFieldToggleControl = <T extends object>(
+	props: T,
+	ownTextId: string | undefined,
+	/** react-aria 가 폼 검사까지 맡는가. 체크박스는 그렇고 스위치는 아니다. */
+	isSelfValidated: boolean,
+) => {
 	const ctx = useContext(FieldContext);
-	const merged = useFieldGroupControl(props);
+	const validated = useFieldValidatedControl(props);
+	const plain = useFieldGroupControl(props);
+	const merged = isSelfValidated ? validated : plain;
 	// `slot` 이 있으면 표나 트리의 것이다. 그 부품이 이름과 상태를 준다.
 	if ("slot" in props && props.slot) return props as typeof merged;
 	return ownTextId !== undefined && ctx?.labelId && merged["aria-labelledby"] === ctx.labelId

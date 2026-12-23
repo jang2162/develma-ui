@@ -255,7 +255,7 @@ export const NarrowStaysOneLine: Story = {
 	},
 };
 
-/** 있던 시각의 「분」만 지우면 막고, 떠나면 까닭을 보인다. */
+/** 있던 시각의 「분」만 지우면 막고, 떠나면 테두리와 까닭을 보인다. 고치는 중에는 나무라지 않는다. */
 export const IncompleteIsInvalid: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => <TimeInput aria-label="시작" defaultValue={new Time(9, 30)} />,
@@ -264,8 +264,9 @@ export const IncompleteIsInvalid: Story = {
 		await expect(group).not.toHaveAttribute("data-invalid");
 		await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-type="minute"]')!);
 		await userEvent.keyboard("{Backspace}{Backspace}");
-		await expect(group).toHaveAttribute("data-invalid");
+		await expect(group).not.toHaveAttribute("data-invalid");
 		(document.activeElement as HTMLElement).blur();
 		await expect(await within(canvasElement).findByText("시각을 끝까지 적어 주세요.")).toBeVisible();
+		await expect(group).toHaveAttribute("data-invalid");
 	},
 };
