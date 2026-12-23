@@ -29,6 +29,41 @@ const TABLE_CONTAINER_BASE = "ui:overflow-auto ui:rounded-lg ui:border ui:border
 const TABLE_BASE = "ui:w-full ui:border-separate ui:border-spacing-0 ui:text-base ui:text-fg";
 
 /**
+ * `narrow="stack"` 인 표를 640px 보다 좁은 자리에 놓으면 줄마다 접힌다. 줄의 이름이 제목이 되고 나머지 칸은 「열 이름, 값」으로
+ * 쌓인다. react-aria 가 역할을 속성으로 다 적으므로 `display` 를 바꿔도 낭독기에는 표로 남는다.
+ */
+const TABLE_STACK_CONTAINER = "ui:@container/table";
+
+const TABLE_STACK = "ui:@max-[640px]/table:block ui:@max-[640px]/table:[&>:is(thead,tbody)]:block";
+
+/** 머리에는 정렬할 수 있는 열과 전체 고르기만 남는다. 나머지 열 이름은 낭독기에만 있고 값 앞에 적힌다. */
+const HEADER_STACK = "ui:@max-[640px]/table:[&>tr]:flex ui:@max-[640px]/table:[&>tr]:flex-wrap";
+
+const HEADER_CELL_STACK =
+	"ui:@max-[640px]/table:not-data-[allows-sorting]:not-data-[selection-cell]:sr-only ui:@max-[640px]/table:flex ui:@max-[640px]/table:grow ui:@max-[640px]/table:items-center ui:@max-[640px]/table:data-[selection-cell]:w-auto ui:@max-[640px]/table:data-[selection-cell]:grow-0";
+
+const ROW_STACK = [
+	"ui:@max-[640px]/table:relative ui:@max-[640px]/table:block ui:@max-[640px]/table:border-b ui:@max-[640px]/table:border-border ui:@max-[640px]/table:py-2",
+	"ui:@max-[640px]/table:last:border-b-0",
+	// 고르는 칸은 왼쪽 위에 놓고 나머지가 그만큼 비킨다.
+	"ui:@max-[640px]/table:has-[[data-selection-cell]]:ps-[calc(var(--ui-px)_+_var(--_ui-box))]",
+].join(" ");
+
+const CELL_STACK = [
+	"ui:@max-[640px]/table:relative ui:@max-[640px]/table:block ui:@max-[640px]/table:h-auto ui:@max-[640px]/table:min-h-[calc(1.5em_+_4px)] ui:@max-[640px]/table:w-auto ui:@max-[640px]/table:min-w-0",
+	"ui:@max-[640px]/table:border-b-0 ui:@max-[640px]/table:py-0.5 ui:@max-[640px]/table:text-start ui:@max-[640px]/table:wrap-anywhere",
+	// 열 이름. 낭독기는 열 머리로 이미 읽으므로 읽지 않게 한다.
+	"ui:@max-[640px]/table:data-[label]:not-data-[label='']:ps-[calc(var(--ui-px)_+_7em)]",
+	"ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:absolute ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:start-(--ui-px)",
+	"ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:w-[6.5em] ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:truncate",
+	"ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:text-muted ui:@max-[640px]/table:data-[label]:not-data-[label='']:before:content-[attr(data-label)/'']",
+].join(" ");
+
+/** 제목의 첫 줄과 가운데를 맞춘다: 줄의 위 여백 8px + 칸의 2px + 글자 반 줄. */
+const SELECTION_CELL_STACK =
+	"ui:@max-[640px]/table:absolute ui:@max-[640px]/table:start-(--ui-px) ui:@max-[640px]/table:top-[calc(10px_+_0.75em_-_var(--ui-h-sm)/2)] ui:@max-[640px]/table:p-0";
+
+/**
  * 고른 줄은 바탕만 칠한다. 글자까지 강조색이면 강조색이 빨강인 앱에서 숫자가 오류처럼 보인다.
  * 굵게도 하지 않는다 — 열 폭이 글자에 맞춰져 있어 고를 때마다 표 전체가 흔들린다.
  */
@@ -90,14 +125,21 @@ const emptyStateCva = cva({
 export {
 	ALIGN_CLASS,
 	bodyCellCva,
+	CELL_STACK,
 	EMPTY_BODY,
 	emptyStateCva,
+	HEADER_CELL_STACK,
+	HEADER_STACK,
 	headerCellCva,
+	ROW_STACK,
 	rowCva,
 	SELECTION_CELL,
+	SELECTION_CELL_STACK,
 	TABLE_BASE,
 	TABLE_CONTAINER_BASE,
 	TABLE_FOCUS_RING,
+	TABLE_STACK,
+	TABLE_STACK_CONTAINER,
 };
 
 export type { TableAlign };

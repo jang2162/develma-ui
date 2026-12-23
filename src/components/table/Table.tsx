@@ -20,13 +20,20 @@ import { twMerge } from "../../tw.ts";
 import {
 	ALIGN_CLASS,
 	bodyCellCva,
+	CELL_STACK,
 	EMPTY_BODY,
 	emptyStateCva,
+	HEADER_CELL_STACK,
+	HEADER_STACK,
 	headerCellCva,
+	ROW_STACK,
 	rowCva,
 	SELECTION_CELL,
+	SELECTION_CELL_STACK,
 	TABLE_BASE,
 	TABLE_CONTAINER_BASE,
+	TABLE_STACK,
+	TABLE_STACK_CONTAINER,
 	type TableAlign,
 } from "./table.styles.ts";
 
@@ -34,7 +41,7 @@ import {
  * 줄무늬와 세로 맞춤은 `Table` 이 소유하고 `Row`, `Cell` 이 소비한다.
  * RAC 컬렉션은 자식을 별도 렌더 패스로 그리지만 같은 React 트리 안이라 컨텍스트는 그대로 흐른다.
  */
-const TableLookContext = createContext({ striped: false, top: false });
+const TableLookContext = createContext({ striped: false, top: false, stack: false });
 
 type TableProps = {
 	"aria-label"?: string;
@@ -60,6 +67,12 @@ type TableProps = {
 	/** 본문 칸의 세로 맞춤. 여러 줄인 칸이 있으면 `"top"` 이 읽기 쉽다. */
 	verticalAlign?: "middle" | "top";
 
+	/**
+	 * 640px 보다 좁은 자리에서의 모양. `"scroll"` 은 옆으로 밀고, `"stack"` 은 줄마다 접어 「열 이름, 값」으로 쌓는다. 줄 끝에 단추가
+	 * 있거나 열이 서너 개를 넘으면 `"stack"` 이 낫다. 화면이 아니라 표가 놓인 자리의 폭을 본다.
+	 */
+	narrow?: "scroll" | "stack";
+
 	/** 스크롤 컨테이너 className — sticky 헤더가 동작하려면 여기에 높이 제한을 준다. */
 	className?: string;
 
@@ -72,10 +85,17 @@ type TableProps = {
  * `<table>` 을 `overflow-auto` 컨테이너로 감싼다 — 이 컨테이너가 sticky 헤더의 기준이자
  * 가로 스크롤의 주체다. 세로 sticky 를 쓰려면 호출자가 `className` 으로 높이를 제한해야 한다.
  */
-const Table = ({ className, striped = false, verticalAlign = "middle", children, ...rest }: TableProps) => (
-	<TableLookContext value={{ striped, top: verticalAlign === "top" }}>
-		<div className={twMerge(TABLE_CONTAINER_BASE, className)}>
-			<AriaTable {...rest} className={TABLE_BASE}>
+const Table = ({
+	className,
+	striped = false,
+	verticalAlign = "middle",
+	narrow = "scroll",
+	children,
+	...rest
+}: TableProps) => (
+	<TableLookContext value={{ striped, top: verticalAlign === "top", stack: narrow === "stack" }}>
+		<div className={twMerge(TABLE_CONTAINER_BASE, narrow === "stack" && TABLE_STACK_CONTAINER, className)}>
+			<AriaTable {...rest} className={twMerge(TABLE_BASE, narrow === "stack" && TABLE_STACK)}>
 				{children}
 			</AriaTable>
 		</div>
@@ -97,10 +117,14 @@ type TableHeaderProps<T> = {
  */
 const TableHeader = <T extends object>({ columns, className, children }: TableHeaderProps<T>) => {
 	const { selectionBehavior, selectionMode } = useTableOptions();
+	const { stack } = useContext(TableLookContext);
 	return (
-		<AriaTableHeader className={className}>
+		<AriaTableHeader className={twMerge(stack && HEADER_STACK, className)}>
 			{selectionBehavior === "toggle" && (
-				<AriaColumn className={twMerge(headerCellCva(), SELECTION_CELL)}>
+				<AriaColumn
+					data-selection-cell=""
+					className={twMerge(headerCellCva(), SELECTION_CELL, stack && HEADER_CELL_STACK)}
+				>
 					{selectionMode === "multiple" && <Checkbox slot="selection" />}
 				</AriaColumn>
 			)}
@@ -134,10 +158,15 @@ type ColumnProps = {
 };
 
 const Column = ({ align = "start", width, className, children, ...rest }: ColumnProps) => {
+	const { stack } = useContext(TableLookContext);
 	const live = useUnblockedStyle(width === undefined ? undefined : { width });
 
 	return (
-		<AriaColumn {...rest} {...live} className={twMerge(headerCellCva(), ALIGN_CLASS[align], className)}>
+		<AriaColumn
+			{...rest}
+			{...live}
+			className={twMerge(headerCellCva(), ALIGN_CLASS[align], stack && HEADER_CELL_STACK, className)}
+		>
 			{({ allowsSorting, sortDirection }) => (
 				<span className="ui:inline-flex ui:items-center ui:gap-1 ui:align-top">
 					{children}
@@ -210,12 +239,18 @@ type RowProps<T> = {
  */
 const Row = <T extends object>({ id, columns, className, children }: RowProps<T>) => {
 	const { selectionBehavior } = useTableOptions();
-	const { striped, top } = useContext(TableLookContext);
+	const { striped, top, stack } = useContext(TableLookContext);
 
 	return (
-		<AriaRow id={id} className={({ isSelected }) => twMerge(rowCva({ selected: isSelected, striped }), className)}>
+		<AriaRow
+			id={id}
+			className={({ isSelected }) => twMerge(rowCva({ selected: isSelected, striped }), stack && ROW_STACK, className)}
+		>
 			{selectionBehavior === "toggle" && (
-				<AriaCell className={twMerge(bodyCellCva({ top }), SELECTION_CELL)}>
+				<AriaCell
+					data-selection-cell=""
+					className={twMerge(bodyCellCva({ top }), SELECTION_CELL, stack && CELL_STACK, stack && SELECTION_CELL_STACK)}
+				>
 					<Checkbox slot="selection" />
 				</AriaCell>
 			)}
@@ -242,15 +277,35 @@ type CellProps = {
 	/** 긴 글이 든 칸. 최소 폭(16글자)을 지켜 좁은 화면에서도 읽힌다. 넘치면 표가 옆으로 밀린다. */
 	wide?: boolean;
 
+	/** 표가 줄마다 접혔을 때 값 앞에 적을 이름. 안 주면 열 머리의 글이고, `""` 면 적지 않는다. 단추가 든 칸에 `""` 를 준다. */
+	label?: string;
+
 	className?: string;
 
 	children: ReactNode;
 };
 
-const Cell = ({ align = "start", nowrap = false, wide = false, className, children, ...rest }: CellProps) => {
-	const { top } = useContext(TableLookContext);
+/** 열 머리의 글을 칸에 적어 둔다. 칸은 자기 열을 모르고, 열 머리는 그려진 뒤에야 글이 된다. */
+const copyColumnLabel = (cell: HTMLTableCellElement | null) => {
+	if (cell === null || cell.hasAttribute("data-label") || cell.getAttribute("role") === "rowheader") return;
+	const column = cell.closest("table")?.tHead?.rows[0]?.cells[cell.cellIndex];
+	cell.setAttribute("data-label", column?.textContent.trim() ?? "");
+};
+
+const Cell = ({ align = "start", nowrap = false, wide = false, label, className, children, ...rest }: CellProps) => {
+	const { top, stack } = useContext(TableLookContext);
 	return (
-		<AriaCell {...rest} className={twMerge(bodyCellCva({ top, nowrap, wide }), ALIGN_CLASS[align], className)}>
+		<AriaCell
+			{...rest}
+			{...(stack ? { ref: copyColumnLabel, "data-label": label } : null)}
+			className={twMerge(
+				bodyCellCva({ top, nowrap, wide }),
+				ALIGN_CLASS[align],
+				stack && CELL_STACK,
+				stack && "ui:@max-[640px]/table:[&[role=rowheader]]:font-semibold",
+				className,
+			)}
+		>
 			{children}
 		</AriaCell>
 	);

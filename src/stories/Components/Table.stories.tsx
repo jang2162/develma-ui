@@ -4,6 +4,8 @@ import type { Key, Selection, SortDescriptor } from "react-aria-components";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
+import { Badge } from "../../primitives/badge/Badge.tsx";
+import { Button } from "../../primitives/Button.tsx";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
 import { expectHoverOverlay } from "../test-utils/selectedLook.ts";
 import { TRANSPARENT, uiColor } from "../test-utils/uiColor.ts";
@@ -742,5 +744,106 @@ export const KeyboardNavigation: Story = {
 		await userEvent.keyboard(" ");
 		await expect([...((onKeyboardSelectionChange.mock.calls.at(-1) ?? [])[0] as Set<Key>)]).toEqual([2]);
 		await expect(second).toHaveAttribute("aria-selected", "true");
+	},
+};
+
+const TOKENS = [
+	{ id: "a", name: "배포 서버", scope: "읽기", used: "2026. 12. 22." },
+	{ id: "b", name: "띄어쓰기없이아주길게적은토큰의이름입니다정말로깁니다", scope: "쓰기", used: "" },
+];
+
+const StackDemo = ({ width, label }: { width: number; label: string }) => (
+	<div style={{ width }} data-testid={label}>
+		<Table
+			aria-label={label}
+			narrow="stack"
+			selectionMode="multiple"
+			sortDescriptor={{ column: "name", direction: "ascending" }}
+		>
+			<TableHeader>
+				<Column id="name" isRowHeader allowsSorting>
+					이름
+				</Column>
+				<Column id="scope">권한</Column>
+				<Column id="used" align="end">
+					마지막 사용
+				</Column>
+				<Column id="actions">할 일</Column>
+			</TableHeader>
+			<TableBody>
+				{TOKENS.map((token) => (
+					<Row key={token.id} id={token.id}>
+						<Cell>{token.name}</Cell>
+						<Cell>
+							<Badge>{token.scope}</Badge>
+						</Cell>
+						<Cell align="end" nowrap>
+							{token.used}
+						</Cell>
+						<Cell label="">
+							<Button size="sm" color="neutral" label="폐기" />
+						</Cell>
+					</Row>
+				))}
+			</TableBody>
+		</Table>
+	</div>
+);
+
+/**
+ * `narrow="stack"` 이면 좁은 자리에서 줄마다 접힌다. 넘치지 않고, 줄 끝의 단추가 보이고, 열 이름이 값 앞에 적힌다. 낭독기에는 표로
+ * 남고, 정렬할 수 있는 열은 머리에 남는다. 넓은 자리에서는 여느 표다.
+ */
+export const StacksWhenNarrow: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<StackDemo width={358} label="좁은 표" />
+			<StackDemo width={900} label="넓은 표" />
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const frame = within(canvasElement).getByTestId("좁은 표");
+		const table = within(frame).getByRole("grid", { name: "좁은 표" });
+		await expect(frame.scrollWidth).toBe(358);
+		await expect(table.parentElement!.scrollWidth).toBeLessThanOrEqual(358);
+
+		// 역할은 그대로다.
+		await expect(within(table).getAllByRole("row")).toHaveLength(3);
+		await expect(within(table).getAllByRole("rowheader")).toHaveLength(2);
+		await expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+
+		const row = within(table).getAllByRole("row")[1]!;
+		const [scope, used, actions] = within(row).getAllByRole("gridcell").slice(1);
+		const nameTag = (cell: HTMLElement) => getComputedStyle(cell, "::before").content;
+		await expect(nameTag(scope!)).toContain("권한");
+		await expect(nameTag(used!)).toContain("마지막 사용");
+		await expect(nameTag(actions!)).toBe("none");
+		await expect(nameTag(within(row).getByRole("rowheader"))).toBe("none");
+		await expect(used!.getBoundingClientRect().top).toBeGreaterThanOrEqual(scope!.getBoundingClientRect().bottom);
+
+		// 값끼리 왼쪽이 맞고, 고르는 칸은 제목 왼쪽에 있다.
+		const textLeft = (element: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return range.getBoundingClientRect().left;
+		};
+		await expect(textLeft(scope!)).toBeCloseTo(textLeft(used!), 0);
+		const checkbox = within(row).getByRole("checkbox").closest("label")!.getBoundingClientRect();
+		const title = within(row).getByRole("rowheader").getBoundingClientRect();
+		await expect(checkbox.top + checkbox.height / 2).toBeCloseTo(title.top + title.height / 2, 0);
+		await expect(checkbox.right).toBeLessThanOrEqual(textLeft(within(row).getByRole("rowheader")));
+		await expect(within(row).getByRole("button").getBoundingClientRect().right).toBeLessThanOrEqual(
+			frame.getBoundingClientRect().right,
+		);
+
+		const [, name, hidden] = within(table).getAllByRole("columnheader");
+		await expect(name!.getBoundingClientRect().height).toBeGreaterThan(20);
+		await expect(hidden!.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+
+		const wide = within(canvasElement).getByRole("grid", { name: "넓은 표" });
+		await expect(getComputedStyle(within(wide).getAllByRole("gridcell")[1]!).display).toBe("table-cell");
+		await expect(nameTag(within(wide).getAllByRole("gridcell")[1]!)).toBe("none");
 	},
 };
