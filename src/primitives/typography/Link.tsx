@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ReactNode, Ref } from "react";
 
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -32,6 +32,9 @@ const hardenRel = (target: string | undefined, rel: string | undefined): string 
 };
 
 type LinkProps = {
+	/** 안의 `<a>` */
+	ref?: Ref<HTMLAnchorElement>;
+
 	/**
 	 * 이동할 주소. **필수다** — `href` 없는 `<a>` 는 포커스를 못 받고 키보드로 활성화되지
 	 * 않으며 AT 가 링크로 읽지 않는다. 동작만 필요하면 그건 `Button` 이다.

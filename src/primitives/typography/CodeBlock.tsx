@@ -1,9 +1,12 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { twMerge } from "../../tw.ts";
 import { codeBlockCva } from "./typography.styles.ts";
 
 type CodeBlockProps = {
+	/** 안의 `<pre>` */
+	ref?: Ref<HTMLPreElement>;
+
 	/** `plain` 은 표 칸이나 알림 안에 넣는 작은 글이다. 상자가 없고 긴 줄을 꺾으며 글자색은 둘레를 따른다. */
 	variant?: "box" | "plain";
 

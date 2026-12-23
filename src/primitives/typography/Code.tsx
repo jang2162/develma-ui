@@ -1,9 +1,12 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { twMerge } from "../../tw.ts";
 import { codeCva, type MONO_SIZE, type TEXT_COLOR } from "./typography.styles.ts";
 
 type CodeProps = {
+	/** 안의 `<code>` */
+	ref?: Ref<HTMLElement>;
+
 	/** 크기 — `md`=`text-code`(14) · `sm`=`text-caption`(12). */
 	size?: MONO_SIZE;
 

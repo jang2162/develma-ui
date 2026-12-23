@@ -1,4 +1,4 @@
-import { createElement, type HTMLAttributes, type ReactNode } from "react";
+import { createElement, type HTMLAttributes, type ReactNode, type Ref } from "react";
 
 import type { TEXT_ALIGN } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
@@ -13,6 +13,9 @@ import {
 } from "./typography.styles.ts";
 
 type HeadingProps = {
+	/** 제목 요소. 화면을 바꾼 뒤 `tabIndex={-1}` 과 함께 `focus()` 를 부를 때 쓴다. */
+	ref?: Ref<HTMLHeadingElement>;
+
 	/**
 	 * 문서 구조상의 제목 레벨 → `h1`~`h6` 태그.
 	 *

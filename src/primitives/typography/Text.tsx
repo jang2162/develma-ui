@@ -1,4 +1,4 @@
-import { createElement, type HTMLAttributes, type ReactNode } from "react";
+import { createElement, type HTMLAttributes, type ReactNode, type Ref } from "react";
 
 import type { TEXT_ALIGN } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
@@ -11,6 +11,9 @@ import { type TEXT_COLOR, type TEXT_SIZE, type TEXT_WEIGHT, type TRUNCATE, textC
 type TEXT_ELEMENT = "span" | "p" | "div" | "strong" | "em" | "small";
 
 type TextProps = {
+	/** `as` 로 그린 요소 */
+	ref?: Ref<HTMLElement>;
+
 	/** 렌더 태그 (기본 `span`) */
 	as?: TEXT_ELEMENT;
 

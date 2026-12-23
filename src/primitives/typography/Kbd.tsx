@@ -1,4 +1,4 @@
-import { Fragment, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode, type Ref } from "react";
 
 import { twMerge } from "../../tw.ts";
 import { kbdGroupCva, kbdKeyCva, type MONO_SIZE } from "./typography.styles.ts";
@@ -9,6 +9,9 @@ import { kbdGroupCva, kbdKeyCva, type MONO_SIZE } from "./typography.styles.ts";
  * (`ListItem`·`SidebarItem` 이 같은 이유로 판별 유니온을 쓴다).
  */
 type KbdProps = {
+	/** `<kbd>`. 조합형에서는 **바깥** 것이다. */
+	ref?: Ref<HTMLElement>;
+
 	/** 크기 — `md`=`text-code`(14) · `sm`=`text-caption`(12). */
 	size?: MONO_SIZE;
 
