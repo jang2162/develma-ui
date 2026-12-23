@@ -16,6 +16,7 @@ import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { UIScope } from "../../UIScope.tsx";
 import { engine } from "../test-utils/engine.ts";
+import { eventually } from "../test-utils/eventually.ts";
 import { uiColor } from "../test-utils/uiColor.ts";
 import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
@@ -49,7 +50,7 @@ const Demo = (props: Omit<ConfirmDialogProps, "isOpen" | "onOpenChange">) => {
 
 const open = () => userEvent.click(screen.getByRole("button", { name: "열기" }));
 const button = (name: string) => screen.getByRole("button", { name });
-const isClosed = () => waitFor(() => expect(document.querySelector('[role$="dialog"]')).toBeNull());
+const isClosed = () => eventually(() => expect(document.querySelector('[role$="dialog"]')).toBeNull());
 
 /** 끝낼 때를 시험이 정하는 일. */
 const deferred = () => {
@@ -663,12 +664,12 @@ export const FocusReturnsAfterChain: Story = {
 			await userEvent.keyboard("{Enter}");
 			for (const title of ["첫째", "둘째"]) {
 				await screen.findByRole("dialog", { name: title });
-				await waitFor(() => expect(button("취소")).toHaveFocus());
+				await eventually(() => expect(button("취소")).toHaveFocus());
 				button("확인").focus();
 				await userEvent.keyboard("{Enter}");
 			}
 			await isClosed();
-			await waitFor(() => expect(opener).toHaveFocus());
+			await eventually(() => expect(opener).toHaveFocus());
 			await new Promise((resolve) => setTimeout(resolve, 600));
 		}
 	},
