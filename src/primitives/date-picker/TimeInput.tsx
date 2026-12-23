@@ -108,13 +108,13 @@ const TimeInput = (props: TimeInputProps) => {
 			onFocusChange={incomplete.onFocusChange}
 			className={twMerge("ui:inline-flex ui:flex-col", className)}
 		>
-			<IncompleteGuard message={incomplete.message} isDisabled={control.isDisabled} onRefused={incomplete.onRefused} />
+			<IncompleteGuard {...incomplete.guard} isDisabled={control.isDisabled} />
 			<AriaDateInput className={twMerge(fieldCva({ size, shape }), "ui:justify-start ui:pe-(--ui-px)")}>
 				{(segment) => <DateSegment segment={segment} onReport={incomplete.report} />}
 			</AriaDateInput>
 
 			<DateError
-				incompleteLabel={incomplete.isShown ? incomplete.message : null}
+				incompleteLabel={incomplete.isShown ? incomplete.guard.message : null}
 				isExplained={control.isInvalid === true || incomplete.isExplained}
 			/>
 		</AriaTimeField>

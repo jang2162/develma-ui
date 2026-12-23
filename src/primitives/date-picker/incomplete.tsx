@@ -5,17 +5,20 @@ import {
 	use,
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
 import {
 	DateFieldStateContext,
 	DateSegment as AriaDateSegment,
-	FieldError as AriaFieldError,
+	FieldErrorContext,
+	Text as AriaText,
 	TimeFieldStateContext,
 } from "react-aria-components";
 
 import { FieldContext } from "../../FieldContext.ts";
+import { useHeldBack } from "../../pointer-hold.ts";
 import { segmentCva } from "./date-picker.styles.ts";
 
 /**
@@ -54,7 +57,8 @@ const DateSegment = ({ segment, onReport }: SegmentProps) => {
 
 	const incomplete = state === null ? "none" : incompleteOf(state);
 	const value = String(state?.value ?? "");
-	useEffect(() => onReport(incomplete, value), [incomplete, value, onReport]);
+	// 그리는 차례에 바로 알린다. 한 박자 늦으면 키를 누르자마자 보낸 폼이 옛 값을 싣고 나간다.
+	useLayoutEffect(() => onReport(incomplete, value), [incomplete, value, onReport]);
 
 	return <AriaDateSegment segment={segment} className={segmentCva()} />;
 };
@@ -92,9 +96,13 @@ const useIncomplete = (labels: Labels) => {
 	return {
 		report,
 		onFocusChange: setIsFocused,
-		onRefused: () => setIsAsked(true),
-		/** 막을 때 브라우저에 주는 글. 막지 않으면 빈 글이다. */
-		message: incomplete === "none" ? "" : labels[incomplete],
+		guard: {
+			value,
+			isFocused,
+			onRefused: () => setIsAsked(true),
+			/** 막을 때 브라우저에 주는 글. 막지 않으면 빈 글이다. */
+			message: incomplete === "none" ? "" : labels[incomplete],
+		},
 		isShown: incomplete !== "none" && (!isFocused || isAsked),
 		/** `Field` 가 이미 오류를 보이고 있다. */
 		isExplained: field?.isSelfReported === true,
@@ -104,6 +112,9 @@ const useIncomplete = (labels: Labels) => {
 type IncompleteGuardProps = {
 	message: string;
 	isDisabled: boolean | undefined;
+	/** 지금 값의 글. 아직 모르면 `null` */
+	value: string | null;
+	isFocused: boolean;
 	/** 보내다가 막혔다. */
 	onRefused: () => void;
 };
@@ -114,9 +125,20 @@ type IncompleteGuardProps = {
  * 값을 실은 입력에 걸지 않는 것은 그 자리를 react-aria 와 `Field` 의 `validate` 가 함께 쓰기 때문이다. 다시 그려질 때마다 지워져
  * 틀린 날짜가 나갔다. 잠금: `Tests/DateSubmit`.
  */
-const IncompleteGuard = ({ message, isDisabled, onRefused }: IncompleteGuardProps) => {
+const IncompleteGuard = ({ message, isDisabled, value, isFocused, onRefused }: IncompleteGuardProps) => {
 	const ref: RefObject<HTMLInputElement | null> = useRef(null);
-	useEffect(() => ref.current!.setCustomValidity(message), [message]);
+	useLayoutEffect(() => ref.current!.setCustomValidity(message), [message]);
+
+	// 앱이 값을 넣으면 react-aria 는 보이던 오류를 그대로 둔다. 값을 실은 입력의 `change` 가 다시 재라는 말이다. 사람이 치는 동안에는
+	// 하지 않는다. 치다 만 연도를 범위 밖이라고 나무라게 된다.
+	const isStale = use(FieldErrorContext)?.isInvalid === true && !isFocused;
+	useEffect(() => {
+		if (!isStale) return;
+		const input = ref.current!.parentElement!.querySelector("input:not([data-ui-guard], [type=date])");
+		input?.dispatchEvent(new Event("change"));
+		// 오류가 생긴 때가 아니라 값이 바뀐 때만이다.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [value]);
 
 	return (
 		<input
@@ -151,13 +173,18 @@ type DateErrorProps = {
 /**
  * 막힌 까닭. 범위 밖이거나 비었을 때의 글은 react-aria 가 준다.
  *
- * 감출 때 `null` 을 돌려주지 않고 아예 그리지 않는다. react-aria 는 빈 내용을 제 글로 채운다.
+ * react-aria 의 `FieldError` 를 쓰지 않는 것은 그것이 칸을 떠나는 순간 바뀌어 단추를 밀기 때문이다.
  */
-const DateError = ({ incompleteLabel, isExplained }: DateErrorProps) =>
-	isExplained ? null : (
-		<AriaFieldError className="ui:mt-1 ui:block ui:text-sub ui:text-danger-text">
-			{incompleteLabel ?? undefined}
-		</AriaFieldError>
+const DateError = ({ incompleteLabel, isExplained }: DateErrorProps) => {
+	const validation = use(FieldErrorContext);
+	const errors = validation?.isInvalid ? validation.validationErrors.join(" ") : "";
+	const text = useHeldBack(isExplained ? "" : (incompleteLabel ?? errors));
+	if (text === "") return null;
+	return (
+		<AriaText slot="errorMessage" className="ui:mt-1 ui:block ui:text-sub ui:text-danger-text">
+			{text}
+		</AriaText>
 	);
+};
 
 export { DateError, DateSegment, IncompleteGuard, useIncomplete };

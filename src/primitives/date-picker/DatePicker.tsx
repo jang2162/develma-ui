@@ -135,7 +135,7 @@ const DatePicker = (props: DatePickerProps) => {
 			shouldForceLeadingZeros={shouldForceLeadingZeros}
 			className={twMerge(ROOT, className)}
 		>
-			<IncompleteGuard message={incomplete.message} isDisabled={control.isDisabled} onRefused={incomplete.onRefused} />
+			<IncompleteGuard {...incomplete.guard} isDisabled={control.isDisabled} />
 			<AriaGroup className={fieldCva({ size, shape })}>
 				<AriaDateInput className="ui:flex ui:flex-1 ui:items-center">
 					{(segment) => <DateSegment segment={segment} onReport={incomplete.report} />}
@@ -151,7 +151,7 @@ const DatePicker = (props: DatePickerProps) => {
 			</AriaGroup>
 
 			<DateError
-				incompleteLabel={incomplete.isShown ? incomplete.message : null}
+				incompleteLabel={incomplete.isShown ? incomplete.guard.message : null}
 				isExplained={control.isInvalid === true || incomplete.isExplained}
 			/>
 

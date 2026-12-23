@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { FormValidationContext } from "react-aria-components";
 
+import { afterPointerHold, usePointerHold } from "../pointer-hold.ts";
 import { FormSubmitContext } from "./FormSubmitContext.ts";
 
 /** 필드별 커스텀 검증 — RAC 방식(값 → 에러 문자열 | null). */
@@ -151,13 +152,20 @@ const useFormField = (options: {
 	useEffect(() => {
 		latest.current = recheck;
 	});
-	const frame = useRef(0);
-	useEffect(() => () => cancelAnimationFrame(frame.current), []);
+	usePointerHold();
+	const cancel = useRef(() => {});
+	useEffect(() => () => cancel.current(), []);
 	const onEdited = useCallback(() => {
-		setServerCleared(true);
-		// 한 박자 기다린다. `Combobox` 는 고른 글을 다음에 그릴 때 입력에 넣는다.
-		cancelAnimationFrame(frame.current);
-		frame.current = requestAnimationFrame(() => latest.current());
+		cancel.current();
+		// 한 박자 기다린다. `Combobox` 는 고른 글을 다음에 그릴 때 입력에 넣는다. `NumberInput` 은 칸을 떠나는 순간 값을 바꾸므로,
+		// 그때 오류를 지우면 누르던 단추가 움직인다.
+		const frame = requestAnimationFrame(() => {
+			cancel.current = afterPointerHold(() => {
+				setServerCleared(true);
+				latest.current();
+			});
+		});
+		cancel.current = () => cancelAnimationFrame(frame);
 	}, []);
 
 	useEffect(() => {

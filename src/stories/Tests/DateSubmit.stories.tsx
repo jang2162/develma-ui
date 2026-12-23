@@ -3,13 +3,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import type { TimeValue } from "react-aria-components";
 import { I18nProvider } from "react-aria-components";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent as synthetic, waitFor, within } from "storybook/test";
 
 import { Field } from "../../form/Field.tsx";
 import { Form } from "../../form/Form.tsx";
 import { DatePicker } from "../../primitives/date-picker/DatePicker.tsx";
 import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
+import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 /**
  * 날짜와 시각이 폼에 실리는 길을 모두 잰다. 화면과 다른 값이 나가지 않고, 막힌 뒤에 다 채우면 다시 나가야 한다.
@@ -21,7 +22,17 @@ import { TextInput } from "../../primitives/input/TextInput.tsx";
  * | 보내는 법 | 단추 클릭, 다른 입력에서 Enter, 포커스를 둔 채 `requestSubmit()` |
  * | 상태 | 있던 값의 한 칸을 지움, 새로 적다 맒, 비었는데 필수, 막힌 뒤 완성, 되돌리기, 비활성, 읽기 전용 |
  */
-const meta: Meta = { parameters: { controls: { disable: true } } };
+const meta: Meta = {
+	parameters: { controls: { disable: true } },
+	// 칸의 순서와 글은 브라우저의 언어를 따른다. 기계마다 달라지지 않게 못박는다(연, 월, 일).
+	decorators: [
+		(Story) => (
+			<I18nProvider locale="ko-KR">
+				<Story />
+			</I18nProvider>
+		),
+	],
+};
 
 export default meta;
 
@@ -112,24 +123,32 @@ const Subject = ({ wrap, validate = () => null, ...props }: SubjectProps) => {
 	);
 };
 
+/**
+ * 진짜 입력으로 누른다. 합성 입력은 창에 포커스가 없는 Firefox 에서 포커스 사건을 만들지 못해, 칸에 있는데도 떠난 것으로 보인다.
+ * 스토리북 화면에서는 합성 입력으로 돈다.
+ */
+const act = async () => (await trustedUserEvent()) ?? synthetic;
+const click = async (element: HTMLElement) => (await act()).click(element);
+const press = async (keys: string) => (await act()).keyboard(keys);
+
 const segment = (root: HTMLElement, type: string) => root.querySelector<HTMLElement>(`[data-type="${type}"]`)!;
 const spin = (root: HTMLElement) => root.querySelector<HTMLElement>("[role=spinbutton]")!;
 
 const clear = async (root: HTMLElement, type: string) => {
-	await userEvent.click(segment(root, type));
+	await click(segment(root, type));
 	// 빈 칸에서 한 번 더 누르면 앞 칸까지 지워진다.
 	for (let left = 4; left > 0 && !segment(root, type).hasAttribute("data-placeholder"); left -= 1) {
-		await userEvent.keyboard("{Backspace}");
+		await press("{Backspace}");
 	}
 	await expect(segment(root, type)).toHaveAttribute("data-placeholder");
 };
 
 /** 보내는 세 가지 길. `requestSubmit` 은 포커스를 칸에 둔 채 보낸다. */
 const WAYS: Record<string, (root: HTMLElement) => Promise<void>> = {
-	클릭: (root) => userEvent.click(within(root).getByRole("button", { name: "보내기" })),
+	클릭: (root) => click(within(root).getByRole("button", { name: "보내기" })),
 	Enter: async (root) => {
-		await userEvent.click(within(root).getByRole("textbox", { name: "메모" }));
-		await userEvent.keyboard("{Enter}");
+		await click(within(root).getByRole("textbox", { name: "메모" }));
+		await press("{Enter}");
 	},
 	requestSubmit: async (root) => root.querySelector("form")!.requestSubmit(),
 };
@@ -148,8 +167,9 @@ const walk = async (canvasElement: HTMLElement, kind: Kind) => {
 			await clear(root, PART[kind]);
 			await expect(errors(root), `${at}: 고치는 중에 나무란다`).toEqual([]);
 			// 옆에서 폼이 다시 그려져도 막음이 남는다.
-			await userEvent.type(within(root).getByRole("textbox", { name: "메모" }), "가");
-			await userEvent.click(segment(root, PART[kind]));
+			await click(within(root).getByRole("textbox", { name: "메모" }));
+			await press("가");
+			await click(segment(root, PART[kind]));
 
 			await send(root);
 			await expect(onSubmit, `${at}: 덜 채운 값이 나갔다`).not.toHaveBeenCalled();
@@ -160,8 +180,8 @@ const walk = async (canvasElement: HTMLElement, kind: Kind) => {
 			await expect(onSubmit, `${at}: 두 번째에 나갔다`).not.toHaveBeenCalled();
 			await waitFor(() => expect(errors(root), `${at}: 두 번째 까닭`).toEqual([LABEL[kind]]));
 
-			await userEvent.click(segment(root, PART[kind]));
-			await userEvent.keyboard("20");
+			await click(segment(root, PART[kind]));
+			await press("20");
 			await waitFor(() => expect(errors(root), `${at}: 다 채워도 오류가 남는다`).toEqual([]));
 			await send(root);
 			await expect(onSubmit, `${at}: 다 채웠는데 안 나간다`).toHaveBeenCalledTimes(1);
@@ -173,7 +193,7 @@ const walk = async (canvasElement: HTMLElement, kind: Kind) => {
 		await WAYS["클릭"]!(root);
 		await expect(onSubmit).not.toHaveBeenCalled();
 		if (root.dataset["case"]!.includes("비제어")) {
-			await userEvent.click(within(root).getByRole("button", { name: "되돌리기" }));
+			await click(within(root).getByRole("button", { name: "되돌리기" }));
 			await waitFor(() => expect(errors(root)).toEqual([]));
 			await WAYS["클릭"]!(root);
 			await expect(onSubmit, `${root.dataset["case"]}: 되돌린 뒤`).toHaveBeenLastCalledWith(START[kind]);
@@ -221,19 +241,75 @@ export const RequiredThenFilled: Story = {
 			await waitFor(() => expect(errors(root), at).toHaveLength(1));
 			await expect(errors(root)[0], at).not.toBe("Invalid value.");
 
-			await userEvent.click(spin(root));
+			await click(spin(root));
 			// 첫 칸만 적고 보내면 까닭이 바뀐다.
-			await userEvent.keyboard("3");
+			await press("3");
 			await WAYS["클릭"]!(root);
 			await expect(onSubmit, at).not.toHaveBeenCalled();
 			const kind = at.startsWith("date") ? "date" : "time";
 			await waitFor(() => expect(errors(root), at).toEqual([LABEL[kind]]));
 
-			await userEvent.click(spin(root));
-			await userEvent.keyboard(kind === "date" ? "03052024" : "0310");
+			await click(spin(root));
+			await press(kind === "date" ? "20240305" : "0310");
 			await WAYS["클릭"]!(root);
 			await expect(onSubmit, `${at}: 채운 뒤`).toHaveBeenLastCalledWith(kind === "date" ? "2024-03-05" : "03:10:00");
 			await waitFor(() => expect(errors(root), at).toEqual([]));
+		}
+	},
+};
+
+const FilledByApp = ({ hasField }: { hasField: boolean }) => {
+	const [date, setDate] = useState<DateValue | null>(null);
+	const [time, setTime] = useState<TimeValue | null>(null);
+	const controls = [
+		<DatePicker key="date" aria-label="날짜" name="when" value={date} onChange={setDate} isRequired />,
+		<TimeInput key="time" aria-label="시각" name="at" value={time} onChange={setTime} isRequired />,
+	];
+	return (
+		<Form data-case={hasField ? "Field" : "맨 폼"} onSubmit={(values) => onSubmit(`${values["when"]} ${values["at"]}`)}>
+			{controls.map((control) =>
+				hasField ? (
+					<Field key={control.key} label={control.props["aria-label"]} name={control.props.name}>
+						{control}
+					</Field>
+				) : (
+					control
+				),
+			)}
+			<button
+				type="button"
+				onClick={() => {
+					setDate(parseDate("2024-03-05"));
+					setTime(parseTime("03:10"));
+				}}
+			>
+				지금
+			</button>
+			<button type="submit">보내기</button>
+		</Form>
+	);
+};
+
+/** 사람이 치지 않고 앱이 값을 넣어도 보이던 오류가 풀린다. 그때는 `onChange` 가 불리지 않는다. */
+export const FilledByTheApp: Story = {
+	render: () => (
+		<>
+			<FilledByApp hasField />
+			<FilledByApp hasField={false} />
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+			const at = root.dataset["case"]!;
+			onSubmit.mockClear();
+			await WAYS["클릭"]!(root);
+			await waitFor(() => expect(errors(root), at).toHaveLength(2));
+			await expect(root.querySelectorAll("[data-invalid]"), at).not.toHaveLength(0);
+			await click(within(root).getByRole("button", { name: "지금" }));
+			await waitFor(() => expect(errors(root), at).toEqual([]));
+			await waitFor(() => expect(root.querySelectorAll("[data-invalid]"), at).toHaveLength(0));
+			await WAYS["클릭"]!(root);
+			await expect(onSubmit, at).toHaveBeenLastCalledWith("2024-03-05 03:10:00");
 		}
 	},
 };
@@ -250,13 +326,13 @@ export const PartialWhileFocused: Story = {
 	play: async ({ canvasElement }) => {
 		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
 			onSubmit.mockClear();
-			await userEvent.click(spin(root));
-			await userEvent.keyboard("3");
+			await click(spin(root));
+			await press("3");
 			await WAYS["requestSubmit"]!(root);
 			await expect(onSubmit, root.dataset["case"]!).not.toHaveBeenCalled();
 			await waitFor(() => expect(errors(root)).toEqual([LABEL.date]));
 			// 다 지우면 빈 날짜다. 필수가 아니면 나간다.
-			await clear(root, "month");
+			await clear(root, "year");
 			await WAYS["requestSubmit"]!(root);
 			await expect(onSubmit, root.dataset["case"]!).toHaveBeenLastCalledWith("");
 		}
@@ -278,8 +354,8 @@ export const ImpossibleDate: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		onSubmit.mockClear();
-		await userEvent.click(segment(canvasElement, "month"));
-		await userEvent.keyboard("{ArrowUp}");
+		await click(segment(canvasElement, "month"));
+		await press("{ArrowUp}");
 		await expect(segment(canvasElement, "month")).toHaveTextContent("02");
 		await WAYS["requestSubmit"]!(canvasElement);
 		await expect(onSubmit).not.toHaveBeenCalled();
@@ -304,8 +380,8 @@ export const ValidateAndRange: Story = {
 	play: async ({ canvasElement }) => {
 		onSubmit.mockClear();
 		const write = async (day: string) => {
-			await userEvent.click(segment(canvasElement, "day"));
-			await userEvent.keyboard(day);
+			await click(segment(canvasElement, "day"));
+			await press(day);
 		};
 		// 바꾼 값으로 다시 잰다. 처음 그릴 때의 답이 남으면 그대로 나간다.
 		await write("20");
@@ -354,17 +430,15 @@ export const DisabledAndReadOnly: Story = {
 /** 12시간제에서 「오전」을 지우면 자리 글이 다시 「오전」이라 다 적은 것처럼 보인다. 무엇이 비었는지 말하고 그 칸으로 데려간다. */
 export const DayPeriodMissing: Story = {
 	render: () => (
-		<I18nProvider locale="ko-KR">
-			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					onSubmit(new FormData(event.currentTarget).get("when"));
-				}}
-			>
-				<TimeInput aria-label="언제" name="when" defaultValue={parseTime("09:30")} />
-				<button type="submit">보내기</button>
-			</form>
-		</I18nProvider>
+		<form
+			onSubmit={(event) => {
+				event.preventDefault();
+				onSubmit(new FormData(event.currentTarget).get("when"));
+			}}
+		>
+			<TimeInput aria-label="언제" name="when" defaultValue={parseTime("09:30")} />
+			<button type="submit">보내기</button>
+		</form>
 	),
 	play: async ({ canvasElement }) => {
 		onSubmit.mockClear();
@@ -374,7 +448,7 @@ export const DayPeriodMissing: Story = {
 		await expect(onSubmit).not.toHaveBeenCalled();
 		await waitFor(() => expect(errors(canvasElement)).toEqual(["오전과 오후 가운데 골라 주세요."]));
 		await expect(segment(canvasElement, "dayPeriod")).toHaveFocus();
-		await userEvent.keyboard("{ArrowUp}");
+		await press("{ArrowUp}");
 		await waitFor(() => expect(errors(canvasElement)).toEqual([]));
 		await WAYS["클릭"]!(canvasElement);
 		await expect(onSubmit.mock.lastCall![0]).toMatch(/^(09|21):30:00$/);
