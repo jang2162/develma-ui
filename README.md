@@ -233,7 +233,7 @@ CSS 에 `data:` 그림과 바깥 주소가 없어 `default-src 'self'` 에서 �
 
 ## 버전
 
-`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.7.0`)는 1.0 미만이라 **patch(`0.7.x`)만**
+`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.8.0`)는 1.0 미만이라 **patch(`0.8.x`)만**
 자동으로 받는다 — `0.X.0`(minor bump, "코드가 깨지거나 화면이 바뀌는" 변경)은 caret 범위 밖이라
 소비처가 명시적으로 올려야 들어온다. 무엇이 patch/minor/major 인지, 왜 화면이 바뀌는 변경을
 patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 참고.

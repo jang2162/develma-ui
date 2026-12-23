@@ -1,6 +1,6 @@
 {
 	"name": "@develma/ui",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"description": "강조색 하나로 만드는 디자인 시스템. 대비를 맞춘 색과 크기 3단계, React 부품 70여 개.",
 	"keywords": [
 		"accessibility",

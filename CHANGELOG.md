@@ -9,11 +9,15 @@
 
 ## Unreleased
 
+## 0.8.0
+
+앱이 부품을 쓰면서 따로 만들던 것을 `ui` 에 넣었다. 없어진 부품과 prop 은 없다.
+이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.7-to-0.8.md>
+
 ### 화면이 바뀐다
 
 - `.ui-root` 안의 한글이 낱말 사이에서만 줄바꿈된다. 띄어쓰기 없는 긴 글은 넘치지 않게 나뉜다. 앱이 직접 그린
-  표의 칸은 그대로다. 예전처럼 하려면
-  `word-break: normal` 을 준다.
+  표의 칸은 그대로다. 예전처럼 하려면 `word-break: normal` 을 준다.
 - `ListItem` 의 `action` 에 단추를 여럿 넣으면 사이가 8px 벌어진다. 붙어 있었다.
 - `tabIndex={-1}` 인 `Heading` 은 포커스를 받아도 링이 없다. 화면을 바꾼 뒤 포커스를 옮기는 제목을 위한 것이다.
 
