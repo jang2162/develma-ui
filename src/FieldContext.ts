@@ -10,8 +10,8 @@ export type FieldControlProps = {
 	isReadOnly?: boolean;
 	isRequired?: boolean;
 
-	/** `isInvalid` 가 컨트롤의 입력에서 읽은 것인가. 스스로 검사하는 부품에는 되돌려주지 않는다. */
-	isSelfReported?: boolean;
+	/** `isInvalid` 를 `Field` 가 스스로 찾았는가(컨트롤의 입력이나 서버의 답). 스스로 검사하는 부품에는 되돌려주지 않는다. */
+	isDerived?: boolean;
 
 	/** 값이 바뀌었다. 보이던 오류를 다시 잰다. `input` 이벤트를 내지 않는 부품이 부른다. */
 	onEdited?: () => void;
@@ -90,9 +90,12 @@ export const useFieldGroupControl = <T extends object>(props: T) => {
 /**
  * react-aria 가 폼 검사까지 맡는 부품 용(`Select`, `RadioGroup`, `DatePicker` …).
  *
- * `Field` 는 컨트롤의 입력에서 오류를 읽어 보인다. 그것을 `isInvalid` 로 되돌려주면 react-aria 가 `Invalid value.` 로 다시 적고
- * `Field` 가 그것을 또 읽어, 값을 채워도 폼이 영영 막힌다. 그래서 컨트롤에서 읽은 오류는 빼고 준다. 빨간 테두리는 react-aria 가 같은
- * 검사로 스스로 단다. 잠금: `Tests/FieldRecovery`.
+ * `Field` 가 찾은 오류를 `isInvalid` 로 되돌려주면 react-aria 가 폼까지 막는다.
+ * - 컨트롤의 입력에서 읽은 오류: react-aria 가 `Invalid value.` 로 다시 적고 `Field` 가 그것을 또 읽어, 값을 채워도 영영 막힌다.
+ * - 서버의 답: 고칠 곳이 다른 칸이어도 이 칸을 건드릴 때까지 다시 보낼 수 없다.
+ *
+ * 그래서 둘 다 빼고 준다. 빨간 테두리는 react-aria 가 같은 검사와 같은 서버의 답(`FormValidationContext`)으로 스스로 단다. 잠금:
+ * `Tests/FieldRecovery`, `Tests/FieldTyping`.
  */
 export const useFieldValidatedControl = <T extends object>(
 	props: T,
@@ -104,7 +107,7 @@ export const useFieldValidatedControl = <T extends object>(
 	if (ctx === null || ("slot" in props && props.slot)) return merged as T & FieldGroupProps;
 
 	const own = props as Record<string, unknown>;
-	if (ctx.isSelfReported && own["isInvalid"] === undefined) delete merged["isInvalid"];
+	if (ctx.isDerived && own["isInvalid"] === undefined) delete merged["isInvalid"];
 	if (ctx.onEdited) {
 		merged[changeProp] = (...args: unknown[]) => {
 			(own[changeProp] as ((...values: unknown[]) => void) | undefined)?.(...args);

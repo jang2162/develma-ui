@@ -1,5 +1,5 @@
 import { cva } from "cva";
-import { type ReactNode, useContext } from "react";
+import { type ReactNode, useContext, useEffect, useRef } from "react";
 import {
 	type Key,
 	Select as AriaSelect,
@@ -7,6 +7,7 @@ import {
 	ListBox,
 	ListBoxItem,
 	Popover,
+	SelectStateContext,
 	SelectValue,
 } from "react-aria-components";
 
@@ -62,6 +63,33 @@ type SelectProps = {
 	children: ReactNode;
 };
 
+/**
+ * 폼을 되돌린 뒤 react-aria 의 숨은 `<select>` 를 화면과 맞춘다. react-aria 는 되돌리는 이벤트에서 값을 적고, 브라우저가 그다음에
+ * 첫 항목(빈 값)으로 다시 돌려놓는다. 화면에는 처음 값이 보이는데 빈 값이 나간다.
+ */
+const KeepValueOnReset = () => {
+	const ref = useRef<HTMLSpanElement>(null);
+	const value = useContext(SelectStateContext)?.value ?? "";
+	const latest = useRef(value);
+	useEffect(() => {
+		latest.current = value;
+	});
+	useEffect(() => {
+		// react-aria 는 항목을 모으려고 내용을 화면 밖에서 한 번 더 그린다. 거기에는 부모가 없다.
+		const native = ref.current?.parentElement?.querySelector("select");
+		const form = native?.form;
+		if (!native || !form) return;
+		const onReset = () => {
+			setTimeout(() => {
+				native.value = String(latest.current);
+			});
+		};
+		form.addEventListener("reset", onReset);
+		return () => form.removeEventListener("reset", onReset);
+	}, []);
+	return <span ref={ref} hidden />;
+};
+
 const Select = (props: SelectProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
@@ -82,6 +110,7 @@ const Select = (props: SelectProps) => {
 			<Popover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-[var(--trigger-width)] ui:p-1")}>
 				<ListBox className="ui:max-h-[inherit] ui:overflow-auto ui:outline-none">{children}</ListBox>
 			</Popover>
+			<KeepValueOnReset />
 		</AriaSelect>
 	);
 };

@@ -11,6 +11,7 @@ import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { Checkbox, CheckboxGroup } from "../../primitives/selection/Checkbox.tsx";
 import { Radio, RadioGroup } from "../../primitives/selection/RadioGroup.tsx";
+import { casesOf } from "../test-utils/cases.ts";
 
 /**
  * `Field name` 안에서 한 번 막힌 폼이, 값을 고치면 다시 나가는지 잰다.
@@ -103,7 +104,7 @@ export const RequiredThenFilled: Story = {
 		</>
 	),
 	play: async ({ canvasElement }) => {
-		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+		for (const root of casesOf(canvasElement)) {
 			const name = root.dataset["case"]!;
 			const { fill, value } = CASES[name]!;
 			onSubmit.mockClear();

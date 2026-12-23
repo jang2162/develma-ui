@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within, waitFor } from "storybook/test";
 
 import { Field } from "../../form/Field.tsx";
 import { Form } from "../../form/Form.tsx";
@@ -273,7 +273,7 @@ export const ServerErrorPersistsAcrossRerender: Story = {
 
 		// (1) 사용자가 편집하면 숨겨진다.
 		await userEvent.type(input, "z");
-		await expect(input).not.toHaveAttribute("aria-invalid", "true");
+		await waitFor(() => expect(input).not.toHaveAttribute("aria-invalid", "true"));
 
 		// (2) 무관한 부모 리렌더(새 validationErrors 객체 identity)로는 되살아나지 않는다.
 		await userEvent.click(canvas.getByTestId("rerender"));
@@ -322,7 +322,7 @@ export const SameServerMessageOnResubmit: Story = {
 
 		// (1) 사용자 편집으로 숨김.
 		await userEvent.type(input, "z");
-		await expect(input).not.toHaveAttribute("aria-invalid", "true");
+		await waitFor(() => expect(input).not.toHaveAttribute("aria-invalid", "true"));
 
 		// (2) 동일 validationErrors(같은 문자열)로 재제출 → 에러 재표시(거부가 조용히 삼켜지면 안 됨).
 		await userEvent.click(canvas.getByRole("button", { name: "제출" }));

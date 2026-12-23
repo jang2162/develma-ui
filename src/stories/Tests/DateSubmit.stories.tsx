@@ -10,6 +10,7 @@ import { Form } from "../../form/Form.tsx";
 import { DatePicker } from "../../primitives/date-picker/DatePicker.tsx";
 import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
+import { casesOf } from "../test-utils/cases.ts";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 /**
@@ -160,7 +161,7 @@ const errors = (root: HTMLElement) =>
 		.map((element) => element.textContent);
 
 const walk = async (canvasElement: HTMLElement, kind: Kind) => {
-	for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+	for (const root of casesOf(canvasElement)) {
 		for (const [way, send] of Object.entries(WAYS)) {
 			const at = `${root.dataset["case"]} / ${way}`;
 			onSubmit.mockClear();
@@ -233,7 +234,7 @@ export const RequiredThenFilled: Story = {
 		</>
 	),
 	play: async ({ canvasElement }) => {
-		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+		for (const root of casesOf(canvasElement)) {
 			const at = root.dataset["case"]!;
 			onSubmit.mockClear();
 			await WAYS["클릭"]!(root);
@@ -266,7 +267,7 @@ const FilledByApp = ({ hasField }: { hasField: boolean }) => {
 		<TimeInput key="time" aria-label="시각" name="at" value={time} onChange={setTime} isRequired />,
 	];
 	return (
-		<Form data-case={hasField ? "Field" : "맨 폼"} onSubmit={(values) => onSubmit(`${values["when"]} ${values["at"]}`)}>
+		<Form onSubmit={(values) => onSubmit(`${values["when"]} ${values["at"]}`)}>
 			{controls.map((control) =>
 				hasField ? (
 					<Field key={control.key} label={control.props["aria-label"]} name={control.props.name}>
@@ -294,12 +295,18 @@ const FilledByApp = ({ hasField }: { hasField: boolean }) => {
 export const FilledByTheApp: Story = {
 	render: () => (
 		<>
-			<FilledByApp hasField />
-			<FilledByApp hasField={false} />
+			<div data-case="Field">
+				<FilledByApp hasField />
+			</div>
+			<div data-case="맨 폼">
+				<FilledByApp hasField={false} />
+			</div>
 		</>
 	),
 	play: async ({ canvasElement }) => {
-		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+		const roots = casesOf(canvasElement);
+		await expect(roots).toHaveLength(2);
+		for (const root of roots) {
 			const at = root.dataset["case"]!;
 			onSubmit.mockClear();
 			await WAYS["클릭"]!(root);
@@ -324,7 +331,7 @@ export const PartialWhileFocused: Story = {
 		</>
 	),
 	play: async ({ canvasElement }) => {
-		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+		for (const root of casesOf(canvasElement)) {
 			onSubmit.mockClear();
 			await click(spin(root));
 			await press("3");
@@ -417,7 +424,7 @@ export const DisabledAndReadOnly: Story = {
 	),
 	play: async ({ canvasElement }) => {
 		const sent: (FormDataEntryValue | null)[] = [];
-		for (const root of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+		for (const root of casesOf(canvasElement)) {
 			onSubmit.mockClear();
 			await WAYS["클릭"]!(root);
 			await expect(onSubmit, root.dataset["case"]!).toHaveBeenCalledTimes(1);

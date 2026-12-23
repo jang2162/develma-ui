@@ -87,7 +87,7 @@ const Field = ({
 		isRequired: isRequired || undefined,
 		isDisabled: isDisabled || undefined,
 		isReadOnly: isReadOnly || undefined,
-		isSelfReported: form.isSelfReported || undefined,
+		isDerived: form.isDerived || undefined,
 		onEdited: form.onEdited,
 	};
 

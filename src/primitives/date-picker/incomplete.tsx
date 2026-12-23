@@ -105,7 +105,7 @@ const useIncomplete = (labels: Labels) => {
 		},
 		isShown: incomplete !== "none" && (!isFocused || isAsked),
 		/** `Field` 가 이미 오류를 보이고 있다. */
-		isExplained: field?.isSelfReported === true,
+		isExplained: field?.isDerived === true,
 	};
 };
 
