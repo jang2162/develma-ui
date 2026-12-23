@@ -162,6 +162,8 @@ export default defineConfig({
 		// 진짜 마우스로 여러 부품을 하나씩 재는 시험이 있다. 기본값(15초)이면 CI 처럼 느린 기계에서 도중에 끊긴다. 빠른
 		// 기계에서는 10초 안에 끝난다.
 		testTimeout: 90_000,
+		// Firefox 는 한 브라우저의 페이지들이 마우스 하나를 나눠 쓴다. 까닭은 `scripts/test-firefox.mjs` 에 있다.
+		fileParallelism: engine !== "firefox",
 		browser: {
 			enabled: true,
 			provider: playwright(),

@@ -87,6 +87,9 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 macOS 의 Tauri 앱 화면은 WebKit 이다. 브라우저는 한 번 받아 둔다: `pnpm exec playwright install webkit firefox`.
 CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 
+**Firefox 는 한 브라우저에 한 페이지만 연다.** 여러 페이지가 함께 돌면 서로의 마우스를 빼앗는다. `pnpm test:firefox` 가 브라우저를
+나눠 띄우고, `UI_TEST_ENGINE=firefox vitest run` 을 직접 부르면 하나씩 돈다. 마우스를 놓쳤다고 다시 올리는 코드를 시험에 넣지 않는다.
+
 실제로 Chromium 에서 안 보이던 것: WebKit 은 `min-height` 로 키운 날짜 입력의 글자를 위에 붙였고, Firefox 는 iframe 안에서
 안 적은 `link.target` 을 `"_parent"` 로 돌려줘 라우터가 안 탔다. **`link.target` 대신 `getAttribute("target")` 을 쓴다.**
 

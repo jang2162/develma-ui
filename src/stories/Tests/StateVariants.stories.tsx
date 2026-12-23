@@ -159,16 +159,9 @@ export const HoverSources: Story = {
 
 		const expected = { 네이티브: true, "막힌 네이티브": false, "react-aria": false };
 		for (const [name, lit] of Object.entries(expected)) {
-			// Firefox 는 다른 시험과 함께 돌 때 드물게 마우스를 페이지 밖으로 빼 간다. 스스로 돌아오지 않으므로 다시 올린다.
-			// 되풀이하는 것은 「마우스가 위에 있다」는 전제뿐이다. 모양은 그 전제가 선 순간의 값 하나로 판정한다.
-			let look: string | undefined;
-			for (let attempt = 0; look === undefined && attempt < 5; attempt += 1) {
-				await user.hover(button(name));
-				await settleTransitions(button(name));
-				if (button(name).matches(":hover")) look = overlay(name);
-			}
-			await expect(look, `${name} 위에 마우스가 없다`).toBeDefined();
-			await expect(look !== "none", name).toBe(lit);
+			await user.hover(button(name));
+			await settleTransitions(button(name));
+			await expect(overlay(name) !== "none", name).toBe(lit);
 		}
 		await user.unhover(button("react-aria"));
 	},

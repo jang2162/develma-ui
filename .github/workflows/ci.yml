@@ -60,9 +60,7 @@ jobs:
       - *node
       - *install
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
-      - run: pnpm test
-        env:
-          UI_TEST_ENGINE: ${{ matrix.engine }}
+      - run: pnpm ${{ matrix.engine == 'chromium' && 'test' || format('test:{0}', matrix.engine) }}
 
   build:
     runs-on: ubuntu-latest

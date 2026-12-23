@@ -69,7 +69,7 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"test": "vitest run",
 		"test:webkit": "UI_TEST_ENGINE=webkit vitest run",
-		"test:firefox": "UI_TEST_ENGINE=firefox vitest run",
+		"test:firefox": "node scripts/test-firefox.mjs",
 		"test:watch": "vitest",
 		"fmt": "oxfmt",
 		"lint": "oxlint --fix",
