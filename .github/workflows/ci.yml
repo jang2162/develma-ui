@@ -61,6 +61,8 @@ jobs:
       - *install
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
       - run: pnpm ${{ matrix.engine == 'chromium' && 'test' || format('test:{0}', matrix.engine) }}
+        # 작업 전체의 제한에 걸리면 취소로 끝나 아래의 기록을 못 올린다. 이쪽이 먼저 끊겨야 한다.
+        timeout-minutes: 14
         env:
           UI_TEST_TRACES: ${{ matrix.engine == 'firefox' && '1' || '' }}
       # 드물게 실패하는 시험은 다시 돌려 넘기지 않고 이것으로 까닭을 찾는다.
