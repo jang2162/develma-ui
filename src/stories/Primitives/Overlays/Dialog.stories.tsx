@@ -589,6 +589,8 @@ export const Window: Story = {
 			const nav = screen.getByRole("navigation", { name: "설정 묶음" });
 			const body = screen.getByText("일반 내용").parentElement!;
 			await expect(nav.getBoundingClientRect().right).toBeLessThanOrEqual(body.getBoundingClientRect().left);
+			const header = screen.getByRole("heading", { name: "설정" }).parentElement!;
+			await expect(getComputedStyle(header).borderBottomWidth).toBe("1px");
 
 			await userEvent.click(screen.getByRole("button", { name: "단축키" }));
 			await expect(boxOf(panel)).toEqual(before);
@@ -685,5 +687,94 @@ export const WideByContent: Story = {
 			await expect(getComputedStyle(header).borderBottomWidth).toBe("0px");
 			await userEvent.keyboard("{Escape}");
 		});
+	},
+};
+
+/** 내용을 따르는 창도 화면을 채운다. 앱이 `className` 으로 폭을 정해 두었어도 같다. 닫았다 열어도 키운 채다. */
+export const MaximizeByContent: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SettingsWindow size="md" nav={undefined} headerEnd={undefined} className="ui:max-w-sm" />,
+	play: async () => {
+		await atViewport(1000, 700, async () => {
+			const full = { left: 0, top: 0, width: 1000, height: 700 };
+			const dialog = await openWindow();
+			await expect(rect(dialog.parentElement!).width).toBe(384);
+			await userEvent.click(screen.getByRole("button", { name: "크게 보기" }));
+			await expect(boxOf(dialog.parentElement!)).toEqual(full);
+			await expect(boxOf(dialog)).toEqual(full);
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(dialog).not.toBeInTheDocument());
+			await expect(boxOf((await openWindow()).parentElement!)).toEqual(full);
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** 내용을 따르는 좁은 창에서 목록이 길어도 본문이 창 안에 남는다. */
+export const LongNavInContentDialog: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<SettingsWindow
+			size="xl"
+			headerEnd={undefined}
+			nav={
+				<nav aria-label="긴 목록">
+					<div style={{ height: 1200 }}>항목 서른 개</div>
+				</nav>
+			}
+			footer={<Button label="저장" />}
+		/>
+	),
+	play: async () => {
+		await atViewport(500, 600, async () => {
+			const panel = rect((await openWindow()).parentElement!);
+			const body = rect(screen.getByText("일반 내용").parentElement!);
+			await expect(panel.bottom).toBeLessThanOrEqual(600);
+			await expect(body.height).toBeGreaterThan(40);
+			await expect(body.bottom).toBeLessThanOrEqual(panel.bottom);
+			await expect(rect(screen.getByRole("button", { name: "저장" })).bottom).toBeLessThanOrEqual(panel.bottom);
+			const footer = screen.getByRole("button", { name: "저장" }).parentElement!;
+			await expect(getComputedStyle(footer).borderTopWidth).toBe("1px");
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** 머리에 도구가 많아도 제목이 남는다. 도구가 줄을 바꾼다. */
+export const ManyHeaderTools: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<SettingsWindow
+			nav={undefined}
+			headerEnd={Array.from({ length: 14 }, (_, index) => (
+				<Button key={index} label={`도구 ${index + 1}`} size="sm" color="neutral" />
+			))}
+		/>
+	),
+	play: async () => {
+		await atViewport(1000, 700, async () => {
+			await openWindow();
+			const title = rect(screen.getByRole("heading", { name: "설정" }));
+			await expect(title.width).toBeGreaterThanOrEqual(120);
+			await expect(rect(screen.getByRole("button", { name: "도구 1" })).left).toBeGreaterThanOrEqual(title.right);
+			await expect(rect(screen.getByRole("button", { name: "닫기" })).right).toBeLessThanOrEqual(984);
+			await userEvent.keyboard("{Escape}");
+		});
+	},
+};
+
+/** 앱이 폭을 내용에 맞춘 창에서 제목이 폭에 들어간다. */
+export const FitContentWidth: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Dialog title="제목이 본문보다 긴 창" className="ui:w-fit" trigger={<Button label="설정 열기" />}>
+			짧다
+		</Dialog>
+	),
+	play: async () => {
+		const dialog = await openWindow("제목이 본문보다 긴 창");
+		await expect(rect(screen.getByRole("heading", { name: "제목이 본문보다 긴 창" })).height).toBeLessThan(30);
+		await expect(rect(dialog).width).toBeGreaterThan(150);
+		await userEvent.keyboard("{Escape}");
 	},
 };

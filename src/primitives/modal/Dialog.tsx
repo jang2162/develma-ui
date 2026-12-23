@@ -4,7 +4,7 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { SELECTED_ITEM } from "../selected.styles.ts";
-import { dialogPanelCva, modalOverlayCva } from "./modal.styles.ts";
+import { dialogPanelCva, FILL_ALWAYS, modalOverlayCva } from "./modal.styles.ts";
 import { ModalShell, type ModalShellProps } from "./ModalShell.tsx";
 
 type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" | "controls"> & {
@@ -16,7 +16,10 @@ type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" |
 	 */
 	size?: "sm" | "md" | "lg" | "xl" | "2xl" | "window";
 
-	/** 머리에 화면 가득 키우는 단추를 둔다. 이미 화면을 채우는 좁은 화면에서는 `window` 의 이 단추가 숨는다 */
+	/**
+	 * 머리에 화면 가득 키우는 단추를 둔다. 닫았다 다시 열어도 키운 채다. 이미 화면을 채우는 좁은 화면에서는 `window` 의 이 단추가
+	 * 숨는다.
+	 */
 	isMaximizable?: boolean;
 
 	/** 키우는 단추의 접근명 */
@@ -35,7 +38,8 @@ const Dialog = ({
 }: DialogProps) => {
 	const [isMaximized, setMaximized] = useState(false);
 	const isWindow = size === "window";
-	const fill = isMaximizable && isMaximized ? "always" : isWindow ? "narrow" : "never";
+	const isFilled = isMaximizable && isMaximized;
+	const fill = isWindow ? "narrow" : "never";
 
 	return (
 		<ModalShell
@@ -52,8 +56,8 @@ const Dialog = ({
 					/>
 				) : undefined
 			}
-			overlayClassName={twMerge(modalOverlayCva({ placement: "center", fill }))}
-			panelClassName={twMerge(dialogPanelCva({ size, fill }), fill === "always" && "ui:h-full ui:*:grow", className)}
+			overlayClassName={twMerge(modalOverlayCva({ placement: "center", fill: isFilled ? "always" : fill }))}
+			panelClassName={twMerge(dialogPanelCva({ size, fill }), className, isFilled && FILL_ALWAYS)}
 		/>
 	);
 };

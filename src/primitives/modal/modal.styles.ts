@@ -32,8 +32,9 @@ const modalOverlayCva = cva({
 const MODAL_PANEL_BASE = `${OVERLAY_SURFACE_BASE} ui:flex ui:max-h-full ui:flex-col ui:overflow-hidden`;
 
 /** Dialog 패널 — 중앙 배치, max-width 로 크기를 정한다 */
-const FILL =
-	"ui:max-w-none ui:max-h-none ui:rounded-none ui:border-0 ui:pt-[env(safe-area-inset-top)] ui:pb-[env(safe-area-inset-bottom)]";
+/** 화면을 채운 창. 앱이 `className` 으로 정한 폭도 이긴다. */
+const FILL_ALWAYS =
+	"ui:h-full ui:w-full ui:*:grow ui:max-w-none ui:max-h-none ui:rounded-none ui:border-0 ui:pt-[env(safe-area-inset-top)] ui:pb-[env(safe-area-inset-bottom)]";
 
 const FILL_NARROW =
 	"ui:max-[640px]:max-w-none ui:max-[640px]:max-h-none ui:max-[640px]:rounded-none ui:max-[640px]:border-0 ui:max-[640px]:pt-[env(safe-area-inset-top)] ui:max-[640px]:pb-[env(safe-area-inset-bottom)]";
@@ -56,7 +57,8 @@ const dialogPanelCva = cva({
 			window: "ui:h-full ui:max-h-[860px] ui:max-w-[1200px] ui:*:grow",
 		},
 
-		fill: { always: FILL, narrow: FILL_NARROW, never: "" },
+		/** 좁은 화면에서 화면을 채우는가. 언제나 채우는 것은 `FILL_ALWAYS` 다 */
+		fill: { narrow: FILL_NARROW, never: "" },
 	},
 
 	defaultVariants: { size: "md", fill: "never" },
@@ -108,7 +110,11 @@ const drawerPanelCva = cva({
  *
  * 본문의 끝에서 뒤 화면이 따라 스크롤되지 않게 한다. react-aria 도 iOS 에서 `<style>` 로 넣지만 엄격한 CSP 에서는 막힌다.
  */
-const MODAL_HEADER_BOX = "ui:@container/modal-header ui:shrink-0";
+/** 폭을 재는 상자는 제 내용의 폭을 바깥에 알리지 않는다. 폭을 내용에 맞춘 창이 찌그러지므로 도구가 있을 때만 잰다. */
+const modalHeaderBoxCva = cva({
+	base: "ui:shrink-0",
+	variants: { measured: { true: "ui:@container/modal-header", false: "" } },
+});
 
 const modalHeaderCva = cva({
 	base: "ui:flex ui:items-center ui:gap-2 ui:px-(--_ui-dialog-p) ui:@max-[512px]/modal-header:flex-wrap",
@@ -117,7 +123,8 @@ const modalHeaderCva = cva({
 	},
 });
 
-const MODAL_TITLE = "ui:min-w-0 ui:flex-1 ui:text-title";
+/** 도구가 많아도 제목의 자리는 남긴다. */
+const MODAL_TITLE = "ui:min-w-32 ui:flex-1 ui:text-title ui:wrap-anywhere";
 
 /** 머리의 도구. 좁으면 줄 하나를 따로 쓴다. 창의 단추는 언제나 제목 줄의 끝에 남는다. */
 const MODAL_HEADER_END =
@@ -129,8 +136,9 @@ const MODAL_MAIN_BOX = "ui:@container/modal-main ui:flex ui:min-h-0 ui:grow ui:f
 
 const MODAL_MAIN = "ui:flex ui:min-h-0 ui:grow ui:@max-[560px]/modal-main:flex-col";
 
+/** 쌓이면 화면 높이의 40% 까지다. 내용을 따르는 창에서는 창 높이의 비율(`max-h-2/5`)이 듣지 않아 본문이 창 밖으로 밀린다. */
 const MODAL_NAV =
-	"ui:w-56 ui:shrink-0 ui:overflow-auto ui:overscroll-contain ui:border-e ui:border-border ui:p-2 ui:@max-[560px]/modal-main:max-h-2/5 ui:@max-[560px]/modal-main:w-full ui:@max-[560px]/modal-main:border-e-0 ui:@max-[560px]/modal-main:border-b";
+	"ui:w-56 ui:shrink-0 ui:overflow-auto ui:overscroll-contain ui:border-e ui:border-border ui:p-2 ui:@max-[560px]/modal-main:max-h-[40dvh] ui:@max-[560px]/modal-main:w-full ui:@max-[560px]/modal-main:border-e-0 ui:@max-[560px]/modal-main:border-b";
 
 /** 여백은 겹치는 클래스를 두지 않고 갈래마다 따로 준다. 같은 자리에 둘이 붙으면 뒤에 적힌 CSS 가 이긴다. */
 const modalBodyCva = cva({
@@ -158,7 +166,7 @@ const modalFooterCva = cva({
 export {
 	dialogPanelCva,
 	drawerPanelCva,
-	MODAL_HEADER_BOX,
+	FILL_ALWAYS,
 	MODAL_HEADER_CONTROLS,
 	MODAL_HEADER_END,
 	MODAL_MAIN,
@@ -168,6 +176,7 @@ export {
 	MODAL_TITLE,
 	modalBodyCva,
 	modalFooterCva,
+	modalHeaderBoxCva,
 	modalHeaderCva,
 	modalOverlayCva,
 };

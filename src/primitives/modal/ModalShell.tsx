@@ -6,7 +6,6 @@ import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import {
-	MODAL_HEADER_BOX,
 	MODAL_HEADER_CONTROLS,
 	MODAL_HEADER_END,
 	MODAL_MAIN,
@@ -15,6 +14,7 @@ import {
 	MODAL_TITLE,
 	modalBodyCva,
 	modalFooterCva,
+	modalHeaderBoxCva,
 	modalHeaderCva,
 } from "./modal.styles.ts";
 
@@ -274,7 +274,7 @@ const ModalShell = ({
 							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
 							<KeepAutoFocus />
 							{hasHeader ? (
-								<div className={MODAL_HEADER_BOX}>
+								<div className={modalHeaderBoxCva({ measured: hasContent(headerEnd) })}>
 									<div className={modalHeaderCva({ divided: isDivided })}>
 										{title !== undefined ? (
 											<Heading slot="title" className={MODAL_TITLE}>
