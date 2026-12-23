@@ -35,6 +35,13 @@ type ListProps = {
 	wrap?: boolean;
 
 	/**
+	 * 줄의 좌우 여백만큼 밖으로 넓혀, 줄의 글을 `Card` 나 `Dialog` 의 글과 나란히 맞춘다. 올린 줄의 바탕은 그 바깥까지 칠해진다.
+	 *
+	 * 좌우에 여백이 있는 자리에서만 쓴다. 없으면 넘친다.
+	 */
+	flush?: boolean;
+
+	/**
 	 * 항목이 하나도 없을 때 대신 렌더할 노드 — 기존 `EmptyState` 를 넣는 자리다.
 	 *
 	 * 기본 문구를 정해 두지 않는다. 적절한 빈 상태 문구·아이콘은 도메인마다 다르고,
@@ -69,6 +76,7 @@ const List = ({
 	size = "md",
 	divider = false,
 	wrap = false,
+	flush = false,
 	emptyState,
 	className,
 	...rest
@@ -80,7 +88,7 @@ const List = ({
 	return (
 		<ListSizeContext value={size}>
 			<ListWrapContext value={wrap}>
-				<Tag role="list" {...rest} className={twMerge(listCva({ divider }), className)}>
+				<Tag role="list" {...rest} className={twMerge(listCva({ divider, flush }), className)}>
 					{isEmpty ? (
 						// 빈 상태도 `<li>` 안에 담는다 — `<ul>` 의 콘텐츠 모델은 `<li>` 만 허용한다.
 						// 대가는 "목록, 항목 1개" 로 불리는 것이고, 대안(<ul> 밖 형제)은 접근명이

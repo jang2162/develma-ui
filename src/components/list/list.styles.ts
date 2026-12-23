@@ -19,9 +19,10 @@ const listCva = cva({
 			true: "ui:divide-border ui:divide-y",
 			false: "",
 		},
+		flush: { true: "ui:-mx-(--ui-px)", false: "" },
 	},
 
-	defaultVariants: { divider: false },
+	defaultVariants: { divider: false, flush: false },
 });
 
 /** 빈 상태를 담는 `<li>` — 행 크롬(패딩·커서)을 두지 않는다. 여백은 `EmptyState` 가 갖는다. */

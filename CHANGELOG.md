@@ -31,7 +31,7 @@
 ### 더해진 것
 
 - `NavBar`, `NavBarItem`: 가로로 놓는 화면 메뉴. 링크이고, 지금 화면을 표시하고, 좁으면 다음 줄로 내려간다.
-- `List` 의 `wrap`(긴 이름을 줄바꿈하고 좁으면 단추를 내린다)과 `as="ol"`, `ListItem` 의 `footer`.
+- `List` 의 `wrap`(긴 이름을 줄바꿈하고 좁으면 단추를 내린다), `flush`(카드의 글과 나란히 맞춘다), `as="ol"`, `ListItem` 의 `footer`.
 - `Dialog`, `Drawer` 의 `fallbackFocusRef`(연 자리가 사라졌을 때 갈 곳)와 `closeLabel`. `ConfirmDialog` 도 `fallbackFocusRef` 를 받는다.
 - `CopyField` 의 `rows`(긴 값을 여러 줄로 다 보인다). `CopyField`, `CopyButton` 의 `copiedDuration`.
 - `Grid` 의 `minColWidth`: 놓인 자리에 들어가는 만큼 칸을 놓는다.

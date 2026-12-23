@@ -6,6 +6,7 @@ import { EmptyState } from "../../components/empty-state/EmptyState.tsx";
 import { List } from "../../components/list/List.tsx";
 import { ListItem } from "../../components/list/ListItem.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { Card, CardBody } from "../../primitives/card/Card.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { HOVER_ITEM } from "../../primitives/selected.styles.ts";
 import { boxOf, DensityRows, readDensities } from "../test-utils/densityRows.tsx";
@@ -21,13 +22,14 @@ const meta: Meta<typeof List> = {
 	// autodocs 는 모든 prop 에 컨트롤을 자동 생성한다(ReactNode·className 까지).
 	// 조작 가능한 축만 화이트리스트로 노출한다.
 	parameters: {
-		controls: { include: ["size", "divider", "wrap"] },
+		controls: { include: ["size", "divider", "wrap", "flush"] },
 	},
 
 	argTypes: {
 		size: { control: "select", options: ["sm", "md"] },
 		divider: { control: "boolean" },
 		wrap: { control: "boolean" },
+		flush: { control: "boolean" },
 	},
 };
 
@@ -665,5 +667,39 @@ export const Wrap: Story = {
 			await expect(footer.width).toBe(width - 24);
 			await expect(footer.top).toBeGreaterThan(canvas.getByText("짧은 이름").getBoundingClientRect().bottom);
 		}
+	},
+};
+
+/** `flush` 는 카드 안에서 줄의 글을 카드의 글과 나란히 맞추고, 크기 3단계 어디서도 카드 밖으로 나가지 않는다. */
+export const FlushInCard: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<DensityRows>
+			<Card>
+				<CardBody>
+					<p>카드의 글</p>
+					<List aria-label="기기" flush divider>
+						<ListItem title="노트북" action={<Button size="sm" color="danger" label="해제" />} />
+						<ListItem title="휴대폰" href="#phone" />
+					</List>
+				</CardBody>
+			</Card>
+		</DensityRows>
+	),
+
+	play: async ({ canvasElement }) => {
+		readDensities(canvasElement, (row, density) => {
+			const text = row.getByText("카드의 글").getBoundingClientRect();
+			expect(row.getByText("노트북").getBoundingClientRect().left, density).toBe(text.left);
+			expect(row.getByRole("button", { name: "해제" }).getBoundingClientRect().right, density).toBeCloseTo(
+				text.right,
+				1,
+			);
+			const card = row.getByText("카드의 글").closest("[class*='rounded-lg']")!.getBoundingClientRect();
+			const list = row.getByRole("list").getBoundingClientRect();
+			expect(list.left, density).toBeGreaterThan(card.left);
+			expect(list.right, density).toBeLessThan(card.right);
+		});
 	},
 };
