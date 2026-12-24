@@ -16,6 +16,7 @@ import tailwindcss from "@tailwindcss/postcss";
 import { build } from "vite";
 
 import { buildVersion } from "./build-info.mjs";
+import { costlySelectors, selectorsOf } from "./css-cost.mjs";
 
 const { LAYER_ORDER } = await import("../dist/theme/css.js");
 
@@ -56,6 +57,11 @@ const compile = async (from, to) => {
 		readFileSync(from, "utf8"),
 		{ from },
 	);
+	const costly = costlySelectors(selectorsOf(css));
+	if (costly.length > 0)
+		throw new Error(
+			`앱 전체를 느리게 하는 선택자가 있습니다. 까닭은 scripts/css-cost.mjs 에 있습니다.\n${costly.join("\n")}`,
+		);
 	writeFileSync(to, withLayerOrder(css));
 };
 

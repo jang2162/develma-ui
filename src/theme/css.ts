@@ -4,7 +4,7 @@ import { densityDeclarations } from "./density.ts";
 /** 모든 배포 CSS 의 첫 줄. 앱이 먼저 부르면 이 순서가 앱 전체의 순서가 된다.
  * `properties` 는 Tailwind 가 옛 브라우저용 초기값을 넣는 레이어다. 맨 앞이 아니면 그 초기값이 부품을 이긴다. */
 const LAYER_ORDER = `@layer properties, theme, base, legacy, ui, components, utilities;
-@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;`;
+@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities, ui.join;`;
 
 const FONT_DECLARATIONS: [string, string][] = [
 	[

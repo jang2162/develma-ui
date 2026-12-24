@@ -23,11 +23,10 @@ const descriptionListCva = cva({
 		},
 
 		/**
-		 * 항목 **사이**에만 선을 긋는다. Tailwind v4 의 `divide-y` 는 `& > :not(:last-child)` 에
-		 * **아래쪽** 테두리를 준다(v3 의 border-top 이 아니다 — `List.stories` 가 실측).
+		 * 항목 **사이**에만 선을 긋는다. 마지막이 아닌 항목의 **아래쪽** 테두리다(`ui.css` 의 `rows`).
 		 */
 		divider: {
-			true: "ui:divide-border ui:divide-y",
+			true: "ui:rows",
 			false: "",
 		},
 	},

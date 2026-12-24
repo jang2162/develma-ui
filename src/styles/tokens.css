@@ -1,6 +1,6 @@
 /* 생성물이다. 손으로 고치지 말고 `pnpm gen:tokens` 를 돌린다. 원본은 src/theme/. */
 @layer properties, theme, base, legacy, ui, components, utilities;
-@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;
+@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities, ui.join;
 
 @layer ui.tokens {
 	:root {

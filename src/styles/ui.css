@@ -4,7 +4,7 @@
  * 앱의 Tailwind 와 섞이지 않는다 — 유틸리티는 `ui:`, 변수는 `--ui-`, 레이어는 `ui` 다.
  */
 @layer properties, theme, base, legacy, ui, components, utilities;
-@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;
+@layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities, ui.join;
 
 @import "tailwindcss/theme.css" theme(inline reference) prefix(ui);
 @import "tailwindcss/utilities.css" layer(ui.utilities) prefix(ui) source(none);
@@ -417,6 +417,78 @@
 	.ui-root :where(td, th) {
 		word-break: normal;
 		overflow-wrap: normal;
+	}
+}
+
+/*
+ * 묶음(`ControlGroup`) 안에서 보이는 상자가 자식이 아니라 손자인 부품(`Select` 등)의 안쪽 모서리를 없앤다.
+ *
+ * `> :not(:last-child) > *` 로 쓰지 않는다. 끝이 `*` 라 브라우저가 모든 요소에 걸릴 수 있다고 보고, `body` 끝에 툴팁이나 창이 붙을
+ * 때마다 문서 전체의 스타일을 다시 계산한다. 묶음을 안 쓰는 화면도 그렇다(`scripts/css-cost.mjs`).
+ * 그래서 자리는 자식에게 변수로 적고 손자는 그 변수만 읽는다. 자리가 아니면 `revert-layer` 로 부품이 정한 모서리를 그대로 둔다.
+ * 부품의 유틸리티보다 뒤의 층이어야 한다.
+ */
+@layer ui.join {
+	[data-control-group] {
+		/* 묶음 안의 묶음: 바깥에서 받은 자리를 안쪽 자식에게 전한다. */
+		--_ui-outer-s: var(--_ui-join-s);
+		--_ui-outer-e: var(--_ui-join-e);
+		--_ui-outer-t: var(--_ui-join-t);
+		--_ui-outer-b: var(--_ui-join-b);
+	}
+	[data-control-group] > * {
+		--_ui-join-s: initial;
+		--_ui-join-e: initial;
+		--_ui-join-t: initial;
+		--_ui-join-b: initial;
+	}
+	[data-control-group="horizontal"] > :not(:first-child):not(template:first-child + *) {
+		--_ui-join-s: 0;
+	}
+	[data-control-group="horizontal"] > :not(:last-child) {
+		--_ui-join-e: 0;
+	}
+	[data-control-group="vertical"] > :not(:first-child):not(template:first-child + *) {
+		--_ui-join-t: 0;
+	}
+	[data-control-group="vertical"] > :not(:last-child) {
+		--_ui-join-b: 0;
+	}
+	[data-control-group="horizontal"] > * > * {
+		border-start-start-radius: var(--_ui-join-s, revert-layer);
+		border-end-start-radius: var(--_ui-join-s, revert-layer);
+		border-start-end-radius: var(--_ui-join-e, revert-layer);
+		border-end-end-radius: var(--_ui-join-e, revert-layer);
+	}
+	[data-control-group="vertical"] > * > * {
+		border-top-left-radius: var(--_ui-join-t, revert-layer);
+		border-top-right-radius: var(--_ui-join-t, revert-layer);
+		border-bottom-left-radius: var(--_ui-join-b, revert-layer);
+		border-bottom-right-radius: var(--_ui-join-b, revert-layer);
+	}
+	[data-control-group="horizontal"] > [data-control-group] > * {
+		border-start-start-radius: var(--_ui-outer-s, revert-layer);
+		border-end-start-radius: var(--_ui-outer-s, revert-layer);
+		border-start-end-radius: var(--_ui-outer-e, revert-layer);
+		border-end-end-radius: var(--_ui-outer-e, revert-layer);
+	}
+	[data-control-group="vertical"] > [data-control-group] > * {
+		border-top-left-radius: var(--_ui-outer-t, revert-layer);
+		border-top-right-radius: var(--_ui-outer-t, revert-layer);
+		border-bottom-left-radius: var(--_ui-outer-b, revert-layer);
+		border-bottom-right-radius: var(--_ui-outer-b, revert-layer);
+	}
+}
+
+/*
+ * 줄 사이의 선. Tailwind 의 `divide-y` 를 쓰지 않는다. `:where(.x > :not(:last-child))` 가 WebKit 에서 `body` 끝에 무엇이 붙을 때마다
+ * 문서 전체를 다시 계산하게 한다. `:where()` 를 둘로 나누면 세기(0)는 같고 그 값이 없다.
+ */
+@utility rows {
+	:where(&) > :where(:not(:last-child)) {
+		border-top: 0 solid;
+		border-bottom: 1px solid;
+		border-color: var(--ui-border);
 	}
 }
 

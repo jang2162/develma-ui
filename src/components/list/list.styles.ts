@@ -10,25 +10,26 @@ const listCva = cva({
 
 	variants: {
 		/**
-		 * 항목 **사이**에만 선을 긋는다(`divide-y` 는 첫 자식을 건너뛴다).
+		 * 항목 **사이**에만 선을 긋는다(`ui.css` 의 `rows`).
 		 *
 		 * `<li role="separator">` 를 끼워 넣는 방식은 기각했다 — 목록 항목 수를 오염시켜
 		 * 스크린리더가 "항목 5개" 대신 "항목 9개" 를 읽는다.
 		 */
 		divider: {
-			true: "ui:divide-border ui:divide-y",
+			true: "",
 			false: "",
 		},
 		flush: { true: "ui:-mx-(--ui-px)", false: "" },
 	},
 
 	compoundVariants: [
+		{ divider: true, flush: false, className: "ui:rows" },
 		{
 			// 줄의 바탕은 카드 쪽으로 넓히지만 선은 글에 맞춘다. 함께 넓히면 카드 끝에 닿을 듯 말 듯 하게 끊긴다.
 			divider: true,
 			flush: true,
 			className:
-				"ui:divide-y-0 ui:[&>li+li]:relative ui:[&>li+li]:before:absolute ui:[&>li+li]:before:inset-x-(--ui-px) ui:[&>li+li]:before:top-0 ui:[&>li+li]:before:border-t ui:[&>li+li]:before:border-border",
+				"ui:[&>li+li]:relative ui:[&>li+li]:before:absolute ui:[&>li+li]:before:inset-x-(--ui-px) ui:[&>li+li]:before:top-0 ui:[&>li+li]:before:border-t ui:[&>li+li]:before:border-border",
 		},
 	],
 

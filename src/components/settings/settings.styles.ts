@@ -7,7 +7,7 @@ const SETTINGS_LABEL = "ui:text-fg";
 
 const SETTINGS_DESCRIPTION = "ui:text-sub ui:text-muted";
 
-const SETTINGS_BOX = "ui:divide-y ui:divide-border ui:rounded-lg ui:border ui:border-border ui:bg-card";
+const SETTINGS_BOX = "ui:rows ui:rounded-lg ui:border ui:border-border ui:bg-card";
 
 const SETTINGS_ROW =
 	"ui:flex ui:min-h-(--_ui-setting-h) ui:flex-wrap ui:items-center ui:gap-x-(--ui-gap) ui:gap-y-1 ui:px-(--_ui-setting-px) ui:py-(--_ui-setting-py)";

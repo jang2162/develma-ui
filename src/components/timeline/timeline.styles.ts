@@ -45,11 +45,12 @@ const timelineCva = cva({ base: ["ui:flex ui:flex-col", LIST_RESET] });
 /**
  * 항목(`<li>`).
  *
- * `group` 이 필요하다 — 마지막 항목의 연결선·꼬리 여백을 CSS(`group-last:`)로 지운다. `Steps` 처럼
+ * 마지막 항목의 연결선·꼬리 여백은 CSS(`li:last-child>…`)로 지운다. Tailwind 의 `group-last:` 는 쓰지 않는다. `:is()` 안에 자리가 들어가
+ * WebKit 에서 화면 전체를 다시 계산하게 한다(`scripts/css-cost.mjs`). `Steps` 처럼
  * `Children.toArray` 로 `isLast` 를 계산하지 않는 이유는 Fragment·`map` 결과가 섞여도 깨지지 않게
  * 하기 위해서다(타임라인은 번호도 상태 파생도 없어 런타임 순회가 필요 없다).
  */
-const timelineItemCva = cva({ base: "ui:group ui:flex" });
+const timelineItemCva = cva({ base: "ui:flex" });
 
 /** 마커 열 — 폭 고정, 마커는 가운데. 통째로 `aria-hidden` 이다(장식). */
 const timelineMarkerColumnCva = cva({ base: "ui:flex ui:shrink-0 ui:flex-col ui:items-center" });
@@ -65,20 +66,20 @@ const timelineMarkerCva = cva({
 /**
  * 연결선(장식).
  *
- * `flex-1` 로 마커 아래 남는 높이를 전부 채운다. 마지막 항목에서는 `group-last:hidden` 으로 사라진다.
+ * `flex-1` 로 마커 아래 남는 높이를 전부 채운다. 마지막 항목에서는 사라진다.
  */
 const timelineConnectorCva = cva({
-	base: "ui:bg-border ui:forced-colors:bg-[CanvasText] ui:w-px ui:flex-1 ui:group-last:hidden",
+	base: "ui:bg-border ui:forced-colors:bg-[CanvasText] ui:w-px ui:flex-1 ui:[li:last-child>*>&]:hidden",
 });
 
 /**
  * 콘텐츠 열.
  *
  * 꼬리 여백(`pb-*`)이 다음 행까지의 거리이자 연결선이 흐를 높이다. 마지막 항목에서는
- * `group-last:pb-0` 으로 떨어져 목록 아래가 뜨지 않는다. `min-w-0` 은 긴 제목이 flex 자식의 기본
+ * 0 으로 떨어져 목록 아래가 뜨지 않는다. `min-w-0` 은 긴 제목이 flex 자식의 기본
  * `min-width:auto` 로 행을 밀어내지 않게 한다.
  */
-const timelineContentCva = cva({ base: "ui:min-w-0 ui:flex-1 ui:text-base ui:group-last:pb-0" });
+const timelineContentCva = cva({ base: "ui:min-w-0 ui:flex-1 ui:text-base ui:[li:last-child>&]:pb-0" });
 
 /**
  * 시각.

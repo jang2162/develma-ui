@@ -31,7 +31,7 @@ type DescriptionItemProps = {
  * 용어-설명 한 쌍. `<div><dt/><dd/></div>` 를 렌더한다.
  *
  * `<dl>` 의 콘텐츠 모델은 `<dt>`/`<dd>` 의 **직속 배치** 또는 **`<div>` 한 겹 래핑**만 허용한다.
- * 여기서 `<div>` 를 쓰는 이유는 행 요소가 있어야 구분선(`divide-y`)과 행 단위 `className` 이
+ * 여기서 `<div>` 를 쓰는 이유는 행 요소가 있어야 구분선(`rows`)과 행 단위 `className` 이
  * 가능하기 때문이고, 그러면서 `grid-cols-subgrid` 로 컨테이너의 열 정의를 물려받아 열 정렬도
  * 함께 얻는다(Fragment 로 직속 배치하면 정렬은 되지만 행 요소를 잃는다).
  *

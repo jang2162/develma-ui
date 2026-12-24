@@ -61,24 +61,20 @@ const controlGroupCva = cva({
 			 * 실제로 보이는 것은 그 안의 트리거 버튼이다 — 직계만 겨냥하면 래퍼(반경 0)만
 			 * 손대고 버튼은 둥근 채 남아 이음매가 어긋난다(실측으로 잡았다).
 			 *
-			 * 손자까지 내려가도 안전한 것은 이 규칙이 반경을 **없애기만** 하기 때문이다.
-			 * 반경이 없는 요소에 걸리면 아무 일도 일어나지 않는다.
+			 * 그 한 겹은 여기가 아니라 `ui.css` 의 `ui.join` 층에 있다. 여기 유틸리티로 쓰면 규칙의 끝이 `> *` 가 되어
+			 * 앱 전체가 느려진다. 까닭은 그 층의 주석에 있다.
 			 */
 			horizontal: [
 				"ui:flex-row",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-ms-px",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-s-none",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)>*]:rounded-s-none",
 				"ui:[&>*:not(:last-child)]:rounded-e-none",
-				"ui:[&>*:not(:last-child)>*]:rounded-e-none",
 			].join(" "),
 			vertical: [
 				"ui:flex-col",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-mt-px",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-t-none",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)>*]:rounded-t-none",
 				"ui:[&>*:not(:last-child)]:rounded-b-none",
-				"ui:[&>*:not(:last-child)>*]:rounded-b-none",
 			].join(" "),
 		},
 	},

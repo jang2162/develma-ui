@@ -67,7 +67,7 @@ type ControlGroupProps = {
 const ControlGroup = ({ orientation = "horizontal", size, children, className, ...rest }: ControlGroupProps) => {
 	return (
 		<ControlSizeContext.Provider value={size ?? null}>
-			<div {...rest} className={twMerge(controlGroupCva({ orientation }), className)}>
+			<div {...rest} data-control-group={orientation} className={twMerge(controlGroupCva({ orientation }), className)}>
 				{children}
 			</div>
 		</ControlSizeContext.Provider>
