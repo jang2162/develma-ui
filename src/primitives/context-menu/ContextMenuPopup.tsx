@@ -1,10 +1,11 @@
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components";
 import { createPortal } from "react-dom";
 
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { menuPanelCva } from "../menu/menu.styles.ts";
+import { useTabCloses } from "../menu/useTabCloses.ts";
 import type { ContextMenuPoint } from "./contextMenuPoint.ts";
 
 type ContextMenuPopupProps = {
@@ -77,6 +78,19 @@ const useRightClickElsewhere = (panel: RefObject<HTMLElement | null>, isOpen: bo
 	}, [isOpen, panel]);
 };
 
+type ContextMenuBodyProps = { label: string; onClose: () => void; children: ReactNode };
+
+/** 상자가 열릴 때만 그려진다. */
+const ContextMenuBody = ({ label, onClose, children }: ContextMenuBodyProps) => {
+	const menu = useRef<HTMLDivElement>(null);
+	useTabCloses(menu, onClose);
+	return (
+		<AriaMenu ref={menu} aria-label={label} autoFocus="first" onClose={onClose} className="ui:outline-none">
+			{children}
+		</AriaMenu>
+	);
+};
+
 /**
  * 화면의 좌표에 여는 메뉴. 줄이 많은 트리나 표에서 줄마다 감싸지 않고 하나만 둔다.
  *
@@ -113,10 +127,14 @@ const ContextMenuPopup = ({
 	const isOpen = at !== null;
 	useRightClickElsewhere(panelRef, isOpen, onClose);
 
-	useEffect(() => {
+	// 메뉴가 포커스를 가져가기 전에 본다.
+	useLayoutEffect(() => {
 		if (!isOpen) return;
+		const opener = document.activeElement;
 		return () => {
 			afterFocusReturn(() => {
+				// 연 자리가 있으면 그리로 돌아간다. 느린 기계에서는 아직 안 돌아왔을 수 있다.
+				if (opener !== null && opener !== document.body && opener.isConnected) return;
 				const active = document.activeElement;
 				if (active === null || active === document.body) fallbackFocusRef?.current?.focus();
 			});
@@ -155,9 +173,9 @@ const ContextMenuPopup = ({
 				aria-label={label}
 				className={twMerge(menuPanelCva(), className)}
 			>
-				<AriaMenu aria-label={label} autoFocus="first" onClose={onClose} className="ui:outline-none">
+				<ContextMenuBody label={label} onClose={onClose}>
 					{children}
-				</AriaMenu>
+				</ContextMenuBody>
 			</AriaPopover>
 		</>
 	);

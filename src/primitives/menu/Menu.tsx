@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext, useRef } from "react";
 import {
 	type Key,
 	Keyboard,
@@ -8,6 +8,7 @@ import {
 	MenuSection as AriaMenuSection,
 	Header,
 	MenuTrigger,
+	OverlayTriggerStateContext,
 	Popover,
 	Separator,
 } from "react-aria-components";
@@ -26,6 +27,19 @@ import {
 	menuSeparatorCva,
 	menuShortcutCva,
 } from "./menu.styles.ts";
+import { useTabCloses } from "./useTabCloses.ts";
+
+/** `MenuTrigger` 안에서 그 메뉴를 닫는다. */
+const MenuBody = ({ children }: { children: ReactNode }) => {
+	const state = useContext(OverlayTriggerStateContext);
+	const menu = useRef<HTMLDivElement>(null);
+	useTabCloses(menu, () => state?.close());
+	return (
+		<AriaMenu ref={menu} className="ui:outline-none">
+			{children}
+		</AriaMenu>
+	);
+};
 
 type MenuProps = {
 	/** 트리거 요소 — 임의의 버튼(Button·IconButton 등) */
@@ -69,7 +83,7 @@ const Menu = ({
 		<MenuTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
 			{trigger}
 			<Popover {...scope} placement={placement} offset={offset} className={twMerge(menuPanelCva(), className)}>
-				<AriaMenu className="ui:outline-none">{children}</AriaMenu>
+				<MenuBody>{children}</MenuBody>
 			</Popover>
 		</MenuTrigger>
 	);

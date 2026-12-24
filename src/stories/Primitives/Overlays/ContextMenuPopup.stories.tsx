@@ -328,3 +328,43 @@ export const ActiveDescendant: Story = {
 		await closed();
 	},
 };
+
+/** Tab 은 메뉴를 닫고 연 줄로 돌아간다. */
+export const TabLeaves: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Files />,
+	play: async () => {
+		row("할 일").focus();
+		await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+		await waitFor(() => expect(screen.getByRole("menuitem", { name: "이름 바꾸기" })).toHaveFocus());
+		await userEvent.keyboard("{Tab}");
+		await closed();
+		await waitFor(() => expect(row("할 일")).toHaveFocus());
+	},
+};
+
+/** 느린 기계에서는 연 줄로 포커스가 늦게 돌아온다. 줄이 있으면 `fallbackFocusRef` 로 보내지 않고 기다린다. */
+export const LateReturnIsNotLost: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Files />,
+	play: async () => {
+		const target = row("할 일");
+		target.focus();
+		await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+		await waitFor(() => expect(screen.getByRole("menuitem", { name: "이름 바꾸기" })).toHaveFocus());
+
+		const focused: string[] = [];
+		const onFocusIn = (event: FocusEvent) => focused.push((event.target as Element).tagName);
+		document.addEventListener("focusin", onFocusIn);
+		target.focus = (options) => void setTimeout(() => HTMLElement.prototype.focus.call(target, options), 150);
+		try {
+			await userEvent.keyboard("{Escape}");
+			await closed();
+			await waitFor(() => expect(target).toHaveFocus());
+		} finally {
+			document.removeEventListener("focusin", onFocusIn);
+			Reflect.deleteProperty(target, "focus");
+		}
+		await expect(focused).not.toContain("H2");
+	},
+};

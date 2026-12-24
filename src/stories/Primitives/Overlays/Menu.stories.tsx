@@ -356,3 +356,30 @@ export const Alignment: Story = {
 		).toBeLessThan(1);
 	},
 };
+
+/** Tab 은 메뉴를 닫고 단추로 돌아간다. 거기서 다음 Tab 이 이어진다. */
+export const TabLeaves: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<Menu trigger={<Button label="열기" />}>
+				<MenuItem>첫째</MenuItem>
+				<MenuItem>둘째</MenuItem>
+			</Menu>
+			<Button label="다음" />
+		</>
+	),
+	play: async () => {
+		const opener = screen.getByRole("button", { name: "열기" });
+		for (const key of ["{Tab}", "{Shift>}{Tab}{/Shift}"]) {
+			opener.focus();
+			await userEvent.keyboard("{Enter}");
+			await waitFor(() => expect(screen.getByRole("menuitem", { name: "첫째" })).toHaveFocus());
+			await userEvent.keyboard(key);
+			await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+			await waitFor(() => expect(opener).toHaveFocus());
+		}
+		await userEvent.tab();
+		await expect(screen.getByRole("button", { name: "다음" })).toHaveFocus();
+	},
+};
