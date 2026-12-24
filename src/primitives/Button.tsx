@@ -1,8 +1,9 @@
-import { type ReactNode, useContext } from "react";
+import { type ReactNode, useContext, useMemo } from "react";
 
 import type { BUTTON_SIZING, BUTTON_STYLE, CONTROL_SIZE, DEFAULT_SHAPE } from "../constant.ts";
 import { ControlSizeContext } from "../contexts.ts";
 import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
+import { useSteadyProps } from "../steady-props.ts";
 import { useUIConfig } from "../UIConfigProvider.tsx";
 import { type BUTTON_COLOR, defaultButtonStyle } from "./button.styles.ts";
 import { ButtonCore, type ButtonLinkProps } from "./ButtonCore.tsx";
@@ -47,7 +48,8 @@ type ButtonOwnProps = {
 
 type ButtonProps = ButtonOwnProps & ButtonLookProps & ButtonLinkProps & HeadlessButtonProps;
 
-const Button = ({
+/** 다시 그리는 값이 비싼 안쪽. `useSteadyProps` 가 내용이 바뀐 때만 부른다. */
+const ButtonBody = ({
 	size,
 	color = "primary",
 	shape,
@@ -74,6 +76,11 @@ const Button = ({
 			{endIcon}
 		</ButtonCore>
 	);
+};
+
+const Button = (props: ButtonProps) => {
+	const steady = useSteadyProps(props);
+	return useMemo(() => <ButtonBody {...steady} />, [steady]);
 };
 
 export { Button };

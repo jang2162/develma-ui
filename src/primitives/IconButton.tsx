@@ -1,8 +1,9 @@
-import { type ComponentProps, type ReactNode, useContext } from "react";
+import { type ComponentProps, type ReactNode, useContext, useMemo } from "react";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../constant.ts";
 import { ControlSizeContext } from "../contexts.ts";
 import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
+import { useSteadyProps } from "../steady-props.ts";
 import { twMerge } from "../tw.ts";
 import { useUIConfig } from "../UIConfigProvider.tsx";
 import { type BADGE_COLOR, countCva, dotCva, iconBadgePositionCva } from "./badge/badge.styles.ts";
@@ -62,12 +63,8 @@ type IconButtonProps = IconButtonOwnProps &
 	ButtonLinkProps &
 	Omit<HeadlessButtonProps, "children" | "aria-label">;
 
-/**
- * 아이콘만 있는 단추.
- *
- * 켜고 끄는 단추면 `aria-pressed` 를 준다. 켜진 동안 고른 항목의 모양이 된다. 상태를 부품이 쥐게 하려면 `ToggleButton` 을 쓴다.
- */
-const IconButton = ({
+/** 다시 그리는 값이 비싼 안쪽. `useSteadyProps` 가 내용이 바뀐 때만 부른다. */
+const IconButtonBody = ({
 	size,
 	color,
 	shape,
@@ -143,6 +140,16 @@ const IconButton = ({
 			{button}
 		</Tooltip>
 	);
+};
+
+/**
+ * 아이콘만 있는 단추.
+ *
+ * 켜고 끄는 단추면 `aria-pressed` 를 준다. 켜진 동안 고른 항목의 모양이 된다. 상태를 부품이 쥐게 하려면 `ToggleButton` 을 쓴다.
+ */
+const IconButton = (props: IconButtonProps) => {
+	const steady = useSteadyProps(props);
+	return useMemo(() => <IconButtonBody {...steady} />, [steady]);
 };
 
 export { IconButton };

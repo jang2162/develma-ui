@@ -1,4 +1,4 @@
-import { type ReactNode, useContext, useRef } from "react";
+import { createContext, type ReactNode, useContext, useMemo, useRef } from "react";
 import {
 	type Key,
 	Keyboard,
@@ -16,6 +16,7 @@ import {
 import type { COLOR } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useSteadyProps } from "../../steady-props.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
@@ -29,14 +30,16 @@ import {
 } from "./menu.styles.ts";
 import { useTabCloses } from "./useTabCloses.ts";
 
-/** `MenuTrigger` 안에서 그 메뉴를 닫는다. */
-const MenuBody = ({ children }: { children: ReactNode }) => {
+/** 열린 메뉴만 읽는다. 닫혀 있는 메뉴는 항목이 바뀌어도 다시 그리지 않는다. */
+const MenuItemsContext = createContext<ReactNode>(null);
+
+const MenuBody = () => {
 	const state = useContext(OverlayTriggerStateContext);
 	const menu = useRef<HTMLDivElement>(null);
 	useTabCloses(menu, () => state?.close());
 	return (
 		<AriaMenu ref={menu} className="ui:outline-none">
-			{children}
+			{useContext(MenuItemsContext)}
 		</AriaMenu>
 	);
 };
@@ -67,26 +70,31 @@ type MenuProps = {
 	className?: string;
 };
 
-const Menu = ({
+const MenuFrame = ({
 	trigger,
-	children,
 	placement = "bottom",
 	offset = 4,
 	isOpen,
 	defaultOpen,
 	onOpenChange,
 	className,
-}: MenuProps) => {
+}: Omit<MenuProps, "children">) => {
 	const scope = useScopeAttributes();
 
 	return (
 		<MenuTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
 			{trigger}
 			<Popover {...scope} placement={placement} offset={offset} className={twMerge(menuPanelCva(), className)}>
-				<MenuBody>{children}</MenuBody>
+				<MenuBody />
 			</Popover>
 		</MenuTrigger>
 	);
+};
+
+const Menu = ({ children, ...props }: MenuProps) => {
+	const steady = useSteadyProps(props);
+	const frame = useMemo(() => <MenuFrame {...steady} />, [steady]);
+	return <MenuItemsContext value={children}>{frame}</MenuItemsContext>;
 };
 
 type MenuItemProps = {
