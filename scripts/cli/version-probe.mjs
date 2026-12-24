@@ -53,7 +53,9 @@ export const findRoots = (cwd = process.cwd()) => {
 //   **`require.resolve(pkg + "/package.json")` 은 쓰지 않는다**(위 상단 주석의 실측 두 건).
 const pnpmWhy = (name, wsRoot) => {
 	try {
-		const raw = execFileSync("pnpm", ["why", name, "--json"], {
+		// pnpm 10 은 `-r` 이 없으면 뿌리의 `package.json` 만 보고 빈 답을 준다. 앱이 하위 패키지에만 있으면 못 찾는다.
+		const scope = existsSync(join(wsRoot, "pnpm-workspace.yaml")) ? ["-r"] : [];
+		const raw = execFileSync("pnpm", [...scope, "why", name, "--json"], {
 			cwd: wsRoot,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
