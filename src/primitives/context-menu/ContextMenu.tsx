@@ -35,6 +35,9 @@ type ContextMenuProps = {
 	/** 오픈 상태 변경 콜백 */
 	onOpenChange?: (isOpen: boolean) => void;
 
+	/** 메뉴가 화면에서 사라지고 포커스가 돌아간 뒤에 부른다 */
+	onAfterClose?: () => void;
+
 	/** 패널 className */
 	className?: string;
 
@@ -84,6 +87,7 @@ const ContextMenu = ({
 	offset = 0,
 	placement = "bottom start",
 	onOpenChange,
+	onAfterClose,
 	className,
 	triggerClassName,
 }: ContextMenuProps) => {
@@ -151,6 +155,7 @@ const ContextMenu = ({
 					setAt(null);
 					onOpenChange?.(false);
 				}}
+				onAfterClose={onAfterClose}
 				label={label}
 				placement={placement}
 				offset={offset}

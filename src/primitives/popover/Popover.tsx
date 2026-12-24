@@ -3,6 +3,8 @@ import { Dialog, DialogTrigger, Popover as AriaPopover } from "react-aria-compon
 
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
+import { AfterClose } from "../after-close.tsx";
+import { ComposingEscape } from "../ComposingEscape.tsx";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
 
 type PopoverProps = {
@@ -46,6 +48,9 @@ type PopoverContentProps = {
 	/** 패널 className */
 	className?: string;
 
+	/** 상자가 화면에서 사라지고 포커스가 돌아간 뒤에 부른다. 다음 창을 열거나 다른 곳에 포커스를 줄 때 쓴다 */
+	onAfterClose?: () => void;
+
 	/** 접근성 라벨(제목 없는 다이얼로그용) */
 	"aria-label"?: string;
 
@@ -57,6 +62,7 @@ const PopoverContent = ({
 	placement = "bottom",
 	offset = 8,
 	className,
+	onAfterClose,
 	"aria-label": ariaLabel,
 	children,
 }: PopoverContentProps) => {
@@ -70,6 +76,8 @@ const PopoverContent = ({
 			className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-40 ui:p-(--ui-gap)", className)}
 		>
 			<Dialog aria-label={ariaLabel} className="ui:outline-none">
+				<AfterClose run={onAfterClose} />
+				<ComposingEscape />
 				{children}
 			</Dialog>
 		</AriaPopover>

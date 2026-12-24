@@ -20,6 +20,7 @@ import { useSteadyProps } from "../../steady-props.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
+import { AfterClose } from "../after-close.tsx";
 import {
 	menuCheckCva,
 	menuItemCva,
@@ -66,6 +67,12 @@ type MenuProps = {
 	/** 오픈 상태 변경 콜백 */
 	onOpenChange?: (isOpen: boolean) => void;
 
+	/**
+	 * 메뉴가 화면에서 사라지고 포커스가 단추로 돌아간 뒤에 부른다. 항목의 `onAction` 은 메뉴가 닫히기 전에 불리므로, 고른 일이
+	 * 다른 곳에 포커스를 주거나 창을 열면 적어 두었다가 여기서 한다.
+	 */
+	onAfterClose?: () => void;
+
 	/** 패널 className */
 	className?: string;
 };
@@ -77,6 +84,7 @@ const MenuFrame = ({
 	isOpen,
 	defaultOpen,
 	onOpenChange,
+	onAfterClose,
 	className,
 }: Omit<MenuProps, "children">) => {
 	const scope = useScopeAttributes();
@@ -85,6 +93,7 @@ const MenuFrame = ({
 		<MenuTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
 			{trigger}
 			<Popover {...scope} placement={placement} offset={offset} className={twMerge(menuPanelCva(), className)}>
+				<AfterClose run={onAfterClose} />
 				<MenuBody />
 			</Popover>
 		</MenuTrigger>

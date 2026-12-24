@@ -1,6 +1,11 @@
-import { createContext, type ReactNode, use, useRef } from "react";
+import { createContext, type ReactNode, use, useEffect, useRef } from "react";
 import { mergeProps, useFocusable, useFocusRing } from "react-aria";
-import { Tooltip as AriaTooltip, TooltipTrigger as AriaTooltipTrigger } from "react-aria-components";
+import {
+	Tooltip as AriaTooltip,
+	TooltipTrigger as AriaTooltipTrigger,
+	TooltipTriggerStateContext,
+} from "react-aria-components";
+import { flushSync } from "react-dom";
 
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -142,6 +147,33 @@ const TriggerWrapper = ({ mode, children }: { mode: "hover" | "focusable"; child
 };
 
 /**
+ * 떠 있는 툴팁이 Escape 를 삼키지 않게 한다. 툴팁은 닫히고, 같은 키가 창과 메뉴, 앱의 단축키까지 간다.
+ *
+ * react-aria 는 툴팁이 떠 있는 동안 문서에서 Escape 를 먼저 받아 전파를 멈춘다. 창의 닫기 단추에 포커스만 있어도 툴팁이 떠서,
+ * 창을 닫으려면 두 번 눌러야 했다. 문서보다 먼저 받아 툴팁을 바로 닫으면 react-aria 는 듣던 것을 그 자리에서 거둔다.
+ * 잠금: `Tests/TooltipEscape`.
+ */
+const EscapePassesThrough = () => {
+	const state = use(TooltipTriggerStateContext);
+	const isOpen = state?.isOpen ?? false;
+	const close = useRef(state?.close);
+	useEffect(() => {
+		close.current = state?.close;
+	});
+
+	useEffect(() => {
+		if (!isOpen) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") flushSync(() => close.current?.(true));
+		};
+		window.addEventListener("keydown", onKeyDown, true);
+		return () => window.removeEventListener("keydown", onKeyDown, true);
+	}, [isOpen]);
+
+	return null;
+};
+
+/**
  * 짧은 설명을 띄우는 툴팁.
  *
  * ## `HoverCard` 와의 경계
@@ -240,6 +272,7 @@ const Tooltip = ({
 				offset={offset}
 				className={twMerge(OVERLAY_SURFACE_BASE, "ui:text-sub ui:max-w-56 ui:rounded ui:px-2 ui:py-1", className)}
 			>
+				<EscapePassesThrough />
 				{content}
 			</AriaTooltip>
 		</AriaTooltipTrigger>

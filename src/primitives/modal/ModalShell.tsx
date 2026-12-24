@@ -4,6 +4,8 @@ import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } fro
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
+import { AfterClose } from "../after-close.tsx";
+import { ComposingEscape } from "../ComposingEscape.tsx";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import {
 	MODAL_HEADER_CONTROLS,
@@ -51,6 +53,12 @@ type ModalShellProps = {
 
 	/** 오픈 상태 변경 콜백 */
 	onOpenChange?: (isOpen: boolean) => void;
+
+	/**
+	 * 창이 화면에서 사라지고 포커스가 돌아간 뒤에 부른다. 다음 창을 열거나 다른 곳에 포커스를 줄 때 쓴다. 창을 통째로 치웠을 때도
+	 * 부른다.
+	 */
+	onAfterClose?: () => void;
 
 	/**
 	 * 닫히기 직전에 부른다. `false` 를 돌려주면 닫지 않는다. 저장하지 않은 입력을 지킬 때 쓴다.
@@ -245,6 +253,7 @@ const ModalShell = ({
 	isOpen,
 	defaultOpen,
 	onOpenChange,
+	onAfterClose,
 	onRequestClose,
 	returnFocusRef,
 	fallbackFocusRef,
@@ -304,6 +313,8 @@ const ModalShell = ({
 					{({ close }) => (
 						<>
 							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
+							<AfterClose run={onAfterClose} />
+							<ComposingEscape />
 							<KeepAutoFocus />
 							{isKeyboardDismissDisabled ? null : <EscapeWithoutFocus close={close} />}
 							{hasHeader ? (

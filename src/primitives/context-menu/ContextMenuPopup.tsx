@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
+import { AfterClose, afterFocusReturn } from "../after-close.tsx";
 import { menuPanelCva } from "../menu/menu.styles.ts";
 import { useTabCloses } from "../menu/useTabCloses.ts";
 import type { ContextMenuPoint } from "./contextMenuPoint.ts";
@@ -14,6 +15,9 @@ type ContextMenuPopupProps = {
 
 	/** 닫힐 때 부른다. `at` 을 `null` 로 되돌린다 */
 	onClose: () => void;
+
+	/** 메뉴가 화면에서 사라지고 포커스가 돌아간 뒤에 부른다. 고른 일이 창을 열거나 다른 곳에 포커스를 주면 여기서 한다 */
+	onAfterClose?: () => void;
 
 	/** `MenuItem` / `MenuSection` / `MenuSeparator` */
 	children: ReactNode;
@@ -39,9 +43,6 @@ type ContextMenuPopupProps = {
 };
 
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
-
-/** 닫힌 메뉴가 포커스를 되돌린 뒤. react-aria 는 다음 그림에서 되돌린다. */
-const afterFocusReturn = (run: () => void) => requestAnimationFrame(() => requestAnimationFrame(run));
 
 /**
  * 열린 채 다른 곳을 오른쪽으로 누르면 닫고, 그 자리의 메뉴를 연다. 트리에서 줄을 옮겨 가며 누르는 일이 잦다.
@@ -114,6 +115,7 @@ const ContextMenuBody = ({ label, onClose, children }: ContextMenuBodyProps) => 
 const ContextMenuPopup = ({
 	at,
 	onClose,
+	onAfterClose,
 	children,
 	label = "컨텍스트 메뉴",
 	placement = "bottom start",
@@ -173,6 +175,7 @@ const ContextMenuPopup = ({
 				aria-label={label}
 				className={twMerge(menuPanelCva(), className)}
 			>
+				<AfterClose run={onAfterClose} />
 				<ContextMenuBody label={label} onClose={onClose}>
 					{children}
 				</ContextMenuBody>
