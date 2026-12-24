@@ -228,12 +228,14 @@ export const LoadingGeometry: Story = {
 		await expect(spinner).not.toBeNull();
 		await expect(icon).not.toBeNull();
 
-		const spinnerBox = (spinner as HTMLElement).getBoundingClientRect();
-		const iconBox = (icon as HTMLElement).getBoundingClientRect();
+		// `getBoundingClientRect` 로 재지 않는다. 도는 것의 바깥 네모라 기운 만큼 커진다(16px 이 45도에서 22.6px).
+		const [spinnerHeight, iconHeight] = [spinner!, icon!].map((each) =>
+			Number.parseFloat(getComputedStyle(each).height),
+		);
 
 		await expect(
-			Math.abs(spinnerBox.height - iconBox.height),
-			`스피너(${spinnerBox.height})와 일반 아이콘(${iconBox.height}) 크기가 다릅니다 — IconSizeContext 배선이 끊겼습니다.`,
+			Math.abs(spinnerHeight! - iconHeight!),
+			`스피너(${spinnerHeight})와 일반 아이콘(${iconHeight}) 크기가 다릅니다 — IconSizeContext 배선이 끊겼습니다.`,
 		).toBeLessThanOrEqual(1);
 	},
 };
