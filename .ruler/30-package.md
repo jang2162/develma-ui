@@ -71,7 +71,8 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 - **`calc()` 의 `-` 와 `+` 양쪽에 `_` 를 넣는다**: `calc(var(--a)_-_var(--b))`. 빼면 Tailwind 가 못 푼 선언을
   경고만 찍고 버린다. 스위치 손잡이가 안 움직인 적이 있다. `pnpm build` 가 이 경고를 실패로 친다.
 - **꾸밀 요소의 앞에 자리를 두지 않는다**: `[&>*:not(:last-child)>*]`, `divide-y`, `space-y`, `group-last:` 를 쓰지 않는다. 부품의 CSS 는 한 파일이라,
-  이런 규칙 하나가 있으면 툴팁이 뜰 때마다 앱 전체의 스타일이 다시 계산된다. 줄 사이의 선은 `ui:rows` 를 쓴다. `pnpm build` 와
+  이런 규칙 하나가 있으면 툴팁이 뜰 때마다 앱 전체의 스타일이 다시 계산된다. 줄 사이의 선은 `ui:rows` 를 쓰고, 마지막이 아닌 자식은
+  `:not(:last-child)` 가 아니라 `:nth-last-child(n+2)` 로 짚는다. 새로 연 화면만 재지 말고 창을 열고 닫은 뒤에도 잰다. `pnpm build` 와
   `Tests/SelectorCost` 가 막고, 까닭과 잰 값은 `scripts/css-cost.mjs` 에 있다.
 - 클래스는 `*.tsx` 안에 흩지 말고 `*.styles.ts` 에 둔다.
 - 옛 이름(`surface-0`, `primary` 등)이 다시 들어오면 `Tests/NoLegacyStyle` 이 막는다.

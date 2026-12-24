@@ -62,19 +62,20 @@ const controlGroupCva = cva({
 			 * 손대고 버튼은 둥근 채 남아 이음매가 어긋난다(실측으로 잡았다).
 			 *
 			 * 그 한 겹은 여기가 아니라 `ui.css` 의 `ui.join` 층에 있다. 여기 유틸리티로 쓰면 규칙의 끝이 `> *` 가 되어
-			 * 앱 전체가 느려진다. 까닭은 그 층의 주석에 있다.
+			 * 앱 전체가 느려진다. 까닭은 그 층의 주석에 있다. 마지막이 아닌 자식을 `:not(:last-child)` 가 아니라
+			 * `:nth-last-child(n+2)` 로 짚는 것도 같은 까닭이다.
 			 */
 			horizontal: [
 				"ui:flex-row",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-ms-px",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-s-none",
-				"ui:[&>*:not(:last-child)]:rounded-e-none",
+				"ui:[&>*:nth-last-child(n+2)]:rounded-e-none",
 			].join(" "),
 			vertical: [
 				"ui:flex-col",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-mt-px",
 				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-t-none",
-				"ui:[&>*:not(:last-child)]:rounded-b-none",
+				"ui:[&>*:nth-last-child(n+2)]:rounded-b-none",
 			].join(" "),
 		},
 	},

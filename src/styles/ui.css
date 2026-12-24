@@ -453,13 +453,13 @@
 	[data-control-group="horizontal"] > :not(:first-child):not(template:first-child + *) {
 		--_ui-join-s: 0;
 	}
-	[data-control-group="horizontal"] > :not(:last-child) {
+	[data-control-group="horizontal"] > :nth-last-child(n + 2) {
 		--_ui-join-e: 0;
 	}
 	[data-control-group="vertical"] > :not(:first-child):not(template:first-child + *) {
 		--_ui-join-t: 0;
 	}
-	[data-control-group="vertical"] > :not(:last-child) {
+	[data-control-group="vertical"] > :nth-last-child(n + 2) {
 		--_ui-join-b: 0;
 	}
 	[data-control-group="horizontal"] > * > * {
@@ -490,10 +490,11 @@
 
 /*
  * 줄 사이의 선. Tailwind 의 `divide-y` 를 쓰지 않는다. `:where(.x > :not(:last-child))` 가 WebKit 에서 `body` 끝에 무엇이 붙을 때마다
- * 문서 전체를 다시 계산하게 한다. `:where()` 를 둘로 나누면 세기(0)는 같고 그 값이 없다.
+ * 문서 전체를 다시 계산하게 한다. `:where()` 를 둘로 나누면 세기(0)는 같고 그 값이 없다. `:nth-last-child(n + 2)` 는 「마지막이
+ * 아닌」이다. `:not(:last-child)` 로 쓰면 창 위에 창을 한 번 띄운 뒤부터 WebKit 에서 같은 값을 치른다(`scripts/css-cost.mjs`).
  */
 @utility rows {
-	:where(&) > :where(:not(:last-child)) {
+	:where(&) > :where(:nth-last-child(n + 2)) {
 		border-top: 0 solid;
 		border-bottom: 1px solid;
 		border-color: var(--ui-border);
