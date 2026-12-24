@@ -667,11 +667,12 @@ export type ConfirmDialogProps = {
     isConfirmDisabled?: boolean;
     onConfirm?: () => unknown;
     errorMessage?: ReactNode | ((error: unknown) => ReactNode);
+    confirmsOnEnter?: boolean;
     children?: ReactNode;
 } & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
 
 // @public
-export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "children">;
+export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children">;
 
 // @public
 export const Container: (input: ContainerProps) => JSX.Element;

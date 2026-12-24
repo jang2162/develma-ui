@@ -9,6 +9,8 @@
 
 ## Unreleased
 
+이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.9-to-0.10.md>
+
 ### 화면이 바뀐다
 
 - `aria-pressed` 가 참인 `IconButton` 은 고른 항목과 같은 모양이 된다. 속성만 있고 모양은 그대로였다. `color` 를 준 단추도 켜진 동안은 같은 모양이다. 앱이 `className` 으로 직접 칠했으면 지운다.
@@ -23,6 +25,9 @@
 
 ### 코드가 깨질 수 있다
 
+- **`tone="danger"` 인 `ConfirmDialog` 는 글 입력에서 누른 Enter 로 확인하지 않는다.** 이름을 쳐야 지워지는 창에서, 다 치고 습관으로
+  누른 Enter 가 바로 지웠다. 확인 단추에서 누른 Enter 와 Space 는 그대로 듣는다. `danger` 가 아닌 창도 그대로다. `0.8.0` 부터 있던
+  동작이라 기대고 있었으면 그 창에 `confirmsOnEnter` 를 준다. 앱이 그 입력의 Enter 를 막아 두었으면 지울 수 있다.
 - 단추(`Button`, `IconButton` 과 링크로 쓴 것)에 준 `onKeyDown`, `onKeyUp` 의 키가 바깥까지 간다. 모든 키가 단추에서 멈춰, 처리기를
   단 것만으로 앱의 단축키가 말없이 안 들었다. 바깥에서 같은 키를 받으면 이제 둘 다 불린다. 막으려면 처리기에서
   `event.stopPropagation()` 을 부른다. 누름으로 쓰인 Enter 와 Space 는 전처럼 단추에서 멈춘다.
@@ -33,6 +38,7 @@
 
 ### 더해진 것
 
+- `ConfirmDialog` 의 `confirmsOnEnter`: 글 입력의 Enter 가 확인인지 정한다. 기본은 `danger` 가 아닐 때만이다.
 - `IconButton` 의 `count`, `dot`, `badgeColor`(아이콘 귀퉁이의 개수와 점), `tooltipPlacement`.
 - `ContextMenuPopup` 과 `contextMenuPoint`: 감쌀 수 없는 트리의 줄이나 탭에서 좌표로 여는 메뉴. 키보드(`Shift+F10`, 메뉴 키)로도 같은 함수로 연다. 메뉴로 줄을 지우는 화면은 `fallbackFocusRef` 를 준다.
 - `Menu` 의 `placement` 에 `bottom start`, `bottom end`, `top start`, `top end`.

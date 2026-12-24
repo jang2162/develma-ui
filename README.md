@@ -181,8 +181,8 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
   아직 `inert` 라 듣지 않는다.
 - **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 `inert` 다. effect 에서 준다.
   `useEffect(() => input.current?.focus(), [])`
-- `ConfirmDialog` 안의 글 입력에서 Enter 를 누르면 확인이다. 찾기와 고르기 입력, 안에 직접 둔 `<form>` 의 입력은 아니다. 막으려면 그
-  입력의 `keydown` 에서 `preventDefault()` 를 부른다.
+- `ConfirmDialog` 안의 글 입력에서 Enter 를 누르면 확인이다. 찾기와 고르기 입력, 안에 직접 둔 `<form>` 의 입력은 아니다.
+  **`tone="danger"` 에서는 확인하지 않는다.** 확인 단추를 눌러야 한다. 바꾸려면 `confirmsOnEnter` 를 준다.
 - 창은 서버에서 그려지지 않는다(`renderToString` 에 안 나온다). 브라우저 없이 시험하려면 창에 넣는 내용을 부품으로 따로 뺀다.
 
 ## 부품 기본값 바꾸기
