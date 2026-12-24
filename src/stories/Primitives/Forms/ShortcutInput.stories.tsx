@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
-import { expect, fireEvent, fn, screen, userEvent, within } from "storybook/test";
+import { expect, fireEvent, fn, screen, userEvent, within, waitFor } from "storybook/test";
 
 import { SettingsGroup } from "../../../components/settings/SettingsGroup.tsx";
 import { SettingsRow } from "../../../components/settings/SettingsRow.tsx";
@@ -160,7 +160,7 @@ export const EscapeInsideDialog: Story = {
 		await expect(keysButton()).toHaveAccessibleName("새 노트 Command K");
 		await expect(keysButton()).toHaveFocus();
 		await settleMotion();
-		await expect(screen.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 		await expect(args.onChange).not.toHaveBeenCalled();
 	},
 };

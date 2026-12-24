@@ -97,7 +97,7 @@ export const ComposingEscapeKeepsBox: Story = {
 				await expect(onKey.mock.calls, "앱의 처리기가 못 받았다").toEqual([["Escape"]]);
 				// 닫히는 움직임이 끝날 때까지 기다린다. 도는 동안은 아직 보인다.
 				await new Promise((resolve) => setTimeout(resolve, 500));
-				await expect(screen.getByRole("dialog"), `${name}: 조합을 취소하는 키에 닫혔다`).toBeVisible();
+				await waitFor(() => expect(screen.getByRole("dialog"), `${name}: 조합을 취소하는 키에 닫혔다`).toBeVisible());
 			}
 			press(input, { keyCode: 27 });
 			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

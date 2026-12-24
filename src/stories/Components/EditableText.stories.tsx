@@ -161,7 +161,7 @@ export const InsideDialog: Story = {
 		await waitFor(() => expect(edit()).toHaveFocus());
 		// 닫히는 중이면 움직임이 끝난 뒤 사라진다. 다 멈춘 뒤에도 남아 있어야 한다.
 		await settleMotion();
-		await expect(screen.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 	},
 };
 

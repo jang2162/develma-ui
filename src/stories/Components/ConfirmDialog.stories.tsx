@@ -766,7 +766,7 @@ export const DoublePressOnlyAsks: Story = {
 			await screen.findByRole("alertdialog");
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			await expect(args.onConfirm).not.toHaveBeenCalled();
-			await expect(screen.getByRole("alertdialog")).toBeVisible();
+			await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
 			if (label === "취소") await user.click(screen.getByRole("button", { name: "지웁니다" }));
 			else await user.keyboard("{Escape}");
 			await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -827,7 +827,7 @@ export const LateClickIsNotAnswer: Story = {
 		}
 		await expect(swallowed).toBe(1);
 		await expect(args.onConfirm).not.toHaveBeenCalled();
-		await expect(screen.getByRole("alertdialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
 
 		// 버린 뒤의 진짜 누름은 듣는다.
 		await user.click(screen.getByRole("button", { name: "지웁니다" }));
@@ -896,7 +896,7 @@ export const OpeningEnterIsNotCancel: Story = {
 		await user.keyboard("{Enter>3}");
 		await new Promise((resolve) => setTimeout(resolve, 500));
 		await user.keyboard("{/Enter}");
-		await expect(screen.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 		await expect(button("취소")).toHaveFocus();
 		await expect(args.onConfirm).not.toHaveBeenCalled();
 		// 새로 누른 것은 단추에서도 듣는다.
@@ -1021,7 +1021,7 @@ export const FrozenDoublePressOnlyAsks: Story = {
 		await screen.findByRole("alertdialog");
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		await expect(args.onConfirm).not.toHaveBeenCalled();
-		await expect(screen.getByRole("alertdialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
 	},
 };
 

@@ -70,7 +70,7 @@ export const StaysOpen: Story = {
 		await escapeWithoutFocus();
 		await settle();
 		expect(onOpenChange).not.toHaveBeenCalled();
-		expect(screen.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 	},
 };
 

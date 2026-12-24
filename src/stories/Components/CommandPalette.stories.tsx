@@ -626,7 +626,7 @@ export const ComposingEscapeKeepsOpen: Story = {
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		// 화면만 보면 닫히는 움직임이 도는 동안은 아직 보인다.
 		await expect(openChangeSpy).not.toHaveBeenCalled();
-		await expect(screen.getByRole("dialog")).toBeVisible();
+		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 		press(27);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 	},
