@@ -384,9 +384,17 @@
 	:where(table):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
 		border-collapse: collapse;
 	}
-	:where(input, textarea):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"])::placeholder {
-		color: var(--ui-muted);
-		opacity: 1;
+	/*
+	 * 색을 변수로 적고 `::placeholder` 가 읽는다. `[class^="ui:"]::placeholder` 로 쓰면 Chromium 이 `body` 의 클래스를 바꿀 때마다 그 아래
+	 * 전체를 다시 계산한다(`scripts/css-cost.mjs`). 부품이 아닌 입력에는 변수가 없어 앱이 정한 그대로다.
+	 */
+	:where(input, textarea):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
+		--_ui-placeholder: var(--ui-muted);
+		--_ui-placeholder-opacity: 1;
+	}
+	:where(input, textarea)::placeholder {
+		color: var(--_ui-placeholder, revert-layer);
+		opacity: var(--_ui-placeholder-opacity, revert-layer);
 	}
 	:where(input[type="search"]):where([class^="ui:"], [class*=" ui:"], [class^="ui-"], [class*=" ui-"]) {
 		appearance: none;

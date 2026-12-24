@@ -9,11 +9,14 @@
  * | `.x > :not(:last-child) > *` | 13ms | Chromium |
  * | `:where(.x > :not(:last-child))`(Tailwind 의 `divide-*`) | 39ms | WebKit |
  * | `:is(.x:last-child .y)`(Tailwind 의 `group-last:`). `.y` 가 화면에 있을 때 | 25ms | WebKit |
+ * | `div:last-child .y`. `.y` 가 화면에 있을 때 | 30ms | WebKit |
+ * | `[class^="x"]::placeholder`. `body` 의 클래스를 바꿀 때 | 32ms | Chromium |
  * | `.x > :not(:last-child)` | 0 | |
  * | `:where(.x) > :where(:not(:last-child))` | 0 | |
  *
  * 형제의 자리(`:last-child`, `+`)나 `:has()` 는 **꾸밀 요소 자신**에만 두거나, 꾸밀 요소를 클래스나 속성으로 짚는다.
- * 결합자가 있는 것을 `:is()` 나 `:where()` 안에 넣지 않는다.
+ * 결합자가 있는 것을 `:is()`, `:where()`, `:not()` 안에 넣지 않는다. 자리를 묻는 조상은 클래스로 짚거나, 앱의 뿌리가 될 수 없는
+ * 태그(`li`, `tr`)로 짚는다.
  */
 
 const POSITION = /:(?:first|last|only|nth)-|:nth-last|:empty|:has\(/;
@@ -41,9 +44,9 @@ const split = (text, isSeparator) => {
 const list = (selector) => split(selector, (char) => char === ",");
 
 /** `:is(…)` 와 `:where(…)` 의 안쪽. 요소를 고르는 데 쓰이는 것만 본다(`:not()` 과 `:has()` 는 고르지 않는다). */
-const alternatives = (compound) => {
+const alternatives = (compound, functions = /:(?:is|where)\(/g) => {
 	const found = [];
-	for (const match of compound.matchAll(/:(?:is|where)\(/g)) {
+	for (const match of compound.matchAll(functions)) {
 		let depth = 1;
 		let end = match.index + match[0].length;
 		const start = end;
@@ -71,15 +74,31 @@ const isNamed = (compound) =>
 	/[.#[]/.test(bare(compound)) ||
 	alternatives(compound).some((each) => each.every((selector) => isNamed(compounds(selector).at(-1) ?? "")));
 
+/** `<body>` 의 자식이 될 수 없는 태그. 창이 붙을 때 자리가 바뀌는 것은 `<body>` 의 자식이다. */
+const NEVER_ROOT = /^(?:li|tr|td|th|dt|dd|tbody|thead|option)(?![\w-])/;
+
 const compounds = (selector) => split(selector, (char) => /[\s>+~]/.test(char));
 
 const isCostly = (selector) => {
 	const parts = compounds(selector);
 	const subject = parts.at(-1) ?? "";
-	// `:is()` 안에 결합자와 자리가 함께 있으면, 꾸밀 요소를 클래스로 짚어도 비싸다.
+	// `:is()` 안에 결합자와 자리가 함께 있으면, 꾸밀 요소를 클래스로 짚어도 비싸다. `:not()` 안에서는 요소 자신의 자리를 묻는 `+` 만 둔다.
 	if (
-		POSITION.test(selector) &&
-		parts.some((part) => alternatives(part).some((each) => each.some((inner) => compounds(inner).length > 1)))
+		parts.some(
+			(part) =>
+				alternatives(part).some((each) => each.some((inner) => POSITION.test(part) && compounds(inner).length > 1)) ||
+				alternatives(part, /:not\(/g).some((each) =>
+					each.some((inner) => POSITION.test(inner) && /[\s>]/.test(inner.replace(/\s*[+~]\s*/g, "+"))),
+				),
+		)
+	)
+		return true;
+	if (/\[class[*^$~|]?=/.test(subject) && subject.includes("::placeholder")) return true;
+	// 자리를 묻는 조상이 앱의 뿌리일 수 있다. `#root` 의 `[id]` 는 이름으로 치지 않는다.
+	if (
+		parts
+			.slice(0, -1)
+			.some((each) => POSITION.test(each) && !NEVER_ROOT.test(each) && !isNamed(each.replace("[id]", "")))
 	)
 		return true;
 	if (isNamed(subject)) return false;

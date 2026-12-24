@@ -228,7 +228,7 @@ export const Sizes: Story = {
 };
 
 /**
- * 회귀 가드 — 구분선은 항목 **사이**에만 그어진다(`divide-y` 는 첫 자식을 건너뛴다).
+ * 회귀 가드 — 구분선은 항목 **사이**에만 그어진다(`ui.css` 의 `rows`).
  *
  * 색은 참조 스와치와 절대 대조한다.
  */
@@ -264,7 +264,7 @@ export const Divider: Story = {
 
 		await expect(ref.borderBottomWidth).toBe("1px");
 
-		// Tailwind v4 의 `divide-y` 는 `& > :not(:last-child)` 에 **아래쪽** 테두리를 준다
+		// `rows` 는 마지막이 아닌 자식에 **아래쪽** 테두리를 준다
 		// (v3 의 border-top 이 아니다 — `List.stories` 가 실측해 둔 것과 같다).
 		for (const id of ["r0", "r1"]) {
 			const style = getComputedStyle(canvas.getByTestId(id));

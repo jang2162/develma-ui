@@ -101,7 +101,7 @@ export const OrderedSemantics: Story = {
 /**
  * 회귀 가드 — 연결선은 **마지막 항목에만** 없다.
  *
- * `Steps` 는 `Children.toArray` 로 `isLast` 를 계산하지만 여기서는 CSS(`group-last:`)로 지운다 —
+ * `Steps` 는 `Children.toArray` 로 `isLast` 를 계산하지만 여기서는 CSS(`li:last-child>…`)로 지운다 —
  * Fragment·`map` 결과가 섞여도 깨지지 않는다. 꼬리 여백(`pb`)도 함께 떨어져야 목록 아래가 뜨지 않는다.
  */
 export const ConnectorLastHidden: Story = {

@@ -421,3 +421,46 @@ export const RestToContainer: Story = {
 		await expect(root).toHaveAttribute("aria-label", "툴바");
 	},
 };
+
+/**
+ * **회귀 가드. 묶음 안의 묶음.** 안쪽 묶음의 자식은 바깥에서 받은 자리도 지킨다. 바깥에서 끝이 아니면 안쪽의 마지막도 각진다.
+ *
+ * 자리를 변수로 물려주므로(`ui.css` 의 `ui.join`) 안쪽 묶음이 자기 자식의 변수를 새로 적을 때 바깥 것이 지워지기 쉽다.
+ */
+export const NestedGroups: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<div className="flex flex-col gap-4">
+			{(["horizontal", "vertical"] as const).map((orientation) => (
+				<ControlGroup key={orientation} orientation={orientation} data-nested={orientation}>
+					<ControlGroup orientation={orientation}>
+						<Button label="가" />
+						<Button label="나" />
+					</ControlGroup>
+					<ControlGroup orientation={orientation}>
+						<Button label="다" />
+						<Button label="라" />
+					</ControlGroup>
+				</ControlGroup>
+			))}
+		</div>
+	),
+
+	play: async ({ canvasElement }) => {
+		const cornersOf = (orientation: string) =>
+			[...canvasElement.querySelectorAll(`[data-nested="${orientation}"] button`)].map((button) => {
+				const style = getComputedStyle(button);
+				return [
+					style.borderTopLeftRadius,
+					style.borderTopRightRadius,
+					style.borderBottomRightRadius,
+					style.borderBottomLeftRadius,
+				]
+					.map((radius) => (Number.parseFloat(radius) > 0 ? "둥" : "각"))
+					.join("");
+			});
+		await expect(cornersOf("horizontal")).toEqual(["둥각각둥", "각각각각", "각각각각", "각둥둥각"]);
+		await expect(cornersOf("vertical")).toEqual(["둥둥각각", "각각각각", "각각각각", "각각둥둥"]);
+	},
+};

@@ -37,6 +37,13 @@ const COSTLY = [
 	":where(.x > *):not(:last-child)",
 	":where(:not(:last-child)):where(.x > *)",
 	":is(:where(.x):last-child .y)",
+	"div:last-child .y",
+	"[id]:last-child .y",
+	":nth-last-child(2) .y",
+	"div:not(:last-child) > main .y",
+	"body:has(> div:last-child) .y",
+	":not(.x > :last-child)",
+	':where(input):where([class^="x"], [class*=" x"])::placeholder',
 	// 목록에 하나만 섞여 있어도 걸린다.
 	".y, .x > :first-child *",
 ];
@@ -52,8 +59,11 @@ const CHEAP = [
 	".x:has(input:focus)",
 	":where(.x) > :where(:not(:last-child))",
 	"tr:last-child > .x",
-	".x > :not(:last-child) > .y",
-	".x > :not(:last-child) > [data-y]",
+	"li:last-child > * > .x",
+	".x:last-child > .y",
+	".x > :not(template:first-child + *)",
+	":where(input)::placeholder",
+	".x::placeholder",
 	":is(.x .y):focus",
 	// 클래스 이름 안의 글자는 가상 클래스가 아니다.
 	".ui\\:\\[\\&\\>\\*\\:not\\(\\:last-child\\)\\]\\:p-0 > *",

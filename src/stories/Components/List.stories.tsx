@@ -254,7 +254,7 @@ export const LinkAndAction: Story = {
 /**
  * 회귀 가드 — 구분선.
  *
- * `divide-y` 는 **항목 사이**에만 선을 긋는다(첫 항목은 제외). 그 전제까지 절대값으로
+ * `rows` 는 **항목 사이**에만 선을 긋는다(첫 항목은 제외). 그 전제까지 절대값으로
  * 잠근다 — 색은 독립 참조 스와치와 대조한다.
  */
 export const Dividers: Story = {
@@ -283,7 +283,7 @@ export const Dividers: Story = {
 		// 참조 접지 — 선이 없으면 참조 자체가 무의미하다
 		await expect(refDivider.borderBottomWidth).toBe("1px");
 
-		// Tailwind v4 의 `divide-y` 는 `& > :not(:last-child)` 에 **아래쪽** 테두리를 준다
+		// `rows` 는 마지막이 아닌 자식에 **아래쪽** 테두리를 준다
 		// (v3 의 border-top 이 아니다 — 실측). 바깥 가장자리에 선이 없는 것이 계약이고,
 		// 그 계약을 첫 항목 위/마지막 항목 아래로 못박는다.
 		const withDivider = [...canvas.getByRole("list", { name: "구분선 있음" }).children] as HTMLElement[];
