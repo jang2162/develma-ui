@@ -6,6 +6,7 @@ import { IconSizeContext } from "../contexts.ts";
 import { HeadlessButton, type HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
 import { passKeysOn } from "../headless/passKeysOn.ts";
 import { twMerge } from "../tw.ts";
+import { hasContent } from "../utils.ts";
 import { type BUTTON_COLOR, type BUTTON_CORE_SIZE, buttonCva } from "./button.styles.ts";
 import { Spinner } from "./Spinner.tsx";
 
@@ -16,6 +17,9 @@ type ButtonLinkProps = {
 	rel?: string;
 	download?: boolean | string;
 };
+
+/** 폭을 넓힌 단추에서 내용이 놓이는 자리 */
+type BUTTON_ALIGN = "center" | "start" | "between";
 
 type ButtonCoreProps = {
 	size: BUTTON_CORE_SIZE;
@@ -28,9 +32,24 @@ type ButtonCoreProps = {
 	/** 진행 중에도 접근명이 남아야 하는 내용인가. 아이콘 단추는 이름을 `aria-label` 로 받으므로 아니다. */
 	keepsName?: boolean;
 
+	/** 내용의 자리. `between` 은 끝 아이콘만 오른쪽 끝으로 보낸다 */
+	align?: BUTTON_ALIGN;
+
+	/** 글자 뒤 아이콘. `between` 에서 떼어 놓으려고 따로 받는다 */
+	endIcon?: ReactNode;
+
 	children?: ReactNode;
 } & ButtonLinkProps &
 	Omit<HeadlessButtonProps, "children">;
+
+/** 단추에 준 `aria-*` 가운데 react-aria 의 링크가 안 받은 것. 패널을 여닫는 링크의 `aria-expanded` 가 그렇다. */
+const missingAria = (given: object, passed: object): Record<string, unknown> =>
+	Object.fromEntries(
+		Object.entries(given).filter(
+			([key, value]) =>
+				key.startsWith("aria-") && value !== undefined && (passed as Record<string, unknown>)[key] === undefined,
+		),
+	);
 
 /**
  * `Button` 과 `IconButton` 의 공통 몸통. 부품 안의 작은 단추(`inset`)도 이것을 바로 쓴다.
@@ -45,6 +64,8 @@ const ButtonCore = ({
 	buttonStyle,
 	loading = false,
 	keepsName = true,
+	align = "center",
+	endIcon,
 	children,
 	disabled,
 	className,
@@ -71,10 +92,16 @@ const ButtonCore = ({
 			<span
 				className={twMerge(
 					"ui:inline-flex ui:min-w-0 ui:items-center ui:gap-1.5",
+					align !== "center" && "ui:grow",
 					loading && (keepsName ? "ui:opacity-0" : "ui:invisible"),
 				)}
 			>
 				{children}
+				{align === "between" && hasContent(endIcon) ? (
+					<span className="ui:ms-auto ui:inline-flex">{endIcon}</span>
+				) : (
+					endIcon
+				)}
 			</span>
 			{loading ? (
 				<span className="ui:absolute ui:inset-0 ui:flex ui:items-center ui:justify-center">
@@ -98,7 +125,7 @@ const ButtonCore = ({
 					{...(keepsFocus ? { onPress: undefined, onClick: undefined } : {})}
 					// react-aria 의 링크는 모르는 속성을 말없이 버린다. 단추와 같은 속성을 받는다고 했으니 여기서 단다.
 					render={(props) => {
-						const extra = { title: rest.title, "aria-busy": shared["aria-busy"] };
+						const extra = { title: rest.title, "aria-busy": shared["aria-busy"], ...missingAria(rest, props) };
 						if (!isDisabled) return <a {...(props as AnchorHTMLAttributes<HTMLAnchorElement>)} {...extra} />;
 						// 막힌 링크에는 갈 곳이 없어야 한다. `<a href>` 로 남으면 가운데 단추로 이동한다.
 						const {
@@ -127,4 +154,4 @@ const ButtonCore = ({
 };
 
 export { ButtonCore };
-export type { ButtonCoreProps, ButtonLinkProps };
+export type { BUTTON_ALIGN, ButtonCoreProps, ButtonLinkProps };

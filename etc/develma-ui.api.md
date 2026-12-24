@@ -263,7 +263,10 @@ export type BreadcrumbProps = {
 } & Omit<HTMLAttributes<HTMLElement>, "className" | "children" | "aria-label">;
 
 // @public (undocumented)
-export const Button: (input: ButtonProps) => JSX.Element;
+export const Button: (props: ButtonProps) => JSX.Element;
+
+// @public
+export type BUTTON_ALIGN = "center" | "start" | "between";
 
 // @public
 export type BUTTON_COLOR = "primary" | "neutral" | "danger";
@@ -316,6 +319,7 @@ export type ButtonOwnProps = {
     loading?: boolean;
     startIcon?: ReactNode;
     endIcon?: ReactNode;
+    align?: BUTTON_ALIGN;
 };
 
 // @public (undocumented)
@@ -668,8 +672,11 @@ export type ConfirmDialogProps = {
     onConfirm?: () => unknown;
     errorMessage?: ReactNode | ((error: unknown) => ReactNode);
     confirmsOnEnter?: boolean;
+    closesOnConfirm?: boolean;
+    isPending?: boolean;
+    error?: ReactNode;
     children?: ReactNode;
-} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
+} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef" | "onAfterClose">;
 
 // @public
 export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children">;
@@ -717,6 +724,7 @@ export const ContextMenuPopup: (input: ContextMenuPopupProps) => JSX.Element;
 export type ContextMenuPopupProps = {
     at: ContextMenuPoint | null;
     onClose: () => void;
+    onAfterClose?: () => void;
     children: ReactNode;
     label?: string;
     placement?: "bottom start" | "bottom end" | "top start" | "top end";
@@ -734,6 +742,7 @@ export type ContextMenuProps = {
     offset?: number;
     placement?: "bottom start" | "bottom end" | "top start" | "top end";
     onOpenChange?: (isOpen: boolean) => void;
+    onAfterClose?: () => void;
     className?: string;
     triggerClassName?: string;
 };
@@ -1052,6 +1061,18 @@ export type FieldProps = {
     validate?: Validate;
     className?: string;
     children: ReactNode;
+};
+
+// @public
+export const FileTrigger: (input: FileTriggerProps) => JSX.Element;
+
+// @public (undocumented)
+export type FileTriggerProps = {
+    children: ReactNode;
+    onSelect: (files: File[]) => void;
+    onReject?: (files: File[]) => void;
+    acceptedFileTypes?: readonly string[];
+    allowsMultiple?: boolean;
 };
 
 // @public
@@ -1443,7 +1464,7 @@ export const Icon: (prop: IconProps) => JSX.Element;
 export type ICON_SIZE = "xs" | DEFAULT_SIZE | "control" | "control-sm";
 
 // @public
-export const IconButton: (input: IconButtonProps) => JSX.Element;
+export const IconButton: (props: IconButtonProps) => JSX.Element;
 
 // @public (undocumented)
 export type IconButtonLookProps = ButtonLookProps | {
@@ -1655,6 +1676,7 @@ export type MenuProps = {
     isOpen?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (isOpen: boolean) => void;
+    onAfterClose?: () => void;
     className?: string;
 };
 
@@ -1751,6 +1773,7 @@ export type ModalShellProps = {
     isOpen?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (isOpen: boolean) => void;
+    onAfterClose?: () => void;
     onRequestClose?: () => boolean | void;
     returnFocusRef?: RefObject<HTMLElement | null>;
     fallbackFocusRef?: RefObject<HTMLElement | null>;
@@ -1847,6 +1870,7 @@ export type NumberInputProps = {
     value?: number;
     defaultValue?: number;
     onChange?: (value: number) => void;
+    onInputChange?: (value: number) => void;
     minValue?: number;
     maxValue?: number;
     step?: number;
@@ -1959,6 +1983,7 @@ export type PopoverContentProps = {
     placement?: "top" | "top start" | "top end" | "bottom" | "bottom start" | "bottom end" | "start" | "end";
     offset?: number;
     className?: string;
+    onAfterClose?: () => void;
     "aria-label"?: string;
     children: ReactNode;
 };
@@ -2068,6 +2093,7 @@ export type ResizeHandleProps = {
     defaultValue?: number;
     onChange: (value: number) => void;
     onChangeEnd?: (value: number) => void;
+    onCollapsedChange?: (isCollapsed: boolean) => void;
     panel?: "start" | "end";
     orientation?: "vertical" | "horizontal";
     step?: number;
@@ -2572,6 +2598,7 @@ export type SwitchProps = {
     defaultSelected?: boolean;
     onChange?: (isSelected: boolean) => void;
     isDisabled?: boolean;
+    disabledMode?: "native" | "aria";
     isInvalid?: boolean;
     name?: string;
     value?: string;

@@ -1,6 +1,12 @@
-import { type ReactNode, type Ref, useContext } from "react";
+import { type ReactNode, type Ref, useContext, useEffect, useRef } from "react";
 import type { PressEvent } from "react-aria";
-import { ButtonContext, Input, NumberField as AriaNumberField, useSlottedContext } from "react-aria-components";
+import {
+	ButtonContext,
+	Input,
+	NumberField as AriaNumberField,
+	NumberFieldStateContext,
+	useSlottedContext,
+} from "react-aria-components";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE, INPUT_FIELD_STYLE } from "../../constant.ts";
 import { FieldContext, useFieldValidatedControl } from "../../FieldContext.ts";
@@ -48,6 +54,15 @@ type NumberInputProps = {
 	value?: number;
 	defaultValue?: number;
 	onChange?: (value: number) => void;
+
+	/**
+	 * 치는 동안 글자마다 부른다. 비었거나 아직 수가 아니면 `NaN` 이고, 최소, 최대, 단위로 고치기 전의 값이다. 저장 단추를 켜거나
+	 * 바로 셈해 보일 때 쓴다.
+	 *
+	 * 받은 값을 `value` 로 되돌려 주지 않는다. 치는 중인 글이 새로 쓰여 「1.」 이 「1」 이 된다. `onChange` 는 전처럼 칸을 떠나거나
+	 * Enter 를 누를 때 온다.
+	 */
+	onInputChange?: (value: number) => void;
 	minValue?: number;
 	maxValue?: number;
 	step?: number;
@@ -125,10 +140,46 @@ const StepperButton = ({ slot, icon, label }: { slot: "increment" | "decrement";
 	);
 };
 
+/** 입력이 받은 글이 react-aria 의 상태에 반영된 뒤에 알린다. */
+const TypedInput = ({
+	inputRef,
+	placeholder,
+	onType,
+}: {
+	inputRef: Ref<HTMLInputElement> | undefined;
+	placeholder: string | undefined;
+	onType: NumberInputProps["onInputChange"];
+}) => {
+	const state = useContext(NumberFieldStateContext);
+	const isTyped = useRef(false);
+	const latest = useRef(onType);
+	useEffect(() => {
+		latest.current = onType;
+	});
+
+	useEffect(() => {
+		if (!isTyped.current) return;
+		isTyped.current = false;
+		latest.current?.(state?.inputValue.trim() ? state.numberValue : Number.NaN);
+	}, [state?.inputValue, state?.numberValue]);
+
+	return (
+		<Input
+			ref={inputRef}
+			placeholder={placeholder}
+			className={INPUT_ELEMENT}
+			onInput={() => {
+				isTyped.current = true;
+			}}
+		/>
+	);
+};
+
 const NumberInput = (props: NumberInputProps) => {
 	// prefix·suffix 는 여기서 반드시 꺼낸다 — `rest` 로 새면 `AriaNumberField` 를 거쳐
 	// DOM 에 알 수 없는 속성으로 흘러간다.
-	const { ref, className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, ...rest } = props;
+	const { ref, className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, onInputChange, ...rest } =
+		props;
 
 	const control = useFieldValidatedControl(rest);
 	const field = useContext(FieldContext);
@@ -156,7 +207,7 @@ const NumberInput = (props: NumberInputProps) => {
 					</>
 				}
 			>
-				<Input ref={ref} placeholder={placeholder} className={INPUT_ELEMENT} />
+				<TypedInput inputRef={ref} placeholder={placeholder} onType={onInputChange} />
 			</InputBox>
 		</AriaNumberField>
 	);

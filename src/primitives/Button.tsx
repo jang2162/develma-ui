@@ -6,7 +6,7 @@ import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
 import { useSteadyProps } from "../steady-props.ts";
 import { useUIConfig } from "../UIConfigProvider.tsx";
 import { type BUTTON_COLOR, defaultButtonStyle } from "./button.styles.ts";
-import { ButtonCore, type ButtonLinkProps } from "./ButtonCore.tsx";
+import { type BUTTON_ALIGN, ButtonCore, type ButtonLinkProps } from "./ButtonCore.tsx";
 
 /**
  * 색과 모양의 짝.
@@ -44,6 +44,12 @@ type ButtonOwnProps = {
 
 	/** 글자 뒤 아이콘 */
 	endIcon?: ReactNode;
+
+	/**
+	 * `className` 으로 폭을 넓힌 단추에서 내용의 자리. `start` 는 왼쪽부터 놓고, `between` 은 글자를 왼쪽에, `endIcon` 을 오른쪽 끝에
+	 * 놓는다. 고르는 화면을 여는 단추에 쓴다.
+	 */
+	align?: BUTTON_ALIGN;
 };
 
 type ButtonProps = ButtonOwnProps & ButtonLookProps & ButtonLinkProps & HeadlessButtonProps;
@@ -58,6 +64,7 @@ const ButtonBody = ({
 	label,
 	startIcon,
 	endIcon,
+	align,
 	children,
 	...props
 }: ButtonProps) => {
@@ -69,11 +76,10 @@ const ButtonBody = ({
 			{...props}
 			size={size ?? groupSize ?? config.size ?? "md"}
 			shape={shape ?? config.shape ?? "rounded"}
-			{...{ color, buttonStyle, sizing }}
+			{...{ color, buttonStyle, sizing, align, endIcon }}
 		>
 			{startIcon}
 			{children ?? label}
-			{endIcon}
 		</ButtonCore>
 	);
 };
@@ -85,4 +91,4 @@ const Button = (props: ButtonProps) => {
 
 export { Button };
 
-export type { BUTTON_COLOR, ButtonLinkProps, ButtonLookProps, ButtonOwnProps, ButtonProps };
+export type { BUTTON_ALIGN, BUTTON_COLOR, ButtonLinkProps, ButtonLookProps, ButtonOwnProps, ButtonProps };

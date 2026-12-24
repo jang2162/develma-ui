@@ -179,6 +179,22 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
   닫힌 뒤에 목록을 다시 읽어 항목이 사라지는 화면도 `returnFocusRef` 를 쓴다.
 - 닫으면서 알림 같은 곳으로 옮기려면 effect 에서 `focus()` 를 부른다. 그 포커스는 건드리지 않는다. 닫는 처리 안에서 바로 부르면 뒤 화면이
   아직 `inert` 라 듣지 않는다.
+- **메뉴에서 고른 일이 창을 열거나 다른 칸에 포커스를 주면 `onAfterClose` 에서 한다.** `onAction` 은 메뉴가 닫히기 전에 불려서, 거기서
+  준 포커스를 닫히는 메뉴가 되가져간다. `Popover`(`PopoverContent`), `Dialog`, `Drawer` 도 같은 prop 을 받는다.
+
+  ```tsx
+  const next = useRef<() => void>(undefined);
+  <Menu
+  	trigger={<Button label="더 보기" />}
+  	onAfterClose={() => {
+  		next.current?.();
+  		next.current = undefined;
+  	}}
+  >
+  	<MenuItem onAction={() => (next.current = () => composer.current?.focus())}>답장</MenuItem>
+  </Menu>;
+  ```
+
 - **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 `inert` 다. effect 에서 준다.
   `useEffect(() => input.current?.focus(), [])`
 - `ConfirmDialog` 안의 글 입력에서 Enter 를 누르면 확인이다. 찾기와 고르기 입력, 안에 직접 둔 `<form>` 의 입력은 아니다.

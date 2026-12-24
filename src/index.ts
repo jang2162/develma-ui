@@ -161,6 +161,7 @@ export * from "./primitives/control-group/ControlGroup.tsx";
 export * from "./primitives/date-picker/DatePicker.tsx";
 export * from "./primitives/date-picker/TimeInput.tsx";
 export * from "./primitives/fab/FAB.tsx";
+export * from "./primitives/file-upload/FileTrigger.tsx";
 export * from "./primitives/file-upload/FileUpload.tsx";
 export * from "./primitives/hover-card/HoverCard.tsx";
 export * from "./primitives/input/InputBox.tsx";

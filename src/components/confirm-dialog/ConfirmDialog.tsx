@@ -41,9 +41,21 @@ type ConfirmDialogProps = {
 	 */
 	confirmsOnEnter?: boolean;
 
+	/**
+	 * `false` 면 `onConfirm` 이 끝나도 스스로 닫지 않는다. 성공했을 때만 앱이 `isOpen` 을 내리는 화면에서 `isPending`, `error` 와 함께
+	 * 쓴다. 프로미스를 안 돌려주는 요청 도구(`mutate`)와 잇기 쉽다.
+	 */
+	closesOnConfirm?: boolean;
+
+	/** 앱이 아는 진행 중. `onConfirm` 이 돌려준 프로미스와 무관하게 창을 지키고 두 번째 누름을 막는다. */
+	isPending?: boolean;
+
+	/** 앱이 아는 실패. 안에 보인다. */
+	error?: ReactNode;
+
 	/** 이름 입력 같은 추가 내용. 입력이 있으면 첫 포커스가 그 입력이다. */
 	children?: ReactNode;
-} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
+} & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef" | "onAfterClose">;
 
 const DEFAULT_ERROR = "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
 
@@ -107,16 +119,22 @@ const ConfirmDialog = ({
 	isConfirmDisabled = false,
 	confirmsOnEnter = tone !== "danger",
 	onConfirm,
+	closesOnConfirm = true,
+	isPending: isPendingInApp = false,
+	error: errorOfApp,
 	errorMessage,
 	returnFocusRef,
 	fallbackFocusRef,
+	onAfterClose,
 	children,
 }: ConfirmDialogProps) => {
 	const descriptionId = useId();
 	const cancel = useRef<HTMLButtonElement>(null);
 	const confirmButton = useRef<HTMLButtonElement>(null);
-	const [isPending, setPending] = useState(false);
-	const [error, setError] = useState<ReactNode>(null);
+	const [isRunning, setRunning] = useState(false);
+	const [ownError, setError] = useState<ReactNode>(null);
+	const isPending = isRunning || isPendingInApp;
+	const error = isPending ? null : (ownError ?? errorOfApp ?? null);
 
 	// 상태는 다음 그림에서야 바뀐다. 그 전에 한 번 더 눌러도 한 번만 부르게 여기서 막는다.
 	const running = useRef(false);
@@ -128,7 +146,7 @@ const ConfirmDialog = ({
 	if (wasOpen !== isOpen) {
 		setWasOpen(isOpen);
 		setError(null);
-		setPending(false);
+		setRunning(false);
 	}
 
 	// 도는 동안 앱이 창을 닫고 다른 항목으로 다시 열거나, 창째로 치울 수 있다. 앞 창의 결과가 새 창을 닫거나 오류를
@@ -155,17 +173,17 @@ const ConfirmDialog = ({
 		const mine = session.current;
 		const isStale = () => mine !== session.current;
 		running.current = true;
-		setPending(true);
+		setRunning(true);
 		setError(null);
 		try {
 			await onConfirm?.();
-			if (!isStale()) onOpenChange(false);
+			if (!isStale() && closesOnConfirm) onOpenChange(false);
 		} catch (caught) {
 			if (!isStale()) setError(describeError(caught, errorMessage));
 		} finally {
 			if (!isStale()) {
 				running.current = false;
-				setPending(false);
+				setRunning(false);
 			}
 		}
 	};
@@ -186,12 +204,12 @@ const ConfirmDialog = ({
 
 	return (
 		<Dialog
-			{...{ isOpen, onOpenChange, title, returnFocusRef, fallbackFocusRef }}
+			{...{ isOpen, onOpenChange, title, returnFocusRef, fallbackFocusRef, onAfterClose }}
 			size="sm"
 			role={tone === "danger" ? "alertdialog" : "dialog"}
 			aria-describedby={description === undefined ? undefined : descriptionId}
 			showCloseButton={false}
-			onRequestClose={() => !running.current}
+			onRequestClose={() => !running.current && !isPendingInApp}
 			footer={
 				<>
 					{/* 진행 중에도 포커스를 잃지 않도록 두 단추를 `aria-disabled` 로 막는다. */}

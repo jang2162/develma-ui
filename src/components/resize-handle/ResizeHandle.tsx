@@ -21,6 +21,12 @@ type ResizeHandleProps = {
 	/** 다 움직인 뒤 한 번. 저장은 여기서 한다. */
 	onChangeEnd?: (value: number) => void;
 
+	/**
+	 * 최소의 절반보다 더 끌거나, 최소에서 줄이는 화살표를 한 번 더 누르면 `true` 로 부른다. 앱이 패널을 접는다. 크기는 끌기 전으로
+	 * 되돌려 두므로 다시 펴면 쓰던 크기다. 놓지 않고 다시 끌어 나오면 `false` 로 부른다.
+	 */
+	onCollapsedChange?: (isCollapsed: boolean) => void;
+
 	/** 크기를 바꾸는 패널이 손잡이의 앞(왼쪽, 위)에 있는가 뒤(오른쪽, 아래)에 있는가 */
 	panel?: "start" | "end";
 
@@ -50,7 +56,15 @@ const lockPage = (cursor: string | null) => {
 	}
 };
 
-type Drag = { pointerId: number; from: number; startValue: number; sign: 1 | -1; last: number; moved: boolean };
+type Drag = {
+	pointerId: number;
+	from: number;
+	startValue: number;
+	sign: 1 | -1;
+	last: number;
+	moved: boolean;
+	isCollapsed: boolean;
+};
 
 /**
  * 두 칸 사이에서 패널의 크기를 바꾸는 손잡이. 크기는 앱이 들고 있고, 손잡이는 `flex` 줄에서 두 칸 사이에 둔다.
@@ -65,6 +79,7 @@ const ResizeHandle = ({
 	defaultValue,
 	onChange,
 	onChangeEnd,
+	onCollapsedChange,
 	panel = "start",
 	orientation = "vertical",
 	step = 16,
@@ -131,6 +146,7 @@ const ResizeHandle = ({
 			sign: signOf(event.currentTarget),
 			last: value,
 			moved: false,
+			isCollapsed: false,
 		};
 		lockPage(orientation === "vertical" ? "col-resize" : "row-resize");
 		setDragging(true);
@@ -139,7 +155,15 @@ const ResizeHandle = ({
 	const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
 		const current = drag.current;
 		if (current?.pointerId !== event.pointerId) return;
-		const next = clamp(current.startValue + (positionOf(event) - current.from) * current.sign);
+		const wanted = current.startValue + (positionOf(event) - current.from) * current.sign;
+		const isCollapsed = onCollapsedChange !== undefined && wanted < minValue / 2;
+		const next = isCollapsed ? clamp(current.startValue) : clamp(wanted);
+		if (isCollapsed !== current.isCollapsed) {
+			current.isCollapsed = isCollapsed;
+			// 크기가 그대로여도 접힌 것을 저장하게 끝을 알린다.
+			current.moved = true;
+			onCollapsedChange?.(isCollapsed);
+		}
 		if (next === current.last) return;
 		current.last = next;
 		current.moved = true;
@@ -167,6 +191,8 @@ const ResizeHandle = ({
 		}
 		if (next === undefined) return;
 		event.preventDefault();
+		// 누르고 있어서 최소에 닿은 것은 접으려는 것이 아니다.
+		if (next < value && value <= minValue && !event.repeat) onCollapsedChange?.(true);
 		set(next);
 	};
 
