@@ -159,8 +159,8 @@ const story = (name: string): Story => ({
 			height: variable(floating, "--ui-h"),
 			accent: variable(floating, "--ui-accent"),
 			scheme: getComputedStyle(floating).colorScheme,
-			font: getComputedStyle(floating).fontFamily.split(",")[0]!.replaceAll('"', ""),
-		}).toEqual({ height: "28px", accent: "#123456", scheme: "dark", font: "UI Hangul" });
+			font: getComputedStyle(floating).fontFamily.split(",")[0],
+		}).toEqual({ height: "28px", accent: "#123456", scheme: "dark", font: "system-ui" });
 		if (name === "Toast") toaster.clear();
 		else await userEvent.keyboard("{Escape}");
 	},

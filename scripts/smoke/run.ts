@@ -795,8 +795,8 @@ async function main(): Promise<number> {
 	const appFont = await fontOf();
 	judge(
 		"D:family",
-		systemFont.startsWith('"UI Hangul", system-ui') && /^"?앱 글꼴"?, serif$/.test(appFont),
-		`기본=${systemFont.slice(0, 32)} · 덮은 뒤=${appFont}`,
+		systemFont.startsWith("system-ui") && /^"?앱 글꼴"?, serif$/.test(appFont),
+		`기본=${systemFont.slice(0, 20)} · 덮은 뒤=${appFont}`,
 	);
 
 	// K:csp — 엄격한 CSP(`default-src 'self'`)에서 콘솔 오류가 없는가.

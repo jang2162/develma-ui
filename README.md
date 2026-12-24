@@ -275,12 +275,11 @@ import { I18nProvider } from "react-aria-components";
 
 ## 글꼴
 
-기본은 시스템 글꼴이다. 웹폰트를 쓰려면 앱이 `@font-face` 를 두고 변수 둘을 덮는다. `"UI Hangul"` 은 맥의 한글 글꼴을 바로 가리키는
-이름이다. `system-ui` 앞에 두면 맥의 Chrome 에서 한글이 빨리 그려진다.
+기본은 시스템 글꼴이다. 웹폰트를 쓰려면 앱이 `@font-face` 를 두고 변수 둘을 덮는다.
 
 ```css
 :root {
-	--ui-font: "Pretendard Variable", "UI Hangul", system-ui, sans-serif;
+	--ui-font: "Pretendard Variable", system-ui, sans-serif;
 	--ui-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 ```

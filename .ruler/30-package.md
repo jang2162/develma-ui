@@ -269,8 +269,9 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
 - **`@source` 를 계층별로 나열하지 않는다.** `@source "./"` 와 `@source not` 형태를 지킨다. `Tests/SourceCoverage` 가 막는다.
 - **`src/styles/theme-names.css` 의 이름을 고치면 `pnpm gen:tw-tokens` 를 돌린다.** 안 돌리면 앱의 `className` 이 부품을 이긴다는 약속이
   깨진다. `Tests/TwMergeContract` 가 잡는다.
-- **글꼴을 싣지 않는다.** 기본은 시스템 글꼴이고 앱이 `--ui-font` 로 정한다. 맨 앞의 `UI Hangul` 은 맥의 한글 글꼴을 `local()` 로 가리킬
-  뿐이다. 까닭은 `src/theme/css.ts` 에 있다. `system-ui` 를 빼거나 뒤로 보내지 않는다. 맥의 Chromium 에서 영문 글꼴이 바뀐다.
+- **글꼴을 싣지도 가리키지도 않는다.** 기본은 시스템 글꼴이고 앱이 `--ui-font` 로 정한다. `system-ui` 를 빼거나 뒤로 보내지 않는다. macOS 의
+  Chromium 은 `-apple-system` 을 몰라서 영문이 다른 글꼴이 된다. 한글 글꼴을 `@font-face` 와 `local()` 로 앞에 두면 빨라지지만, 빈칸까지
+  맡겨야 해서 줄의 기준 글꼴이 바뀐다: 글자가 1px 올라가고 폭을 안 정한 입력이 달라진다.
 - `UIConfigProvider` 의 값은 `props` > 지역 컨텍스트 > provider > 부품의 기본값 순서로 정한다. `Tests/UIConfigDefaults` 가 잠근다.
 
 ### 명령
