@@ -18,15 +18,19 @@
 - `Dialog` 는 포커스를 쥔 단추가 막히거나 사라진 직후의 Escape 로도 닫힌다. 다음 그림까지의 짧은 틈에 누르면 안 닫혔다.
 - `ConfirmDialog` 와 `useConfirm` 은 묻는 단추를 두 번 빠르게 누른 것의 둘째 누름에 답하지 않는다. 확인 단추가 묻던 자리에 뜨면
   바로 확인됐다. 휴대폰에서 두 번 두드린 것과, 앱이나 브라우저가 둘째 `click` 을 없앤 뒤 react-aria 가 대신 부르는 `click()` 도 거른다.
-- 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
+- 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. 고른 탭은 보이는 자리로 온다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
 - `SettingsRow` 의 입력이 좁은 화면에서 라벨 아래로 내려가면 왼쪽을 라벨에 맞춘다.
 - `Menu`, `ContextMenu`, `ContextMenuPopup` 안에서 Tab 을 누르면 닫히고 연 자리로 돌아간다. 메뉴 안에서 돌기만 해 Escape 를 모르면 못 나갔다.
 - **`Tabs`, `DocTabList`, `Tree`, `Table`, `VirtualList` 를 마우스로 눌러 고를 때, 치던 칸의 글이 사라지지 않는다.** 누르는 순간 골라서,
   고르면 사라지는 칸은 `blur` 를 받지 못했다. 나갈 때 저장하는 칸과 `NumberInput` 이 값을 잃었다. 이제 칸의 `onBlur` 가 먼저, 그다음
-  `onSelectionChange` 가 온다. `0.9.0` 까지 모든 판에 있던 결함이다. 터치와 키보드는 처음부터 이 순서였다.
+  `onSelectionChange` 가 온다. 칸을 떠나면 닫히는 목록(자동 완성)에서도 고른 것이 온다. `0.9.0` 까지 모든 판에 있던 결함이다. 터치와 키보드는 처음부터 이 순서였다.
 - 떠 있는 `Tooltip` 과 `IconButton` 의 툴팁이 Escape 를 삼키지 않는다. 툴팁이 닫히면서 같은 키로 창과 메뉴도 닫히고, 앱의 단축키도
   그 키를 받는다. 닫기 단추에 포커스만 있어도 툴팁이 떠서 창을 닫으려면 두 번 눌러야 했다.
-- `Dialog`, `Drawer`, `Popover` 는 한글 조합을 취소하는 Escape 로 닫히지 않는다. Safari 와 macOS 의 Tauri 앱에서 닫혀 적던 글이 사라졌다.
+- `Dialog`, `Drawer`, `Popover`, `CommandPalette` 는 한글 조합을 취소하는 Escape 로 닫히지 않고, `SearchInput` 은 글을 지우지 않는다.
+  Safari 와 macOS 의 Tauri 앱에서 닫혀 적던 글이 사라졌다.
+- `ConfirmDialog` 를 앱이 Enter 의 `keydown` 에서 열면, 같은 Enter 가 새 창의 글 입력으로 가서 바로 확인됐다. 창이 열린 뒤에 새로 누른
+  Enter 만 듣는다.
+- `SearchInput` 의 × 를 키보드로 눌러도 포커스가 입력에 남는다.
 - `parseUnifiedDiff` 는 `@@` 줄이 없는 글도 그대로 보인다. 빈 배열을 돌려줘 다른데도 「바뀐 내용이 없습니다」로 보였다.
 
 ### 코드가 깨질 수 있다
@@ -39,6 +43,9 @@
   `event.stopPropagation()` 을 부른다. 누름으로 쓰인 Enter 와 Space 는 전처럼 단추에서 멈춘다.
 - `onClear` 를 안 준 `SearchInput` 은 × 나 Escape 로 지우면 빈 값으로 `onChange` 를 부른다. `value` 만 준 앱에서는 × 가 보이는데
   눌러도 아무 일이 없었다. `onClear` 를 준 앱은 그대로다.
+- 부모를 다시 그려도 내용이 그대로인 `Button`, `IconButton`, `Menu` 의 안쪽은 다시 그리지 않는다. **단추 안에 둔 앱의 부품이 props,
+  상태, 컨텍스트가 아닌 값(전역 변수, 제자리에서 고친 객체)을 읽으면 옛것이 남는다.** `memo` 와 같다. 그 값을 prop 으로 넘기거나
+  `useSyncExternalStore` 로 읽는다.
 - `ResizeHandle` 의 되돌리기는 화면의 크기가 그대로여도 `onChange` 와 `onChangeEnd` 를 부른다. 저장된 크기가 지금의 최대보다 크면
   되돌려도 저장된 값이 안 고쳐졌다.
 
