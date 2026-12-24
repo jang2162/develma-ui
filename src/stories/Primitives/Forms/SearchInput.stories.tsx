@@ -157,3 +157,39 @@ export const ControlledValueWins: Story = {
 		await expect(args.onChange).toHaveBeenCalled();
 	},
 };
+
+const queries = fn<(query: string) => void>();
+const NoClearHandler = () => {
+	const [value, setValue] = useState("회의");
+	return (
+		<SearchInput
+			aria-label="찾기"
+			value={value}
+			onChange={(event) => {
+				queries(event.target.value);
+				setValue(event.target.value);
+			}}
+		/>
+	);
+};
+
+/** `onClear` 를 안 줘도 × 와 Escape 가 듣는다. 빈 값이 `onChange` 로 간다. 포커스는 입력에 남는다. */
+export const ClearsThroughOnChange: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <NoClearHandler />,
+	play: async ({ canvas }) => {
+		queries.mockClear();
+		const input = canvas.getByRole("searchbox", { name: "찾기" });
+		await userEvent.click(input);
+		await userEvent.click(canvas.getByRole("button", { name: "검색어 지우기" }));
+		await expect(input).toHaveValue("");
+		await expect(queries.mock.calls).toEqual([[""]]);
+		await expect(input).toHaveFocus();
+
+		await userEvent.type(input, "가");
+		queries.mockClear();
+		await userEvent.keyboard("{Escape}");
+		await expect(input).toHaveValue("");
+		await expect(queries.mock.calls).toEqual([[""]]);
+	},
+};

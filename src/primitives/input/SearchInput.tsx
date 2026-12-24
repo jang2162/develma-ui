@@ -1,4 +1,12 @@
-import { type ChangeEvent, type InputHTMLAttributes, type KeyboardEvent, useState, type Ref } from "react";
+import {
+	type ChangeEvent,
+	type InputHTMLAttributes,
+	type KeyboardEvent,
+	useImperativeHandle,
+	useRef,
+	useState,
+	type Ref,
+} from "react";
 
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -11,7 +19,7 @@ type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 		/** 안의 `<input>` */
 		ref?: Ref<HTMLInputElement>;
 
-		/** clear 시 호출 */
+		/** × 나 Escape 로 지웠을 때. 안 주면 빈 값으로 `onChange` 를 부른다. */
 		onClear?: () => void;
 
 		/** clear 버튼 aria-label */
@@ -20,6 +28,7 @@ type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 
 const SearchInput = (props: SearchInputProps) => {
 	const {
+		ref,
 		className,
 		prefix,
 		suffix,
@@ -51,7 +60,17 @@ const SearchInput = (props: SearchInputProps) => {
 		onChange?.(e);
 	};
 
+	const input = useRef<HTMLInputElement>(null);
+	useImperativeHandle(ref, () => input.current!, []);
+
 	const clear = () => {
+		// `onClear` 없이 `value` 만 준 앱은 × 를 눌러도 아무 일이 없었다. 사람이 지운 것과 같은 이벤트를 낸다. React 는 `value` 를
+		// 바로 고치면 바뀐 것을 모르므로 본래의 setter 로 고친다.
+		if (onClear === undefined && input.current) {
+			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input.current, "");
+			input.current.dispatchEvent(new Event("input", { bubbles: true }));
+			return;
+		}
 		if (!isControlled) setInternal("");
 		onClear?.();
 	};
@@ -64,7 +83,13 @@ const SearchInput = (props: SearchInputProps) => {
 	const showClear = current.length > 0 && !control.disabled && !control.readOnly;
 
 	const clearBtn = showClear ? (
-		<InsetIconButton size="md" icon={<SystemIcon name="close" />} label={clearLabel} onClick={clear} />
+		<InsetIconButton
+			size="md"
+			icon={<SystemIcon name="close" />}
+			label={clearLabel}
+			onClick={clear}
+			preventFocusOnPress
+		/>
 	) : null;
 
 	return (
@@ -93,6 +118,7 @@ const SearchInput = (props: SearchInputProps) => {
 			}
 		>
 			<input
+				ref={input}
 				type="search"
 				className={`${INPUT_ELEMENT} ui:[&::-webkit-search-cancel-button]:hidden`}
 				value={current}
