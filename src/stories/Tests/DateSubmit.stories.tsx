@@ -202,23 +202,33 @@ const walk = async (canvasElement: HTMLElement, kind: Kind) => {
 	}
 };
 
-const every = (kind: Kind) => (
+const every = (kind: Kind, isControlled: boolean) => (
 	<>
-		{WRAPS.flatMap((wrap) =>
-			[false, true].map((isControlled) => (
-				<Subject key={`${wrap}${isControlled}`} kind={kind} wrap={wrap} isControlled={isControlled} />
-			)),
-		)}
+		{WRAPS.map((wrap) => (
+			<Subject key={wrap} kind={kind} wrap={wrap} isControlled={isControlled} />
+		))}
 	</>
 );
 
+// 진짜 마우스와 키로 수백 번 누른다. 한 시험에 모으면 바쁜 기계에서 제한 시간을 넘긴다.
+
 export const DateCleared: Story = {
-	render: () => every("date"),
+	render: () => every("date", false),
+	play: ({ canvasElement }) => walk(canvasElement, "date"),
+};
+
+export const DateClearedControlled: Story = {
+	render: () => every("date", true),
 	play: ({ canvasElement }) => walk(canvasElement, "date"),
 };
 
 export const TimeCleared: Story = {
-	render: () => every("time"),
+	render: () => every("time", false),
+	play: ({ canvasElement }) => walk(canvasElement, "time"),
+};
+
+export const TimeClearedControlled: Story = {
+	render: () => every("time", true),
 	play: ({ canvasElement }) => walk(canvasElement, "time"),
 };
 
