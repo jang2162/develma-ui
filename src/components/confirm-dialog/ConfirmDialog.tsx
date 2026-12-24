@@ -227,10 +227,10 @@ const ConfirmDialog = ({
 	const onKeyPress = ({ key, target, currentTarget }: KeyboardEvent) => {
 		// React 의 이벤트는 화면이 아니라 컴포넌트를 따라 올라온다. 안에서 연 다른 창의 Enter 는 그 창의 것이다.
 		if (!confirmsOnEnter || key !== "Enter" || !currentTarget.contains(target as Node)) return;
-		if (!isEnterStarted.current) return;
-		// 누르고 있으면 `keypress` 가 이어진다. 한 번만 듣는다.
+		// 누르고 있으면 `keypress` 가 이어진다. 확인은 한 번만 하고, 여러 줄 입력의 줄바꿈은 그대로 둔다.
+		if (!isEnterStarted.current || !isTextEntry(target)) return;
 		isEnterStarted.current = false;
-		if (isTextEntry(target)) confirmButton.current?.click();
+		confirmButton.current?.click();
 	};
 
 	return (

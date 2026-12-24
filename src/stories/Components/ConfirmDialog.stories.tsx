@@ -9,6 +9,7 @@ import { Button } from "../../primitives/Button.tsx";
 import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { SearchInput } from "../../primitives/input/SearchInput.tsx";
+import { Textarea } from "../../primitives/input/Textarea.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { Select, SelectItem } from "../../primitives/select/Select.tsx";
@@ -1021,5 +1022,26 @@ export const FrozenDoublePressOnlyAsks: Story = {
 		await new Promise((resolve) => setTimeout(resolve, 600));
 		await expect(args.onConfirm).not.toHaveBeenCalled();
 		await expect(screen.getByRole("alertdialog")).toBeVisible();
+	},
+};
+
+/** 여러 줄 입력에서 Enter 를 누르고 있으면 줄이 이어서 바뀐다. */
+export const HeldEnterBreaksLines: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => (
+		<Demo title="보낼까요?" onConfirm={() => void onConfirm?.()}>
+			<Textarea aria-label="메모" />
+		</Demo>
+	),
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(button("열기"));
+		const memo = screen.getByRole("textbox", { name: "메모" });
+		await waitFor(() => expect(memo).toHaveFocus());
+		await user.keyboard("{Enter>5}{/Enter}");
+		await expect(memo).toHaveValue("\n".repeat(5));
+		await expect(args.onConfirm).not.toHaveBeenCalled();
 	},
 };
