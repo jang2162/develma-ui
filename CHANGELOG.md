@@ -9,6 +9,10 @@
 
 ## Unreleased
 
+## 0.10.0
+
+치던 글이 사라지거나 뜻하지 않게 확인되던 것을 고치고, 큰 창과 누른 자리에 여는 메뉴를 더하고, 단추가 많은 화면을 빠르게 했다.
+없어진 부품과 prop 은 없다.
 이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.9-to-0.10.md>
 
 ### 화면이 바뀐다

@@ -286,7 +286,7 @@ import { I18nProvider } from "react-aria-components";
 
 ## 버전
 
-`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.9.0`)는 1.0 미만이라 **patch(`0.9.x`)만**
+`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.10.0`)는 1.0 미만이라 **patch(`0.10.x`)만**
 자동으로 받는다 — `0.X.0`(minor bump, "코드가 깨지거나 화면이 바뀌는" 변경)은 caret 범위 밖이라
 소비처가 명시적으로 올려야 들어온다. 무엇이 patch/minor/major 인지, 왜 화면이 바뀌는 변경을
 patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 참고.
@@ -302,7 +302,7 @@ patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang
 
 ```bash
 pnpm exec develma-ui upgrade                    # 최신으로. 보여주고 멈춘다
-pnpm exec develma-ui upgrade --to 0.9.0 --yes   # 읽고 나서 실제로 올린다
+pnpm exec develma-ui upgrade --to 0.10.0 --yes  # 읽고 나서 실제로 올린다
 pnpm exec develma-ui upgrade --yes --verify     # 올린 뒤 이 프로젝트의 build/typecheck 까지 돌린다
 ```
 
