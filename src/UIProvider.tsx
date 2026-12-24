@@ -6,6 +6,7 @@ import { NavigateContext } from "./headless/navigate.ts";
 import { type SYSTEM_ICON, SystemIconsContext } from "./icons/SystemIcon.tsx";
 import { usePressAfterDrag } from "./press-after-drag.ts";
 import { ToastRegion, type ToastRegionProps } from "./primitives/toast/ToastRegion.tsx";
+import { useRecentPresses } from "./recent-presses.ts";
 import type { Density } from "./theme/density.ts";
 import type { ThemePreference } from "./UIScope.tsx";
 
@@ -57,6 +58,7 @@ const UIProvider = ({ density, theme, navigate, icons, toastRegion, children }: 
 	useRootAttribute("data-ui-density", density);
 	useRootAttribute("data-ui-theme", theme);
 	usePressAfterDrag();
+	useRecentPresses();
 	// 안쪽에 또 두면 바깥 것을 쓴다. 같은 토스트가 두 번 뜨지 않게.
 	const inheritedIcons = use(SystemIconsContext);
 	const isNested = use(ConfirmContext) !== null;

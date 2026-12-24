@@ -732,3 +732,53 @@ export const DoublePressOnlyAsks: Story = {
 		await expect(args.onConfirm).toHaveBeenCalledTimes(1);
 	},
 };
+
+/**
+ * 둘째 누름의 `click` 이 부품에 닿지 않아도 마찬가지다. react-aria 는 뗀 뒤 80ms 안에 `click` 을 못 보면 스스로 `click()` 을 부르고,
+ * 그것은 `detail` 이 0 이라 키보드로 누른 것처럼 보인다. 휴대폰은 두 번 두드려도 `detail` 이 1 이거나 둘째 `click` 이 아예 없다.
+ */
+export const LateClickIsNotAnswer: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <Overlapping onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args, canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
+		await user.click(ask);
+		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		await settleMotion();
+		const box = answer.getBoundingClientRect();
+		await user.keyboard("{Escape}");
+		await isClosed();
+		Object.assign(ask.style, {
+			left: `${box.left}px`,
+			top: `${box.top}px`,
+			width: `${box.width}px`,
+			height: `${box.height}px`,
+		});
+
+		let swallowed = 0;
+		const swallow = (event: MouseEvent) => {
+			if (event.detail < 2) return;
+			swallowed += 1;
+			event.stopImmediatePropagation();
+			event.preventDefault();
+		};
+		window.addEventListener("click", swallow, true);
+		try {
+			await user.dblClick(ask);
+			await screen.findByRole("alertdialog");
+			await new Promise((resolve) => setTimeout(resolve, 600));
+		} finally {
+			window.removeEventListener("click", swallow, true);
+		}
+		await expect(swallowed).toBe(1);
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+		await expect(screen.getByRole("alertdialog")).toBeVisible();
+
+		// 버린 뒤의 진짜 누름은 듣는다.
+		await user.click(screen.getByRole("button", { name: "지웁니다" }));
+		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
+	},
+};

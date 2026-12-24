@@ -4,6 +4,7 @@ import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import type { ModalShellProps } from "../../primitives/modal/ModalShell.tsx";
+import { isRepeatOfPressBefore, useRecentPresses } from "../../recent-presses.ts";
 
 type ConfirmDialogProps = {
 	isOpen: boolean;
@@ -56,12 +57,6 @@ const confirmsOnEnter = (target: EventTarget): boolean =>
 	TEXT_INPUTS.has(target.type) &&
 	target.form === null &&
 	target.getAttribute("role") !== "combobox";
-
-/**
- * 두 번 빠르게 누른 것의 둘째인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 둘째 누름이 막 뜬 창에
- * 떨어진다. 같은 자리의 이어진 누름은 브라우저가 `detail` 로 센다. 키보드는 0 이다.
- */
-const isRepeat = (event: { detail: number }): boolean => event.detail > 1;
 
 /** 내용을 그린 뒤 첫 포커스를 정한다. 입력이 있으면 그 입력, 없으면 취소다. */
 const InitialFocus = ({ cancel }: { cancel: RefObject<HTMLButtonElement | null> }) => {
@@ -119,6 +114,9 @@ const ConfirmDialog = ({
 	// 상태는 다음 그림에서야 바뀐다. 그 전에 한 번 더 눌러도 한 번만 부르게 여기서 막는다.
 	const running = useRef(false);
 
+	useRecentPresses();
+	const openedAt = useRef(0);
+
 	const [wasOpen, setWasOpen] = useState(isOpen);
 	if (wasOpen !== isOpen) {
 		setWasOpen(isOpen);
@@ -132,10 +130,17 @@ const ConfirmDialog = ({
 	// layout effect 로 하지 않는다. 그것은 화면이 Suspense 로 잠깐 가려질 때도 정리돼, 같은 창의 결과를 낡은 것으로 친다.
 	useEffect(() => {
 		running.current = false;
+		openedAt.current = performance.now();
 		return () => {
 			session.current += 1;
 		};
 	}, [isOpen]);
+
+	/**
+	 * 두 번 빠르게 누른 것의 둘째인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 둘째 누름이 막 뜬
+	 * 창에 떨어진다. `UIProvider` 없이 열 때 붙인 창은 앞의 누름을 못 보았으므로 `detail` 도 본다.
+	 */
+	const isRepeat = (event: { detail: number }): boolean => event.detail > 1 || isRepeatOfPressBefore(openedAt.current);
 
 	const confirm = async () => {
 		// 닫히는 움직임이 도는 동안에도 단추와 입력은 화면에 남아 있다.
