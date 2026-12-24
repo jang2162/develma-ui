@@ -2,8 +2,8 @@ import { type ReactElement, isValidElement, useInsertionEffect, useState } from 
 
 const HANDLER = /^on[A-Z]/;
 
-/** 아이콘은 대개 한 겹이고, 글과 아이콘을 묶어도 서너 겹이다. 그보다 깊으면 견주는 값이 그리는 값에 가까워진다. */
-const MAX_DEPTH = 4;
+/** 툴팁이 감싼 단추의 아이콘과 그 안의 선까지가 여섯 겹이다. 그보다 깊으면 견주는 값이 그리는 값에 가까워진다. */
+const MAX_DEPTH = 6;
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { OverlayTriggerStateContext } from "react-aria-components";
 import { flushSync } from "react-dom";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
@@ -27,6 +28,27 @@ const Glyph = ({ name, shape = "a" }: { name: string; shape?: string }) => {
 	);
 };
 
+/**
+ * 단추의 몸통이 그려질 때마다 적는 값. 클래스를 고르면서 글자로 바뀐다. 아이콘만 세면 몸통을 다시 그려도 모른다. 아이콘은 같은
+ * 요소라 React 가 건너뛴다.
+ */
+const countedShape = (name: string) =>
+	({
+		toString: () => {
+			drawn(`${name} 몸통`);
+			return "rounded";
+		},
+	}) as unknown as "rounded";
+const BUTTON_SHAPE = countedShape("단추");
+const ICON_SHAPE = countedShape("아이콘");
+
+/** 메뉴의 틀이 다시 그려지면 상태가 새로 내려와 함께 그려진다. */
+const MenuFrameProbe = () => {
+	useContext(OverlayTriggerStateContext);
+	drawn("메뉴 틀");
+	return null;
+};
+
 let update: (change: Partial<State>) => void;
 type State = { tick: number; shape: string; isOff: boolean; items: string[]; hasHandler: boolean };
 
@@ -38,6 +60,7 @@ const Screen = () => {
 		<div>
 			<Button
 				label="단추"
+				shape={BUTTON_SHAPE}
 				startIcon={<Glyph name="단추" shape={shape} />}
 				style={{ marginLeft: 4 }}
 				disabled={isOff}
@@ -45,11 +68,17 @@ const Screen = () => {
 			/>
 			<IconButton
 				label="아이콘"
+				shape={ICON_SHAPE}
 				icon={<Glyph name="아이콘" shape={shape} />}
 				onClick={() => called(`아이콘 ${tick}`)}
 			/>
 			<Menu
-				trigger={<IconButton label="메뉴" icon={<Glyph name="메뉴" shape={shape} />} />}
+				trigger={
+					<>
+						<IconButton label="메뉴" icon={<Glyph name="메뉴" shape={shape} />} />
+						<MenuFrameProbe />
+					</>
+				}
 				onOpenChange={(isOpen) => called(`메뉴 ${isOpen} ${tick}`)}
 			>
 				{items.map((item) => (
@@ -66,12 +95,15 @@ export const StaysStill: Story = {
 	render: () => <Screen />,
 	play: async () => {
 		await waitFor(() => expect(screen.getByTestId("메뉴")).toBeInTheDocument());
+		await expect(drawn.mock.calls.flat()).toEqual(expect.arrayContaining(["단추 몸통", "아이콘 몸통", "메뉴 틀"]));
 		drawn.mockClear();
 		for (let tick = 1; tick <= 5; tick += 1) update({ tick });
 		await expect(drawn.mock.calls, "내용이 그대로인데 다시 그렸다").toEqual([]);
 
 		update({ shape: "b" });
-		await expect(new Set(drawn.mock.calls.flat())).toEqual(new Set(["단추", "아이콘", "메뉴"]));
+		await expect(new Set(drawn.mock.calls.flat())).toEqual(
+			new Set(["단추", "단추 몸통", "아이콘", "아이콘 몸통", "메뉴", "메뉴 틀"]),
+		);
 		for (const name of ["단추", "아이콘", "메뉴"]) {
 			await expect(screen.getByTestId(name)).toHaveAttribute("data-shape", "b");
 		}
