@@ -40,7 +40,7 @@ export default meta;
 const EXCLUDED = new Set(["stories", "headless"]);
 
 /** 부품 안에서만 쓰는 조각. 공개하면 접근명을 챙기는 약속까지 앱에 새어 나간다. */
-const INTERNAL = new Set(["ButtonCore", "InsetIconButton", "SteadyText", "SwapLabel"]);
+const INTERNAL = new Set(["ButtonCore", "ComposingEscape", "InsetIconButton", "SteadyText", "SwapLabel"]);
 
 export const BarrelCoversAllComponents: StoryObj = {
 	parameters: { controls: { disable: true } },
