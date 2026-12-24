@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
-import type { CDPSession, Page } from "playwright";
+import type { CDPSession, Frame, Page } from "playwright";
 import { defineConfig } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 
@@ -60,6 +60,9 @@ declare module "vitest/internal/browser" {
 
 		/** 터치가 주된 입력인 기기(`pointer: coarse`)를 흉내 낸다. 켠 스토리는 `false` 로 되돌려야 한다. */
 		emulateTouchDevice: (enabled: boolean) => Promise<void>;
+
+		/** 손가락으로 두드린다. 요소의 `data-tap` 을 찾는다. `emulateTouchDevice` 를 켠 Chromium 에서만 된다. */
+		tapMarked: () => Promise<void>;
 	}
 }
 
@@ -131,6 +134,19 @@ const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, e
 	await waitForPointer(page, true);
 };
 
+const tapMarked: BrowserCommand<[]> = async (context) => {
+	const { page, frame } = context.provider.getCommandsContext(context.sessionId) as {
+		page: Page;
+		frame: () => Promise<Frame>;
+	};
+	const box = await (await frame()).locator("[data-tap]").boundingBox();
+	const cdp = touchSessions.get(page);
+	if (!box || !cdp) throw new Error("두드릴 것이 없거나 터치를 켜지 않았다.");
+	const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+	await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+	await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+};
+
 /** 조합 중인 채로 둔다. 한글 입력기로 치다가 다른 곳을 누르는 때다. */
 const composeText: BrowserCommand<[text: string]> = async (context, text) => {
 	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
@@ -198,6 +214,7 @@ export default defineConfig({
 				emulateTouchDevice,
 				parkRealPointer,
 				setRealPointerDown,
+				tapMarked,
 			},
 		},
 		setupFiles: ["./.storybook/vitest.setup.ts"],

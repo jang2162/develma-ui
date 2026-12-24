@@ -1,28 +1,30 @@
-import type { PointerEvent } from "react";
-
-const ITEM = '[role="tab"], [role="row"], [role="option"]';
-const CONTROL = "a[href], button, input, select, textarea, label, [contenteditable]";
+const FOCUSABLE = "[tabindex], a[href], button, input, select, textarea, [contenteditable]";
 
 /**
- * 탭이나 줄을 마우스로 누르면, 고르기 전에 치던 칸을 먼저 떠난다. 목록 요소의 `onPointerDownCapture` 에 준다.
+ * 탭이나 줄을 마우스로 눌러 고를 때, 앱에 알리기 직전에 치던 칸을 떠난다.
  *
  * react-aria 는 마우스를 누르는 순간 고른다. 브라우저가 포커스를 옮기는 것은 그 뒤라, 고르면 사라지는 칸은 `blur` 를 못 받는다.
- * React 는 사라지는 요소의 `blur` 를 알리지 않으므로 나갈 때 저장하는 칸의 글이 없어진다. 그래서 어차피 누른 것으로 갈 포커스를 한
- * 걸음 먼저 옮긴다. 터치와 펜은 뗄 때 고르고, 키보드는 포커스가 이미 와 있어서 필요 없다. 잠금: `Tests/LeaveField`.
+ * React 는 사라지는 요소의 `blur` 를 알리지 않으므로 나갈 때 저장하는 칸의 글이 없어진다. 그래서 누른 곳으로 갈 포커스를 먼저 옮긴다.
+ *
+ * 누르는 순간(`pointerdown` 의 캡처)에 옮기지 않는다. 칸을 떠나면 닫히는 목록(자동 완성)이면 react-aria 가 누름을 받기 전에 목록이
+ * 사라져 고른 것이 없어진다. 여기서는 고른 값이 이미 정해졌다. 터치와 펜은 뗄 때 고르고 키보드는 포커스가 이미 와 있다.
+ * 사람이 고르지 않은 것(고른 탭이 사라져 첫 탭을 고르는 때)에는 포커스를 건드리지 않는다. 잠금: `Tests/LeaveField`.
  */
-const leaveFieldFirst = ({ target, currentTarget, button, pointerType, defaultPrevented }: PointerEvent) => {
-	if (button !== 0 || pointerType !== "mouse" || defaultPrevented || !(target instanceof Element)) return;
-	const item = target.closest<HTMLElement>(ITEM);
-	if (!item || !currentTarget.contains(item)) return;
-
-	// 줄 안의 단추와 입력은 줄을 고르지 않는다. 포커스도 제 것이다.
-	const control = target.closest(CONTROL);
-	if (control !== null && control !== item && item.contains(control)) return;
-
+const leaveField = () => {
+	const { event } = window;
+	if (event?.type !== "pointerdown" || !(event.target instanceof Element)) return;
+	const next = event.target.closest<HTMLElement>(FOCUSABLE);
 	const active = document.activeElement;
-	if (active === null || active === document.body || item.contains(active)) return;
-	// 막힌 탭과 줄은 포커스를 받지 않으므로 아무 일도 없다.
-	item.focus({ preventScroll: true });
+	if (next === null || active === null || active === document.body || next.contains(active)) return;
+	next.focus({ preventScroll: true });
 };
 
-export { leaveFieldFirst };
+/** `onSelectionChange` 를 감싼다. 앱이 안 줘도 감싼 것을 넘긴다. 부품이 상태를 쥐면 앱이 몰라도 칸은 사라진다. */
+const afterLeavingField =
+	<A extends unknown[]>(onSelectionChange: ((...args: A) => void) | undefined) =>
+	(...args: A) => {
+		leaveField();
+		onSelectionChange?.(...args);
+	};
+
+export { afterLeavingField };

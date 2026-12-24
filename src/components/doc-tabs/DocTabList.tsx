@@ -26,7 +26,6 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
-import { leaveFieldFirst } from "../../leave-field.ts";
 import { usePressAfterDrag } from "../../press-after-drag.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
@@ -397,7 +396,6 @@ const Strip = <T,>({
 	return (
 		<StripContext value={{ hooks, dragState, dropState, hintId }}>
 			<AriaTabList
-				onPointerDownCapture={leaveFieldFirst}
 				aria-label={label}
 				className={twMerge(DOC_TAB_LIST, className)}
 				ref={ref}

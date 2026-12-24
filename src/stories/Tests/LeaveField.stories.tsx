@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
-import type { Key, Selection } from "react-aria-components";
-import { expect, fn, screen, waitFor } from "storybook/test";
+import { type Key, type Selection, useDragAndDrop } from "react-aria-components";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
@@ -11,11 +11,14 @@ import { VirtualList } from "../../components/virtual-list/VirtualList.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { Tab, TabList, TabPanel, Tabs } from "../../primitives/tabs/Tabs.tsx";
+import { dragTo } from "../test-utils/dragTo.ts";
 import { engine } from "../test-utils/engine.ts";
 import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 /**
- * 탭이나 줄을 누르면 고르기 전에 치던 칸이 `blur` 를 받는다. 나갈 때 저장하는 칸이 고르는 순간 사라지면 친 글이 없어졌다.
+ * 탭이나 줄을 마우스로 누르면 치던 칸이 `blur` 를 받고, 그다음 앱이 고른 것을 안다. 두 쪽을 함께 지킨다.
+ * - 고르면 칸이 사라지는 화면: `blur` 가 뒤면 나갈 때 저장하는 글이 없어진다.
+ * - 칸을 떠나면 목록이 사라지는 화면(자동 완성): 고르기가 정해지기 전에 떠나면 고른 것이 없어진다.
  */
 const meta: Meta = { tags: ["!autodocs"], parameters: { controls: { disable: true } } };
 export default meta;
@@ -292,5 +295,190 @@ export const CloseKeepsFocus: Story = {
 		await typed.user.click(screen.getByRole("button", { name: /^나.*닫기/, hidden: true }));
 		await expect(logged()).toEqual(["닫기 b"]);
 		await expect(typed.field).toHaveFocus();
+	},
+};
+
+const Suggest = ({ name, whileSaving }: { name: string; whileSaving: boolean }) => {
+	const [text, setText] = useState("");
+	const [isShown, setShown] = useState(true);
+	return (
+		<>
+			<input
+				aria-label="칸 a"
+				value={text}
+				onChange={(event) => setText(event.target.value)}
+				onBlur={() => {
+					log("떠남");
+					setShown(false);
+				}}
+			/>
+			{isShown
+				? WIDGETS[name]!("a", (key) => log(`고름 ${String(typeof key === "object" ? [...key][0] : key)}`), null)
+				: whileSaving
+					? "불러오는 중"
+					: null}
+		</>
+	);
+};
+
+const picksBeforeClosing = (name: string): Story => ({
+	render: () => <Suggest name={name} whileSaving={name === "Tree"} />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(rowOrTab("나"));
+		await waitFor(() => expect(screen.queryByText("나", { exact: true })).toBeNull());
+		await expect(logged()).toEqual(["떠남", "고름 b"]);
+	},
+});
+
+/** 칸을 떠나면 닫히는 목록에서도 고른 것이 남는다. */
+export const SuggestTabs = picksBeforeClosing("Tabs");
+export const SuggestDocTabList = picksBeforeClosing("DocTabList");
+export const SuggestTree = picksBeforeClosing("Tree");
+export const SuggestTable = picksBeforeClosing("Table");
+export const SuggestVirtualList = picksBeforeClosing("VirtualList");
+
+/** 글을 치다가 줄을 마우스로 눌러도 키보드용 테두리는 안 뜬다. */
+export const NoRingAfterMouse: Story = {
+	render: () => <Subject name="Table" />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(rowOrTab("나"));
+		await waitFor(() => expect(logged()).toEqual(["저장 abc", "고름 b"]));
+		await expect(document.querySelectorAll("[data-focus-visible]")).toHaveLength(0);
+		await expect(document.activeElement!.closest('[role="grid"]')).not.toBeNull();
+		await expect(getComputedStyle(document.activeElement!).outlineWidth).toBe("0px");
+	},
+};
+
+const DraggableTree = ({ selected, pick }: { selected: string; pick: Pick }) => {
+	const { dragAndDropHooks } = useDragAndDrop({
+		getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
+		onReorder: ({ keys, target }) => log(`옮김 ${[...keys].join()} ${target.key}`),
+	});
+	return (
+		<Tree
+			aria-label="목록"
+			selectionMode="single"
+			selectionBehavior="replace"
+			selectedKeys={[selected]}
+			onSelectionChange={pick}
+			dragAndDropHooks={dragAndDropHooks}
+		>
+			<TreeItem id="a" title="가" />
+			<TreeItem id="b" title="나" />
+			<TreeItem id="c" title="다" />
+		</Tree>
+	);
+};
+
+const DraggableTabs = ({ selected, pick, field }: { selected: string; pick: Pick; field: ReactNode }) => {
+	const [docs, setDocs] = useState([...DOCS, { id: "c", name: "다" }]);
+	return (
+		<Tabs selectedKey={selected} onSelectionChange={pick}>
+			<DocTabList
+				label="목록"
+				items={docs}
+				getKey={idOf}
+				getText={nameOf}
+				onClose={() => {}}
+				onReorder={(next) => {
+					log(`옮김 ${next.map(idOf).join("")}`);
+					setDocs([...next]);
+				}}
+			/>
+			<TabPanel key={selected} id={selected}>
+				{field}
+			</TabPanel>
+		</Tabs>
+	);
+};
+
+const Draggable = ({ name }: { name: "Tree" | "DocTabList" }) => {
+	const [selected, setSelected] = useState("a");
+	const pick: Pick = (key) => {
+		const next = String(typeof key === "object" ? [...key][0] : key);
+		if (next === selected) return;
+		log(`고름 ${next}`);
+		setSelected(next);
+	};
+	const field = <Field key={selected} id={selected} />;
+	return name === "Tree" ? (
+		<>
+			<DraggableTree selected={selected} pick={pick} />
+			{field}
+		</>
+	) : (
+		<DraggableTabs selected={selected} pick={pick} field={field} />
+	);
+};
+
+const dragsAndSaves = (name: "Tree" | "DocTabList"): Story => ({
+	render: () => <Draggable name={name} />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		// 문서 탭은 `role=tab` 을 주면 Vitest 가 `::after` 의 글까지 이름으로 읽어 멈춘다. 안쪽 글자를 준다.
+		const isTree = name === "Tree";
+		const target = isTree ? rowOrTab("다").closest<HTMLElement>('[role="row"]')! : rowOrTab("가");
+		await dragTo(rowOrTab("나"), target, isTree ? { x: 40, y: target.offsetHeight - 2 } : { x: 2, y: 4 });
+		await waitFor(() => expect(logged().some((what) => what.startsWith("옮김"))).toBe(true));
+		await expect(logged().filter((what) => what.startsWith("저장"))).toEqual(["저장 abc"]);
+		if (logged().includes("고름 b"))
+			await expect(logged().indexOf("저장 abc")).toBeLessThan(logged().indexOf("고름 b"));
+	},
+});
+
+/** 끌 수 있는 줄과 탭은 끌리고, 치던 글도 한 번 저장된다. */
+export const DraggingTree = dragsAndSaves("Tree");
+export const DraggingDocTabList = dragsAndSaves("DocTabList");
+
+const clicksDraggable = (name: "Tree" | "DocTabList"): Story => ({
+	render: () => <Draggable name={name} />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(rowOrTab("나"));
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "칸 b" })).toBeInTheDocument());
+		await expect(logged()).toEqual(["저장 abc", "고름 b"]);
+	},
+});
+export const ClickingDraggableTree = clicksDraggable("Tree");
+export const ClickingDraggableDocTabList = clicksDraggable("DocTabList");
+
+/** 손가락으로 눌러도 저장이 먼저다. */
+export const ByTouch: Story = {
+	render: () => (
+		<>
+			{["Tabs", "DocTabList", "Tree", "Table", "VirtualList"].map((name) => (
+				<section key={name} aria-label={name}>
+					<Subject name={name} />
+				</section>
+			))}
+		</>
+	),
+	play: async () => {
+		const commands = await browserCommands();
+		const user = await trustedUserEvent();
+		if (!commands || !user || engine() !== "chromium") return;
+		await commands.emulateTouchDevice(true);
+		try {
+			for (const section of screen.getAllByRole("region")) {
+				const field = within(section).getByRole("textbox");
+				await user.click(field);
+				await user.keyboard("abc");
+				log.mockClear();
+				const row = within(section).getByText("나", { exact: true });
+				row.scrollIntoView({ block: "center" });
+				row.setAttribute("data-tap", "");
+				await commands.tapMarked();
+				await waitFor(() => expect(logged(), section.getAttribute("aria-label")!).toEqual(["저장 abc", "고름 b"]));
+				row.removeAttribute("data-tap");
+			}
+		} finally {
+			await commands.emulateTouchDevice(false);
+		}
 	},
 };

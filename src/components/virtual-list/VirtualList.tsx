@@ -10,7 +10,7 @@ import {
 
 import { useRedrawWhenBlocked } from "../../blocked-style.tsx";
 import type { CONTROL_SIZE } from "../../constant.ts";
-import { leaveFieldFirst } from "../../leave-field.ts";
+import { afterLeavingField } from "../../leave-field.ts";
 import { twMerge } from "../../tw.ts";
 import { useDensity } from "../../UIScope.tsx";
 import { VIRTUAL_LIST, virtualRowCva } from "./virtual-list.styles.ts";
@@ -169,7 +169,7 @@ const VirtualList = <T extends object>({
 			>
 				<AriaListBox
 					{...selection}
-					onPointerDownCapture={leaveFieldFirst}
+					onSelectionChange={afterLeavingField(selection.onSelectionChange)}
 					ref={root}
 					aria-label={label}
 					items={items as readonly object[]}
