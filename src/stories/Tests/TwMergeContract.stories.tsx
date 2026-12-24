@@ -56,6 +56,8 @@ const CUSTOM_UTILITIES: Record<string, [string, string, string][]> = {
 	"overlay-hover": [["ui:overlay-hover", "ui:overlay-none", "ui:overlay-none"]],
 	"overlay-press": [["ui:overlay-hover", "ui:overlay-press", "ui:overlay-press"]],
 	"overlay-none": [["ui:overlay-none", "ui:overlay-hover", "ui:overlay-hover"]],
+	// 자기가 아니라 자식의 테두리를 정한다. 같은 요소에서 부딪힐 상대가 없다.
+	rows: [],
 	// 화살표 자리와 색을 함께 정한다. 다른 바탕 그림과 겹쳐 쓰지 않는다.
 	"select-arrow": [],
 	// 여러 속성을 한꺼번에 정하는 전이라 부딪힐 상대가 없다.
