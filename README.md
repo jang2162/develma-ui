@@ -267,13 +267,20 @@ import { I18nProvider } from "react-aria-components";
 묶음을 줄이려고 `@react-aria/optimize-locales-plugin` 을 쓰면 `ko-KR` 과 함께 `en-US` 를 남긴다. `ko-KR` 만 남기면 영어 브라우저에서 날짜
 검증이 화면을 멈춘다.
 
+## 끌어 옮기기와 Tauri
+
+`ReorderList`, `DocTabList` 와 `Tree` 의 끌기는 HTML5 끌기다. **Tauri 앱의 창이 파일 놓기를 받으면(`dragDropEnabled`, 기본값) 마우스로 안
+끌린다.** Tauri 가 끌기를 가져간다. 키보드로 옮기는 것은 된다. 파일을 받을 일이 없는 창이면 `dragDropEnabled: false` 로 푼다. 받아야 하면
+지금은 앱에서 포인터로 끌게 해야 한다.
+
 ## 글꼴
 
-기본은 시스템 글꼴이다. 웹폰트를 쓰려면 앱이 `@font-face` 를 두고 변수 둘을 덮는다.
+기본은 시스템 글꼴이다. 웹폰트를 쓰려면 앱이 `@font-face` 를 두고 변수 둘을 덮는다. `"UI Hangul"` 은 맥의 한글 글꼴을 바로 가리키는
+이름이다. `system-ui` 앞에 두면 맥의 Chrome 에서 한글이 빨리 그려진다.
 
 ```css
 :root {
-	--ui-font: "Pretendard Variable", system-ui, sans-serif;
+	--ui-font: "Pretendard Variable", "UI Hangul", system-ui, sans-serif;
 	--ui-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 ```

@@ -18,19 +18,27 @@
 - `Dialog` 는 포커스를 쥔 단추가 막히거나 사라진 직후의 Escape 로도 닫힌다. 다음 그림까지의 짧은 틈에 누르면 안 닫혔다.
 - `ConfirmDialog` 와 `useConfirm` 은 묻는 단추를 두 번 빠르게 누른 것의 둘째 누름에 답하지 않는다. 확인 단추가 묻던 자리에 뜨면
   바로 확인됐다. 휴대폰에서 두 번 두드린 것과, 앱이나 브라우저가 둘째 `click` 을 없앤 뒤 react-aria 가 대신 부르는 `click()` 도 거른다.
-- 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. 고른 탭은 보이는 자리로 온다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
+- 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. 고른 탭은 처음, 고를 때, 폭이 바뀔 때 보이는 자리로 온다. 배지가 안 잘리게 줄의
+  위에 여백 4px 를 두고 같은 만큼 당겼으니, `className` 으로 위 여백을 주던 앱은 4px 를 본다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
 - `SettingsRow` 의 입력이 좁은 화면에서 라벨 아래로 내려가면 왼쪽을 라벨에 맞춘다.
 - `Menu`, `ContextMenu`, `ContextMenuPopup` 안에서 Tab 을 누르면 닫히고 연 자리로 돌아간다. 메뉴 안에서 돌기만 해 Escape 를 모르면 못 나갔다.
 - **`Tabs`, `DocTabList`, `Tree`, `Table`, `VirtualList` 를 마우스로 눌러 고를 때, 치던 칸의 글이 사라지지 않는다.** 누르는 순간 골라서,
   고르면 사라지는 칸은 `blur` 를 받지 못했다. 나갈 때 저장하는 칸과 `NumberInput` 이 값을 잃었다. 이제 칸의 `onBlur` 가 먼저, 그다음
-  `onSelectionChange` 가 온다. 칸을 떠나면 닫히는 목록(자동 완성)에서도 고른 것이 온다. `0.9.0` 까지 모든 판에 있던 결함이다. 터치와 키보드는 처음부터 이 순서였다.
+  `onSelectionChange` 가 온다. 칸을 떠나면 닫히는 목록(자동 완성)에서도 고른 것이 온다. `0.9.0` 까지 모든 판에 있던 결함이다. 줄의
+  체크박스를 뺀 터치와 키보드는 처음부터 이 순서였다. 목록의 바깥에서 `onMouseDownCapture` 로 포커스를 지키던 앱은
+  `onPointerDownCapture` 로 바꾼다.
 - 떠 있는 `Tooltip` 과 `IconButton` 의 툴팁이 Escape 를 삼키지 않는다. 툴팁이 닫히면서 같은 키로 창과 메뉴도 닫히고, 앱의 단축키도
   그 키를 받는다. 닫기 단추에 포커스만 있어도 툴팁이 떠서 창을 닫으려면 두 번 눌러야 했다.
 - `Dialog`, `Drawer`, `Popover`, `CommandPalette` 는 한글 조합을 취소하는 Escape 로 닫히지 않고, `SearchInput` 은 글을 지우지 않는다.
   Safari 와 macOS 의 Tauri 앱에서 닫혀 적던 글이 사라졌다.
-- `ConfirmDialog` 를 앱이 Enter 의 `keydown` 에서 열면, 같은 Enter 가 새 창의 글 입력으로 가서 바로 확인됐다. 창이 열린 뒤에 새로 누른
-  Enter 만 듣는다.
+- `ConfirmDialog` 를 앱이 Enter 의 `keydown` 에서 열면, 같은 Enter 가 새 창으로 가서 바로 확인되거나 취소됐다. 창이 열린 뒤에 새로 누른
+  Enter 만 듣는다. 누르고 있는 Enter 는 한 번만 듣는다.
 - `SearchInput` 의 × 를 키보드로 눌러도 포커스가 입력에 남는다.
+- 기본 글꼴의 맨 앞에 맥의 한글 글꼴을 가리키는 `"UI Hangul"` 이 온다. macOS 의 Chromium 에서 한글이 섞인 글을 칠 때 그리는 시간이
+  반 아래로 줄고, 이따금 수백 ms 로 튀던 것이 없어진다. 글자 모양은 그대로이고 빈칸의 폭만 1px 안쪽으로 달라진다. 내려받는 것은 없고,
+  그 글꼴이 없는 운영체제에서는 전과 같다.
+- 앱이 `opacity` 로 숨겼다 보이는 단추와 칩은 바로 바뀐다. 전환 효과가 걸려, 줄이 많은 목록에서 마우스가 지날 때마다 애니메이션이
+  돌았다.
 - `parseUnifiedDiff` 는 `@@` 줄이 없는 글도 그대로 보인다. 빈 배열을 돌려줘 다른데도 「바뀐 내용이 없습니다」로 보였다.
 
 ### 코드가 깨질 수 있다
@@ -61,7 +69,8 @@
 - `Button` 의 `align`(`start`, `between`): 폭을 넓힌 단추에서 내용의 자리.
 - `href` 를 준 `Button`, `IconButton` 이 `aria-expanded` 처럼 받은 `aria-*` 를 모두 단다. 몇 가지를 말없이 버렸다.
 - 부모가 다시 그려져도 내용이 그대로인 `Button`, `IconButton`, `Menu` 는 안쪽을 다시 그리지 않는다. 단추가 수백 개인 화면에서
-  끌거나 스크롤하면서 다시 그릴 때의 시간이 열 배쯤 줄었다. 처리기는 언제나 최신 것을 부른다.
+  끌거나 스크롤하면서 다시 그릴 때의 시간이 열 배쯤 줄었다. 처리기는 언제나 최신 것을 부른다. 아이콘에 `style` 이 아닌 객체
+  (`sx={{ … }}`)를 새로 만들어 넘기면 빨라지지 않는다.
 - `ConfirmDialog` 의 `confirmsOnEnter`: 글 입력의 Enter 가 확인인지 정한다. 기본은 `danger` 가 아닐 때만이다.
 - `IconButton` 의 `count`, `dot`, `badgeColor`(아이콘 귀퉁이의 개수와 점), `tooltipPlacement`.
 - `ContextMenuPopup` 과 `contextMenuPoint`: 감쌀 수 없는 트리의 줄이나 탭에서 좌표로 여는 메뉴. 키보드(`Shift+F10`, 메뉴 키)로도 같은 함수로 연다. 메뉴로 줄을 지우는 화면은 `fallbackFocusRef` 를 준다.
