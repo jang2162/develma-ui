@@ -19,6 +19,7 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { isMacPlatform } from "../../platform.ts";
 import { ComposingEscape } from "../../primitives/ComposingEscape.tsx";
 import { menuSectionLabelCva } from "../../primitives/menu/menu.styles.ts";
+import { OverlayEscape } from "../../primitives/OverlayEscape.tsx";
 import { Kbd } from "../../primitives/typography/Kbd.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -132,6 +133,7 @@ const CommandPalette = ({
 			<AriaModal className={twMerge(commandPalettePanelCva(), className)}>
 				<AriaDialog aria-label={ariaLabel} className="ui:flex ui:min-h-0 ui:flex-col ui:outline-none">
 					<ComposingEscape />
+					<OverlayEscape close={contextValue.close} />
 					<CommandPaletteContext.Provider value={contextValue}>
 						<Autocomplete filter={contains}>
 							<div className={commandPaletteInputRowCva()}>

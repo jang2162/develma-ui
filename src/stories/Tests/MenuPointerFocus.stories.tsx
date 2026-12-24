@@ -21,12 +21,11 @@ export default meta;
 type Story = StoryObj;
 
 const saved = fn();
-const triggerFocused = fn();
 
 const Subject = ({ preventFocusOnPress }: { preventFocusOnPress?: boolean }) => (
 	<>
 		<TextInput aria-label="메모" onBlur={(event) => saved(event.target.value)} />
-		<Menu trigger={<Button label="더 보기" preventFocusOnPress={preventFocusOnPress} onFocus={triggerFocused} />}>
+		<Menu trigger={<Button label="더 보기" preventFocusOnPress={preventFocusOnPress} />}>
 			<MenuItem>이름 바꾸기</MenuItem>
 			<MenuItem>지우기</MenuItem>
 		</Menu>

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { OverlayTriggerStateContext } from "react-aria-components";
 
 import { isComposingKey } from "../composing.ts";
 
@@ -6,12 +7,23 @@ const DIALOG = '[role="dialog"], [role="alertdialog"]';
 
 const LEAVING = "[data-exiting]";
 
+/** 마지막으로 상자가 닫히기 시작한 때. `event.timeStamp` 와 같은 시계다. */
+let lastLeftAt = Number.NEGATIVE_INFINITY;
+
 /** 토스트도 `alertdialog` 다. 창 위에 떠 있어도 창을 가로막는 것은 아니다. */
 const isToast = (element: Element) => element.closest("[data-react-aria-top-layer]") !== null;
 
 /** 열려 있는 것 가운데 맨 위의 상자. 사라지는 중인 것은 세지 않는다. */
 const topDialog = () =>
 	[...document.querySelectorAll(DIALOG)].filter((each) => !isToast(each) && each.closest(LEAVING) === null).pop();
+
+const isPlainEscape = (event: KeyboardEvent) =>
+	event.key === "Escape" &&
+	!event.ctrlKey &&
+	!event.metaKey &&
+	!event.altKey &&
+	!event.shiftKey &&
+	!isComposingKey(event);
 
 /**
  * 상자 안에 두면, react-aria 가 못 받는 Escape 를 받아 상자를 닫는다. 맨 위에 열려 있는 상자일 때만 한다. 잠금: `Tests/DialogEscape`.
@@ -27,10 +39,17 @@ const OverlayEscape = ({ close, withoutFocus = false }: { close: () => void; wit
 		latest.current = close;
 	});
 
+	const isOpen = useContext(OverlayTriggerStateContext)?.isOpen ?? true;
+	useLayoutEffect(() => {
+		if (!isOpen) lastLeftAt = performance.now();
+	}, [isOpen]);
+
 	useEffect(() => {
 		const take = (event: KeyboardEvent) => {
 			// 누르고 있는 Escape 하나가 창 둘을 닫지 않는다.
-			if (event.key !== "Escape" || event.repeat || isComposingKey(event) || event.defaultPrevented) return false;
+			if (!isPlainEscape(event) || event.repeat || event.defaultPrevented) return false;
+			// 이 키로 이미 하나가 닫혔다. 앱이 `window` 에서 먼저 받아 스스로 닫은 것이다. 그 아래 창까지 닫지 않는다.
+			if (lastLeftAt > event.timeStamp) return false;
 			if (!topDialog()?.contains(marker.current)) return false;
 			event.preventDefault();
 			latest.current();

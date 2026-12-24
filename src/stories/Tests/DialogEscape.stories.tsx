@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
+import { CommandItem, CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
 import { ConfirmDialog } from "../../components/confirm-dialog/ConfirmDialog.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { Menu, MenuItem } from "../../primitives/menu/Menu.tsx";
 import { Dialog, type DialogProps } from "../../primitives/modal/Dialog.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover/Popover.tsx";
+import { toast } from "../../primitives/toast/toaster.ts";
+import { ToastRegion } from "../../primitives/toast/ToastRegion.tsx";
 
 /**
  * 창 안에서 포커스를 쥔 것이 꺼지거나 사라지면 포커스가 잠깐 `body` 로 떨어진다. react-aria 는 다음 그림에서야 되돌리는데, 그
@@ -146,8 +150,8 @@ const Asking = (props: Partial<DialogProps>) => (
 
 const onAsk = fn<(isOpen: boolean) => void>();
 
-const Ask = ({ isInitiallyOpen = false }: { isInitiallyOpen?: boolean }) => {
-	const [isOpen, setOpen] = useState(isInitiallyOpen);
+const Ask = () => {
+	const [isOpen, setOpen] = useState(false);
 	return (
 		<>
 			<Button label="묻기" onClick={() => setOpen(true)} />
@@ -175,7 +179,8 @@ const confirm = () => screen.queryByText("정말 지울까요")?.closest('[role=
 
 /** 묻는 창을 닫고, 사라지는 움직임을 붙들어 둔다. 돌려주는 것을 부르면 마저 끝난다. 멈춰 두면 react-aria 가 기다리지 않는다. */
 const closeAsk = async (close: () => unknown) => {
-	await userEvent.click(await screen.findByRole("button", { name: "묻기" }));
+	// 명령 창 뒤의 단추는 막혀 있어 사람은 못 누른다. 앱이 여는 것을 흉내 낸다.
+	(await screen.findByRole("button", { name: "묻기", hidden: true })).click();
 	await waitFor(() => expect(confirm()).toContainElement(document.activeElement as HTMLElement));
 	await waitFor(() => expect(confirm()?.closest("[data-entering]")).toBeNull());
 	onOpenChange.mockClear();
@@ -242,6 +247,8 @@ export const LeavingKeepsTheLowerOne: Story = {
 		try {
 			press({ repeat: true });
 			press({ isComposing: true });
+			press({ keyCode: 229 } as KeyboardEventInit);
+			for (const key of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) press({ [key]: true });
 			const claim = (event: KeyboardEvent) => event.preventDefault();
 			window.addEventListener("keydown", claim, { capture: true, once: true });
 			press();
@@ -309,5 +316,129 @@ export const HeldEscapeClosesOne: Story = {
 		await waitFor(() => expect(outer).toContainElement(document.activeElement as HTMLElement));
 		press();
 		await waitFor(() => expect(onOpenChange.mock.calls).toEqual([[false]]));
+	},
+};
+
+/** 떠 있는 토스트는 창을 가로막지 않는다. */
+export const ToastAboveChangesNothing: Story = {
+	render: () => (
+		<>
+			<Asking />
+			<ToastRegion />
+		</>
+	),
+	play: async () => {
+		toast({ title: "저장했습니다" });
+		await screen.findByText("저장했습니다");
+		await expectLowerCloses(byEscape);
+		toast.clear();
+	},
+};
+
+/** 명령 창 위에 띄운 창이 사라질 때도 같다. */
+export const PaletteBelow: Story = {
+	render: () => {
+		const Palette = () => {
+			const [isOpen, setOpen] = useState(true);
+			return (
+				<CommandPalette
+					isOpen={isOpen}
+					onOpenChange={(next) => {
+						onOpenChange(next);
+						setOpen(next);
+					}}
+				>
+					<CommandItem onAction={() => {}}>항목</CommandItem>
+				</CommandPalette>
+			);
+		};
+		return (
+			<>
+				<Palette />
+				<Ask />
+			</>
+		);
+	},
+	play: async () => {
+		await screen.findByRole("dialog", { name: "명령 팔레트" });
+		await expectLowerCloses(byEscape);
+	},
+};
+
+/** 아래 창을 닫은 키는 사라지는 창 안의 처리기에 닿지 않는다. 앱의 단축키가 같은 키로 한 번 더 일하지 않는다. */
+export const TheKeyIsSpent: Story = {
+	render: () => <Asking />,
+	play: async () => {
+		const resume = await closeAsk(byEscape);
+		const seen = fn();
+		const inside = document.activeElement as HTMLElement;
+		inside.addEventListener("keydown", seen);
+		try {
+			press();
+			expect(onOpenChange.mock.calls).toEqual([[false]]);
+			expect(seen).not.toHaveBeenCalled();
+		} finally {
+			inside.removeEventListener("keydown", seen);
+			resume();
+		}
+	},
+};
+
+/**
+ * 앱이 같은 상황을 `window` 에서 먼저 받아 스스로 아래 창을 닫으면, 같은 키로 그 아래 창까지 닫지 않는다. 0.10.0 의 결함을 돌아간 앱이
+ * `preventDefault` 를 부르지 않아도 그렇다.
+ */
+export const AppClosedItFirst: Story = {
+	render: () => {
+		const Middle = () => {
+			const [isOpen, setOpen] = useState(false);
+			useEffect(() => {
+				const onKeyDown = (event: KeyboardEvent) => {
+					if (event.key === "Escape" && document.activeElement?.closest("[data-exiting]"))
+						flushSync(() => setOpen(false));
+				};
+				window.addEventListener("keydown", onKeyDown, true);
+				return () => window.removeEventListener("keydown", onKeyDown, true);
+			}, []);
+			return (
+				<>
+					<Button label="하나 더" onClick={() => setOpen(true)} />
+					<Dialog title="가운데 창" isOpen={isOpen} onOpenChange={setOpen}>
+						<Ask />
+					</Dialog>
+				</>
+			);
+		};
+		return (
+			<Subject>
+				<Middle />
+			</Subject>
+		);
+	},
+	play: async () => {
+		await userEvent.click(await screen.findByRole("button", { name: "하나 더" }));
+		const resume = await closeAsk(byEscape);
+		try {
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			press();
+			expect(screen.getByText("가운데 창").closest("[data-exiting]")).toBeInstanceOf(HTMLElement);
+			await settle();
+			expect(onOpenChange).not.toHaveBeenCalled();
+		} finally {
+			resume();
+		}
+	},
+};
+
+/**
+ * 이어지는 키를 창이 못 쓰게 표시한다. 지금 설치된 react-aria 는 스스로 거르므로 닫히는지로는 알 수 없고, 우리가 받는 가장 낮은
+ * 판에서만 갈린다.
+ */
+export const RepeatIsMarked: Story = {
+	render: () => <Subject />,
+	play: async () => {
+		await waitFor(() => expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement));
+		expect(press({ repeat: true }).isComposing).toBe(true);
+		expect(press({ key: "a", repeat: true }).isComposing).toBe(false);
 	},
 };
