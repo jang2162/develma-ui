@@ -261,11 +261,14 @@ export const Layout: Story = {
 		const wide = parts(480);
 		await expect(wide.input.left).toBeGreaterThan(wide.label.right);
 		await expect(wide.input.top).toBeLessThan(wide.label.bottom);
+		await expect(wide.box.right - wide.input.right, "넓으면 오른쪽 끝이다").toBeLessThan(16);
 		await expect(wide.error.top).toBeGreaterThanOrEqual(wide.input.bottom);
 
 		const narrow = parts(280);
 		await expect(narrow.input.top).toBeGreaterThanOrEqual(narrow.label.bottom);
 		await expect(narrow.input.right).toBeLessThanOrEqual(narrow.box.right);
+		// 입력 요소는 테두리 안쪽이라 1px 들어와 있다.
+		await expect(narrow.input.left - narrow.label.left, "내려간 입력은 라벨과 왼쪽을 맞춘다").toBeLessThan(2);
 		await expect(narrow.error.top).toBeGreaterThanOrEqual(narrow.input.bottom);
 	},
 };

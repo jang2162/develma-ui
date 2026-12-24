@@ -106,6 +106,14 @@ const ResizeHandle = ({
 		onChangeEnd?.(next);
 	};
 
+	/** 되돌리기는 화면의 크기가 그대로여도 알린다. 앱에 저장된 값이 지금의 최대보다 크면 보이는 것과 다르다. */
+	const reset = () => {
+		if (defaultValue === undefined) return;
+		const next = clamp(defaultValue);
+		onChange(next);
+		onChangeEnd?.(next);
+	};
+
 	const positionOf = (event: PointerEvent) => (orientation === "vertical" ? event.clientX : event.clientY);
 
 	const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -151,8 +159,12 @@ const ResizeHandle = ({
 			[forward as string]: value + step * sign,
 			Home: minValue,
 			End: maxValue,
-			Enter: defaultValue,
 		}[event.key];
+		if (event.key === "Enter" && defaultValue !== undefined) {
+			event.preventDefault();
+			reset();
+			return;
+		}
 		if (next === undefined) return;
 		event.preventDefault();
 		set(next);
@@ -177,7 +189,7 @@ const ResizeHandle = ({
 			onPointerCancel={onPointerEnd}
 			onLostPointerCapture={onPointerEnd}
 			onDoubleClick={() => {
-				if (!isDisabled && defaultValue !== undefined) set(defaultValue);
+				if (!isDisabled) reset();
 			}}
 			onKeyDown={onKeyDown}
 		/>

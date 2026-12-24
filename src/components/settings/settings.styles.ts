@@ -10,7 +10,7 @@ const SETTINGS_DESCRIPTION = "ui:text-sub ui:text-muted";
 const SETTINGS_BOX = "ui:divide-y ui:divide-border ui:rounded-lg ui:border ui:border-border ui:bg-card";
 
 const SETTINGS_ROW =
-	"ui:flex ui:min-h-(--_ui-setting-h) ui:flex-wrap ui:items-center ui:justify-end ui:gap-x-(--ui-gap) ui:gap-y-1 ui:px-(--_ui-setting-px) ui:py-(--_ui-setting-py)";
+	"ui:flex ui:min-h-(--_ui-setting-h) ui:flex-wrap ui:items-center ui:gap-x-(--ui-gap) ui:gap-y-1 ui:px-(--_ui-setting-px) ui:py-(--_ui-setting-py)";
 
 /** 라벨과 설명. 이 폭보다 좁아지면 값이 아래로 내려간다. */
 const SETTINGS_TEXT = "ui:min-w-0 ui:flex-1 ui:basis-48";

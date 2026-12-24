@@ -239,3 +239,21 @@ export const Disabled: Story = {
 		await expect(args.onChange).not.toHaveBeenCalled();
 	},
 };
+
+/** 저장된 크기가 지금의 최대보다 크면 화면의 크기는 되돌리기 전후가 같다. 그래도 알려야 저장된 값이 고쳐진다. */
+export const ResetAlwaysReports: Story = {
+	parameters: { controls: { disable: true } },
+	args: { maxValue: 200, defaultValue: 300 },
+	play: async ({ args }) => {
+		for (const reset of [
+			() => fireEvent.doubleClick(handleOf()),
+			() => fireEvent.keyDown(handleOf(), { key: "Enter" }),
+		]) {
+			(args.onChange as ReturnType<typeof fn>).mockClear();
+			(args.onChangeEnd as ReturnType<typeof fn>).mockClear();
+			await reset();
+			await expect(args.onChange).toHaveBeenCalledExactlyOnceWith(200);
+			await expect(args.onChangeEnd).toHaveBeenCalledExactlyOnceWith(200);
+		}
+	},
+};
