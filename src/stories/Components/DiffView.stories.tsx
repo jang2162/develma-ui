@@ -533,3 +533,42 @@ export const KoreanFileNames: Story = {
 		await expect(names).toEqual(["한.txt", "b.txt", "rename from 한.txt", "rename to b.txt"]);
 	},
 };
+
+/** 읽을 줄이 없어도 다르면 다르다고 한다. 빈 배열은 받은 글이 비었을 때뿐이다. */
+export const NeverSaysSame: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <DiffView rows={parseUnifiedDiff("--- 원본\n+++ 지금\n파일 끝 줄바꿈만 다름\n")} />,
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("파일 끝 줄바꿈만 다름");
+		const read = (...args: Parameters<typeof parseUnifiedDiff>) =>
+			parseUnifiedDiff(...args).map(({ kind, text }) => `${kind} ${text as string}`);
+		await expect(read("")).toEqual([]);
+		await expect(read("\n")).toEqual([]);
+		await expect(read("--- 원본\n+++ 지금\n")).toEqual(["gap --- 원본", "gap +++ 지금"]);
+		await expect(read("--- 원본\n")).toEqual(["gap --- 원본"]);
+		await expect(read("파일이 서로 다릅니다\n")).toEqual(["gap 파일이 서로 다릅니다"]);
+		await expect(read("Only in 옛것: 가.txt\n")).toEqual(["gap Only in 옛것: 가.txt"]);
+
+		const one = "--- 원본\n+++ 지금\n@@ -1 +1 @@\n-가\n+나\n";
+		await expect(read(one)).toEqual(["gap @@ -1 +1 @@", "removed 가", "added 나"]);
+		await expect(read(one, { keepSides: true })).toEqual([
+			"gap --- 원본",
+			"gap +++ 지금",
+			"gap @@ -1 +1 @@",
+			"removed 가",
+			"added 나",
+		]);
+		await expect(read("--- 원본\n+++ 지금\n끝만 다름", { keepSides: true })).toEqual([
+			"gap --- 원본",
+			"gap +++ 지금",
+			"gap 끝만 다름",
+		]);
+		await expect(read(`${one}Only in 옛것: 가.txt\n`)).toEqual([
+			"gap 지금",
+			"gap @@ -1 +1 @@",
+			"removed 가",
+			"added 나",
+			"gap Only in 옛것: 가.txt",
+		]);
+	},
+};

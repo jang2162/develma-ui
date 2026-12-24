@@ -45,6 +45,10 @@ type DiffFile = {
 	rows: DiffRow[];
 	/** `EXISTENCE` 줄. 다른 줄이 하나도 없으면 보인다. */
 	existence: string | null;
+	/** `---` 와 `+++` 줄 */
+	sides: string[];
+	/** 뜻을 모르는 줄. 다른 줄이 하나도 없으면 보인다. */
+	unread: string[];
 	/** `diff --git` 이 연 파일. 뒤따르는 `---`, `+++` 는 이 파일의 것이다. */
 	isOpen: boolean;
 };
@@ -55,12 +59,21 @@ type DiffFile = {
  * `@@` 줄은 건너뛴 곳이 된다. 파일이 여럿이면 파일마다 이름이 한 줄 앞에 온다. 하나면 이름을 빼므로 앱이 제목으로 적는다. 이름이나
  * 권한만 바뀐 파일, 바이너리 파일, 빈 파일은 git 이 적은 머리를 그대로 남긴다.
  *
+ * 줄을 하나도 못 읽으면 받은 글을 그대로 건너뛴 곳으로 돌려준다. 빈 배열은 받은 글이 비었을 때뿐이다 — 다른데 「바뀐 내용이
+ * 없습니다」 로 보이면 안 된다.
+ *
+ * `keepSides` 를 주면 파일 이름 대신 `--- 원본`, `+++ 지금` 두 줄을 남긴다. 어느 쪽이 무엇인지를 그 줄이 말해 주는 글에 쓴다.
+ *
  * 머리는 자리로 가른다. `@@` 가 적은 줄 수만큼은 `---` 로 시작해도 내용이다.
  */
-const parseUnifiedDiff = (text: string): DiffRow[] => {
+const parseUnifiedDiff = (text: string, { keepSides = false }: { keepSides?: boolean } = {}): DiffRow[] => {
 	const files: DiffFile[] = [];
-	const open = (name: string, isOpen: boolean) => files.push({ name, rows: [], existence: null, isOpen });
+	const open = (name: string, isOpen: boolean) =>
+		files.push({ name, rows: [], existence: null, sides: [], unread: [], isOpen });
 	let oldName = "";
+	let oldSide: string[] = [];
+	/** 첫 파일보다 앞에 있는, 뜻을 모르는 줄 */
+	const lost: string[] = [];
 	let before = 0;
 	let after = 0;
 	/** 병합의 차이에서 표시가 차지하는 칸. 줄 수를 세지 않고 다음 파일이 나올 때까지 읽는다. */
@@ -106,12 +119,16 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 			after = Number(hunk[2] ?? 1);
 		} else if (line.startsWith("diff --git ")) open(gitNameOf(line), true);
 		else if (/^diff --(?:cc|combined) /.test(line)) open(unquote(line.replace(/^diff --\w+ /, "")), true);
-		else if (line.startsWith("--- ")) oldName = nameOf(line);
-		else if (line.startsWith("+++ ")) {
+		else if (line.startsWith("--- ")) {
+			oldName = nameOf(line);
+			oldSide = [line];
+		} else if (line.startsWith("+++ ")) {
 			const name = nameOf(line);
 			const shown = name === "/dev/null" ? oldName : name;
 			if (file?.isOpen) file.name = shown;
 			else open(shown, false);
+			files[files.length - 1]!.sides = [...oldSide, line];
+			oldSide = [];
 		} else if (file?.isOpen && EXISTENCE.test(line)) file.existence = line;
 		else if ((file?.isOpen && CHANGE.test(line)) || line.startsWith("Binary files ")) {
 			// `diff -r` 은 머리 없이 이 줄만 적는다.
@@ -122,14 +139,27 @@ const parseUnifiedDiff = (text: string): DiffRow[] => {
 			const renamed = /^(?:rename|copy) to (.+)/.exec(line);
 			if (renamed !== null) current.name = unquote(renamed[1]!);
 		} else if (line.startsWith("\\") && file !== undefined) file.rows.push({ kind: "gap", text: line });
+		// `diff -r` 은 한쪽에만 있는 파일을 한 줄로 적는다.
+		else if (line.startsWith("Only in ")) open(line, false);
+		else if (line.trim() !== "") (file?.unread ?? lost).push(line);
 	}
 
+	const gaps = (lines: string[]) => lines.map((line): DiffRow => ({ kind: "gap", text: line }));
 	for (const file of files) {
-		if (file.rows.length === 0 && file.existence !== null) file.rows.push({ kind: "gap", text: file.existence });
+		if (file.rows.length > 0) continue;
+		if (file.existence !== null) file.rows = gaps([file.existence]);
+		else if (file.unread.length > 0) file.rows = gaps(file.unread);
+		else if (files.length === 1 && !(keepSides && file.sides.length > 0)) {
+			file.rows = gaps(file.sides.length > 0 ? file.sides : [file.name]);
+		}
 	}
-	return files.length === 1
-		? files[0]!.rows
-		: files.flatMap(({ name, rows }): DiffRow[] => [{ kind: "gap", text: name }, ...rows]);
+	if (files.length === 0) return gaps([...lost, ...oldSide]);
+
+	const nameRows = ({ name, sides }: DiffFile): DiffRow[] => {
+		if (keepSides && sides.length > 0) return gaps(sides);
+		return files.length === 1 ? [] : gaps([name]);
+	};
+	return files.flatMap((file) => [...nameRows(file), ...file.rows]);
 };
 
 export { parseUnifiedDiff };
