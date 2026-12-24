@@ -344,7 +344,9 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 			onKeyDown: passKeysOn(props.onKeyDown),
 			onKeyUp: passKeysOn(props.onKeyUp),
 			isDisabled: props.disabled,
-			preventFocusOnPress: false,
+			// `false` 로 두지 않는다. 메뉴의 단추에는 react-aria 가 문맥으로 `true` 를 거는데 그것까지 덮어, 마우스로 연 메뉴의
+			// 첫 항목이 포커스를 받는다. `undefined` 는 문맥을 덮지 않는다. 잠금: `Tests/MenuPointerFocus`.
+			preventFocusOnPress: props.preventFocusOnPress ? false : undefined,
 			elementType: "button",
 		},
 		ref,
