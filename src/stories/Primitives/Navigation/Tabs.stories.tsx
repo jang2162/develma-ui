@@ -528,3 +528,32 @@ export const KeepsChosenInView: Story = {
 		await expect(list.scrollLeft).toBe(0);
 	},
 };
+
+const WithoutResizeObserver = () => {
+	const [isShown, setShown] = useState(false);
+	return (
+		<>
+			<button type="button" onClick={() => setShown(true)}>
+				그리기
+			</button>
+			{isShown ? <Resizing /> : null}
+		</>
+	);
+};
+
+/** `ResizeObserver` 가 없는 곳(앱의 jsdom 시험)에서도 그려진다. */
+export const DrawsWithoutResizeObserver: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => <WithoutResizeObserver />,
+	play: async ({ canvas }) => {
+		const saved = window.ResizeObserver;
+		Reflect.deleteProperty(window, "ResizeObserver");
+		try {
+			await userEvent.click(canvas.getByRole("button", { name: "그리기" }));
+			await waitFor(() => expect(canvas.getAllByRole("tab")).toHaveLength(MANY.length));
+		} finally {
+			window.ResizeObserver = saved;
+		}
+	},
+};

@@ -106,7 +106,8 @@ const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
 			else if (tab.right > box.right) element.scrollLeft += tab.right - box.right;
 		};
 		reveal();
-		// 폭이 줄거나, 숨겨 둔 줄이 보일 때.
+		// 폭이 줄거나, 숨겨 둔 줄이 보일 때. 앱의 시험이 도는 jsdom 에는 이것이 없다.
+		if (typeof ResizeObserver === "undefined") return;
 		const observer = new ResizeObserver(reveal);
 		observer.observe(element);
 		return () => observer.disconnect();
