@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useContext, useState } from "react";
+import { createRef, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import { OverlayTriggerStateContext } from "react-aria-components";
 import { flushSync } from "react-dom";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
@@ -136,5 +136,74 @@ export const HandlersAreLatest: Story = {
 		update({ isOff: false, tick: 9 });
 		await userEvent.click(screen.getByRole("button", { name: "단추" }));
 		await expect(called.mock.calls.flat()).toEqual(["단추 9"]);
+	},
+};
+
+/** 받은 ref 가 쥔 요소의 이름을 적는 앱의 부품. 처음 그릴 때는 둘 다 비어 있다. */
+const Points = ({ target }: { target: RefObject<HTMLElement | null> }) => {
+	const [name, setName] = useState("");
+	useEffect(() => setName(target.current?.id ?? ""), [target]);
+	return <span data-testid="가리킴">{name}</span>;
+};
+let point: (next: { icon: boolean; button: boolean }) => void;
+const Refs = () => {
+	const [isSecond, setSecond] = useState({ icon: false, button: false });
+	point = (next) => flushSync(() => setSecond(next));
+	const [one, two] = [useRef<HTMLElement>(null), useRef<HTMLElement>(null)];
+	return (
+		<>
+			<Button
+				label="단추"
+				ref={isSecond.button ? secondButton : firstButton}
+				startIcon={<Points target={isSecond.icon ? two : one} />}
+			/>
+			<b ref={one} id="첫째" />
+			<b ref={two} id="둘째" />
+		</>
+	);
+};
+const firstButton = createRef<HTMLButtonElement>();
+const secondButton = createRef<HTMLButtonElement>();
+
+/** 바뀐 ref 를 놓치지 않는다. 단추에 직접 준 것도, 안에 둔 앱의 부품에 준 것도. 비어 있을 때 같아 보이는 것까지. */
+export const RefsAreLatest: Story = {
+	render: () => <Refs />,
+	play: async () => {
+		await waitFor(() => expect(screen.getByTestId("가리킴")).toHaveTextContent("첫째"));
+		await expect(firstButton.current).toBe(screen.getByRole("button"));
+		// 하나씩 바꾼다. 함께 바꾸면 하나만 알아채도 둘 다 새것이 된다.
+		point({ icon: false, button: true });
+		await expect(firstButton.current).toBeNull();
+		await expect(secondButton.current).toBe(screen.getByRole("button"));
+		point({ icon: true, button: true });
+		await waitFor(() => expect(screen.getByTestId("가리킴")).toHaveTextContent("둘째"));
+	},
+};
+
+const Passes = ({ target }: { target: RefObject<string | null> }) => {
+	targets.push(target);
+	return null;
+};
+let targets: RefObject<string | null>[] = [];
+let swap: () => void;
+const EmptyRefs = () => {
+	const [refs, setRefs] = useState(() => [createRef<string>(), createRef<string>()] as const);
+	swap = () => flushSync(() => setRefs(([one, two]) => [two, one] as const));
+	return (
+		<Menu trigger={<IconButton label="메뉴" icon={<Passes target={refs[0]} />} />}>
+			<MenuItem>하나</MenuItem>
+		</Menu>
+	);
+};
+
+/** 둘 다 비어 있는 ref 도 서로 다른 것이다. */
+export const EmptyRefsDiffer: Story = {
+	render: () => <EmptyRefs />,
+	play: async () => {
+		const before = targets.at(-1);
+		targets = [];
+		swap();
+		await expect(targets.length).toBeGreaterThan(0);
+		await expect(targets.at(-1)).not.toBe(before);
 	},
 };
