@@ -56,6 +56,7 @@ declare module "vitest/internal/browser" {
 
 		/** 글자를 조합하다가 Enter 로 확정한다. 입력기가 보내는 순서 그대로다. Chromium 에서만 된다. */
 		composeAndPressEnter: (text: string) => Promise<void>;
+		composeText: (text: string) => Promise<void>;
 
 		/** 터치가 주된 입력인 기기(`pointer: coarse`)를 흉내 낸다. 켠 스토리는 `false` 로 되돌려야 한다. */
 		emulateTouchDevice: (enabled: boolean) => Promise<void>;
@@ -130,6 +131,14 @@ const emulateTouchDevice: BrowserCommand<[enabled: boolean]> = async (context, e
 	await waitForPointer(page, true);
 };
 
+/** 조합 중인 채로 둔다. 한글 입력기로 치다가 다른 곳을 누르는 때다. */
+const composeText: BrowserCommand<[text: string]> = async (context, text) => {
+	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+	await cdp.detach();
+};
+
 const composeAndPressEnter: BrowserCommand<[text: string]> = async (context, text) => {
 	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
 	const cdp = await page.context().newCDPSession(page);
@@ -182,6 +191,7 @@ export default defineConfig({
 			...(keepsTraces ? { trace: { mode: "retain-on-failure", screenshots: false, snapshots: false } } : null),
 			commands: {
 				composeAndPressEnter,
+				composeText,
 				emulateColorScheme,
 				emulateForcedColors,
 				emulateReducedMotion,

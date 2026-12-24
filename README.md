@@ -179,6 +179,8 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
   닫힌 뒤에 목록을 다시 읽어 항목이 사라지는 화면도 `returnFocusRef` 를 쓴다.
 - 닫으면서 알림 같은 곳으로 옮기려면 effect 에서 `focus()` 를 부른다. 그 포커스는 건드리지 않는다. 닫는 처리 안에서 바로 부르면 뒤 화면이
   아직 `inert` 라 듣지 않는다.
+- **나갈 때 저장하는 칸이 있는 화면을 앱이 직접 바꾸면**(단축키, 타이머) 그 전에 `document.activeElement` 를 `blur()` 한다. React 는
+  사라지는 칸의 `blur` 를 알리지 않아 친 글이 없어진다. `Tabs` 나 `Tree` 를 사람이 눌러 바꾸는 것은 부품이 먼저 칸을 떠난다.
 - **메뉴에서 고른 일이 창을 열거나 다른 칸에 포커스를 주면 `onAfterClose` 에서 한다.** `onAction` 은 메뉴가 닫히기 전에 불려서, 거기서
   준 포커스를 닫히는 메뉴가 되가져간다. `Popover`(`PopoverContent`), `Dialog`, `Drawer` 도 같은 prop 을 받는다.
 

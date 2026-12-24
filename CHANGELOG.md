@@ -21,6 +21,9 @@
 - 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
 - `SettingsRow` 의 입력이 좁은 화면에서 라벨 아래로 내려가면 왼쪽을 라벨에 맞춘다.
 - `Menu`, `ContextMenu`, `ContextMenuPopup` 안에서 Tab 을 누르면 닫히고 연 자리로 돌아간다. 메뉴 안에서 돌기만 해 Escape 를 모르면 못 나갔다.
+- **`Tabs`, `DocTabList`, `Tree`, `Table`, `VirtualList` 를 마우스로 눌러 고를 때, 치던 칸의 글이 사라지지 않는다.** 누르는 순간 골라서,
+  고르면 사라지는 칸은 `blur` 를 받지 못했다. 나갈 때 저장하는 칸과 `NumberInput` 이 값을 잃었다. 이제 칸의 `onBlur` 가 먼저, 그다음
+  `onSelectionChange` 가 온다. `0.9.0` 까지 모든 판에 있던 결함이다. 터치와 키보드는 처음부터 이 순서였다.
 - 떠 있는 `Tooltip` 과 `IconButton` 의 툴팁이 Escape 를 삼키지 않는다. 툴팁이 닫히면서 같은 키로 창과 메뉴도 닫히고, 앱의 단축키도
   그 키를 받는다. 닫기 단추에 포커스만 있어도 툴팁이 떠서 창을 닫으려면 두 번 눌러야 했다.
 - `Dialog`, `Drawer`, `Popover` 는 한글 조합을 취소하는 Escape 로 닫히지 않는다. Safari 와 macOS 의 Tauri 앱에서 닫혀 적던 글이 사라졌다.

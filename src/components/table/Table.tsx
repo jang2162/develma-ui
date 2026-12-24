@@ -15,6 +15,7 @@ import {
 
 import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { leaveFieldFirst } from "../../leave-field.ts";
 import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { twMerge } from "../../tw.ts";
 import { renderCell, renderColumn, renderTable } from "./fieldKeys.tsx";
@@ -122,6 +123,7 @@ const Table = ({
 		<div className={twMerge(TABLE_CONTAINER_BASE, narrow === "stack" && TABLE_STACK_CONTAINER, className)}>
 			<AriaTable
 				{...rest}
+				onPointerDownCapture={leaveFieldFirst}
 				render={renderTable as never}
 				className={twMerge(TABLE_BASE, narrow === "stack" && TABLE_STACK)}
 			>

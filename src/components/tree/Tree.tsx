@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext } from "react";
 import { Tree as AriaTree, type TreeProps as AriaTreeProps, type SelectionMode } from "react-aria-components";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
+import { leaveFieldFirst } from "../../leave-field.ts";
 import { twMerge } from "../../tw.ts";
 import { treeCva, treeEmptyCva } from "./tree.styles.ts";
 
@@ -113,6 +114,10 @@ const Tree = <T extends object>({
 			>
 				<AriaTree
 					{...rest}
+					onPointerDownCapture={(event) => {
+						rest.onPointerDownCapture?.(event);
+						leaveFieldFirst(event);
+					}}
 					// 소비자가 준 노드를 중립 캡션 톤으로 감싼다. RAC 는 이 반환값을 다시
 					// `role="row"` 로 감싸므로(실측) 우리는 안쪽 여백·정렬만 책임진다.
 					renderEmptyState={

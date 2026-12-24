@@ -17,6 +17,7 @@ import {
 
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
+import { leaveFieldFirst } from "../../leave-field.ts";
 import { twMerge } from "../../tw.ts";
 import { SteadyText } from "../SteadyText.tsx";
 import { tabCva, tabListCva, tabsRootCva, type TABS_ORIENTATION, type TABS_VARIANT } from "./tabs.styles.ts";
@@ -134,6 +135,7 @@ const TabList = ({
 
 	return (
 		<AriaTabList
+			onPointerDownCapture={leaveFieldFirst}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 			className={(rp) => twMerge(tabListCva({ variant, orientation: rp.orientation as TABS_ORIENTATION }), className)}
