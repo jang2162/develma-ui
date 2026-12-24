@@ -608,3 +608,26 @@ export const DecorativeIcon: Story = {
 		await expect(item).not.toHaveAccessibleName(/settings/);
 	},
 };
+
+/** 한글 조합을 취소하는 Escape 로는 닫히지 않는다. Safari 는 `keyCode` 229 만 남긴다. */
+export const ComposingEscapeKeepsOpen: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Harness />,
+	play: async () => {
+		openChangeSpy.mockClear();
+		await openPalette();
+		openChangeSpy.mockClear();
+		const input = screen.getByRole("textbox", { name: "명령 검색" });
+		const press = (keyCode: number) =>
+			input.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, keyCode } as KeyboardEventInit),
+			);
+		press(229);
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		// 화면만 보면 닫히는 움직임이 도는 동안은 아직 보인다.
+		await expect(openChangeSpy).not.toHaveBeenCalled();
+		await expect(screen.getByRole("dialog")).toBeVisible();
+		press(27);
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+	},
+};

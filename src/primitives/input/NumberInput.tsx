@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useContext, useEffect, useRef } from "react";
+import { type ReactNode, type Ref, useContext, useEffect, useRef, useState } from "react";
 import type { PressEvent } from "react-aria";
 import {
 	ButtonContext,
@@ -151,26 +151,29 @@ const TypedInput = ({
 	onType: NumberInputProps["onInputChange"];
 }) => {
 	const state = useContext(NumberFieldStateContext);
-	const isTyped = useRef(false);
+	// 칠 때마다 는다. 받지 않은 글(숫자 칸에 친 한글)은 상태가 그대로라, 값이 바뀐 것만 보면 다음에 앱이 바꾼 것을 친 것으로 안다.
+	const [typed, setTyped] = useState(0);
+	const shown = useRef(state?.inputValue);
 	const latest = useRef(onType);
 	useEffect(() => {
 		latest.current = onType;
 	});
 
 	useEffect(() => {
-		if (!isTyped.current) return;
-		isTyped.current = false;
-		latest.current?.(state?.inputValue.trim() ? state.numberValue : Number.NaN);
-	}, [state?.inputValue, state?.numberValue]);
+		if (typed === 0 || state === null || state.inputValue === shown.current) return;
+		latest.current?.(state.inputValue.trim() ? state.numberValue : Number.NaN);
+		// 친 때만 본다. 앱이 바꾼 값은 아래에서 적어 두기만 한다.
+	}, [typed]);
+	useEffect(() => {
+		shown.current = state?.inputValue;
+	});
 
 	return (
 		<Input
 			ref={inputRef}
 			placeholder={placeholder}
 			className={INPUT_ELEMENT}
-			onInput={() => {
-				isTyped.current = true;
-			}}
+			onInput={() => setTyped((count) => count + 1)}
 		/>
 	);
 };

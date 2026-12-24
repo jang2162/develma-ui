@@ -8,6 +8,7 @@ import {
 	type Ref,
 } from "react";
 
+import { isComposingKey } from "../../composing.ts";
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
@@ -76,7 +77,7 @@ const SearchInput = (props: SearchInputProps) => {
 	};
 
 	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === "Escape" && current) clear();
+		if (e.key === "Escape" && current && !isComposingKey(e.nativeEvent)) clear();
 		onKeyDown?.(e);
 	};
 
@@ -87,7 +88,11 @@ const SearchInput = (props: SearchInputProps) => {
 			size="md"
 			icon={<SystemIcon name="close" />}
 			label={clearLabel}
-			onClick={clear}
+			onClick={(event) => {
+				// 키보드로 누르면 단추가 포커스를 쥔 채 사라진다.
+				if (document.activeElement === event.currentTarget) input.current?.focus();
+				clear();
+			}}
 			preventFocusOnPress
 		/>
 	) : null;

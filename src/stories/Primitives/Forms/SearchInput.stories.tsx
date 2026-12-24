@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, within } from "storybook/test";
 
 import { SEMANTIC_COLOR_MAP } from "../../../constant.ts";
 import { SearchInput } from "../../../primitives/input/SearchInput.tsx";
 import { uiColor } from "../../test-utils/uiColor.ts";
+import { trustedUserEvent } from "../../test-utils/vitestBrowser.ts";
 
 const COLOR = ["default", ...Object.values(SEMANTIC_COLOR_MAP)];
 const SIZE = ["sm", "md"];
@@ -191,5 +192,50 @@ export const ClearsThroughOnChange: Story = {
 		await userEvent.keyboard("{Escape}");
 		await expect(input).toHaveValue("");
 		await expect(queries.mock.calls).toEqual([[""]]);
+	},
+};
+
+const cleared = fn();
+
+/** 한글 조합을 취소하는 Escape 는 글을 지우지 않는다. Safari 는 `isComposing` 없이 `keyCode` 229 만 남긴다. */
+export const ComposingEscapeKeepsText: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<SearchInput aria-label="하나" defaultValue="회의" />
+			<SearchInput aria-label="둘" defaultValue="회의" onClear={cleared} />
+		</>
+	),
+	play: async () => {
+		cleared.mockClear();
+		for (const input of screen.getAllByRole<HTMLInputElement>("searchbox")) {
+			const press = (init: KeyboardEventInit & { keyCode?: number }) =>
+				input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...init }));
+			input.focus();
+			press({ keyCode: 229 });
+			press({ isComposing: true });
+			await expect(input).toHaveValue("회의");
+			await expect(cleared).not.toHaveBeenCalled();
+			press({ keyCode: 27 });
+		}
+		await expect(screen.getByRole("searchbox", { name: "하나" })).toHaveValue("");
+		// `onClear` 를 준 칸은 앱이 지운다.
+		await expect(cleared).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** × 를 키보드로 눌러도 포커스가 입력으로 돌아온다. 단추는 사라진다. */
+export const ClearByKeyboardKeepsFocus: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <SearchInput aria-label="찾기" defaultValue="회의" />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const input = screen.getByRole("searchbox", { name: "찾기" });
+		const clear = screen.getByRole("button", { name: "검색어 지우기" });
+		clear.focus();
+		await user.keyboard("{Enter}");
+		await expect(input).toHaveValue("");
+		await expect(input).toHaveFocus();
 	},
 };

@@ -147,6 +147,28 @@ export const NumberWhileTyping: Story = {
 	},
 };
 
+let setCount: (value: number) => void;
+const Controlled = () => {
+	const [value, setValue] = useState(3);
+	setCount = setValue;
+	return <NumberInput aria-label="개수" value={value} onInputChange={(typed) => called("치는 중", typed)} />;
+};
+
+/** 받지 않은 글(숫자 칸에 친 한글) 뒤에 앱이 값을 바꿔도, 사람이 친 것으로 알리지 않는다. */
+export const AppChangeIsNotTyping: Story = {
+	render: () => <Controlled />,
+	play: async () => {
+		called.mockClear();
+		const input = screen.getByRole("textbox", { name: "개수" });
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		setCount(9);
+		await waitFor(() => expect(input).toHaveValue("9"));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		await expect(called).not.toHaveBeenCalled();
+	},
+};
+
 const Panel = ({ unmounts = false }: { unmounts?: boolean }) => {
 	const [size, setSize] = useState(240);
 	const [isCollapsed, setCollapsed] = useState(false);
@@ -289,7 +311,7 @@ export const ConfirmOwnedByApp: Story = {
 		await expect(called.mock.calls, "도는 동안 다시 누르거나 닫을 수 없다").toEqual([["요청"]]);
 		screen.getByTestId("fail").click();
 		await expect(await within(dialog).findByRole("alert")).toHaveTextContent("이미 쓰이고 있습니다.");
-		await expect(dialog).toBeVisible();
+		await waitFor(() => expect(dialog).toBeVisible());
 		confirm.click();
 		await waitFor(() => expect(within(dialog).queryByRole("alert"), "다시 하는 동안 앞의 오류가 남았다").toBeNull());
 		await expect(called.mock.calls).toEqual([["요청"], ["요청"]]);

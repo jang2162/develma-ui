@@ -74,14 +74,14 @@ export const ComposingEscapeKeepsBox: Story = {
 	render: () => (
 		<>
 			<Dialog title="창" trigger={<Button label="창 열기" />}>
-				<TextInput aria-label="이름" />
+				<TextInput aria-label="이름" onKeyDown={(event) => onKey(event.key)} />
 			</Dialog>
 			<Popover>
 				<PopoverTrigger>
 					<Button label="상자 열기" />
 				</PopoverTrigger>
 				<PopoverContent aria-label="상자">
-					<TextInput aria-label="이름" />
+					<TextInput aria-label="이름" onKeyDown={(event) => onKey(event.key)} />
 				</PopoverContent>
 			</Popover>
 		</>
@@ -92,8 +92,11 @@ export const ComposingEscapeKeepsBox: Story = {
 			const input = within(await screen.findByRole("dialog")).getByRole("textbox", { name: "이름" });
 			input.focus();
 			for (const composing of [{ keyCode: 229 }, { isComposing: true }]) {
+				onKey.mockClear();
 				press(input, composing);
-				await new Promise((resolve) => setTimeout(resolve, 100));
+				await expect(onKey.mock.calls, "앱의 처리기가 못 받았다").toEqual([["Escape"]]);
+				// 닫히는 움직임이 끝날 때까지 기다린다. 도는 동안은 아직 보인다.
+				await new Promise((resolve) => setTimeout(resolve, 500));
 				await expect(screen.getByRole("dialog"), `${name}: 조합을 취소하는 키에 닫혔다`).toBeVisible();
 			}
 			press(input, { keyCode: 27 });
