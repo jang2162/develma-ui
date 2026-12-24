@@ -3,8 +3,38 @@
 @layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;
 
 @layer ui.tokens {
+	@font-face {
+		font-family: "UI Hangul";
+		font-weight: 400;
+		src: local("AppleSDGothicNeo-Regular");
+		unicode-range: U+20, U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;
+	}
+
+	@font-face {
+		font-family: "UI Hangul";
+		font-weight: 500;
+		src: local("AppleSDGothicNeo-Medium");
+		unicode-range: U+20, U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;
+	}
+
+	@font-face {
+		font-family: "UI Hangul";
+		font-weight: 600;
+		src: local("AppleSDGothicNeo-SemiBold");
+		unicode-range: U+20, U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;
+	}
+
+	@font-face {
+		font-family: "UI Hangul";
+		font-weight: 700;
+		src: local("AppleSDGothicNeo-Bold");
+		unicode-range: U+20, U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;
+	}
+
 	:root {
-		--ui-font: system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif;
+		--ui-font:
+			"UI Hangul", system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR",
+			sans-serif;
 		--ui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 	}
 

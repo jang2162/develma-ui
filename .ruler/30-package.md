@@ -96,13 +96,15 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 계산된 값은 엔진마다 표기가 다르다(`9999px` 모서리, 소수 자리). `test-utils/engine.ts` 의 `plainValue` 로 맞춰 견준다.
 네이티브 입력의 글자 자리는 `test-utils/inkOf.ts` 로 찍어서 잰다. 엔진을 보고 건너뛰거나 달리 하는 시험은 이것이 전부다.
 
-| 시험                                                       | 엔진                 | 까닭                             |
-| ---------------------------------------------------------- | -------------------- | -------------------------------- |
-| `DensityTokens/TouchDevice`, `ScopePortal/UseDensity` 뒤쪽 | Chromium 만          | 터치 흉내가 CDP 다               |
-| `ForcedColors` 둘                                          | WebKit 빼고          | WebKit 에는 고대비 모드가 없다   |
-| `ColorMathParity/CompositingMatchesCanvas`                 | Chromium 만 정확히   | 겹친 색의 반올림이 2 까지 갈린다 |
-| `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다 |
-| `ConfirmDialog/ComposingEnterIsNotConfirm`                 | Chromium 만          | 진짜 글자 조합 흉내가 CDP 다     |
+| 시험                                                       | 엔진                 | 까닭                                |
+| ---------------------------------------------------------- | -------------------- | ----------------------------------- |
+| `DensityTokens/TouchDevice`, `ScopePortal/UseDensity` 뒤쪽 | Chromium 만          | 터치 흉내가 CDP 다                  |
+| `ForcedColors` 둘                                          | WebKit 빼고          | WebKit 에는 고대비 모드가 없다      |
+| `ColorMathParity/CompositingMatchesCanvas`                 | Chromium 만 정확히   | 겹친 색의 반올림이 2 까지 갈린다    |
+| `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다    |
+| `LeaveField/ByTouch`, `LeaveField/WhileComposing`          | Chromium 만          | 터치와 조합의 흉내가 CDP 다         |
+| `ConfirmDialog/FrozenDoublePressOnlyAsks`                  | Firefox 빼고         | 멈춘 동안의 누름을 풀린 뒤에 만든다 |
+| `ConfirmDialog/ComposingEnterIsNotConfirm`                 | Chromium 만          | 진짜 글자 조합 흉내가 CDP 다        |
 
 ## Storybook 구성
 
@@ -267,7 +269,8 @@ import { hoverTrigger } from "../test-utils/pointerModality.ts";
 - **`@source` 를 계층별로 나열하지 않는다.** `@source "./"` 와 `@source not` 형태를 지킨다. `Tests/SourceCoverage` 가 막는다.
 - **`src/styles/theme-names.css` 의 이름을 고치면 `pnpm gen:tw-tokens` 를 돌린다.** 안 돌리면 앱의 `className` 이 부품을 이긴다는 약속이
   깨진다. `Tests/TwMergeContract` 가 잡는다.
-- **글꼴을 싣지도 가리키지도 않는다.** 기본은 시스템 글꼴이고 앱이 `--ui-font` 로 정한다.
+- **글꼴을 싣지 않는다.** 기본은 시스템 글꼴이고 앱이 `--ui-font` 로 정한다. 맨 앞의 `UI Hangul` 은 맥의 한글 글꼴을 `local()` 로 가리킬
+  뿐이다. 까닭은 `src/theme/css.ts` 에 있다. `system-ui` 를 빼거나 뒤로 보내지 않는다. 맥의 Chromium 에서 영문 글꼴이 바뀐다.
 - `UIConfigProvider` 의 값은 `props` > 지역 컨텍스트 > provider > 부품의 기본값 순서로 정한다. `Tests/UIConfigDefaults` 가 잠근다.
 
 ### 명령

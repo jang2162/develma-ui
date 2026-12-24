@@ -6,10 +6,29 @@ import { densityDeclarations } from "./density.ts";
 const LAYER_ORDER = `@layer properties, theme, base, legacy, ui, components, utilities;
 @layer ui.tokens, ui.theme, ui.reset, ui.components, ui.utilities;`;
 
+/**
+ * 맥의 한글과 빈칸을 SF 를 거치지 않고 바로 잡는다. 내려받는 것은 없고(`local`), 그 글꼴이 없는 곳에서는 없는 것과 같다.
+ *
+ * `system-ui` 로 시작하는 글꼴 목록은 macOS 의 Chromium 에서 한글이 섞인 글을 그리는 값이 들쭉날쭉하다. 편집 칸에 100자를 칠 때 보통
+ * 두세 배, 이따금 백 배까지 간다. 목록에서 빼거나 뒤로 보내면 빠르지만 영문이 SF 가 아니게 된다. Chromium 은 `-apple-system` 을 모른다.
+ * 빈칸을 함께 잡아야 빨라진다. 낱말마다 글꼴이 바뀌지 않는다.
+ */
+const HANGUL_FACES = [
+	[400, "Regular"],
+	[500, "Medium"],
+	[600, "SemiBold"],
+	[700, "Bold"],
+]
+	.map(
+		([weight, name]) =>
+			`@font-face {\n\tfont-family: "UI Hangul";\n\tfont-weight: ${weight};\n\tsrc: local("AppleSDGothicNeo-${name}");\n\tunicode-range: U+20, U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF;\n}`,
+	)
+	.join("\n\n");
+
 const FONT_DECLARATIONS: [string, string][] = [
 	[
 		"--ui-font",
-		'system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif',
+		'"UI Hangul", system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif',
 	],
 	["--ui-font-mono", 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'],
 ];
@@ -66,7 +85,7 @@ const renderTokensCss = (modes: { light?: ThemeVars; dark?: ThemeVars }): string
 	];
 	return `${LAYER_ORDER}\n\n${layer(
 		"ui.tokens",
-		[rule([":root"], FONT_DECLARATIONS), themeRules(modes), ...density].join("\n\n"),
+		[HANGUL_FACES, rule([":root"], FONT_DECLARATIONS), themeRules(modes), ...density].join("\n\n"),
 	)}`;
 };
 
