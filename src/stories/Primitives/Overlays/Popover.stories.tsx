@@ -3,6 +3,7 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { Button } from "../../../primitives/Button.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../primitives/popover/Popover.tsx";
+import { settleMotion } from "../../test-utils/motion.ts";
 
 const meta: Meta<typeof Popover> = {
 	component: Popover,
@@ -59,4 +60,37 @@ export const Placements: Story = {
 			))}
 		</div>
 	),
+};
+
+/** `bottom start` 는 단추의 왼쪽 끝, `bottom end` 는 오른쪽 끝에 맞춘다. */
+export const Alignment: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="flex justify-center gap-4">
+			{(["bottom start", "bottom end"] as const).map((placement) => (
+				<Popover key={placement}>
+					<PopoverTrigger>
+						<Button label={placement} />
+					</PopoverTrigger>
+					<PopoverContent placement={placement} aria-label={`${placement} 내용`}>
+						<div style={{ width: 240 }}>내용</div>
+					</PopoverContent>
+				</Popover>
+			))}
+		</div>
+	),
+	play: async () => {
+		for (const [placement, side] of [
+			["bottom start", "left"],
+			["bottom end", "right"],
+		] as const) {
+			const trigger = screen.getByRole("button", { name: placement });
+			await userEvent.click(trigger);
+			const panel = (await screen.findByRole("dialog", { name: `${placement} 내용` })).parentElement!;
+			await settleMotion();
+			await expect(panel.getBoundingClientRect()[side]).toBeCloseTo(trigger.getBoundingClientRect()[side], 0);
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		}
+	},
 };

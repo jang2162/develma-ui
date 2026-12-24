@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
 import { Card, CardBody, CardFooter, CardHeader, CardMedia } from "../../../primitives/card/Card.tsx";
@@ -184,5 +185,25 @@ export const LinkCard: Story = {
 		await userEvent.tab();
 		await expect(card).toHaveFocus();
 		await expect(getComputedStyle(card).outlineWidth).toBe("2px");
+	},
+};
+
+const plainCard = createRef<HTMLDivElement>();
+const linkCard = createRef<HTMLAnchorElement>();
+
+/** `ref` 는 바깥 요소를 준다. 링크 카드면 `<a>` 다. */
+export const Refs: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<Card ref={plainCard}>보통</Card>
+			<Card ref={linkCard} href="#card">
+				링크
+			</Card>
+		</>
+	),
+	play: async () => {
+		await expect(plainCard.current).toHaveTextContent("보통");
+		await expect(linkCard.current?.tagName).toBe("A");
 	},
 };

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
@@ -784,5 +785,46 @@ export const DomPropSurface: Story = {
 		// (c) 경고 0.
 		const leaks = domPropWarnings(consoleErrors);
 		await expect(leaks, `SegmentedControl 이 비-DOM prop 을 DOM 으로 흘렸습니다:\n${leaks.join("\n")}`).toEqual([]);
+	},
+};
+
+const picked = fn<(value: unknown) => void>();
+const MixedValues = () => {
+	const [value, setValue] = useState<string | null>("왼쪽");
+	return (
+		<>
+			<SegmentedControl
+				aria-label="맞춤"
+				value={value}
+				onChange={(next) => {
+					picked(next);
+					setValue(next as string);
+				}}
+			>
+				<Segment value="왼쪽">왼쪽</Segment>
+				<Segment value="오른쪽">오른쪽</Segment>
+			</SegmentedControl>
+			<button type="button" onClick={() => setValue(null)}>
+				여럿 고르기
+			</button>
+		</>
+	);
+};
+
+/** `value` 에 `null` 을 주면 고른 것이 없다. 고르다가 비울 수도 있고, 비운 뒤에 고를 수도 있다. */
+export const NothingSelected: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => <MixedValues />,
+	play: async ({ canvas }) => {
+		picked.mockClear();
+		const checked = () => canvas.getAllByRole("radio").filter((each) => each.getAttribute("aria-checked") === "true");
+		await expect(checked()).toHaveLength(1);
+		await userEvent.click(canvas.getByRole("button", { name: "여럿 고르기" }));
+		await expect(checked()).toHaveLength(0);
+		await expect(picked).not.toHaveBeenCalled();
+		await userEvent.click(canvas.getByRole("radio", { name: "왼쪽" }));
+		await expect(picked.mock.calls).toEqual([["왼쪽"]]);
+		await expect(checked()).toHaveLength(1);
 	},
 };

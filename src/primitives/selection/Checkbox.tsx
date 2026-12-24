@@ -7,6 +7,9 @@ import { hasContent } from "../../utils.ts";
 import { checkboxBoxCva, selectionGroupCva, selectionLabelCva } from "./selection.styles.ts";
 
 type CheckboxProps = {
+	/** 안의 `<input>` 의 id. 밖에 둔 `<label htmlFor>` 와 잇는다. */
+	id?: string;
+
 	/** 일부만 켜짐 */
 	isIndeterminate?: boolean;
 	children?: ReactNode;

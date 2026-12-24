@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { I18nProvider } from "react-aria-components";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { SEMANTIC_COLOR_MAP } from "../../../constant.ts";
+import { Field } from "../../../form/Field.tsx";
+import { Form } from "../../../form/Form.tsx";
 import { NumberInput } from "../../../primitives/input/NumberInput.tsx";
 
 const COLOR = ["default", ...Object.values(SEMANTIC_COLOR_MAP)];
@@ -295,5 +297,42 @@ export const FillsColumn: Story = {
 	play: async ({ canvasElement }) => {
 		const shell = within(canvasElement).getByRole("textbox").parentElement!.parentElement!;
 		await expect(shell.getBoundingClientRect().width).toBe(320);
+	},
+};
+
+const sent = fn<() => void>();
+
+/** `validate` 는 친 값을 고치지 않고 폼을 막는다. 기본인 `snap` 은 가장 가까운 값으로 고친다. */
+export const KeepsWhatWasTyped: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Form onSubmit={sent}>
+			<Field label="보존 일수" name="days">
+				<NumberInput name="days" defaultValue={10} minValue={1} maxValue={30} commitBehavior="validate" />
+			</Field>
+			<NumberInput aria-label="고침" defaultValue={10} minValue={1} maxValue={30} />
+			<button type="submit">저장</button>
+		</Form>
+	),
+	play: async ({ canvas }) => {
+		sent.mockClear();
+		const kept = canvas.getByRole("textbox", { name: "보존 일수" });
+		const snapped = canvas.getByRole("textbox", { name: "고침" });
+		for (const input of [kept, snapped]) {
+			await userEvent.clear(input);
+			await userEvent.type(input, "45");
+			await userEvent.tab();
+		}
+		await expect(kept).toHaveValue("45");
+		await expect(snapped).toHaveValue("30");
+		await userEvent.click(canvas.getByRole("button", { name: "저장" }));
+		await expect(sent).not.toHaveBeenCalled();
+		await expect(kept).toHaveAttribute("aria-invalid", "true");
+
+		await userEvent.clear(kept);
+		await userEvent.type(kept, "20");
+		await userEvent.tab();
+		await userEvent.click(canvas.getByRole("button", { name: "저장" }));
+		await waitFor(() => expect(sent).toHaveBeenCalledTimes(1));
 	},
 };

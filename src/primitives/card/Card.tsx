@@ -23,6 +23,9 @@ type CardProps = {
 	/** `href` 를 준 카드의 `target` */
 	target?: string;
 
+	/** 바깥 요소. `href` 를 주면 `<a>` 다 */
+	ref?: Ref<HTMLElement>;
+
 	/** CardHeader / CardMedia / CardBody / CardFooter */
 	children: ReactNode;
 
@@ -41,11 +44,12 @@ type CardProps = {
  *
  * role 을 주지 않는다. article/listitem 이 필요하면 호출자가 role 을 넘긴다.
  */
-const Card = ({ variant = "outlined", href, target, children, className, ...rest }: CardProps) => {
+const Card = ({ variant = "outlined", href, target, ref, children, className, ...rest }: CardProps) => {
 	if (href !== undefined) {
 		return (
 			<HeadlessLink
 				{...(rest as HTMLAttributes<HTMLElement> as HTMLAttributes<HTMLAnchorElement>)}
+				ref={ref as Ref<HTMLAnchorElement>}
 				href={href}
 				target={target}
 				className={twMerge(cardCva({ variant }), cardLinkCva(), className)}
@@ -56,7 +60,7 @@ const Card = ({ variant = "outlined", href, target, children, className, ...rest
 	}
 
 	return (
-		<div {...rest} className={twMerge(cardCva({ variant }), className)}>
+		<div {...rest} ref={ref as Ref<HTMLDivElement>} className={twMerge(cardCva({ variant }), className)}>
 			{children}
 		</div>
 	);

@@ -37,8 +37,8 @@ const PopoverTrigger = ({ children }: PopoverTriggerProps) => {
 };
 
 type PopoverContentProps = {
-	/** 배치 */
-	placement?: "top" | "bottom" | "start" | "end";
+	/** 배치. `bottom` 은 단추의 가운데에, `bottom start` 는 단추의 왼쪽 끝에 맞춘다. 자리가 없으면 반대쪽으로 뒤집힌다 */
+	placement?: "top" | "top start" | "top end" | "bottom" | "bottom start" | "bottom end" | "start" | "end";
 
 	/** 앵커와의 거리(px) */
 	offset?: number;

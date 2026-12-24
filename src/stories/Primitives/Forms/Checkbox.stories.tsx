@@ -246,3 +246,19 @@ export const GroupInsideField: Story = {
 		await expect(new Set(ids).size, "같은 id 가 둘 있다").toBe(ids.length);
 	},
 };
+
+/** `id` 는 안의 `<input>` 에 붙는다. 밖에 둔 라벨을 눌러도 켜진다. */
+export const LabelOutside: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="flex gap-2">
+			<label htmlFor="snap">격자에 맞추기</label>
+			<Checkbox id="snap" />
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const box = canvas.getByRole("checkbox", { name: "격자에 맞추기" });
+		await userEvent.click(canvas.getByText("격자에 맞추기"));
+		await expect(box).toBeChecked();
+	},
+};

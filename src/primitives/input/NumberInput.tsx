@@ -51,6 +51,12 @@ type NumberInputProps = {
 	minValue?: number;
 	maxValue?: number;
 	step?: number;
+
+	/**
+	 * 칸을 떠날 때 최소, 최대, 단위에 안 맞는 값을 어떻게 할지. `snap` 은 가장 가까운 값으로 고치고, `validate` 는 친 값을 그대로
+	 * 두고 폼을 막으며 오류를 보인다.
+	 */
+	commitBehavior?: "snap" | "validate";
 	formatOptions?: Intl.NumberFormatOptions;
 
 	isDisabled?: boolean;

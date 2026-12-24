@@ -25,7 +25,8 @@ type SegmentedControlStyle = {
 const SegmentedControlStyleContext = createContext<SegmentedControlStyle>({ size: "md", orientation: "horizontal" });
 
 type SegmentedControlProps = {
-	value?: Key;
+	/** 고른 것. `null` 은 고른 것이 없음이다. 여럿을 한꺼번에 고칠 때 값이 서로 다르면 쓴다. */
+	value?: Key | null;
 	defaultValue?: Key;
 	onChange?: (value: Key) => void;
 	equalWidth?: boolean;
@@ -158,7 +159,7 @@ const SegmentedControl = ({
 			selectionMode="single"
 			disallowEmptySelection
 			orientation={orientation}
-			selectedKeys={value !== undefined ? [value] : undefined}
+			selectedKeys={value === undefined ? undefined : value === null ? [] : [value]}
 			defaultSelectedKeys={defaultValue !== undefined ? [defaultValue] : undefined}
 			onSelectionChange={(keys) => {
 				const first = [...keys][0];
