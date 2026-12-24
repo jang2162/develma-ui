@@ -4,7 +4,10 @@ import { type Scope, ScopeContext, useScope } from "../../UIScope.tsx";
 import { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog.tsx";
 
 /** 이름 입력처럼 안에 내용이 필요하면 `ConfirmDialog` 를 직접 쓴다. */
-type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "children">;
+type ConfirmOptions = Omit<
+	ConfirmDialogProps,
+	"isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children"
+>;
 
 /** 확인하면(그리고 `onConfirm` 이 끝나면) `true`, 취소하면 `false`. */
 type Confirm = (options: ConfirmOptions) => Promise<boolean>;

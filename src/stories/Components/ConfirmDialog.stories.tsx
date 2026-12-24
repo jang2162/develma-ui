@@ -190,6 +190,7 @@ const EnterDemo = () => {
 				tone="danger"
 				confirmLabel="삭제"
 				isConfirmDisabled={name !== "ui"}
+				confirmsOnEnter
 				onConfirm={work}
 			>
 				<Field label="이름">
@@ -231,6 +232,46 @@ export const EnterConfirms: Story = {
 		first.resolve();
 		await isClosed();
 		await expect(outerSubmit, "창 밖의 폼까지 제출됐다").not.toHaveBeenCalled();
+	},
+};
+
+/**
+ * 되돌릴 수 없는 일은 글 입력의 Enter 로 확인하지 않는다. 이름을 다 치고 습관으로 누른 Enter 가 바로 지웠다. 확인 단추에서 누른
+ * Enter 와 Space 는 듣는다. 보통 창도 `confirmsOnEnter={false}` 로 끌 수 있다.
+ */
+export const DangerNeedsTheButton: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<Demo title="지울까요?" tone="danger" confirmLabel="삭제" onConfirm={work}>
+				<TextInput aria-label="이름" />
+			</Demo>
+			<Demo title="바꿀까요?" confirmsOnEnter={false} confirmLabel="바꾸기" onConfirm={work}>
+				<TextInput aria-label="이름" />
+			</Demo>
+		</>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (user === null) return;
+		const openers = screen.getAllByRole("button", { name: "열기" });
+		for (const [index, label] of ["삭제", "바꾸기"].entries()) {
+			for (const key of ["{Enter}", " "]) {
+				work.mockReset().mockResolvedValue();
+				await userEvent.click(openers[index]!);
+				const input = await screen.findByRole("textbox", { name: "이름" });
+				await waitFor(() => expect(input).toHaveFocus());
+				await user.keyboard("ui{Enter}{Enter}");
+				await new Promise((resolve) => setTimeout(resolve, 100));
+				await expect(work, `${label}: 글 입력의 Enter 가 확인했다`).not.toHaveBeenCalled();
+				await expect(input, `${label}: Enter 가 포커스를 옮겼다`).toHaveFocus();
+
+				button(label).focus();
+				await user.keyboard(key);
+				await eventually(() => expect(work, `${label}: 단추에서 누른 ${key}`).toHaveBeenCalledTimes(1));
+				await isClosed();
+			}
+		}
 	},
 };
 
@@ -323,7 +364,7 @@ const inner = fn();
 const NestedDemo = () => {
 	const [isInnerOpen, setInnerOpen] = useState(false);
 	return (
-		<Demo title="바깥" tone="danger" onConfirm={work}>
+		<Demo title="바깥" tone="danger" confirmsOnEnter onConfirm={work}>
 			<TextInput aria-label="바깥 이름" />
 			<SearchInput aria-label="찾기" />
 			<Checkbox>동의</Checkbox>

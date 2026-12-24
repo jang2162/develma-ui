@@ -35,7 +35,13 @@ type ConfirmDialogProps = {
 	/** 실패했을 때 보일 글. 안 주면 던진 `Error` 의 `message` 다. */
 	errorMessage?: ReactNode | ((error: unknown) => ReactNode);
 
-	/** 이름 입력 같은 추가 내용. 여기서 Enter 를 누르면 확인이다. */
+	/**
+	 * 안의 글 입력에서 누른 Enter 가 확인인가. 기본은 `danger` 가 아닐 때만이다. 이름을 쳐야 지워지는 창에서 습관으로 누른 Enter 가
+	 * 되돌릴 수 없는 일을 하지 않게 한다. 확인 단추에서 누른 Enter 와 Space 는 이 값과 무관하게 듣는다.
+	 */
+	confirmsOnEnter?: boolean;
+
+	/** 이름 입력 같은 추가 내용. 입력이 있으면 첫 포커스가 그 입력이다. */
 	children?: ReactNode;
 } & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef">;
 
@@ -52,7 +58,7 @@ const FIRST_INPUT = ["input:not([type=hidden])", "textarea", "select"].map((tag)
 const TEXT_INPUTS = new Set("text url tel email password number date time datetime-local month week".split(" "));
 
 /** 고르기 목록의 입력은 아니다. 목록에 없는 말을 적고 Enter 를 누르면 글이 지워지는데, 그것을 못 보고 확인하게 된다. */
-const confirmsOnEnter = (target: EventTarget): boolean =>
+const isTextEntry = (target: EventTarget): boolean =>
 	target instanceof HTMLInputElement &&
 	TEXT_INPUTS.has(target.type) &&
 	target.form === null &&
@@ -99,6 +105,7 @@ const ConfirmDialog = ({
 	confirmLabel = "확인",
 	cancelLabel = "취소",
 	isConfirmDisabled = false,
+	confirmsOnEnter = tone !== "danger",
 	onConfirm,
 	errorMessage,
 	returnFocusRef,
@@ -164,7 +171,7 @@ const ConfirmDialog = ({
 	};
 
 	/**
-	 * 입력에서 누른 Enter 는 확인 단추를 누른 것과 같다. 막혔거나 도는 중이면 단추가 거른다.
+	 * 되돌릴 수 있는 일이면 입력에서 누른 Enter 는 확인 단추를 누른 것과 같다. 막혔거나 도는 중이면 단추가 거른다.
 	 *
 	 * - `<form>` 으로 감싸지 않는다. 브라우저는 안쪽 폼의 `submit` 을 바깥 폼에서 멈추므로, 안에 자기 폼을 둔 앱은 그 처리가
 	 *   불리지 않고 화면째 이동한다.
@@ -173,8 +180,8 @@ const ConfirmDialog = ({
 	 */
 	const onKeyPress = ({ key, target, currentTarget }: KeyboardEvent) => {
 		// React 의 이벤트는 화면이 아니라 컴포넌트를 따라 올라온다. 안에서 연 다른 창의 Enter 는 그 창의 것이다.
-		if (key !== "Enter" || !currentTarget.contains(target as Node)) return;
-		if (confirmsOnEnter(target)) confirmButton.current?.click();
+		if (!confirmsOnEnter || key !== "Enter" || !currentTarget.contains(target as Node)) return;
+		if (isTextEntry(target)) confirmButton.current?.click();
 	};
 
 	return (
