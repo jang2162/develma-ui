@@ -6,6 +6,7 @@ import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose } from "../after-close.tsx";
 import { ComposingEscape } from "../ComposingEscape.tsx";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OverlayEscape } from "../OverlayEscape.tsx";
 
 type PopoverProps = {
 	/** 제어 오픈 상태 */
@@ -76,9 +77,14 @@ const PopoverContent = ({
 			className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-40 ui:p-(--ui-gap)", className)}
 		>
 			<Dialog aria-label={ariaLabel} className="ui:outline-none">
-				<AfterClose run={onAfterClose} />
-				<ComposingEscape />
-				{children}
+				{({ close }) => (
+					<>
+						<AfterClose run={onAfterClose} />
+						<ComposingEscape />
+						<OverlayEscape close={close} />
+						{children}
+					</>
+				)}
 			</Dialog>
 		</AriaPopover>
 	);

@@ -7,6 +7,7 @@ import { hasContent } from "../../utils.ts";
 import { AfterClose } from "../after-close.tsx";
 import { ComposingEscape } from "../ComposingEscape.tsx";
 import { InsetIconButton } from "../InsetIconButton.tsx";
+import { OverlayEscape } from "../OverlayEscape.tsx";
 import {
 	MODAL_HEADER_CONTROLS,
 	MODAL_HEADER_END,
@@ -213,38 +214,6 @@ const KeepAutoFocus = () => {
 	return <span ref={marker} hidden />;
 };
 
-/** 토스트도 `alertdialog` 다. 창 위에 떠 있어도 창을 가로막는 것은 아니다. */
-const isToast = (element: Element) => element.closest("[data-react-aria-top-layer]") !== null;
-
-/**
- * 포커스가 `body` 로 떨어져 있을 때의 Escape 를 받는다.
- *
- * 포커스를 쥔 단추가 꺼지거나 사라지면 react-aria 가 창으로 되돌리는데, 다음 그림에서야 한다. 그 사이의 Escape 는 창 밖에서 난
- * 키라 react-aria 가 못 받는다. 포커스가 창 안에 있을 때는 여기서 아무것도 하지 않는다. 잠금: `Tests/DialogEscape`.
- */
-const EscapeWithoutFocus = ({ close }: { close: () => void }) => {
-	const marker = useRef<HTMLSpanElement>(null);
-	const latest = useRef(close);
-	useEffect(() => {
-		latest.current = close;
-	});
-
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
-			if (document.activeElement !== null && document.activeElement !== document.body) return;
-			const top = [...document.querySelectorAll(DIALOG)].filter((each) => !isToast(each)).pop();
-			if (!top?.contains(marker.current)) return;
-			event.preventDefault();
-			latest.current();
-		};
-		document.addEventListener("keydown", onKeyDown);
-		return () => document.removeEventListener("keydown", onKeyDown);
-	}, []);
-
-	return <span ref={marker} hidden />;
-};
-
 const ModalShell = ({
 	title,
 	children,
@@ -316,7 +285,7 @@ const ModalShell = ({
 							<AfterClose run={onAfterClose} />
 							<ComposingEscape />
 							<KeepAutoFocus />
-							{isKeyboardDismissDisabled ? null : <EscapeWithoutFocus close={close} />}
+							{isKeyboardDismissDisabled ? null : <OverlayEscape close={close} withoutFocus />}
 							{hasHeader ? (
 								<div className={modalHeaderBoxCva({ measured: hasContent(headerEnd) })}>
 									<div className={modalHeaderCva({ divided: isDivided })}>
