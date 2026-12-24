@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Tab, TabList, TabPanel, Tabs } from "../../../primitives/tabs/Tabs.tsx";
 import { boxOf, DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
 import { expectHoverOverlay, expectSelectedLook } from "../../test-utils/selectedLook.ts";
+import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
 import { uiColor } from "../../test-utils/uiColor.ts";
 
 const meta = {
@@ -348,5 +349,49 @@ export const ControlledSelection: Story = {
 		await expect(onSelectionChange).toHaveBeenCalledWith("b");
 		// 제어형이라 selectedKey="a" 고정 — 부모가 안 바꾸면 화면은 그대로 A
 		await expect(canvas.getByRole("tab", { name: "A" })).toHaveAttribute("aria-selected", "true");
+	},
+};
+
+const MANY = ["개요", "멤버와 권한", "연결된 저장소", "알림 설정", "결제와 사용량"];
+
+/** 좁으면 화면을 넘지 않고 안에서 민다. 고른 탭의 밑줄은 잘리지 않고 기준선을 덮는다. 아이콘은 단추의 것과 같은 크기다. */
+export const NarrowScrolls: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 240 }}>
+			<Tabs>
+				<TabList aria-label="설정">
+					{MANY.map((name, index) => (
+						<Tab key={name} id={name}>
+							{index === 0 ? <StoryIcon name="copy" /> : null}
+							{name}
+						</Tab>
+					))}
+				</TabList>
+				{MANY.map((name) => (
+					<TabPanel key={name} id={name}>
+						{name} 내용
+					</TabPanel>
+				))}
+			</Tabs>
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const list = canvas.getByRole("tablist", { name: "설정" });
+		const box = list.getBoundingClientRect();
+		await expect(box.width).toBeLessThanOrEqual(240);
+		await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+		await expect(list.scrollHeight, "세로로는 구르지 않는다").toBe(list.clientHeight);
+
+		const [first, ...others] = canvas.getAllByRole("tab");
+		await expect(first!.getBoundingClientRect().bottom).toBeCloseTo(box.bottom, 1);
+		await expect(first!.querySelector("svg")!.getBoundingClientRect().width).toBe(16);
+
+		const last = others.at(-1)!;
+		first!.focus();
+		await userEvent.keyboard("{End}");
+		await waitFor(() => expect(last).toHaveFocus());
+		await waitFor(() => expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(box.right + 1));
 	},
 };

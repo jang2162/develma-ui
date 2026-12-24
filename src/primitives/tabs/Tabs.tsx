@@ -16,6 +16,7 @@ import {
 } from "react-aria-components";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
+import { IconSizeContext } from "../../contexts.ts";
 import { twMerge } from "../../tw.ts";
 import { SteadyText } from "../SteadyText.tsx";
 import { tabCva, tabListCva, tabsRootCva, type TABS_ORIENTATION, type TABS_VARIANT } from "./tabs.styles.ts";
@@ -170,7 +171,9 @@ const Tab = ({
 			isDisabled={isDisabled}
 			className={twMerge(tabCva({ variant, orientation, size }), className)}
 		>
-			<SteadyText>{children}</SteadyText>
+			<IconSizeContext value={size === "sm" ? "control-sm" : "control"}>
+				<SteadyText>{children}</SteadyText>
+			</IconSizeContext>
 		</AriaTab>
 	);
 };

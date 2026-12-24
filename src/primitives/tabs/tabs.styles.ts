@@ -17,7 +17,12 @@ const tabsRootCva = cva({
 	defaultVariants: { orientation: "horizontal" },
 });
 
-/** TabList 컨테이너 — underline 은 기준선(border)을 깐다, pill 은 기준선 없이 gap 만. */
+/**
+ * TabList 컨테이너. `underline` 은 기준선을 깔고, `pill` 은 좁으면 다음 줄로 내려간다.
+ *
+ * 가로 `underline` 은 좁으면 안에서 민다. 구르는 상자는 테두리 밖으로 나간 것을 자르므로, 고른 탭의 밑줄이 기준선을 덮게 기준선을
+ * 테두리가 아니라 안쪽 그림자로 그린다. 그림자는 고대비 모드에서 사라져 그때만 테두리를 쓴다.
+ */
 const tabListCva = cva({
 	base: "ui:flex ui:gap-1 ui:border-border",
 	variants: {
@@ -28,7 +33,12 @@ const tabListCva = cva({
 		variant: { underline: "", pill: "ui:flex-wrap" },
 	},
 	compoundVariants: [
-		{ variant: "underline", orientation: "horizontal", className: "ui:border-b" },
+		{
+			variant: "underline",
+			orientation: "horizontal",
+			className:
+				"ui:overflow-x-auto ui:overflow-y-hidden ui:[scrollbar-width:none] ui:shadow-[inset_0_-1px_0_var(--ui-border)] ui:forced-colors:border-b",
+		},
 		{ variant: "underline", orientation: "vertical", className: "ui:border-r" },
 	],
 	defaultVariants: { orientation: "horizontal", variant: "underline" },
@@ -62,7 +72,7 @@ const tabCva = cva({
 		orientation: { horizontal: "", vertical: "" },
 	},
 	compoundVariants: [
-		{ variant: "underline", orientation: "horizontal", className: "ui:-mb-px ui:border-b-2" },
+		{ variant: "underline", orientation: "horizontal", className: "ui:shrink-0 ui:border-b-2" },
 		{ variant: "underline", orientation: "vertical", className: "ui:-mr-px ui:border-r-2" },
 	],
 	defaultVariants: { size: "md", variant: "underline", orientation: "horizontal" },
