@@ -774,6 +774,13 @@ export const DoublePressOnlyAsks: Story = {
 	},
 };
 
+/** 뗀 바로 뒤에 화면을 멈춘다. */
+const freeze = () =>
+	setTimeout(() => {
+		const until = performance.now() + 400;
+		while (performance.now() < until);
+	});
+
 /**
  * 둘째 누름의 `click` 이 부품에 닿지 않아도 마찬가지다. react-aria 는 뗀 뒤 80ms 안에 `click` 을 못 보면 스스로 `click()` 을 부르고,
  * 그것은 `detail` 이 0 이라 키보드로 누른 것처럼 보인다. 휴대폰은 두 번 두드려도 `detail` 이 1 이거나 둘째 `click` 이 아예 없다.
@@ -807,12 +814,15 @@ export const LateClickIsNotAnswer: Story = {
 			event.preventDefault();
 		};
 		window.addEventListener("click", swallow, true);
+		// 느린 기계에서는 react-aria 의 80ms 가 훨씬 늦게 돈다.
+		window.addEventListener("pointerup", freeze, true);
 		try {
 			await user.dblClick(ask);
 			await screen.findByRole("alertdialog");
 			await new Promise((resolve) => setTimeout(resolve, 600));
 		} finally {
 			window.removeEventListener("click", swallow, true);
+			window.removeEventListener("pointerup", freeze, true);
 		}
 		await expect(swallowed).toBe(1);
 		await expect(args.onConfirm).not.toHaveBeenCalled();
@@ -824,13 +834,13 @@ export const LateClickIsNotAnswer: Story = {
 	},
 };
 
-const OpensOnEnter = ({ onConfirm }: { onConfirm: () => void }) => {
+const OpensOnEnter = ({ onConfirm, hasInput = true }: { onConfirm: () => unknown; hasInput?: boolean }) => {
 	const [isOpen, setOpen] = useState(false);
 	return (
 		<>
 			<input aria-label="명령" onKeyDown={(event) => event.key === "Enter" && setOpen(true)} />
 			<ConfirmDialog title="바꿀까요?" isOpen={isOpen} onOpenChange={setOpen} onConfirm={onConfirm}>
-				<TextInput aria-label="이름" defaultValue="가" />
+				{hasInput ? <TextInput aria-label="이름" defaultValue="가" /> : "글 입력이 없다."}
 			</ConfirmDialog>
 		</>
 	);
@@ -870,5 +880,146 @@ export const ClickAloneIsHeard: Story = {
 		await expect(args.onConfirm).not.toHaveBeenCalled();
 		answer.click();
 		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
+	},
+};
+
+/** 글 입력이 없는 창에서는 같은 Enter 가 포커스를 받은 취소를 눌러, 묻지도 않고 닫혔다. */
+export const OpeningEnterIsNotCancel: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <OpensOnEnter onConfirm={() => void onConfirm?.()} hasInput={false} />,
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(screen.getByRole("textbox", { name: "명령" }));
+		await user.keyboard("{Enter>3}");
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await user.keyboard("{/Enter}");
+		await expect(screen.getByRole("dialog")).toBeVisible();
+		await expect(button("취소")).toHaveFocus();
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+		// 새로 누른 것은 단추에서도 듣는다.
+		await user.keyboard("{Enter}");
+		await isClosed();
+	},
+};
+
+/** 앞서 연 창에서 누른 Enter 가 남아, 다시 연 창을 확인하지 않는다. */
+export const EarlierEnterIsForgotten: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <OpensOnEnter onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const command = screen.getByRole("textbox", { name: "명령" });
+		await user.click(command);
+		await user.keyboard("{Enter}");
+		await screen.findByRole("dialog");
+		await settleMotion();
+		button("취소").focus();
+		await user.keyboard("{Enter}");
+		await isClosed();
+		command.focus();
+		await user.keyboard("{Enter}");
+		await screen.findByRole("dialog");
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+	},
+};
+
+/** 누르고 있는 Enter 는 한 번이다. 실패해 다시 누를 수 있게 된 뒤에도 이어지지 않는다. */
+export const HeldEnterConfirmsOnce: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => (
+		<Demo
+			title="바꿀까요?"
+			onConfirm={() => {
+				void onConfirm?.();
+				throw new Error("안 됐습니다");
+			}}
+		>
+			<TextInput aria-label="이름" defaultValue="가" />
+		</Demo>
+	),
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(button("열기"));
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "이름" })).toHaveFocus());
+		for (let count = 1; count <= 2; count += 1) {
+			await user.keyboard("{Enter>5}");
+			await expect(await screen.findByRole("alert")).toHaveTextContent("안 됐습니다");
+			await user.keyboard("{/Enter}");
+			await expect(args.onConfirm).toHaveBeenCalledTimes(count);
+		}
+	},
+};
+
+const SlowAsk = ({ onConfirm }: { onConfirm: () => void }) => {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<>
+			<button
+				type="button"
+				data-slow-ask=""
+				style={{ position: "fixed" }}
+				onClick={() => {
+					const until = performance.now() + 1300;
+					while (performance.now() < until);
+					setOpen(true);
+				}}
+			>
+				묻기
+			</button>
+			<ConfirmDialog
+				title="지울까요?"
+				tone="danger"
+				confirmLabel="지웁니다"
+				isOpen={isOpen}
+				onOpenChange={setOpen}
+				onConfirm={onConfirm}
+			/>
+			<button type="button" onClick={() => setOpen(true)}>
+				자리 재기
+			</button>
+		</>
+	);
+};
+
+/**
+ * 창을 여는 일이 1초 넘게 걸려도, 그동안 누른 둘째 누름은 답이 아니다.
+ *
+ * Playwright 의 Firefox 는 누름을 화면이 풀린 뒤에 만들어 1.3초 뒤의 누름이 된다. 거기서는 재지 못한다.
+ */
+export const FrozenDoublePressOnlyAsks: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <SlowAsk onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args, canvasElement }) => {
+		const user = await trustedUserEvent();
+		const commands = await browserCommands();
+		if (!user || !commands || engine() === "firefox") return;
+		await user.click(button("자리 재기"));
+		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		await settleMotion();
+		const box = answer.getBoundingClientRect();
+		await user.keyboard("{Escape}");
+		await isClosed();
+		const ask = canvasElement.querySelector<HTMLElement>("[data-slow-ask]")!;
+		Object.assign(ask.style, {
+			left: `${box.left}px`,
+			top: `${box.top}px`,
+			width: `${box.width}px`,
+			height: `${box.height}px`,
+		});
+		await user.hover(ask);
+		// 기다리지 않고 보낸다. 둘째는 화면이 멈춘 동안 도착한다.
+		await Promise.all([true, false, true, false].map((down) => commands.setRealPointerDown(down)));
+		await screen.findByRole("alertdialog");
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+		await expect(screen.getByRole("alertdialog")).toBeVisible();
 	},
 };

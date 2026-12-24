@@ -157,9 +157,35 @@ const ConfirmDialog = ({
 	useEffect(() => {
 		running.current = false;
 		openedAt.current = performance.now();
-		isEnterStarted.current = false;
 		return () => {
 			session.current += 1;
+		};
+	}, [isOpen]);
+
+	/**
+	 * 앱이 Enter 의 `keydown` 에서 창을 열면 같은 Enter 의 `keypress` 가 새 창으로 온다. 입력에서는 확인이 되고, 단추에서는 브라우저가 그
+	 * 단추를 누른다. 이 창에서 새로 누른 Enter 만 듣는다.
+	 */
+	useEffect(() => {
+		isEnterStarted.current = false;
+		if (!isOpen) return;
+		const isHere = ({ key, target }: globalThis.KeyboardEvent) => {
+			const box = cancel.current?.closest('[role$="dialog"]');
+			return (
+				key === "Enter" && box !== null && box !== undefined && (target as Element).closest('[role$="dialog"]') === box
+			);
+		};
+		const onDown = (event: globalThis.KeyboardEvent) => {
+			if (isHere(event) && !event.repeat) isEnterStarted.current = true;
+		};
+		const onPress = (event: globalThis.KeyboardEvent) => {
+			if (isHere(event) && !isEnterStarted.current) event.preventDefault();
+		};
+		document.addEventListener("keydown", onDown, true);
+		document.addEventListener("keypress", onPress, true);
+		return () => {
+			document.removeEventListener("keydown", onDown, true);
+			document.removeEventListener("keypress", onPress, true);
 		};
 	}, [isOpen]);
 
@@ -201,8 +227,8 @@ const ConfirmDialog = ({
 	const onKeyPress = ({ key, target, currentTarget }: KeyboardEvent) => {
 		// React 의 이벤트는 화면이 아니라 컴포넌트를 따라 올라온다. 안에서 연 다른 창의 Enter 는 그 창의 것이다.
 		if (!confirmsOnEnter || key !== "Enter" || !currentTarget.contains(target as Node)) return;
-		// 앱이 Enter 의 `keydown` 에서 창을 열면 같은 Enter 의 `keypress` 가 새 창의 입력으로 온다.
 		if (!isEnterStarted.current) return;
+		// 누르고 있으면 `keypress` 가 이어진다. 한 번만 듣는다.
 		isEnterStarted.current = false;
 		if (isTextEntry(target)) confirmButton.current?.click();
 	};
@@ -243,13 +269,7 @@ const ConfirmDialog = ({
 				</>
 			}
 		>
-			<div
-				onKeyDownCapture={({ key, repeat, target, currentTarget }) => {
-					if (key === "Enter" && !repeat && currentTarget.contains(target as Node)) isEnterStarted.current = true;
-				}}
-				onKeyPress={onKeyPress}
-				className="ui:flex ui:flex-col ui:gap-3"
-			>
+			<div onKeyPress={onKeyPress} className="ui:flex ui:flex-col ui:gap-3">
 				<InitialFocus cancel={cancel} />
 				{description === undefined ? null : (
 					<div id={descriptionId} className="ui:text-muted">

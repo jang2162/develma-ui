@@ -11,7 +11,7 @@ const SAME_SPOT = 24;
 /** 뗀 뒤 이보다 늦게 온 `click` 은 그 누름의 것이 아니다. react-aria 는 80ms 뒤에 부르고, 느린 기계는 더 늦는다. */
 const LATE_CLICK_MS = 1000;
 
-let releasedAt = Number.POSITIVE_INFINITY;
+let releasedAt = 0;
 let previous: Press | null = null;
 let latest: Press | null = null;
 let users = 0;
@@ -21,10 +21,10 @@ const onPointerDown = ({ isTrusted, timeStamp, clientX, clientY }: PointerEvent)
 	if (!isTrusted) return;
 	previous = latest;
 	latest = { time: timeStamp, x: clientX, y: clientY };
-	releasedAt = Number.POSITIVE_INFINITY;
 };
-const onPointerEnd = ({ isTrusted, timeStamp }: PointerEvent) => {
-	if (isTrusted) releasedAt = timeStamp;
+const onPointerEnd = ({ isTrusted }: PointerEvent) => {
+	// `timeStamp` 가 아니라 지금이다. 화면이 멈춘 동안 뗀 것은 한참 뒤에 처리되고, 이어지는 `click` 도 그때 온다.
+	if (isTrusted) releasedAt = performance.now();
 };
 // 키로 누른 것을 앞의 포인터와 견주지 않게 비운다.
 const onKeyDown = () => {
