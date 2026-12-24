@@ -421,7 +421,8 @@
 }
 
 @utility transition-focus {
-	transition-property: color, background-color, border-color, outline-color, outline-width, outline-offset, opacity;
+	/* `opacity` 는 넣지 않는다. 줄에 올릴 때만 보이게 숨긴 단추가 많은 목록에서, 마우스가 지날 때마다 줄마다 애니메이션이 돈다. */
+	transition-property: color, background-color, border-color, outline-color, outline-width, outline-offset;
 	transition-timing-function: ease-out;
 	transition-duration: var(--ui-motion-focus);
 }

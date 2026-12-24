@@ -762,3 +762,14 @@ export const LinkKeepsAttributes: Story = {
 		await expect(canvas.getByRole("link", { name: "여는 중" })).toHaveAttribute("aria-busy", "true");
 	},
 };
+
+/** 앱이 `opacity` 로 숨겼다 보이는 단추는 바로 바뀐다. 줄이 많은 목록에서 마우스가 지날 때마다 애니메이션이 돌지 않는다. */
+export const OpacityIsNotAnimated: Story = {
+	parameters: { controls: { disable: true } },
+	args: { label: "답글" },
+	play: async ({ canvas }) => {
+		const { transitionProperty } = getComputedStyle(canvas.getByRole("button", { name: "답글" }));
+		await expect(transitionProperty).toContain("background-color");
+		await expect(transitionProperty).not.toMatch(/opacity|all/);
+	},
+};
