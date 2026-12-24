@@ -93,15 +93,24 @@ type TabStyleInjection = {
 const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
 	const state = useContext(TabListStateContext);
 	const selectedKey = state?.selectedKey;
-	// 탭은 줄보다 한 박자 늦게 그려진다.
-	const count = state?.collection.size;
+	// 탭은 줄보다 한 박자 늦게 그려진다. 수가 바뀔 때마다 밀면 사람이 밀어 둔 줄이 되돌아간다.
+	const hasTabs = (state?.collection.size ?? 0) > 0;
 	useEffect(() => {
-		const box = list.current?.getBoundingClientRect();
-		const tab = list.current?.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
-		if (!list.current || !box || !tab) return;
-		if (tab.left < box.left) list.current.scrollLeft += tab.left - box.left;
-		else if (tab.right > box.right) list.current.scrollLeft += tab.right - box.right;
-	}, [list, selectedKey, count]);
+		const element = list.current;
+		if (!element) return;
+		const reveal = () => {
+			const box = element.getBoundingClientRect();
+			const tab = element.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
+			if (!tab) return;
+			if (tab.left < box.left) element.scrollLeft += tab.left - box.left;
+			else if (tab.right > box.right) element.scrollLeft += tab.right - box.right;
+		};
+		reveal();
+		// 폭이 줄거나, 숨겨 둔 줄이 보일 때.
+		const observer = new ResizeObserver(reveal);
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, [list, selectedKey, hasTabs]);
 };
 
 type TabListProps = {

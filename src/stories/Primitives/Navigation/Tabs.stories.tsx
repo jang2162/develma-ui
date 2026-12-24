@@ -447,20 +447,84 @@ export const BadgeIsNotCut: Story = {
 	args: { children: null },
 	parameters: { controls: { disable: true } },
 	render: () => (
-		<Tabs>
-			<TabList aria-label="설정">
-				<Tab id="a">
-					<BadgeWrapper count={3}>알림</BadgeWrapper>
-				</Tab>
-				<Tab id="b">멤버</Tab>
-			</TabList>
-			<TabPanel id="a">.</TabPanel>
-			<TabPanel id="b">.</TabPanel>
-		</Tabs>
+		<>
+			<div data-testid="위" style={{ height: 40 }} />
+			<Tabs>
+				<TabList aria-label="설정">
+					<Tab id="a">
+						<BadgeWrapper count={3}>알림</BadgeWrapper>
+					</Tab>
+					<Tab id="b">멤버</Tab>
+				</TabList>
+				<TabPanel id="a">.</TabPanel>
+				<TabPanel id="b">.</TabPanel>
+			</Tabs>
+		</>
 	),
 	play: async ({ canvas }) => {
 		const list = canvas.getByRole("tablist", { name: "설정" }).getBoundingClientRect();
 		const badge = canvas.getByText("3").getBoundingClientRect();
 		await expect(badge.top).toBeGreaterThanOrEqual(list.top);
+		// 배지의 자리를 내느라 탭이 밀리지 않는다.
+		const tab = canvas.getByRole("tab", { name: "멤버" }).getBoundingClientRect();
+		await expect(tab.top).toBeCloseTo(canvas.getByTestId("위").getBoundingClientRect().bottom, 0);
+	},
+};
+
+let grow: () => void;
+const Resizing = () => {
+	const [names, setNames] = useState(MANY);
+	grow = () => setNames((before) => [...before, `더한 탭 ${before.length}`]);
+	return (
+		<Tabs defaultSelectedKey={MANY[3]!}>
+			<TabList aria-label="설정">
+				{names.map((name) => (
+					<Tab key={name} id={name}>
+						{name}
+					</Tab>
+				))}
+			</TabList>
+			{names.map((name) => (
+				<TabPanel key={name} id={name}>
+					{name} 내용
+				</TabPanel>
+			))}
+		</Tabs>
+	);
+};
+
+/** 폭이 줄거나 숨겼다 보여도 고른 탭이 보인다. 사람이 민 줄은 탭이 늘어도 그대로다. */
+export const KeepsChosenInView: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div data-testid="상자" style={{ width: 800 }}>
+			<Resizing />
+		</div>
+	),
+	play: async ({ canvas }) => {
+		const box = canvas.getByTestId("상자");
+		const list = canvas.getByRole("tablist", { name: "설정" });
+		const isShown = async () => {
+			const [outer, tab] = [list, canvas.getByRole("tab", { name: MANY[3]! })].map((each) =>
+				each.getBoundingClientRect(),
+			);
+			await expect(tab!.width).toBeGreaterThan(0);
+			await expect(tab!.left).toBeGreaterThanOrEqual(outer!.left - 1);
+			await expect(tab!.right).toBeLessThanOrEqual(outer!.right + 1);
+		};
+		box.style.width = "200px";
+		await waitFor(isShown);
+		box.style.display = "none";
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		box.style.width = "180px";
+		box.style.display = "";
+		await waitFor(isShown);
+
+		list.scrollLeft = 0;
+		grow();
+		await waitFor(() => expect(canvas.getAllByRole("tab")).toHaveLength(MANY.length + 1));
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect(list.scrollLeft).toBe(0);
 	},
 };

@@ -224,18 +224,36 @@ export const ComposingEscapeKeepsText: Story = {
 	},
 };
 
+const OwnClear = () => {
+	const [value, setValue] = useState("회의");
+	return (
+		<SearchInput
+			aria-label="둘"
+			value={value}
+			onChange={(event) => setValue(event.target.value)}
+			onClear={() => setValue("")}
+		/>
+	);
+};
+
 /** × 를 키보드로 눌러도 포커스가 입력으로 돌아온다. 단추는 사라진다. */
 export const ClearByKeyboardKeepsFocus: Story = {
 	parameters: { controls: { disable: true } },
-	render: () => <SearchInput aria-label="찾기" defaultValue="회의" />,
+	render: () => (
+		<>
+			<SearchInput aria-label="하나" defaultValue="회의" />
+			<OwnClear />
+		</>
+	),
 	play: async () => {
 		const user = await trustedUserEvent();
 		if (!user) return;
-		const input = screen.getByRole("searchbox", { name: "찾기" });
-		const clear = screen.getByRole("button", { name: "검색어 지우기" });
-		clear.focus();
-		await user.keyboard("{Enter}");
-		await expect(input).toHaveValue("");
-		await expect(input).toHaveFocus();
+		for (const name of ["하나", "둘"]) {
+			const input = screen.getByRole("searchbox", { name });
+			screen.getAllByRole("button", { name: "검색어 지우기" })[0]!.focus();
+			await user.keyboard("{Enter}");
+			await expect(input).toHaveValue("");
+			await expect(input).toHaveFocus();
+		}
 	},
 };
