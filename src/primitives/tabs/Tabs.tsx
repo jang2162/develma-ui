@@ -5,7 +5,10 @@ import {
 	isValidElement,
 	type ReactElement,
 	type ReactNode,
+	type RefObject,
 	useContext,
+	useEffect,
+	useRef,
 } from "react";
 import {
 	Tab as AriaTab,
@@ -13,6 +16,7 @@ import {
 	TabPanel as AriaTabPanel,
 	Tabs as AriaTabs,
 	type Key,
+	TabListStateContext,
 } from "react-aria-components";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
@@ -85,6 +89,21 @@ type TabStyleInjection = {
 	orientation: TABS_ORIENTATION;
 };
 
+/** 좁은 탭 줄에서 고른 탭이 잘린 자리에 있으면 줄을 민다. `scrollIntoView` 는 화면까지 밀어서 쓰지 않는다. */
+const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
+	const state = useContext(TabListStateContext);
+	const selectedKey = state?.selectedKey;
+	// 탭은 줄보다 한 박자 늦게 그려진다.
+	const count = state?.collection.size;
+	useEffect(() => {
+		const box = list.current?.getBoundingClientRect();
+		const tab = list.current?.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
+		if (!list.current || !box || !tab) return;
+		if (tab.left < box.left) list.current.scrollLeft += tab.left - box.left;
+		else if (tab.right > box.right) list.current.scrollLeft += tab.right - box.right;
+	}, [list, selectedKey, count]);
+};
+
 type TabListProps = {
 	/**
 	 * <Tab> 들. **직계 자식만 지원** — 조건부 렌더 그룹을 Fragment(`<>`)로 감싸지 말 것
@@ -110,6 +129,8 @@ const TabList = ({
 	className,
 }: TabListProps) => {
 	const orientation = useContext(TabsOrientationContext);
+	const list = useRef<HTMLDivElement>(null);
+	useRevealSelected(list);
 
 	/*
 	 * RAC 는 <TabList>{...children}</TabList> 의 각 <Tab> 을 숨은 트리에서 한 번 렌더해
@@ -135,6 +156,7 @@ const TabList = ({
 
 	return (
 		<AriaTabList
+			ref={list}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 			className={(rp) => twMerge(tabListCva({ variant, orientation: rp.orientation as TABS_ORIENTATION }), className)}

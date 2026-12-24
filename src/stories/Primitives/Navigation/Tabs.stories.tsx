@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
+import { BadgeWrapper } from "../../../primitives/badge/BadgeWrapper.tsx";
+import { Button } from "../../../primitives/Button.tsx";
 import { Tab, TabList, TabPanel, Tabs } from "../../../primitives/tabs/Tabs.tsx";
 import { boxOf, DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
 import { expectHoverOverlay, expectSelectedLook } from "../../test-utils/selectedLook.ts";
@@ -393,5 +396,71 @@ export const NarrowScrolls: Story = {
 		await userEvent.keyboard("{End}");
 		await waitFor(() => expect(last).toHaveFocus());
 		await waitFor(() => expect(last.getBoundingClientRect().right).toBeLessThanOrEqual(box.right + 1));
+	},
+};
+
+const NarrowChosen = () => {
+	const [selected, setSelected] = useState(MANY.at(-1)!);
+	return (
+		<div style={{ width: 240 }}>
+			<Tabs selectedKey={selected} onSelectionChange={(key) => setSelected(String(key))}>
+				<TabList aria-label="설정">
+					{MANY.map((name) => (
+						<Tab key={name} id={name}>
+							{name}
+						</Tab>
+					))}
+				</TabList>
+				{MANY.map((name) => (
+					<TabPanel key={name} id={name}>
+						{name} 내용
+					</TabPanel>
+				))}
+			</Tabs>
+			<Button label="처음으로" onClick={() => setSelected(MANY[0]!)} />
+		</div>
+	);
+};
+
+/** 고른 탭은 처음부터, 그리고 코드로 바꿔도 보이는 자리에 있다. 화면은 밀리지 않는다. */
+export const NarrowShowsChosen: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => <NarrowChosen />,
+	play: async ({ canvas }) => {
+		const list = canvas.getByRole("tablist", { name: "설정" });
+		const isShown = async (name: string) => {
+			const [box, tab] = [list, canvas.getByRole("tab", { name })].map((each) => each.getBoundingClientRect());
+			await expect(tab!.left).toBeGreaterThanOrEqual(box!.left - 1);
+			await expect(tab!.right).toBeLessThanOrEqual(box!.right + 1);
+		};
+		await waitFor(() => isShown(MANY.at(-1)!));
+		const before = window.scrollY;
+		await userEvent.click(canvas.getByRole("button", { name: "처음으로" }));
+		await waitFor(() => isShown(MANY[0]!));
+		await expect(window.scrollY).toBe(before);
+	},
+};
+
+/** 탭의 귀퉁이에 단 배지가 잘리지 않는다. */
+export const BadgeIsNotCut: Story = {
+	args: { children: null },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Tabs>
+			<TabList aria-label="설정">
+				<Tab id="a">
+					<BadgeWrapper count={3}>알림</BadgeWrapper>
+				</Tab>
+				<Tab id="b">멤버</Tab>
+			</TabList>
+			<TabPanel id="a">.</TabPanel>
+			<TabPanel id="b">.</TabPanel>
+		</Tabs>
+	),
+	play: async ({ canvas }) => {
+		const list = canvas.getByRole("tablist", { name: "설정" }).getBoundingClientRect();
+		const badge = canvas.getByText("3").getBoundingClientRect();
+		await expect(badge.top).toBeGreaterThanOrEqual(list.top);
 	},
 };

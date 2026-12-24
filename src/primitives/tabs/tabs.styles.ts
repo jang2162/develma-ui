@@ -21,7 +21,7 @@ const tabsRootCva = cva({
  * TabList 컨테이너. `underline` 은 기준선을 깔고, `pill` 은 좁으면 다음 줄로 내려간다.
  *
  * 가로 `underline` 은 좁으면 안에서 민다. 구르는 상자는 테두리 밖으로 나간 것을 자르므로, 고른 탭의 밑줄이 기준선을 덮게 기준선을
- * 테두리가 아니라 안쪽 그림자로 그린다. 그림자는 고대비 모드에서 사라져 그때만 테두리를 쓴다.
+ * 테두리가 아니라 안쪽 그림자로 그린다. 위로 조금 나오는 배지는 안쪽 여백 4px 에 담고, 같은 만큼 당겨 자리는 그대로다. 그림자는 고대비 모드에서 사라져 그때만 테두리를 쓴다.
  */
 const tabListCva = cva({
 	base: "ui:flex ui:gap-1 ui:border-border",
@@ -37,7 +37,7 @@ const tabListCva = cva({
 			variant: "underline",
 			orientation: "horizontal",
 			className:
-				"ui:overflow-x-auto ui:overflow-y-hidden ui:[scrollbar-width:none] ui:shadow-[inset_0_-1px_0_var(--ui-border)] ui:forced-colors:border-b",
+				"ui:-mt-1 ui:overflow-x-auto ui:overflow-y-hidden ui:pt-1 ui:[scrollbar-width:none] ui:shadow-[inset_0_-1px_0_var(--ui-border)] ui:forced-colors:border-b",
 		},
 		{ variant: "underline", orientation: "vertical", className: "ui:border-r" },
 	],
