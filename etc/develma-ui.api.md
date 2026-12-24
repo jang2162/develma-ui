@@ -352,6 +352,7 @@ export type CardProps = {
     variant?: CARD_VARIANT;
     href?: string;
     target?: string;
+    ref?: Ref<HTMLElement>;
     children: ReactNode;
     className?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">;
@@ -400,6 +401,7 @@ export type CheckboxGroupProps = {
 
 // @public (undocumented)
 export type CheckboxProps = {
+    id?: string;
     isIndeterminate?: boolean;
     children?: ReactNode;
     className?: string;
@@ -1847,6 +1849,7 @@ export type NumberInputProps = {
     minValue?: number;
     maxValue?: number;
     step?: number;
+    commitBehavior?: "snap" | "validate";
     formatOptions?: Intl.NumberFormatOptions;
     isDisabled?: boolean;
     isReadOnly?: boolean;
@@ -1903,7 +1906,9 @@ export const paginationRange: (input: {
 }) => Array<number | "ellipsis">;
 
 // @public
-export const parseUnifiedDiff: (text: string) => DiffRow[];
+export const parseUnifiedDiff: (text: string, input?: {
+    keepSides?: boolean;
+}) => DiffRow[];
 
 // @public (undocumented)
 export const PasswordInput: (props: PasswordInputProps) => JSX.Element;
@@ -1950,7 +1955,7 @@ export const PopoverContent: (input: PopoverContentProps) => JSX.Element;
 
 // @public (undocumented)
 export type PopoverContentProps = {
-    placement?: "top" | "bottom" | "start" | "end";
+    placement?: "top" | "top start" | "top end" | "bottom" | "bottom start" | "bottom end" | "start" | "end";
     offset?: number;
     className?: string;
     "aria-label"?: string;
@@ -2126,7 +2131,7 @@ export const SegmentedControl: (input: SegmentedControlProps) => JSX.Element;
 
 // @public (undocumented)
 export type SegmentedControlProps = {
-    value?: Key;
+    value?: Key | null;
     defaultValue?: Key;
     onChange?: (value: Key) => void;
     equalWidth?: boolean;

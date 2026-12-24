@@ -15,13 +15,21 @@
 - `ContextMenu` 가 열린 채 다른 곳을 오른쪽으로 누르면 닫히고, 그 자리에 메뉴가 있으면 그 메뉴가 열린다. 메뉴가 남은 채 브라우저의 메뉴가 떴었다.
 - `Dialog` 는 포커스를 쥔 단추가 막히거나 사라진 직후의 Escape 로도 닫힌다. 다음 그림까지의 짧은 틈에 누르면 안 닫혔다.
 - `ConfirmDialog` 와 `useConfirm` 은 묻는 단추를 두 번 빠르게 누른 것의 둘째 누름에 답하지 않는다. 확인 단추가 묻던 자리에 뜨면
-  바로 확인됐다.
+  바로 확인됐다. 휴대폰에서 두 번 두드린 것과, 앱이나 브라우저가 둘째 `click` 을 없앤 뒤 react-aria 가 대신 부르는 `click()` 도 거른다.
+- 좁은 자리의 `TabList`(가로 `underline`)는 화면을 넘지 않고 안에서 가로로 밀린다. `Tab` 안의 아이콘은 단추의 것과 같은 크기가 된다. 24px 로 나왔었다.
+- `SettingsRow` 의 입력이 좁은 화면에서 라벨 아래로 내려가면 왼쪽을 라벨에 맞춘다.
+- `Menu`, `ContextMenu`, `ContextMenuPopup` 안에서 Tab 을 누르면 닫히고 연 자리로 돌아간다. 메뉴 안에서 돌기만 해 Escape 를 모르면 못 나갔다.
+- `parseUnifiedDiff` 는 `@@` 줄이 없는 글도 그대로 보인다. 빈 배열을 돌려줘 다른데도 「바뀐 내용이 없습니다」로 보였다.
 
 ### 코드가 깨질 수 있다
 
 - 단추(`Button`, `IconButton` 과 링크로 쓴 것)에 준 `onKeyDown`, `onKeyUp` 의 키가 바깥까지 간다. 모든 키가 단추에서 멈춰, 처리기를
   단 것만으로 앱의 단축키가 말없이 안 들었다. 바깥에서 같은 키를 받으면 이제 둘 다 불린다. 막으려면 처리기에서
   `event.stopPropagation()` 을 부른다. 누름으로 쓰인 Enter 와 Space 는 전처럼 단추에서 멈춘다.
+- `onClear` 를 안 준 `SearchInput` 은 × 나 Escape 로 지우면 빈 값으로 `onChange` 를 부른다. `value` 만 준 앱에서는 × 가 보이는데
+  눌러도 아무 일이 없었다. `onClear` 를 준 앱은 그대로다.
+- `ResizeHandle` 의 되돌리기는 화면의 크기가 그대로여도 `onChange` 와 `onChangeEnd` 를 부른다. 저장된 크기가 지금의 최대보다 크면
+  되돌려도 저장된 값이 안 고쳐졌다.
 
 ### 더해진 것
 
@@ -30,6 +38,11 @@
 - `Menu` 의 `placement` 에 `bottom start`, `bottom end`, `top start`, `top end`.
 - `Dialog` 의 `size="2xl"`(896px)과 `size="window"`(1200×860, 내용이 바뀌어도 크기가 그대로, 좁은 화면에서는 가득), `nav`(왼쪽 목록), `headerEnd`(머리의 도구), `isMaximizable`(크게 보기), `flush`(여백 없는 본문). `headerEnd` 와 `flush` 는 `Drawer` 도 받는다.
 - `SystemIcon` 의 `maximize`, `minimize`.
+- `SegmentedControl` 의 `value={null}`: 고른 것이 없음. 값이 서로 다른 여럿을 한꺼번에 고치는 화면에 쓴다.
+- `NumberInput` 의 `commitBehavior="validate"`: 범위나 단위에 안 맞는 값을 고치지 않고 그대로 두며 폼을 막는다.
+- `parseUnifiedDiff(text, { keepSides: true })`: 어느 쪽이 무엇인지 적은 `---`, `+++` 줄을 남긴다.
+- `Checkbox` 의 `id`(밖에 둔 `<label htmlFor>` 와 잇기), `Card` 의 `ref`, `Popover` 의 `placement` 에 `bottom start`, `bottom end`, `top start`, `top end`.
+- `develma-ui upgrade` 가 pnpm 10 워크스페이스의 하위 패키지에만 든 `@develma/ui` 도 찾는다.
 
 ## 0.9.0
 

@@ -167,6 +167,10 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 
 진행 중이거나 실패한 토스트는 저절로 닫히지 않는다.
 
+앱이 누름을 버려야 할 때(연타, 끌고 난 뒤)는 `document` 의 캡처 단계에서 `stopPropagation()` 으로 막는다. `window` 에서 막거나
+`stopImmediatePropagation()` 을 쓰면 안 된다. 부품은 뗀 뒤 80ms 안에 `click` 을 못 보면 스스로 `click()` 을 불러, 버린 누름이 잠시 뒤에
+듣는다. `ConfirmDialog` 는 창을 연 누름의 되풀이를 스스로 거르므로 앱이 막지 않아도 된다.
+
 ## 창과 포커스
 
 창이 닫히면 포커스가 연 자리로 돌아간다. 창에서 곧바로 다른 창을 열었어도 처음 연 자리다.
