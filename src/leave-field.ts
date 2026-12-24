@@ -8,15 +8,15 @@ const FOCUSABLE = "[tabindex], a[href], button, input, select, textarea, [conten
  *
  * 누르는 순간(`pointerdown` 의 캡처)에 옮기지 않는다. 칸을 떠나면 닫히는 목록(자동 완성)이면 react-aria 가 누름을 받기 전에 목록이
  * 사라져 고른 것이 없어진다. 여기서는 고른 값이 이미 정해졌다. 터치와 펜은 뗄 때 고르고 키보드는 포커스가 이미 와 있다.
- * 사람이 고르지 않은 것(고른 탭이 사라져 첫 탭을 고르는 때)에는 포커스를 건드리지 않는다. 잠금: `Tests/LeaveField`.
+ * 체크박스도 뗄 때 고르지만 포커스를 옮기지 않아 함께 받는다. 사람이 고르지 않은 것(고른 탭이 사라져 첫 탭을 고르는 때)에는 포커스를 건드리지 않는다. 잠금: `Tests/LeaveField`.
  */
 const leaveField = () => {
 	const { event } = window;
-	if (event?.type !== "pointerdown" || !(event.target instanceof Element)) return;
-	const next = event.target.closest<HTMLElement>(FOCUSABLE);
-	const active = document.activeElement;
-	if (next === null || active === null || active === document.body || next.contains(active)) return;
-	next.focus({ preventScroll: true });
+	// 앱이 누름을 막았으면 포커스를 지키겠다는 뜻이다.
+	if (!(event?.target instanceof Element) || event.defaultPrevented) return;
+	// 줄의 체크박스는 뗄 때 고르는데, 그때도 포커스가 아직 치던 칸에 있다.
+	if (event.type !== "pointerdown" && !(event.type === "click" && event.target.closest("label"))) return;
+	event.target.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
 };
 
 /** `onSelectionChange` 를 감싼다. 앱이 안 줘도 감싼 것을 넘긴다. 부품이 상태를 쥐면 앱이 몰라도 칸은 사라진다. */

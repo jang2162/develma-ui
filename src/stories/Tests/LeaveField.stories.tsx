@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { type Key, type Selection, useDragAndDrop } from "react-aria-components";
+import { flushSync } from "react-dom";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
@@ -480,5 +481,169 @@ export const ByTouch: Story = {
 		} finally {
 			await commands.emulateTouchDevice(false);
 		}
+	},
+};
+
+const Guarded = ({ name }: { name: string }) => (
+	<div
+		role="presentation"
+		onPointerDownCapture={(event) => event.target instanceof HTMLInputElement || event.preventDefault()}
+	>
+		<Suggest name={name} whileSaving={false} />
+	</div>
+);
+
+/** 앱이 누름을 막아 포커스를 지키면 우리도 옮기지 않는다. 고르기는 된다. */
+export const GuardedKeepsFocus: Story = {
+	render: () => <Guarded name="Tree" />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(rowOrTab("나"));
+		await waitFor(() => expect(logged()).toEqual(["고름 b"]));
+		await expect(typed.field).toHaveFocus();
+	},
+};
+
+const Checks = ({ name }: { name: "Tree" | "Table" }) => {
+	const [selected, setSelected] = useState<Selection>(new Set<Key>());
+	const common = {
+		"aria-label": "목록",
+		selectionMode: "multiple" as const,
+		selectedKeys: selected,
+		onSelectionChange: (keys: Selection) => {
+			log(`고름 ${[...keys].join()}`);
+			flushSync(() => setSelected(keys));
+		},
+	};
+	return (
+		<>
+			{name === "Tree" ? (
+				<Tree {...common} selectionBehavior="toggle" showCheckbox>
+					<TreeItem id="a" title="가" />
+					<TreeItem id="b" title="나" />
+				</Tree>
+			) : (
+				<Table {...common}>
+					<TableHeader>
+						<Column isRowHeader>이름</Column>
+					</TableHeader>
+					<TableBody>
+						{DOCS.map((doc) => (
+							<Row key={doc.id} id={doc.id}>
+								<Cell>{doc.name}</Cell>
+							</Row>
+						))}
+					</TableBody>
+				</Table>
+			)}
+			{[...selected].length === 0 ? <Field id="a" /> : null}
+		</>
+	);
+};
+
+const checksAfterSaving = (name: "Tree" | "Table"): Story => ({
+	render: () => <Checks name={name} />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		const row = rowOrTab("나").closest<HTMLElement>('[role="row"]')!;
+		await typed.user.click(within(row).getByRole("checkbox").closest("label")!);
+		await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+		await expect(logged()).toEqual(["저장 abc", "고름 b"]);
+	},
+});
+
+/** 줄의 체크박스로 골라도 같다. 앱이 그 자리에서 바로 칸을 치워도 글이 남는다. */
+export const CheckboxInTree = checksAfterSaving("Tree");
+export const CheckboxInTable = checksAfterSaving("Table");
+
+/** 앱이 `onSelectionChange` 를 안 줘도 칸은 사라진다. */
+export const Uncontrolled: Story = {
+	render: () => (
+		<Tabs>
+			<TabList aria-label="목록">
+				<Tab id="a">가</Tab>
+				<Tab id="b">나</Tab>
+			</TabList>
+			<TabPanel id="a">
+				<Field id="a" />
+			</TabPanel>
+			<TabPanel id="b">나의 내용</TabPanel>
+		</Tabs>
+	),
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(rowOrTab("나"));
+		await waitFor(() => expect(screen.getByText("나의 내용")).toBeVisible());
+		await expect(logged()).toEqual(["저장 abc"]);
+	},
+};
+
+const Shrinking = () => {
+	const [docs, setDocs] = useState(DOCS);
+	return (
+		<>
+			<Tabs onSelectionChange={(key) => log(`고름 ${key}`)}>
+				<TabList aria-label="목록">
+					{docs.map(({ id, name }) => (
+						<Tab key={id} id={id}>
+							{name}
+						</Tab>
+					))}
+				</TabList>
+				{docs.map(({ id }) => (
+					<TabPanel key={id} id={id}>
+						{id}
+					</TabPanel>
+				))}
+			</Tabs>
+			<Field id="a" />
+			<Button label="첫 탭 치우기" preventFocusOnPress onClick={() => flushSync(() => setDocs(DOCS.slice(1)))} />
+		</>
+	);
+};
+
+/** 고른 탭이 사라져 부품이 다른 탭을 고를 때는 치던 칸을 건드리지 않는다. */
+export const RemovedTabKeepsFocus: Story = {
+	render: () => <Shrinking />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		await typed.user.click(screen.getByRole("button", { name: "첫 탭 치우기" }));
+		await waitFor(() => expect(logged()).toEqual(["고름 b"]));
+		await expect(typed.field).toHaveFocus();
+	},
+};
+
+/** 반쯤 잘린 줄을 눌러도 누르는 순간 목록이 밀리지 않는다. */
+export const CutRowDoesNotJump: Story = {
+	render: () => (
+		<>
+			<div data-testid="굴리는 상자" style={{ height: 50, overflow: "auto" }}>
+				<Subject name="Tree" />
+			</div>
+			<input aria-label="칸 밖" />
+		</>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		const commands = await browserCommands();
+		if (!user || !commands) return;
+		await user.click(screen.getByRole("textbox", { name: "칸 밖" }));
+		log.mockClear();
+		const box = screen.getByTestId("굴리는 상자");
+		const row = rowOrTab("나").closest<HTMLElement>('[role="row"]')!;
+		box.scrollTop = 0;
+		const visible = box.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
+		await expect(visible).toBeGreaterThan(4);
+		await expect(visible).toBeLessThan(row.offsetHeight);
+		await user.hover(box, { position: { x: 60, y: 50 - visible / 2 } });
+		await commands.setRealPointerDown(true);
+		await waitFor(() => expect(logged()).toEqual(["고름 b"]));
+		const scrolled = box.scrollTop;
+		await commands.setRealPointerDown(false);
+		await expect(scrolled).toBe(0);
 	},
 };
