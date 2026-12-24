@@ -679,7 +679,7 @@ export type ConfirmDialogProps = {
 } & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef" | "onAfterClose">;
 
 // @public
-export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children">;
+export type ConfirmOptions = Omit<ConfirmDialogProps, "isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children" | "closesOnConfirm" | "isPending" | "error">;
 
 // @public
 export const Container: (input: ContainerProps) => JSX.Element;

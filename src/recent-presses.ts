@@ -8,6 +8,10 @@ const REPEAT_MS = 500;
 /** 같은 자리로 보는 거리(px). 손가락은 두 번째에 조금 옆을 두드린다. */
 const SAME_SPOT = 24;
 
+/** 뗀 뒤 이보다 늦게 온 `click` 은 그 누름의 것이 아니다. react-aria 는 80ms 뒤에 부르고, 느린 기계는 더 늦는다. */
+const LATE_CLICK_MS = 1000;
+
+let releasedAt = Number.POSITIVE_INFINITY;
 let previous: Press | null = null;
 let latest: Press | null = null;
 let users = 0;
@@ -17,6 +21,10 @@ const onPointerDown = ({ isTrusted, timeStamp, clientX, clientY }: PointerEvent)
 	if (!isTrusted) return;
 	previous = latest;
 	latest = { time: timeStamp, x: clientX, y: clientY };
+	releasedAt = Number.POSITIVE_INFINITY;
+};
+const onPointerEnd = ({ isTrusted, timeStamp }: PointerEvent) => {
+	if (isTrusted) releasedAt = timeStamp;
 };
 // 키로 누른 것을 앞의 포인터와 견주지 않게 비운다.
 const onKeyDown = () => {
@@ -30,12 +38,16 @@ const useRecentPresses = () =>
 		users += 1;
 		if (users === 1) {
 			document.addEventListener("pointerdown", onPointerDown, true);
+			document.addEventListener("pointerup", onPointerEnd, true);
+			document.addEventListener("pointercancel", onPointerEnd, true);
 			document.addEventListener("keydown", onKeyDown, true);
 		}
 		return () => {
 			users -= 1;
 			if (users > 0) return;
 			document.removeEventListener("pointerdown", onPointerDown, true);
+			document.removeEventListener("pointerup", onPointerEnd, true);
+			document.removeEventListener("pointercancel", onPointerEnd, true);
 			document.removeEventListener("keydown", onKeyDown, true);
 			onKeyDown();
 		};
@@ -51,6 +63,7 @@ const isRepeatOfPressBefore = (openedAt: number): boolean =>
 	previous !== null &&
 	latest !== null &&
 	previous.time < openedAt &&
+	performance.now() - releasedAt <= LATE_CLICK_MS &&
 	latest.time - previous.time <= REPEAT_MS &&
 	Math.hypot(latest.x - previous.x, latest.y - previous.y) <= SAME_SPOT;
 

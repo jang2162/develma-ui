@@ -823,3 +823,52 @@ export const LateClickIsNotAnswer: Story = {
 		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
 	},
 };
+
+const OpensOnEnter = ({ onConfirm }: { onConfirm: () => void }) => {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<>
+			<input aria-label="명령" onKeyDown={(event) => event.key === "Enter" && setOpen(true)} />
+			<ConfirmDialog title="바꿀까요?" isOpen={isOpen} onOpenChange={setOpen} onConfirm={onConfirm}>
+				<TextInput aria-label="이름" defaultValue="가" />
+			</ConfirmDialog>
+		</>
+	);
+};
+
+/** 창을 연 Enter 가 새 창을 확인하지 않는다. 누르고 있어도 마찬가지고, 새로 누른 Enter 는 듣는다. */
+export const OpeningEnterIsNotConfirm: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <OpensOnEnter onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(screen.getByRole("textbox", { name: "명령" }));
+		await user.keyboard("{Enter>3}");
+		const name = await screen.findByRole("textbox", { name: "이름" });
+		await waitFor(() => expect(name).toHaveFocus());
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		await user.keyboard("{/Enter}");
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+		await user.keyboard("{Enter}");
+		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
+	},
+};
+
+/** 보조기술은 `click` 만 보낸다. 두 번 눌러 연 창이라도 누름이 끝난 지 오래면 그 `click` 을 듣는다. */
+export const ClickAloneIsHeard: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <Overlapping onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args, canvasElement }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.dblClick(canvasElement.querySelector<HTMLElement>("[data-ask]")!);
+		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+		await expect(args.onConfirm).not.toHaveBeenCalled();
+		answer.click();
+		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
+	},
+};

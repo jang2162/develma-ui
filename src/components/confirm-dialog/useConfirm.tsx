@@ -6,7 +6,15 @@ import { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog.tsx";
 /** 이름 입력처럼 안에 내용이 필요하면 `ConfirmDialog` 를 직접 쓴다. */
 type ConfirmOptions = Omit<
 	ConfirmDialogProps,
-	"isOpen" | "onOpenChange" | "isConfirmDisabled" | "confirmsOnEnter" | "children"
+	| "isOpen"
+	| "onOpenChange"
+	| "isConfirmDisabled"
+	| "confirmsOnEnter"
+	| "children"
+	// 앱이 창을 쥘 때만 뜻이 있다. 여기서는 부른 순간의 값에 멈춰 풀 길이 없고, 확인한 뒤의 취소가 `true` 가 된다.
+	| "closesOnConfirm"
+	| "isPending"
+	| "error"
 >;
 
 /** 확인하면(그리고 `onConfirm` 이 끝나면) `true`, 취소하면 `false`. */

@@ -141,6 +141,7 @@ const ConfirmDialog = ({
 
 	useRecentPresses();
 	const openedAt = useRef(0);
+	const isEnterStarted = useRef(false);
 
 	const [wasOpen, setWasOpen] = useState(isOpen);
 	if (wasOpen !== isOpen) {
@@ -156,6 +157,7 @@ const ConfirmDialog = ({
 	useEffect(() => {
 		running.current = false;
 		openedAt.current = performance.now();
+		isEnterStarted.current = false;
 		return () => {
 			session.current += 1;
 		};
@@ -199,6 +201,9 @@ const ConfirmDialog = ({
 	const onKeyPress = ({ key, target, currentTarget }: KeyboardEvent) => {
 		// React 의 이벤트는 화면이 아니라 컴포넌트를 따라 올라온다. 안에서 연 다른 창의 Enter 는 그 창의 것이다.
 		if (!confirmsOnEnter || key !== "Enter" || !currentTarget.contains(target as Node)) return;
+		// 앱이 Enter 의 `keydown` 에서 창을 열면 같은 Enter 의 `keypress` 가 새 창의 입력으로 온다.
+		if (!isEnterStarted.current) return;
+		isEnterStarted.current = false;
 		if (isTextEntry(target)) confirmButton.current?.click();
 	};
 
@@ -238,7 +243,13 @@ const ConfirmDialog = ({
 				</>
 			}
 		>
-			<div onKeyPress={onKeyPress} className="ui:flex ui:flex-col ui:gap-3">
+			<div
+				onKeyDownCapture={({ key, repeat, target, currentTarget }) => {
+					if (key === "Enter" && !repeat && currentTarget.contains(target as Node)) isEnterStarted.current = true;
+				}}
+				onKeyPress={onKeyPress}
+				className="ui:flex ui:flex-col ui:gap-3"
+			>
 				<InitialFocus cancel={cancel} />
 				{description === undefined ? null : (
 					<div id={descriptionId} className="ui:text-muted">
