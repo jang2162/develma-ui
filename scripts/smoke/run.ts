@@ -225,13 +225,13 @@ async function main(): Promise<number> {
 	// **바이트 예산 — 상한이 아니라 기준선 대비 증분이다.**
 	//
 	// 전에는 `<= 400KB` 상한이었다. 그 창이 너무 넓어 **컴포넌트 하나가 통째로 새도 초록**
-	// 이었다 — 실측: 정상 274,513 B(268.0KB), `CommandPalette` 하나만 일부러
+	// 이었다 — 그때의 실측: 정상 274,513 B(268.0KB), `CommandPalette` 하나만 일부러
 	// 유입시킨 빌드 379,264 B(370.3KB) < 400KB. 위 `E:canary` 는 미니파이 때문에
 	// `CommandPalette` 를 0회 검출하므로(그 주석 참고) **두 판정 모두 놓치는 조합**이었다.
 	//
 	// 지금은 기준선을 상수로 못박고 **양방향 ±15%** 로 본다. 위쪽은 유입을 잡고, 아래쪽은
 	// 픽스처가 조용히 축소되거나 트리셰이킹이 과해져 판정이 공허해지는 것을 잡는다.
-	// 370.3KB 는 창(233,336~315,690 B) 밖이라 이제 걸린다.
+	// 370.3KB 는 창(270,526~366,006 B) 밖이라 걸린다.
 	//
 	// **기준선 갱신 절차** — 이 판정이 실패하면 아래 순서로 판단한다. 게이트가 자주 실패하는데
 	// 갱신이 번거로우면 결국 무시된다.
@@ -240,11 +240,12 @@ async function main(): Promise<number> {
 	//      를 직접 열어 무엇이 늘었는지 확인한다. **컴포넌트 이름으로 grep 하지 마라 — 없다.**
 	//      미니파이가 식별자를 전부 지운다(실측: `CommandPalette` 를 실제로 유입시킨 번들에서
 	//      `CommandPalette`·`Command`·`Palette` 전부 0회). 남는 것은 **사용자에게 보이는
-	//      문자열**이므로 그쪽으로 찾는다(같은 번들에서 `팔레트` 1회). 그것도 안 잡히면
+	//      문자열**인데, 부품이 스스로 적는 글은 `src/labels.ts` 한 덩어리로 늘 실린다. 그것으로는 못 가리니
 	//      `pnpm build` 산출물을 소비처 없이 직접 열어 어느 청크가 커졌는지 본다.
 	//   3. 정상 증가로 판정되면 **이 상수와 아래 주석의 실측값·날짜를 함께** 갱신하고,
 	//      커밋 메시지에 무엇이 왜 늘었는지 적는다. 숫자만 올리지 않는다.
-	const BASELINE_JS_BYTES = 274_513; // 실측 (Button·EmptyState·Field·TextInput·Icon)
+	// 2026-12-25 실측 (Button·EmptyState·Field·TextInput·Icon). 0.10.1 은 315,250 B 였고, 문구 묶음(`labels.ts`)이 3,016 B 다.
+	const BASELINE_JS_BYTES = 318_266;
 	const TOLERANCE = 0.15;
 	const minBytes = Math.round(BASELINE_JS_BYTES * (1 - TOLERANCE));
 	const maxBytes = Math.round(BASELINE_JS_BYTES * (1 + TOLERANCE));
