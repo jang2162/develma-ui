@@ -41,6 +41,8 @@
 		--ui-animate-progress-indeterminate: ui-progress 1.4s ease-in-out infinite;
 		--ui-animate-skeleton: ui-pulse 1.6s ease-in-out infinite;
 		--ui-anchor-scroll-offset: 0px;
+		/* 화면 위쪽에서 비워 둘 높이. 제목 표시줄을 겹쳐 쓰는 앱이 창 단추의 높이를 준다. 단위를 뺀 `0` 은 `max()` 를 무효로 만든다. */
+		--ui-inset-top: env(safe-area-inset-top, 0px);
 	}
 
 	/* 진행 중이라는 정보를 나르는 것(돌림, 막대)은 끄지 않고 흐려지기로 바꾼다. */

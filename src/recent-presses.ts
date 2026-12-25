@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createContext, useEffect } from "react";
 
 type Press = {
 	time: number;
@@ -73,4 +73,21 @@ const isRepeatOfPressBefore = (openedAt: number): boolean =>
 	latest.repeats < openedAt &&
 	performance.now() - releasedAt <= LATE_CLICK_MS;
 
-export { isRepeatOfPressBefore, useRecentPresses };
+/** 마지막 누름. 창이 뜰 때 적어 두었다가 그 뒤의 누름과 가른다. */
+const lastPress = (): Press | null => latest;
+
+/**
+ * 창이 뜬 뒤 `within` ms 안에 시작한 포인터의 누름인가. `opener` 는 창을 연 누름이다. 키보드, 낭독기, 시험 도구의 누름은 아니다.
+ *
+ * 누르기 시작한 때로 잰다. `click` 은 react-aria 가 80ms 뒤에 대신 부르기도 한다.
+ */
+const isPressWithin = (openedAt: number, within: number, opener: Press | null): boolean =>
+	latest !== null &&
+	latest !== opener &&
+	latest.time - openedAt <= within &&
+	performance.now() - releasedAt <= LATE_CLICK_MS;
+
+/** 확인 창이 뜬 직후 이만큼(ms)의 누름을 버린다. `UIProvider` 의 `confirmIgnorePressFor` 다. */
+const IgnorePressContext = createContext(0);
+
+export { IgnorePressContext, isPressWithin, isRepeatOfPressBefore, lastPress, useRecentPresses };

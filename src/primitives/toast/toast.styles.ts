@@ -9,9 +9,9 @@ const toastRegionCva = cva({
 	base: "ui:pointer-events-none ui:fixed ui:z-50 ui:flex ui:w-full ui:max-w-[min(100vw,392px)] ui:flex-col ui:gap-2 ui:p-4 ui:outline-none",
 	variants: {
 		placement: {
-			"top-start": "ui:start-0 ui:top-0",
-			top: "ui:top-0 ui:left-1/2 ui:-translate-x-1/2",
-			"top-end": "ui:end-0 ui:top-0",
+			"top-start": "ui:start-0 ui:top-0 ui:pt-[max(16px,var(--ui-inset-top))]",
+			top: "ui:top-0 ui:left-1/2 ui:-translate-x-1/2 ui:pt-[max(16px,var(--ui-inset-top))]",
+			"top-end": "ui:end-0 ui:top-0 ui:pt-[max(16px,var(--ui-inset-top))]",
 			"bottom-start": "ui:start-0 ui:bottom-0",
 			bottom: "ui:bottom-0 ui:left-1/2 ui:-translate-x-1/2",
 			"bottom-end": "ui:end-0 ui:bottom-0",

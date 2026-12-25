@@ -10,7 +10,7 @@ import { MODAL_PANEL_BASE, modalOverlayCva } from "../../primitives/modal/modal.
  * 이 컴포넌트는 top placement + 오프셋으로 "상단 정렬 넓게"를 만든다.
  */
 const commandPaletteOverlayCva = cva({
-	base: [modalOverlayCva({ placement: "top" }), "ui:px-4 ui:pt-[12vh]"],
+	base: [modalOverlayCva({ placement: "top" }), "ui:px-4 ui:pt-[max(12vh,calc(var(--ui-inset-top)_+_8px))]"],
 });
 
 /**

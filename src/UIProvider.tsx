@@ -6,7 +6,7 @@ import { NavigateContext } from "./headless/navigate.ts";
 import { type SYSTEM_ICON, SystemIconsContext } from "./icons/SystemIcon.tsx";
 import { LabelsContext, type UILabels, useMergedLabels } from "./labels.ts";
 import { ToastRegion, type ToastRegionProps } from "./primitives/toast/ToastRegion.tsx";
-import { useRecentPresses } from "./recent-presses.ts";
+import { IgnorePressContext, useRecentPresses } from "./recent-presses.ts";
 import type { Density } from "./theme/density.ts";
 import type { ThemePreference } from "./UIScope.tsx";
 
@@ -38,6 +38,9 @@ type UIProviderProps = {
 	/** 토스트 자리의 위치와 글. `false` 면 두지 않는다 — 앱이 `ToastRegion` 을 직접 그릴 때. */
 	toastRegion?: false | Omit<ToastRegionProps, "queue">;
 
+	/** 모든 확인 창의 `ignorePressFor`. 창에 준 값이 먼저다. 기본은 0(버리지 않음) */
+	confirmIgnorePressFor?: number;
+
 	children: ReactNode;
 };
 
@@ -60,7 +63,16 @@ const useRootAttribute = (name: string, value: string | undefined) => {
  *
  * 첫 그림부터 맞아야 하는 값(크기, 고정 모드)은 HTML 에 직접 적고 여기에는 주지 않는다.
  */
-const UIProvider = ({ density, theme, navigate, icons, labels, toastRegion, children }: UIProviderProps) => {
+const UIProvider = ({
+	density,
+	theme,
+	navigate,
+	icons,
+	labels,
+	toastRegion,
+	confirmIgnorePressFor,
+	children,
+}: UIProviderProps) => {
 	useRootAttribute("data-ui-density", density);
 	useRootAttribute("data-ui-theme", theme);
 	useRecentPresses();
@@ -75,10 +87,13 @@ const UIProvider = ({ density, theme, navigate, icons, labels, toastRegion, chil
 			{toastRegion === false ? null : <ToastRegion {...toastRegion} />}
 		</ConfirmHost>
 	);
+	const inheritedIgnore = use(IgnorePressContext);
 	const mergedLabels = useMergedLabels(labels);
 	const content = (
 		<LabelsContext value={mergedLabels}>
-			<SystemIconsContext value={icons ?? inheritedIcons}>{hosted}</SystemIconsContext>
+			<SystemIconsContext value={icons ?? inheritedIcons}>
+				<IgnorePressContext value={confirmIgnorePressFor ?? inheritedIgnore}>{hosted}</IgnorePressContext>
+			</SystemIconsContext>
 		</LabelsContext>
 	);
 	return navigate === undefined ? (

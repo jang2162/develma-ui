@@ -1,11 +1,17 @@
-import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, type RefObject, use, useEffect, useId, useRef, useState } from "react";
 
 import { useLabels } from "../../labels.ts";
 import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import type { ModalShellProps } from "../../primitives/modal/ModalShell.tsx";
-import { isRepeatOfPressBefore, useRecentPresses } from "../../recent-presses.ts";
+import {
+	IgnorePressContext,
+	isPressWithin,
+	isRepeatOfPressBefore,
+	lastPress,
+	useRecentPresses,
+} from "../../recent-presses.ts";
 
 type ConfirmDialogProps = {
 	isOpen: boolean;
@@ -50,6 +56,13 @@ type ConfirmDialogProps = {
 	 * 쓴다. 프로미스를 안 돌려주는 요청 도구(`mutate`)와 잇기 쉽다.
 	 */
 	closesOnConfirm?: boolean;
+
+	/**
+	 * 창이 뜬 뒤 이만큼(ms) 동안의 포인터 누름을 버린다. 묻는 단추를 누른 손이 옮겨 가며 한 번 더 누르면 막 뜬 확인 단추에 떨어질 수
+	 * 있다. 같은 자리를 이어 누른 것은 이 값이 없어도 거른다. 기본은 0 이다. 켜면 창을 띄우자마자 누르는 앱의 자동 시험도 기다려야 한다.
+	 * 앱 전체에는 `UIProvider` 의 `confirmIgnorePressFor` 로 준다. 350 이면 사람이 읽고 누르는 데 걸리지 않는다.
+	 */
+	ignorePressFor?: number;
 
 	/** 앱이 아는 진행 중. `onConfirm` 이 돌려준 프로미스와 무관하게 창을 지키고 두 번째 누름을 막는다. */
 	isPending?: boolean;
@@ -128,6 +141,7 @@ const ConfirmDialog = ({
 	returnFocusRef,
 	fallbackFocusRef,
 	onAfterClose,
+	ignorePressFor,
 	children,
 }: ConfirmDialogProps) => {
 	const labels = useLabels();
@@ -146,8 +160,13 @@ const ConfirmDialog = ({
 	const openedAt = useRef(0);
 	const isEnterStarted = useRef(false);
 
+	const inheritedIgnore = use(IgnorePressContext);
+	const ignoreFor = ignorePressFor ?? inheritedIgnore;
+	const [opener, setOpener] = useState(lastPress);
+
 	const [wasOpen, setWasOpen] = useState(isOpen);
 	if (wasOpen !== isOpen) {
+		setOpener(lastPress());
 		setWasOpen(isOpen);
 		setError(null);
 		setRunning(false);
@@ -196,7 +215,10 @@ const ConfirmDialog = ({
 	 * 창을 연 누름에 빠르게 이어 누른 것인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 이어진 누름이 막 뜬
 	 * 창에 떨어진다. `UIProvider` 없이 한 박자 늦게 붙인 창은 앞의 누름을 못 보았으므로 `detail` 도 본다.
 	 */
-	const isRepeat = (event: { detail: number }): boolean => event.detail > 1 || isRepeatOfPressBefore(openedAt.current);
+	const isRepeat = (event: { detail: number }): boolean =>
+		event.detail > 1 ||
+		isRepeatOfPressBefore(openedAt.current) ||
+		(ignoreFor > 0 && isPressWithin(openedAt.current, ignoreFor, opener));
 
 	const confirm = async () => {
 		// 닫히는 움직임이 도는 동안에도 단추와 입력은 화면에 남아 있다.

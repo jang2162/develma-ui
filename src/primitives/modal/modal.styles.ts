@@ -14,7 +14,8 @@ const modalOverlayCva = cva({
 
 	variants: {
 		placement: {
-			center: "ui:items-center ui:justify-center ui:p-4",
+			// 위만 비우면 화면이 넉넉할 때도 창이 가운데에서 내려간다. 아래도 같은 만큼 비운다.
+			center: "ui:items-center ui:justify-center ui:px-4 ui:py-[max(16px,var(--ui-inset-top))]",
 			start: "ui:items-stretch ui:justify-start",
 			end: "ui:items-stretch ui:justify-end",
 			top: "ui:items-start ui:justify-center",
@@ -34,10 +35,10 @@ const MODAL_PANEL_BASE = `${OVERLAY_SURFACE_BASE} ui:flex ui:max-h-full ui:flex-
 /** Dialog 패널 — 중앙 배치, max-width 로 크기를 정한다 */
 /** 화면을 채운 창. 앱이 `className` 으로 정한 폭도 이긴다. */
 const FILL_ALWAYS =
-	"ui:h-full ui:w-full ui:*:grow ui:max-w-none ui:max-h-none ui:rounded-none ui:border-0 ui:pt-[env(safe-area-inset-top)] ui:pb-[env(safe-area-inset-bottom)]";
+	"ui:h-full ui:w-full ui:*:grow ui:max-w-none ui:max-h-none ui:rounded-none ui:border-0 ui:pt-(--ui-inset-top) ui:pb-[env(safe-area-inset-bottom)]";
 
 const FILL_NARROW =
-	"ui:max-[640px]:max-w-none ui:max-[640px]:max-h-none ui:max-[640px]:rounded-none ui:max-[640px]:border-0 ui:max-[640px]:pt-[env(safe-area-inset-top)] ui:max-[640px]:pb-[env(safe-area-inset-bottom)]";
+	"ui:max-[640px]:max-w-none ui:max-[640px]:max-h-none ui:max-[640px]:rounded-none ui:max-[640px]:border-0 ui:max-[640px]:pt-(--ui-inset-top) ui:max-[640px]:pb-[env(safe-area-inset-bottom)]";
 
 const dialogPanelCva = cva({
 	base: [
@@ -73,9 +74,10 @@ const drawerPanelCva = cva({
 
 	variants: {
 		placement: {
-			start: "ui:data-[entering]:animate-drawer-start-in ui:data-[exiting]:animate-drawer-start-out ui:h-full",
-			end: "ui:data-[entering]:animate-drawer-end-in ui:data-[exiting]:animate-drawer-end-out ui:h-full",
-			top: "ui:data-[entering]:animate-drawer-top-in ui:data-[exiting]:animate-drawer-top-out ui:w-full",
+			start:
+				"ui:data-[entering]:animate-drawer-start-in ui:data-[exiting]:animate-drawer-start-out ui:h-full ui:pt-(--ui-inset-top)",
+			end: "ui:data-[entering]:animate-drawer-end-in ui:data-[exiting]:animate-drawer-end-out ui:h-full ui:pt-(--ui-inset-top)",
+			top: "ui:data-[entering]:animate-drawer-top-in ui:data-[exiting]:animate-drawer-top-out ui:w-full ui:pt-(--ui-inset-top)",
 			bottom: "ui:data-[entering]:animate-drawer-bottom-in ui:data-[exiting]:animate-drawer-bottom-out ui:w-full",
 		},
 

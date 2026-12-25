@@ -1105,3 +1105,61 @@ export const HeldEnterBreaksLines: Story = {
 		await expect(args.onConfirm).not.toHaveBeenCalled();
 	},
 };
+
+const HeardAtOnce = ({ onConfirm }: { onConfirm: () => void }) => {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<>
+			<Button label="바로 듣는 창" onClick={() => setOpen(true)} />
+			<ConfirmDialog title="바로" ignorePressFor={0} {...{ isOpen, onConfirm }} onOpenChange={setOpen} />
+		</>
+	);
+};
+
+/** 창이 뜬 직후의 누름을 버린다. 묻는 단추를 누른 손이 옮겨 가며 한 번 더 누른 것이다. 켠 앱에서만이고, 키보드는 그대로 듣는다. */
+export const IgnoresEarlyPress: Story = {
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => {
+		const [ms, setMs] = useState(60_000);
+		return (
+			<UIProvider confirmIgnorePressFor={ms}>
+				<Demo title="삭제할까요?" confirmLabel="삭제" tone="danger" onConfirm={() => onConfirm?.()} />
+				<HeardAtOnce onConfirm={() => onConfirm?.()} />
+				<Button label="짧게" onClick={() => setMs(200)} />
+			</UIProvider>
+		);
+	},
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const onConfirm = args.onConfirm as ReturnType<typeof fn>;
+		onConfirm.mockClear();
+		await user.click(button("열기"));
+		await screen.findByRole("alertdialog");
+		await user.click(button("삭제"));
+		await user.click(button("취소"));
+		// react-aria 는 `click` 이 사라지면 80ms 뒤에 스스로 부른다. 그것도 버린다.
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		await expect(onConfirm).not.toHaveBeenCalled();
+		await expect(screen.getByRole("alertdialog")).toBeVisible();
+		await user.keyboard("{Tab}{Enter}");
+		await expect(onConfirm).toHaveBeenCalledTimes(1);
+		await isClosed();
+
+		// 부품에 준 값이 먼저다.
+		await user.click(button("바로 듣는 창"));
+		await screen.findByRole("dialog");
+		await user.click(button("확인"));
+		await expect(onConfirm).toHaveBeenCalledTimes(2);
+		await isClosed();
+
+		await user.click(button("짧게"));
+		await user.click(button("열기"));
+		await screen.findByRole("alertdialog");
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await user.click(button("삭제"));
+		await expect(onConfirm).toHaveBeenCalledTimes(3);
+		await isClosed();
+	},
+};
