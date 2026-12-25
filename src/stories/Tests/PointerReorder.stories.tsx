@@ -73,7 +73,9 @@ export const RowsFollowThePointer: Story = {
 	render: () => <List names={["가", "나", "다", "라"]} heights={{ 나: 90 }} />,
 	play: async () => {
 		const drags = fn();
+		const clicks = fn();
 		document.addEventListener("dragstart", drags);
+		document.addEventListener("click", clicks);
 		const { top } = row("가").getBoundingClientRect();
 		const far = row("다").getBoundingClientRect().bottom - row("가").getBoundingClientRect().bottom;
 		const held = await grab(grip("가"));
@@ -83,6 +85,7 @@ export const RowsFollowThePointer: Story = {
 		await held.by(0, far - 3);
 		await expect(row("가").getBoundingClientRect().top).toBeCloseTo(top + far, 0);
 		await waitFor(() => expect(seen()).toEqual(["나", "다", "가", "라"]));
+		await expect(grip("가"), "끄는 동안에도 손잡이가 눌려 있다").not.toHaveAttribute("data-pressed");
 		await expect(rowNames()).toEqual(["가", "나", "다", "라"]);
 		await expect(previewed).toHaveBeenLastCalledWith(["나", "다", "가", "라"]);
 		await expect(reordered).not.toHaveBeenCalled();
@@ -92,7 +95,10 @@ export const RowsFollowThePointer: Story = {
 		await expect(reordered).toHaveBeenCalledTimes(1);
 		await expect(row("가")).not.toHaveAttribute("style", expect.stringContaining("transform"));
 		await expect(drags).not.toHaveBeenCalled();
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		await expect(clicks, "놓은 것이 누름이 됐다").not.toHaveBeenCalled();
 		document.removeEventListener("dragstart", drags);
+		document.removeEventListener("click", clicks);
 	},
 };
 
@@ -166,6 +172,62 @@ export const SelectedRowsMoveTogether: Story = {
 		await held!.by(0, 400);
 		await held!.drop();
 		await waitFor(() => expect(rowNames()).toEqual(["나", "라", "가", "다"]));
+	},
+};
+
+const Outer = () => {
+	const [items, setItems] = useState(["밖 1", "밖 2"]);
+	return (
+		<ReorderList label="바깥" items={items} getKey={String} getText={String} onReorder={setItems}>
+			{(name) => (
+				<div data-content={name}>
+					{name}
+					{name === "밖 1" ? <List names={["가", "나", "다"]} /> : null}
+				</div>
+			)}
+		</ReorderList>
+	);
+};
+
+/** 줄 안의 목록을 끌어도 바깥 줄은 그대로다. */
+export const NestedList: Story = {
+	render: () => <Outer />,
+	play: async () => {
+		const held = await grab(grip("가"));
+		if (!held) return;
+		await held.by(0, 36);
+		await expect((row("밖 1") as HTMLElement).style.transform).toBe("");
+		await held.drop();
+		await waitFor(() => expect(reordered).toHaveBeenCalledTimes(1));
+		await expect(rowNames()).toEqual(["밖 1", "나", "가", "다", "밖 2"]);
+	},
+};
+
+const SCROLLED = ["아주 긴 문서 하나", "아주 긴 문서 둘", "아주 긴 문서 셋", "아주 긴 문서 넷"];
+
+/** 반쯤 가려진 탭을 누르면 띠가 밀린다. 그래도 탭이 포인터에서 튀지 않는다. */
+export const PressedTabScrollsIntoView: Story = {
+	render: function Render() {
+		const [docs, setDocs] = useState(SCROLLED);
+		return (
+			<div style={{ width: 340 }}>
+				<Pane label="문서" docs={docs} setDocs={setDocs} />
+			</div>
+		);
+	},
+	play: async () => {
+		const list = strip("문서");
+		const half = boxOfTab(SCROLLED[2]!);
+		const edge = list.getBoundingClientRect().right;
+		await expect(half.getBoundingClientRect().right).toBeGreaterThan(edge);
+		const before = half.getBoundingClientRect().left;
+		const held = await grab(nameOf(SCROLLED[2]!));
+		if (!held) return;
+		await waitFor(() => expect(list.scrollLeft).toBeGreaterThan(0));
+		await held.by(-20, 0);
+		// 누른 자리가 그대로 포인터 아래에 온다.
+		await expect(Math.abs(half.getBoundingClientRect().left - (before - 20))).toBeLessThan(2);
+		await held.drop();
 	},
 };
 
@@ -287,6 +349,12 @@ export const TabToAnotherStrip: Story = {
 	play: async () => {
 		const held = await grab(nameOf("가"));
 		if (!held) return;
+		// 제 띠의 끝에서 몇 px 이라 손이 흔들린 것으로 볼 거리지만, 옆 띠의 위다.
+		const near = boxOfTab("라").getBoundingClientRect();
+		await held.move({ x: near.left + 6, y: near.top + 10 });
+		await expect(lastDrag()).toMatchObject({ type: "move", item: "가" });
+		await waitFor(() => expect(boxOfTab("라").querySelector("[data-doc-tab-landing]")).toBeVisible());
+
 		const target = boxOfTab("마").getBoundingClientRect();
 		await held.move({ x: target.left + 5, y: target.top + 10 });
 		await expect(lastDrag()).toMatchObject({ type: "move", item: "가", isOutsideWindow: false });
@@ -393,6 +461,9 @@ const Editor = () => {
 		<div style={{ width: 400 }}>
 			<Pane label="문서" docs={docs} setDocs={setDocs} keepsFocus />
 			<TextInput ref={input} aria-label="편집기" />
+			<div role="textbox" aria-label="글 편집기" contentEditable suppressContentEditableWarning tabIndex={0}>
+				글
+			</div>
 		</div>
 	);
 };
@@ -413,8 +484,20 @@ export const PressKeepsEditorFocus: Story = {
 		await user.keyboard("{Backspace}{Delete}");
 		await expect(closed).not.toHaveBeenCalled();
 
+		// 끌어도 편집기의 커서가 그 자리에 있다.
+		const rich = screen.getByRole("textbox", { name: "글 편집기" });
+		await user.click(rich);
+		await user.keyboard("{End}a");
+		const dragging = await grab(nameOf("가"));
+		await dragging!.by(80, 0);
+		await dragging!.drop();
+		await waitFor(() => expect(tabNames("문서")).not.toEqual(["가", "나", "다"]));
+		await user.keyboard("b");
+		await expect(rich).toHaveTextContent("글ab");
+
 		tab("나").focus();
 		await user.keyboard("{ArrowRight}");
-		await expect(tab("다")).toHaveFocus();
+		await expect(tab("나")).not.toHaveFocus();
+		await expect(document.activeElement).toHaveAttribute("role", "tab");
 	},
 };

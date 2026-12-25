@@ -56,12 +56,13 @@ const canScroll = (element: Element, axis: "x" | "y") => {
 	return axis === "x" ? element.scrollWidth > element.clientWidth : element.scrollHeight > element.clientHeight;
 };
 
-/** 이 축으로 구르는 가장 가까운 상자. 없으면 화면이다. */
-const scrollerOf = (element: Element, axis: "x" | "y"): Element => {
+/** 이 축으로 구르는 가장 가까운 상자. 없으면 화면이다. 창이 떠 있어 화면의 스크롤이 잠겼으면 없다. */
+const scrollerOf = (element: Element, axis: "x" | "y"): Element | null => {
 	for (let each: Element | null = element; each !== null && each !== document.body; each = each.parentElement) {
 		if (canScroll(each, axis)) return each;
 	}
-	return document.scrollingElement ?? document.documentElement;
+	const page = document.scrollingElement;
+	return page !== null && getComputedStyle(page).overflowY !== "hidden" ? page : null;
 };
 
 /** 띠 밖에서의 포인터 */
@@ -123,9 +124,8 @@ const follow = (
 	let group: number[] = [];
 	let others: number[] = [];
 	let order: number[] = [];
-	let startAt = 0;
 	let press = { offsetX: 0, offsetY: 0, width: 0 };
-	let scroller: Element = container;
+	let scroller: Element | null = null;
 	let frame = 0;
 	let isDragging = false;
 	let isOutside = false;
@@ -136,6 +136,9 @@ const follow = (
 		const box = container.getBoundingClientRect();
 		return isX ? event.clientX - box.left + container.scrollLeft : event.clientY - box.top + container.scrollTop;
 	};
+
+	// 누르는 순간의 자리다. 탭은 누르면 골라지고, 고른 탭이 보이게 띠가 밀릴 수 있다.
+	const startAt = contentAt(down);
 
 	const measure = () => {
 		const box = container.getBoundingClientRect();
@@ -210,7 +213,7 @@ const follow = (
 	/** 끝에 대고 있으면 민다. 목록보다 화면이 짧으면 보이는 끝을 본다. */
 	const scrollAtEdge = (before: number) => (now: number) => {
 		frame = requestAnimationFrame(scrollAtEdge(now));
-		if (isOutside) return;
+		if (isOutside || scroller === null) return;
 		const isPage = scroller === document.scrollingElement;
 		const box = isPage ? null : scroller.getBoundingClientRect();
 		const low = Math.max(0, box === null ? 0 : isX ? box.left : box.top);
@@ -236,19 +239,16 @@ const follow = (
 		order = slots.map((_, index) => index);
 		group = (getGroup?.(elements, grabbed) ?? [grabbed]).filter((index) => !isFixed?.(index));
 		others = order.filter((index) => !group.includes(index) && !isFixed?.(index));
-		startAt = contentAt(down);
 		const { left, top, width } = elements[grabbed]!.getBoundingClientRect();
-		press = { offsetX: down.clientX - left, offsetY: down.clientY - top, width };
+		const pressedX = isX ? startAt + container.getBoundingClientRect().left - container.scrollLeft : down.clientX;
+		press = { offsetX: pressedX - left, offsetY: down.clientY - top, width };
 		scroller = scrollerOf(container, axis);
 		isDragging = true;
 
-		// 누름을 끝낸다. 브라우저가 끌기를 시작할 때 보내던 것과 같다. 안 그러면 react-aria 가 놓은 것을 누름으로 친다.
-		const { pointerId, pointerType } = down;
-		handle.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId, pointerType, isPrimary: true }));
-		getSelection()?.removeAllRanges();
 		try {
-			// 창 밖과 `<iframe>` 위에서도 움직임을 받는다. 끄는 요소는 다시 그려질 수 있어 바깥 상자가 잡는다.
-			container.setPointerCapture(pointerId);
+			// 창 밖과 `<iframe>` 위에서도 움직임을 받는다. 끄는 요소는 다시 그려질 수 있어 바깥 상자가 잡는다. 잡으면 react-aria 는 포인터가
+			// 단추를 떠난 것으로 보고 누름을 그만둔다.
+			container.setPointerCapture(down.pointerId);
 		} catch {
 			// 이미 뗀 포인터다. 곧 끝난다.
 		}
@@ -286,7 +286,7 @@ const follow = (
 		setTimeout(() => document.removeEventListener("click", swallow, true));
 	};
 
-	const isOurs = (event: PointerEvent) => event.isTrusted === down.isTrusted && event.pointerId === down.pointerId;
+	const isOurs = (event: PointerEvent) => event.pointerId === down.pointerId;
 
 	window.addEventListener(
 		"pointermove",
@@ -317,7 +317,7 @@ const follow = (
 		},
 		listen,
 	);
-	window.addEventListener("pointercancel", (event) => isOurs(event) && event.isTrusted && finish(), listen);
+	window.addEventListener("pointercancel", (event) => isOurs(event) && finish(), listen);
 	window.addEventListener("blur", (event) => event.target === window && finish(), listen);
 	window.addEventListener(
 		"keydown",
@@ -327,14 +327,25 @@ const follow = (
 			event.preventDefault();
 			event.stopPropagation();
 			finish();
-			// 그만둔 뒤 손을 뗄 때 오는 `click` 도 누른 것이 아니다.
-			window.addEventListener("pointerup", swallowClick, { capture: true, once: true });
+			// 그만둔 뒤 손을 뗄 때 오는 `click` 도 누른 것이 아니다. 떼는 것을 못 받았으면 다음 누름까지 삼키지 않는다.
+			const released = new AbortController();
+			const once = { signal: released.signal, capture: true, once: true };
+			window.addEventListener("pointerup", swallowClick, once);
+			window.addEventListener("pointerdown", () => released.abort(), once);
 		},
 		listen,
 	);
 	document.addEventListener("selectstart", (event) => isDragging && event.preventDefault(), listen);
 
 	return () => finish();
+};
+
+const REORDERS = "data-ui-reorder";
+
+/** 이 상자의 손잡이인가. 줄 안에 또 목록이 있으면 안쪽 것의 손잡이로 바깥 줄까지 끌리면 안 된다. */
+const handleIn = (container: HTMLElement, target: Element, handle: string) => {
+	const pressed = target.closest(handle);
+	return pressed?.closest(`[${REORDERS}]`) === container ? pressed : null;
 };
 
 /**
@@ -362,7 +373,7 @@ const usePointerReorder = (
 		const onPointerDown = (event: PointerEvent) => {
 			({ pointerType } = event);
 			const { handle, allowsTouch, isDisabled } = latest.current;
-			const pressed = (event.target as Element).closest(handle);
+			const pressed = handleIn(element, event.target as Element, handle);
 			// macOS 의 Control+누름은 오른쪽 단추다.
 			if (isDisabled || !pressed || event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
 			if (pointerType === "touch" && !allowsTouch) return;
@@ -374,10 +385,11 @@ const usePointerReorder = (
 			const { handle, allowsTouch } = latest.current;
 			if (!(event.target instanceof Node)) return;
 			const from = event.target instanceof Element ? event.target : event.target.parentElement;
-			if (!from?.closest(handle) || (pointerType === "touch" && !allowsTouch)) return;
+			if (!from || !handleIn(element, from, handle) || (pointerType === "touch" && !allowsTouch)) return;
 			event.preventDefault();
 			event.stopPropagation();
 		};
+		element.setAttribute(REORDERS, "");
 		element.addEventListener("pointerdown", onPointerDown, true);
 		element.addEventListener("dragstart", onDragStart, true);
 		return () => {
