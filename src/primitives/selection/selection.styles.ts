@@ -67,7 +67,7 @@ const switchBoxCva = cva({
  * 보이므로 여기서도 숨긴다.
  */
 const selectionLabelCva = cva({
-	base: "ui:[&>span:first-child:has(>input)]:sr-only ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
+	base: "ui:[&>span:not(:nth-child(n+2)):has(>input)]:sr-only ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 });
 
 /** 묶음. 줄마다 누르는 높이가 있어 세로로는 간격을 더하지 않는다. */

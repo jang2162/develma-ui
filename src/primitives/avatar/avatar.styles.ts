@@ -40,7 +40,7 @@ const avatarGroupCva = cva({
 
 /**
  * 겹침 간격.
- * 첫 자식은 밀지 않는다([&>*:not(:first-child)]).
+ * 첫 자식은 밀지 않는다([&>*:nth-child(n+2)]).
  * 링을 둘러 뒤 아바타와 경계를 만든다 — 카드 바탕색(`ring-card`)을 흉내 낸다.
  *
  * 겹침은 두 글자 이름을 가리지 않는 가장 큰 값이다: 지름/2 − 글자 크기 − 링 2px. xs 는 남는 폭이 없어 겹치지 않는다.
@@ -51,10 +51,10 @@ const avatarOverlapCva = cva({
 	variants: {
 		size: {
 			xs: "",
-			sm: "ui:[&>*:not(:first-child)]:-ms-0.5",
-			md: "ui:[&>*:not(:first-child)]:-ms-1",
-			lg: "ui:[&>*:not(:first-child)]:-ms-1.5",
-			xl: "ui:[&>*:not(:first-child)]:-ms-2.5",
+			sm: "ui:[&>*:nth-child(n+2)]:-ms-0.5",
+			md: "ui:[&>*:nth-child(n+2)]:-ms-1",
+			lg: "ui:[&>*:nth-child(n+2)]:-ms-1.5",
+			xl: "ui:[&>*:nth-child(n+2)]:-ms-2.5",
 		},
 	},
 

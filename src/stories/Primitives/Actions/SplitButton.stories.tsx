@@ -576,7 +576,9 @@ export const ControlledOpenState: Story = {
 		// 부모가 상태를 안 바꿨으므로 계속 열려 있어야 한다 — 닫히면 제어가 아니라 비제어다
 		await expect(screen.queryByRole("menu"), "제어 모드가 비제어로 동작하고 있습니다.").not.toBeNull();
 
-		await expect(canvas.getByRole("button", { name: "저장 더 보기" })).toHaveAttribute("aria-expanded", "true");
+		// 메뉴가 떠 있는 동안 단추는 낭독기에서 가려져 있다.
+		const trigger = canvas.getByRole("button", { name: "저장 더 보기", hidden: true });
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 	},
 };
 
@@ -594,7 +596,7 @@ export const DefaultOpenOpensInitially: Story = {
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 더 보기", hidden: true });
 
 		await expect(await screen.findByRole("menu"), "defaultOpen 이 Menu 에 도달하지 않았습니다.").toBeInTheDocument();
 

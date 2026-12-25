@@ -45,15 +45,12 @@ const controlGroupCva = cva({
 			/*
 			 * 안쪽 모서리 제거 + 인접 테두리 겹침.
 			 *
-			 * `:not(template:first-child+*)` 가 필요한 이유: react-aria 의 컬렉션 구현이
+			 * `of :not(template)` 이 필요한 이유: react-aria 의 컬렉션 구현이
 			 * (`react-aria/dist/private/collections/Hidden.mjs`) 항목을 모으려고 **빈
 			 * `<template>` 을 형제로 렌더한다.** `Select`·`Combobox`·`Menu` 등 컬렉션
 			 * 컴포넌트를 그룹에 넣으면 그것이 맨 앞 자식이 되어, 진짜 첫 컨트롤이
 			 * `:first-child` 가 아니게 되고 **바깥쪽 모서리가 잘못 각진다.**
-			 * `<template>` 은 박스가 없어 눈으로는 보이지 않는다.
-			 *
-			 * 중간에 낀 `<template>` 은 문제가 아니다 — 그 뒤 요소는 실제로 첫째가
-			 * 아니므로 각지는 것이 맞다. 그래서 `:first-child` 로 앵커를 건다.
+			 * `<template>` 은 박스가 없어 눈으로는 보이지 않는다. 그래서 그것을 빼고 센다.
 			 */
 			/*
 			 * 모서리 규칙이 **한 겹 더** 내려가는 이유: 컴포넌트에 따라 시각 요소가 직계
@@ -62,19 +59,19 @@ const controlGroupCva = cva({
 			 * 손대고 버튼은 둥근 채 남아 이음매가 어긋난다(실측으로 잡았다).
 			 *
 			 * 그 한 겹은 여기가 아니라 `ui.css` 의 `ui.join` 층에 있다. 여기 유틸리티로 쓰면 규칙의 끝이 `> *` 가 되어
-			 * 앱 전체가 느려진다. 까닭은 그 층의 주석에 있다. 마지막이 아닌 자식을 `:not(:last-child)` 가 아니라
-			 * `:nth-last-child(n+2)` 로 짚는 것도 같은 까닭이다.
+			 * 앱 전체가 느려진다. 까닭은 그 층의 주석에 있다. 첫째나 마지막이 아닌 자식을 `:not(:first-child)`,
+			 * `:not(:last-child)` 로 짚지 않는 것도 같은 까닭이다.
 			 */
 			horizontal: [
 				"ui:flex-row",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-ms-px",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-s-none",
+				"ui:[&>*:nth-child(n+2_of_:not(template))]:-ms-px",
+				"ui:[&>*:nth-child(n+2_of_:not(template))]:rounded-s-none",
 				"ui:[&>*:nth-last-child(n+2)]:rounded-e-none",
 			].join(" "),
 			vertical: [
 				"ui:flex-col",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)]:-mt-px",
-				"ui:[&>*:not(:first-child):not(template:first-child+*)]:rounded-t-none",
+				"ui:[&>*:nth-child(n+2_of_:not(template))]:-mt-px",
+				"ui:[&>*:nth-child(n+2_of_:not(template))]:rounded-t-none",
 				"ui:[&>*:nth-last-child(n+2)]:rounded-b-none",
 			].join(" "),
 		},

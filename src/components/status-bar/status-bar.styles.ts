@@ -9,7 +9,7 @@ const STATUS_BAR =
 
 /** 묶음은 상자를 만들지 않는다. 항목이 모두 한 줄의 형제여야 자리가 모자랄 때 함께 줄어든다. */
 const STATUS_BAR_START = "ui:contents";
-const STATUS_BAR_END = "ui:contents ui:[&>:first-child]:ms-auto";
+const STATUS_BAR_END = "ui:contents ui:[&>:not(:nth-child(n+2))]:ms-auto";
 
 /**
  * 자리가 넉넉하면 제 글만큼, 모자라면 여덟 글자까지 줄이고, 그래도 모자라면 다음 줄로 간다. `basis` 가 줄일 수 있는 끝이고

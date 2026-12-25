@@ -51,17 +51,21 @@ const Page = () => {
 	);
 };
 
-/** 앱의 `#root` 처럼 화면의 뿌리를 `body` 의 마지막 자식으로 둔다. 창은 그 뒤에 붙었다가 사라진다. */
-const putRootLast = () => {
+type End = "append" | "prepend";
+
+/** 앱의 `#root` 처럼 화면의 뿌리를 `body` 의 마지막(첫) 자식으로 둔다. 창은 그 뒤에 붙었다가 사라진다. */
+const putRoot = (end: End) => {
 	let root: Element = screen.getByTestId("많은 요소");
 	while (root.parentElement && root.parentElement !== document.body) root = root.parentElement;
-	document.body.append(root);
+	document.body[end](root);
 };
 
 /** 붙이고 떼는 값을 전체를 다시 계산하는 값으로 나눈 것. 멈춤이 끼지 않은 가장 빠른 것끼리 견준다. */
-const shareOfFullRecalc = () => {
-	// 화면의 뿌리가 `body` 의 마지막 자식이라야 붙일 때 자리가 바뀐다. 아니면 이 시험은 늘 통과한다.
-	expect(document.body.lastElementChild).toContainElement(screen.getByTestId("많은 요소"));
+const shareOfFullRecalc = (end: End) => {
+	// 화면의 뿌리가 `body` 의 그쪽 끝이라야 붙일 때 자리가 바뀐다. 아니면 이 시험은 늘 통과한다.
+	expect(end === "append" ? document.body.lastElementChild : document.body.firstElementChild).toContainElement(
+		screen.getByTestId("많은 요소"),
+	);
 	const last = [...screen.getByTestId("많은 요소").querySelectorAll("span")].at(-1);
 	if (!last) throw new Error("잴 요소가 없다");
 	const force = () => getComputedStyle(last).color;
@@ -77,7 +81,7 @@ const shareOfFullRecalc = () => {
 	force();
 	// 붙이는 값을 먼저 다 잰다. WebKit 은 `body` 를 다시 계산하면 비싸던 상태가 풀려서, 번갈아 재면 결함이 가려진다.
 	const appended = Array.from({ length: 7 }, () =>
-		timed((step) => (step % 2 === 0 ? document.body.append(box) : box.remove())),
+		timed((step) => (step % 2 === 0 ? document.body[end](box) : box.remove())),
 	);
 	const whole = Array.from({ length: 7 }, () =>
 		timed((step) => {
@@ -91,36 +95,43 @@ const shareOfFullRecalc = () => {
 
 /** 열린 창이 모두 사라질 때까지 Escape 를 누른다. */
 const closeAll = async (press: () => Promise<void>) => {
-	for (let left = screen.queryAllByRole("dialog").length; left > 0; left--) {
+	// 위의 창이 떠 있는 동안 아래 창은 낭독기에서 가려져 있다.
+	const open = () => screen.queryAllByRole("dialog", { hidden: true });
+	for (let left = open().length; left > 0; left--) {
 		await press();
-		await waitFor(() => expect(screen.queryAllByRole("dialog").length).toBeLessThan(left));
+		await waitFor(() => expect(open().length).toBeLessThan(left));
 	}
-	expect(screen.queryAllByRole("dialog")).toEqual([]);
+	expect(open()).toEqual([]);
 };
 
-export const AfterStackedDialogs: Story = {
+const afterStackedDialogs = (end: End): Story => ({
 	render: () => <Page />,
 	play: async () => {
 		const user = await trustedUserEvent();
 		if (!user) return;
-		putRootLast();
+		putRoot(end);
 		await user.click(screen.getByRole("button", { name: "창" }));
 		await user.click(await screen.findByRole("button", { name: "묻기" }));
 		await waitFor(() => expect(screen.getByRole("heading", { name: "위" })).toBeVisible());
 		await closeAll(() => user.keyboard("{Escape}"));
-		expect(shareOfFullRecalc()).toBeLessThan(0.3);
+		expect(shareOfFullRecalc(end)).toBeLessThan(0.3);
 	},
-};
+});
+
+export const AfterStackedDialogs = afterStackedDialogs("append");
+
+/** 낭독 상자처럼 `body` 의 맨 앞에 들어가는 것 */
+export const AtTheFrontAfterStackedDialogs = afterStackedDialogs("prepend");
 
 export const AfterTheCommandPalette: Story = {
 	render: () => <Page />,
 	play: async () => {
 		const user = await trustedUserEvent();
 		if (!user) return;
-		putRootLast();
+		putRoot("append");
 		await user.click(screen.getByRole("button", { name: "명령" }));
 		await waitFor(() => expect(screen.getByText("명령 하나")).toBeVisible());
 		await closeAll(() => user.keyboard("{Escape}"));
-		expect(shareOfFullRecalc()).toBeLessThan(0.3);
+		expect(shareOfFullRecalc("append")).toBeLessThan(0.3);
 	},
 };

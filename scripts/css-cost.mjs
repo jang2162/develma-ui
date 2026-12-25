@@ -12,11 +12,12 @@
  * | `div:last-child .y`. `.y` 가 화면에 있을 때 | 30ms | WebKit |
  * | `[class^="x"]::placeholder`. `body` 의 클래스를 바꿀 때 | 32ms | Chromium |
  * | `.x > :not(:last-child)`, `.x > :last-child`. **창 위에 창을 띄우거나 명령 창을 한 번 연 뒤** | 24ms | WebKit |
- * | `.x > :nth-last-child(n+2)` | 0 | |
+ * | `.x > :not(:first-child)`, `.x > :first-child`, `.x > div:first-child:has(…)`. **같은 때 `body` 의 맨 앞에 넣으면** | 48ms | WebKit |
+ * | `.x > :nth-last-child(n+2)`, `.x > :nth-child(n+2)`, `.x > :not(:nth-child(n+2))` | 0 | |
  * | `:where(.x) > :where(:nth-last-child(n+2))` | 0 | |
  *
  * 마지막이 아닌 자식은 `:nth-last-child(n+2)` 로 짚는다. `:not(:last-child)` 와 뜻도 세기도 같다. 새로 연 화면에서는 둘 다 0 이라
- * 견줄 때는 창을 열고 닫은 뒤에 잰다(`Tests/OverlayCost`).
+ * 견줄 때는 창을 열고 닫은 뒤에 잰다(`Tests/OverlayCost`). 첫째가 아닌 자식은 `:nth-child(n+2)`, 첫째는 `:not(:nth-child(n+2))` 다.
  *
  * 형제의 자리(`:last-child`, `+`)나 `:has()` 는 **꾸밀 요소 자신**에만 두거나, 꾸밀 요소를 클래스나 속성으로 짚는다.
  * 결합자가 있는 것을 `:is()`, `:where()`, `:not()` 안에 넣지 않는다. 자리를 묻는 조상은 클래스로 짚거나, 앱의 뿌리가 될 수 없는
@@ -78,8 +79,8 @@ const isNamed = (compound) =>
 	/[.#[]/.test(bare(compound)) ||
 	alternatives(compound).some((each) => each.every((selector) => isNamed(compounds(selector).at(-1) ?? "")));
 
-/** 마지막인지를 묻는 것. 꾸밀 요소를 짚지 않으면 WebKit 이 앱의 뿌리에도 묻는 것으로 보인다. */
-const ASKS_LAST = /:(?:last-child|only-child|nth-last-child\(\s*1\s*\))/;
+/** 첫째나 마지막인지를 묻는 것. 꾸밀 요소를 짚지 않으면 WebKit 이 앱의 뿌리에도 묻는 것으로 보인다. */
+const ASKS_EDGE = /:(?:first-child|last-child|only-child|nth-(?:last-)?child\(\s*1\s*\))/;
 
 /** `<body>` 의 자식이 될 수 없는 태그. 창이 붙을 때 자리가 바뀌는 것은 `<body>` 의 자식이다. */
 const NEVER_ROOT = /^(?:li|tr|td|th|dt|dd|tbody|thead|option)(?![\w-])/;
@@ -108,8 +109,8 @@ const isCostly = (selector) => {
 			.some((each) => POSITION.test(each) && !NEVER_ROOT.test(each) && !isNamed(each.replace("[id]", "")))
 	)
 		return true;
-	// 창이 붙기 전에는 앱의 뿌리가 마지막 자식이다. `[class]` 와 `[id]` 는 앱의 뿌리에도 걸리니 이름으로 치지 않는다.
-	if (ASKS_LAST.test(subject) && !NEVER_ROOT.test(subject) && !isNamed(subject.replace(/\[(?:class|id)\]/g, "")))
+	// 앱의 뿌리는 창이 붙기 전에는 마지막 자식이고, 앞에 무엇이 들어오기 전에는 첫 자식이다. `[class]` 와 `[id]` 는 앱의 뿌리에도 걸리니 이름으로 치지 않는다.
+	if (ASKS_EDGE.test(subject) && !NEVER_ROOT.test(subject) && !isNamed(subject.replace(/\[(?:class|id)\]/g, "")))
 		return true;
 	if (isNamed(subject)) return false;
 	const hasSibling = split(selector, (char) => char === "+" || char === "~").length > 1;

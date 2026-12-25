@@ -14,6 +14,7 @@ import {
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { CONTROL_ICON_SIZE, ControlSizeContext, IconSizeContext } from "../../contexts.ts";
 import { useFieldValidatedControl } from "../../FieldContext.ts";
+import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -109,6 +110,7 @@ const Select = (props: SelectProps) => {
 			</Button>
 
 			<Popover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-[var(--trigger-width)] ui:p-1")}>
+				<HideOutside />
 				<ListBox className="ui:max-h-[inherit] ui:overflow-auto ui:outline-none">{children}</ListBox>
 			</Popover>
 			<KeepValueOnReset />

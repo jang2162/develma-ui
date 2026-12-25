@@ -4,7 +4,7 @@ import { cva } from "cva";
 const dropzoneCva = cva({
 	base: [
 		// react-aria 가 인라인 `style` 로 숨기는 끌어 놓기 단추와 파일 입력. 까닭은 `selectionLabelCva` 와 같다.
-		"ui:[&>div:first-child:has(>button)]:sr-only ui:[&>input[type=file]]:hidden",
+		"ui:[&>div:not(:nth-child(n+2)):has(>button)]:sr-only ui:[&>input[type=file]]:hidden",
 		"ui:relative ui:rounded-lg ui:border ui:border-dashed ui:border-control ui:bg-card ui:transition-focus ui:outline-0 ui:focusvisible:focus-ring",
 		"ui:data-drop-target:border-accent-text ui:data-drop-target:bg-accent-soft",
 		"ui:isdisabled:border-disabled-bg ui:isdisabled:bg-disabled-bg",

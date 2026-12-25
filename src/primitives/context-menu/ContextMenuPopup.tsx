@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } fr
 import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components";
 import { createPortal } from "react-dom";
 
+import { HideOutside } from "../../hide-outside.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose, afterFocusReturn } from "../after-close.tsx";
@@ -175,6 +176,7 @@ const ContextMenuPopup = ({
 				aria-label={label}
 				className={twMerge(menuPanelCva(), className)}
 			>
+				<HideOutside />
 				<AfterClose run={onAfterClose} />
 				<ContextMenuBody label={label} onClose={onClose}>
 					{children}

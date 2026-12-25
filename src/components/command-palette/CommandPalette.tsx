@@ -15,6 +15,7 @@ import {
 } from "react-aria-components";
 
 import type { COLOR } from "../../constant.ts";
+import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { isMacPlatform } from "../../platform.ts";
 import { ComposingEscape } from "../../primitives/ComposingEscape.tsx";
@@ -132,6 +133,7 @@ const CommandPalette = ({
 		>
 			<AriaModal className={twMerge(commandPalettePanelCva(), className)}>
 				<AriaDialog aria-label={ariaLabel} className="ui:flex ui:min-h-0 ui:flex-col ui:outline-none">
+					<HideOutside />
 					<ComposingEscape />
 					<OverlayEscape close={contextValue.close} />
 					<CommandPaletteContext.Provider value={contextValue}>

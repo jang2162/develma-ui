@@ -19,6 +19,7 @@ import {
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
 import { useFieldValidatedControl } from "../../FieldContext.ts";
+import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -156,6 +157,7 @@ const DatePicker = (props: DatePickerProps) => {
 			/>
 
 			<AriaPopover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:p-(--ui-gap)")}>
+				<HideOutside />
 				<AriaDialog className="ui:outline-none">
 					<AriaCalendar className="ui:w-fit">
 						<header className="ui:mb-2 ui:flex ui:items-center ui:justify-between ui:gap-2">

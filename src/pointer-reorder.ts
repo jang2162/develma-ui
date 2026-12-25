@@ -170,7 +170,7 @@ const follow = (
 
 		const free = slots.map((_, index) => index).filter((index) => !isFixed?.(index));
 		const first = slots[free[0]!]!.start;
-		const end = slots[free.at(-1)!]!;
+		const end = slots[free[free.length - 1]!]!;
 		const own = slots[grabbed]!;
 		const moved = sign * (contentAt(last) - startAt);
 		const isHome = isOutside || !canReorder;

@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useEffect, useInsertionEffect, useRef, useState } from "react";
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 
+import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
@@ -130,10 +131,11 @@ const focusedElement = (): HTMLElement | null => {
 	return active instanceof HTMLElement && active !== document.body ? active : null;
 };
 
-/** 화면에 있어도 다른 창 뒤에 `inert` 로 있으면 포커스를 못 받는다. 옮겨 보고 정말 갔는지 돌려준다. */
+/** 다른 창 뒤에 가려진 것(`hide-outside.tsx`, 앱이 건 `inert`)에는 주지 않는다. 옮겨 보고 정말 갔는지 돌려준다. */
 const tryFocus = (element: HTMLElement | null | undefined): boolean => {
-	element?.focus();
-	return !!element && document.activeElement === element;
+	if (!element || element.closest('[aria-hidden="true"]') !== null) return false;
+	element.focus();
+	return document.activeElement === element;
 };
 
 /**
@@ -282,6 +284,7 @@ const ModalShell = ({
 					{({ close }) => (
 						<>
 							<ReturnFocus to={returnFocusRef} fallback={fallbackFocusRef} />
+							<HideOutside />
 							<AfterClose run={onAfterClose} />
 							<ComposingEscape />
 							<KeepAutoFocus />

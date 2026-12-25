@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Dialog, DialogTrigger, Popover as AriaPopover } from "react-aria-components";
 
+import { HideOutside } from "../../hide-outside.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose } from "../after-close.tsx";
@@ -79,6 +80,7 @@ const PopoverContent = ({
 			<Dialog aria-label={ariaLabel} className="ui:outline-none">
 				{({ close }) => (
 					<>
+						<HideOutside />
 						<AfterClose run={onAfterClose} />
 						<ComposingEscape />
 						<OverlayEscape close={close} />

@@ -450,13 +450,13 @@
 		--_ui-join-t: initial;
 		--_ui-join-b: initial;
 	}
-	[data-control-group="horizontal"] > :not(:first-child):not(template:first-child + *) {
+	[data-control-group="horizontal"] > :nth-child(n + 2 of :not(template)) {
 		--_ui-join-s: 0;
 	}
 	[data-control-group="horizontal"] > :nth-last-child(n + 2) {
 		--_ui-join-e: 0;
 	}
-	[data-control-group="vertical"] > :not(:first-child):not(template:first-child + *) {
+	[data-control-group="vertical"] > :nth-child(n + 2 of :not(template)) {
 		--_ui-join-t: 0;
 	}
 	[data-control-group="vertical"] > :nth-last-child(n + 2) {

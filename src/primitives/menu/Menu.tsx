@@ -15,6 +15,7 @@ import {
 
 import type { COLOR } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
+import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useSteadyProps } from "../../steady-props.ts";
 import { twMerge } from "../../tw.ts";
@@ -93,6 +94,7 @@ const MenuFrame = ({
 		<MenuTrigger isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
 			{trigger}
 			<Popover {...scope} placement={placement} offset={offset} className={twMerge(menuPanelCva(), className)}>
+				<HideOutside />
 				<AfterClose run={onAfterClose} />
 				<MenuBody />
 			</Popover>
