@@ -37,7 +37,8 @@ const TABLE_STACK_CONTAINER = "ui:@container/table";
 const TABLE_STACK = "ui:@max-[640px]/table:block ui:@max-[640px]/table:[&>:is(thead,tbody)]:block";
 
 /** 머리에는 정렬할 수 있는 열과 전체 고르기만 남는다. 나머지 열 이름은 낭독기에만 있고 값 앞에 적힌다. */
-const HEADER_STACK = "ui:@max-[640px]/table:[&>tr]:flex ui:@max-[640px]/table:[&>tr]:flex-wrap";
+const HEADER_STACK =
+	"ui:@max-[640px]/table:[&>tr]:flex ui:@max-[640px]/table:[&>tr]:flex-wrap ui:@max-[640px]/table:[&>tr]:relative";
 
 const HEADER_CELL_STACK =
 	"ui:@max-[640px]/table:not-data-[allows-sorting]:not-data-[selection-cell]:sr-only ui:@max-[640px]/table:flex ui:@max-[640px]/table:grow ui:@max-[640px]/table:items-center ui:@max-[640px]/table:data-[selection-cell]:w-auto ui:@max-[640px]/table:data-[selection-cell]:grow-0";

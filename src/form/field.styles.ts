@@ -1,7 +1,7 @@
 /** `Field` 의 조각. */
 const FIELD_ROOT = "ui:flex ui:flex-col ui:gap-1";
 
-const FIELD_LABEL = "ui:text-sub ui:font-semibold ui:text-fg";
+const FIELD_LABEL = "ui:relative ui:text-sub ui:font-semibold ui:text-fg";
 
 const FIELD_REQUIRED = "ui:ms-0.5 ui:text-danger-text";
 

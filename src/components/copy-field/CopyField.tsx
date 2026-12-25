@@ -96,7 +96,7 @@ const CopyField = ({
 	);
 
 	return (
-		<div ref={root} className={twMerge("ui:flex ui:flex-col ui:gap-1", className)}>
+		<div ref={root} className={twMerge("ui:relative ui:flex ui:flex-col ui:gap-1", className)}>
 			{rows === undefined ? (
 				<ControlGroup size={size}>
 					<TextInput {...(field as TextInputProps)} className="ui:grow" />

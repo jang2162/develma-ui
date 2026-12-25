@@ -294,7 +294,8 @@ const Choice = ({ value, icon, isDisabled, children, className }: ChoiceProps) =
 	 * `ITEM_HEIGHT` 가 세로에만 붙는 이유는 파일 위 주석 ③ 이다 — 가로에서는 트랙이
 	 * 높이를 쥐고 타일이 stretch 로 따라오므로 여기서 명시하면 같은 일을 두 번 한다.
 	 */
-	const itemClass = twMerge(segmentCva({ size, orientation }), className);
+	// 숨긴 `<input>` 의 기준. 까닭은 `selectionLabelCva` 와 같다.
+	const itemClass = twMerge("ui:relative", segmentCva({ size, orientation }), className);
 
 	// AriaRadio 와 AriaCheckbox 는 props 타입이 달라 하나의 변수로 묶으면 좁혀지지 않는다.
 	// 삼항으로 각각 렌더해 각자의 타입을 그대로 쓴다.

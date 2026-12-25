@@ -360,7 +360,10 @@ const Meter = ({
 			aria-label={isLabelled ? ariaLabel : labels.meter}
 			aria-labelledby={ariaLabelledby}
 			aria-describedby={describedBy === "" ? undefined : describedBy}
-			className={twMerge("ui:grid ui:grid-cols-[minmax(0,1fr)_auto] ui:items-center ui:gap-x-2 ui:gap-y-1", className)}
+			className={twMerge(
+				"ui:relative ui:grid ui:grid-cols-[minmax(0,1fr)_auto] ui:items-center ui:gap-x-2 ui:gap-y-1",
+				className,
+			)}
 		>
 			{({ percentage, valueText }) => {
 				const hasValue = showValue && Boolean(valueText);

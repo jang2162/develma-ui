@@ -138,7 +138,7 @@ const statSupportCva = cva({
 
 /** 변화 칩 — 화살표 + sr-only 방향 + 변화 텍스트. 색만 `trendColor` 가 정한다. */
 const statChangeCva = cva({
-	base: "ui:inline-flex ui:items-center ui:gap-0.5",
+	base: "ui:relative ui:inline-flex ui:items-center ui:gap-0.5",
 
 	variants: { trendColor: STAT_TREND_COLOR_CLASS },
 

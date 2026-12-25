@@ -1,4 +1,4 @@
-import { type ReactNode, useContext } from "react";
+import { type ReactNode, type RefObject, useContext, useEffect, useRef } from "react";
 import {
 	type Key,
 	Button,
@@ -17,7 +17,7 @@ import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { SELECTABLE_ITEM } from "../list-item.styles.ts";
-import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OVERLAY_LIST, OVERLAY_LIST_PANEL } from "../overlay.styles.ts";
 import { comboboxCva } from "./combobox.styles.ts";
 
 /** 메뉴가 열리는 상호작용 (RAC MenuTriggerAction). */
@@ -63,6 +63,38 @@ type ComboboxProps = {
 	children: ReactNode;
 };
 
+/**
+ * 목록이 열린 뒤 낮아지면 고르던 항목이 밀려나지 않게 따라간다. 자리를 잡을 때와 휴대폰의 키보드가 올라올 때 낮아진다.
+ *
+ * `Menu` 와 `Select` 는 react-aria 가 포커스를 가진 항목을 보고 맞춘다. 여기는 포커스가 입력에 있어 그것이 안 된다.
+ */
+const KeepFocusedInView = ({ list }: { list: RefObject<HTMLDivElement | null> }) => {
+	useEffect(() => {
+		const box = list.current;
+		if (box === null) return;
+		const follow = () => {
+			const item = box.querySelector("[data-focused]")?.getBoundingClientRect();
+			if (item === undefined) return;
+			const view = box.getBoundingClientRect();
+			// `scrollIntoView` 는 바깥 화면까지 민다.
+			if (item.bottom > view.bottom) box.scrollTop += item.bottom - view.bottom;
+			else if (item.top < view.top) box.scrollTop -= view.top - item.top;
+		};
+		let frame = 0;
+		// react-aria 도 크기가 바뀌면 상자를 잠깐 키웠다가 자리를 다시 잡고, 그 사이에 스크롤이 밀린다. 그 뒤에 맞춘다.
+		const observer = new ResizeObserver(() => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(follow);
+		});
+		observer.observe(box);
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
+	}, [list]);
+	return null;
+};
+
 const Combobox = (props: ComboboxProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
@@ -70,6 +102,7 @@ const Combobox = (props: ComboboxProps) => {
 
 	const control = useFieldValidatedControl(rest, "onSelectionChange");
 	const scope = useScopeAttributes();
+	const list = useRef<HTMLDivElement>(null);
 
 	return (
 		<AriaComboBox {...control} className={twMerge(comboboxCva({ size, shape }), className)}>
@@ -83,8 +116,11 @@ const Combobox = (props: ComboboxProps) => {
 				</IconSizeContext>
 			</Button>
 
-			<Popover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-[var(--trigger-width)] ui:p-1")}>
-				<ListBox className="ui:max-h-60 ui:overflow-auto ui:outline-none">{children}</ListBox>
+			<Popover {...scope} className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}>
+				<KeepFocusedInView list={list} />
+				<ListBox ref={list} className={`${OVERLAY_LIST} ui:max-h-60`}>
+					{children}
+				</ListBox>
 			</Popover>
 		</AriaComboBox>
 	);

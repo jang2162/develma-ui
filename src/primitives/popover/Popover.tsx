@@ -6,7 +6,7 @@ import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose } from "../after-close.tsx";
 import { ComposingEscape } from "../ComposingEscape.tsx";
-import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OVERLAY_CONTENT_PANEL } from "../overlay.styles.ts";
 import { OverlayEscape } from "../OverlayEscape.tsx";
 
 type PopoverProps = {
@@ -75,7 +75,7 @@ const PopoverContent = ({
 			{...scope}
 			placement={placement}
 			offset={offset}
-			className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-40 ui:p-(--ui-gap)", className)}
+			className={twMerge(OVERLAY_CONTENT_PANEL, "ui:min-w-40", className)}
 		>
 			<Dialog aria-label={ariaLabel} className="ui:outline-none">
 				{({ close }) => (

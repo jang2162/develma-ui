@@ -117,7 +117,8 @@ const Link = ({
 		>
 			{children}
 			{external ? (
-				<>
+				// 링크 전체를 기준으로 삼지 않는다. 카드를 통째로 누르게 하려고 링크의 `::after` 를 카드에 펴는 앱이 있다.
+				<span className="ui:relative ui:inline-block">
 					{/*
 					 * Icon 의 base 가 `block` 이라 인라인 문맥에서 줄이 깨진다 — inline-block 으로 덮는다
 					 * (Icon 이 twMerge(icon(...), className) 이라 뒤가 이긴다).
@@ -125,7 +126,7 @@ const Link = ({
 					 */}
 					<SystemIcon name="externalLink" size="control-sm" className="ui:ms-0.5" />
 					<span className="ui:sr-only">{externalLabel ?? labels.opensInNewWindow}</span>
-				</>
+				</span>
 			) : null}
 		</HeadlessLink>
 	);

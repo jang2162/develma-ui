@@ -24,7 +24,7 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
-import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OVERLAY_CONTENT_PANEL } from "../overlay.styles.ts";
 import { cellCva, fieldCva, iconButtonCva, weekdayCva } from "./date-picker.styles.ts";
 import { DateError, DateSegment, IncompleteGuard, useIncomplete } from "./incomplete.tsx";
 
@@ -158,7 +158,7 @@ const DatePicker = (props: DatePickerProps) => {
 				isExplained={control.isInvalid === true || incomplete.isExplained}
 			/>
 
-			<AriaPopover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:p-(--ui-gap)")}>
+			<AriaPopover {...scope} className={OVERLAY_CONTENT_PANEL}>
 				<HideOutside />
 				<AriaDialog className="ui:outline-none">
 					<AriaCalendar className="ui:w-fit">

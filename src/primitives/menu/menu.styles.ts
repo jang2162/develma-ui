@@ -1,11 +1,11 @@
 import { cva } from "cva";
 
 import { LIST_ITEM_BASE } from "../list-item.styles.ts";
-import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OVERLAY_LIST_PANEL } from "../overlay.styles.ts";
 
 /** 메뉴 패널 — 목록형이라 Popover(p-3)보다 조밀하다(Select 패널과 같은 밀도) */
 const menuPanelCva = cva({
-	base: [OVERLAY_SURFACE_BASE, "ui:min-w-40 ui:p-1"],
+	base: [OVERLAY_LIST_PANEL, "ui:min-w-40"],
 });
 
 /**

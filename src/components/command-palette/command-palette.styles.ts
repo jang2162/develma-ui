@@ -33,7 +33,7 @@ const commandPaletteInputRowCva = cva({
 
 /** 명령 목록(Menu) 컨테이너 — 조밀한 패딩 + 스크롤. 링을 쓰지 않는 컨테이너라 outline-none 유지. */
 const commandPaletteListCva = cva({
-	base: "ui:max-h-80 ui:overflow-auto ui:p-1 ui:outline-none",
+	base: "ui:min-h-0 ui:max-h-80 ui:overflow-auto ui:overscroll-contain ui:p-1 ui:outline-none",
 });
 
 /**

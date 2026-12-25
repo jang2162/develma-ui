@@ -46,7 +46,7 @@ const indentFor = (level: number): string => LEVEL_INDENT[Math.min(Math.max(leve
 /** 항목과 묶음 머리가 함께 쓰는 줄. 고른 모양은 `selected.styles.ts` 가 정한다. */
 const sidebarRowCva = cva({
 	base: [
-		"ui:flex ui:min-h-(--ui-h) ui:w-full ui:cursor-pointer ui:items-center ui:gap-2 ui:rounded-sm ui:py-1 ui:text-start ui:text-base",
+		"ui:relative ui:flex ui:min-h-(--ui-h) ui:w-full ui:cursor-pointer ui:items-center ui:gap-2 ui:rounded-sm ui:py-1 ui:text-start ui:text-base",
 		"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
 		"ui:isdisabled:cursor-default ui:isdisabled:text-disabled-fg ui:isdisabled:overlay-none",
 	],

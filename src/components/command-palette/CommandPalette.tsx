@@ -20,6 +20,7 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useLabels } from "../../labels.ts";
 import { isMacPlatform } from "../../platform.ts";
 import { ComposingEscape } from "../../primitives/ComposingEscape.tsx";
+import { TOUCH_INPUT_TEXT } from "../../primitives/input-shell.styles.ts";
 import { menuSectionLabelCva } from "../../primitives/menu/menu.styles.ts";
 import { OverlayEscape } from "../../primitives/OverlayEscape.tsx";
 import { Kbd } from "../../primitives/typography/Kbd.tsx";
@@ -149,7 +150,7 @@ const CommandPalette = ({
 									<AriaInput
 										autoFocus
 										placeholder={placeholder ?? labels.commandPlaceholder}
-										className="ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none"
+										className={`ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none ${TOUCH_INPUT_TEXT.md}`}
 									/>
 								</AriaTextField>
 							</div>

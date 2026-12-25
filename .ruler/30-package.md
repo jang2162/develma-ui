@@ -76,6 +76,11 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
   `Tests/SelectorCost` 가 막고, 까닭과 잰 값은 `scripts/css-cost.mjs` 에 있다.
 - **메뉴나 창을 새로 만들면 안에 `<HideOutside />` 를 둔다**(`src/hide-outside.tsx`). 없으면 react-aria 가 앱의 뿌리에 `inert` 를 걸어 뜰 때마다
   문서 전체를 다시 계산한다. `Tests/HideOutside` 의 `EveryOverlay` 에도 더한다.
+- **떠 있는 상자는 `overlay.styles.ts` 의 `OVERLAY_LIST_PANEL` 과 `OVERLAY_LIST`(목록), `OVERLAY_CONTENT_PANEL`(앱의 글) 을 쓴다.** react-aria 는
+  상자에 최대 높이만 준다. 스크롤을 빼면 낮은 화면에서 아래 항목에 닿지 못한다. `Tests/LowScreen` 에도 더한다.
+- **`sr-only` 나 react-aria 가 숨기는 입력을 두면 가장 가까운 우리 요소에 `ui:relative` 를 준다.** 없으면 문서의 높이가 늘어난다.
+  `Tests/HiddenStaysInside` 에도 더한다.
+- **글을 넣는 요소는 `INPUT_SHELL_SIZE` 나 `TOUCH_INPUT_TEXT` 를 쓴다.** iOS 는 16px 보다 작은 입력을 누르면 화면을 확대한다.
 - **끌어서 옮기는 부품은 `src/pointer-reorder.ts` 를 쓴다.** HTML5 의 끌기는 파일 놓기를 받는 Tauri 창에서 안 된다.
 - 클래스는 `*.tsx` 안에 흩지 말고 `*.styles.ts` 에 둔다.
 - 옛 이름(`surface-0`, `primary` 등)이 다시 들어오면 `Tests/NoLegacyStyle` 이 막는다.
@@ -106,6 +111,7 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 | 시험                                                       | 엔진                 | 까닭                                |
 | ---------------------------------------------------------- | -------------------- | ----------------------------------- |
 | `DensityTokens/TouchDevice`, `ScopePortal/UseDensity` 뒤쪽 | Chromium 만          | 터치 흉내가 CDP 다                  |
+| `TouchInputText` 의 터치 쪽 둘                             | Chromium 만          | 터치 흉내가 CDP 다                  |
 | `ForcedColors` 둘                                          | WebKit 빼고          | WebKit 에는 고대비 모드가 없다      |
 | `ColorMathParity/CompositingMatchesCanvas`                 | Chromium 만 정확히   | 겹친 색의 반올림이 2 까지 갈린다    |
 | `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다    |

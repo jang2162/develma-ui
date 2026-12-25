@@ -58,7 +58,10 @@ const SidebarSection = ({ title, children, className, ...rest }: SidebarSectionP
 	const { isCollapsed } = useSidebarContext();
 
 	return (
-		<li {...rest} className={twMerge(isCollapsed ? "ui:border-border ui:mt-1 ui:border-t ui:pt-1" : "", className)}>
+		<li
+			{...rest}
+			className={twMerge(isCollapsed ? "ui:relative ui:border-border ui:mt-1 ui:border-t ui:pt-1" : "", className)}
+		>
 			{/*
 			 * 레일에서도 라벨을 **제거하지 않는다** — 아래 aria-labelledby 가 이 id 를
 			 * 가리키므로, 지우면 접근명 없는 목록이 남는다. 시각만 숨긴다.

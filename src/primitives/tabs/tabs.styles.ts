@@ -53,7 +53,7 @@ const tabListCva = cva({
 /** 고름은 속성(`data-selected`, `aria-selected`, `aria-current`)으로 안다. */
 const tabCva = cva({
 	base: [
-		"ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5 ui:px-(--ui-px) ui:whitespace-nowrap ui:text-fg",
+		"ui:relative ui:inline-flex ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5 ui:px-(--ui-px) ui:whitespace-nowrap ui:text-fg",
 		"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
 		HOVER_ITEM,
 		"ui:isdisabled:pointer-events-none ui:isdisabled:text-disabled-fg",

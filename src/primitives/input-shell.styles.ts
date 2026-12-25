@@ -14,9 +14,18 @@ const INPUT_SHELL_BASE = [
 	"ui:isdisabled:bg-disabled-bg ui:isdisabled:border-disabled-bg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 ].join(" ");
 
+/**
+ * iOS Safari 는 글자가 16px 보다 작은 입력에 포커스가 가면 화면을 확대하고 되돌리지 않는다. 터치가 주된 입력이면 작은 크기와 크기를
+ * 잠근 자리도 16px 다. 잠근 촘촘의 작은 칸이 커지지 않게 줄 높이는 칸의 안쪽까지만 준다. 잠금: `Tests/TouchInputText`.
+ */
+const TOUCH_INPUT_TEXT = {
+	sm: "ui:pointer-coarse:text-[length:max(16px,var(--ui-text-sub))] ui:pointer-coarse:leading-[min(1.5em,calc(var(--ui-h-sm)_-_2px))]",
+	md: "ui:pointer-coarse:text-[length:max(16px,var(--ui-text))]",
+} as const satisfies Record<CONTROL_SIZE, string>;
+
 const INPUT_SHELL_SIZE: Record<CONTROL_SIZE, string> = {
-	sm: "ui:text-sub ui:min-h-(--ui-h-sm)",
-	md: "ui:text-base ui:min-h-(--ui-h)",
+	sm: `ui:text-sub ui:min-h-(--ui-h-sm) ${TOUCH_INPUT_TEXT.sm}`,
+	md: `ui:text-base ui:min-h-(--ui-h) ${TOUCH_INPUT_TEXT.md}`,
 };
 
 const INPUT_SHELL_SHAPE: Record<DEFAULT_SHAPE, string> = {
@@ -44,4 +53,4 @@ const NATIVE_INPUT_KINDS = [
 /** 글꼴은 상자를 따른다. 코드나 키를 적는 칸에 앱이 `className="font-mono"` 를 주면 안의 글자까지 바뀐다. */
 const INPUT_ELEMENT = "ui:w-full ui:min-w-0 ui:[font-family:inherit] ui:outline-none";
 
-export { INPUT_ELEMENT, INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE, NATIVE_INPUT_KINDS };
+export { INPUT_ELEMENT, INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE, NATIVE_INPUT_KINDS, TOUCH_INPUT_TEXT };

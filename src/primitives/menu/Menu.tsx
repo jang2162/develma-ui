@@ -22,6 +22,7 @@ import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
 import { AfterClose } from "../after-close.tsx";
+import { OVERLAY_LIST } from "../overlay.styles.ts";
 import {
 	menuCheckCva,
 	menuItemCva,
@@ -40,7 +41,7 @@ const MenuBody = () => {
 	const menu = useRef<HTMLDivElement>(null);
 	useTabCloses(menu, () => state?.close());
 	return (
-		<AriaMenu ref={menu} className="ui:outline-none">
+		<AriaMenu ref={menu} className={OVERLAY_LIST}>
 			{useContext(MenuItemsContext)}
 		</AriaMenu>
 	);

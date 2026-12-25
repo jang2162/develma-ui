@@ -65,7 +65,7 @@ const listItemCva = cva({
  */
 const listRowCva = cva({
 	base: [
-		"ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2 ui:rounded-sm ui:px-(--ui-px) ui:py-1 ui:text-start ui:text-base ui:text-fg",
+		"ui:relative ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2 ui:rounded-sm ui:px-(--ui-px) ui:py-1 ui:text-start ui:text-base ui:text-fg",
 		// 누를 수 없는 줄도 앱이 `tabIndex={-1}` 로 포커스를 옮길 수 있다. 「이 항목으로 가기」
 		"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
 	],

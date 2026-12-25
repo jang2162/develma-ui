@@ -10,6 +10,7 @@ import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose, afterFocusReturn } from "../after-close.tsx";
 import { menuPanelCva } from "../menu/menu.styles.ts";
 import { useTabCloses } from "../menu/useTabCloses.ts";
+import { OVERLAY_LIST } from "../overlay.styles.ts";
 import type { ContextMenuPoint } from "./contextMenuPoint.ts";
 
 type ContextMenuPopupProps = {
@@ -106,7 +107,7 @@ const ContextMenuBody = ({ label, onClose, children }: ContextMenuBodyProps) => 
 			aria-label={label}
 			autoFocus={isByPointer ? true : "first"}
 			onClose={onClose}
-			className="ui:outline-none"
+			className={OVERLAY_LIST}
 		>
 			{children}
 		</AriaMenu>

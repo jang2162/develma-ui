@@ -65,9 +65,12 @@ const switchBoxCva = cva({
  *
  * react-aria 는 진짜 `<input>` 을 인라인 `style` 로만 숨긴다. 서버가 그린 HTML 에서는 엄격한 CSP 가 그것을 막아 입력이 하나 더
  * 보이므로 여기서도 숨긴다.
+ *
+ * `relative` 는 숨긴 것의 기준이다. 없으면 `body` 가 기준이 되어, 안쪽만 스크롤하는 화면에서 문서의 높이가 따로 늘어난다. 낭독기용 글을
+ * 둔 다른 부품도 같다. 잠금: `Tests/HiddenStaysInside`.
  */
 const selectionLabelCva = cva({
-	base: "ui:[&>span:not(:nth-child(n+2)):has(>input)]:sr-only ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
+	base: "ui:[&>span:not(:nth-child(n+2)):has(>input)]:sr-only ui:relative ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 });
 
 /** 묶음. 줄마다 누르는 높이가 있어 세로로는 간격을 더하지 않는다. */

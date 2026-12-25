@@ -7,6 +7,24 @@
 - 이 파일은 패키지에 실려 `node_modules` 안에서도 읽힌다. 그래서 링크는 절대 주소로 쓴다.
 - `0.7.0` 이 처음 공개한 버전이다. 그 앞은 공개하지 않은 `@pkg/ui` 였다.
 
+## 0.11.1
+
+결함만 고쳤다. 더하거나 없앤 prop 은 없고 이동 안내도 없다.
+
+### 화면이 바뀐다
+
+- **화면이 낮으면 메뉴 안이 스크롤된다.** `Menu`, `ContextMenu`, `ContextMenuPopup` 의 항목이 많으면 넘친 항목이 상자 밖으로 나가고, 화면 밖이면
+  닿을 수 없었다. 휴대폰과 낮은 데스크톱 창에서 그랬다. `Popover`, `HoverCard`, `DatePicker` 의 달력도 같고, `Select` 와 `Combobox` 의
+  목록은 끝이 상자 밖으로 나가지 않는다. 끝까지 스크롤해도 바깥 화면이 따라 밀리지 않는다.
+- `Combobox` 의 목록이 열린 채 낮아져도(휴대폰의 키보드) 고르던 항목이 보인다.
+- **터치가 주된 입력인 기기에서 입력의 글자가 16px 아래로 내려가지 않는다.** iOS Safari 는 그보다 작은 입력에 포커스가 가면 화면을 확대한다.
+  `size="sm"` 과 `data-ui-density-lock` 을 단 자리의 입력, `NativeSelect`, `Select`, `DatePicker`, `CommandPalette` 가 바뀐다. 칸의 높이는 그대로이고,
+  마우스를 쓰는 기기에서는 아무것도 바뀌지 않는다. 앱이 직접 만든 `contenteditable` 과 `className` 으로 글자를 줄인 입력은 앱에서
+  `@media (pointer: coarse)` 일 때 16px 로 한다.
+- **안쪽만 스크롤하는 화면에서 문서가 따로 밀리지 않는다.** `Checkbox`, `Radio`, `Switch`, `Choice`, `Link` 의 `external`, `CopyField`, `Meter`, `Stat`,
+  접은 `Sidebar`, 좁은 `Table` 이 숨겨 둔 입력과 낭독기용 글이 문서의 높이를 늘렸다. 앱이 `Switch`, `Field` 의 라벨, `ListItem`,
+  `SidebarItem`, `Tab` 안에 넣은 `sr-only` 글도 그랬다.
+
 ## 0.11.0
 
 마우스로 끌어 옮기기가 Tauri 창에서도 되고, 메뉴와 창이 빨리 뜨고, 부품의 글을 한곳에서 바꾼다. 없어진 부품과 prop 은 없다.

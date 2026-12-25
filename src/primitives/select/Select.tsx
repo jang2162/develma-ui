@@ -20,7 +20,7 @@ import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE } from "../input-shell.styles.ts";
 import { SELECTABLE_ITEM } from "../list-item.styles.ts";
-import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
+import { OVERLAY_LIST, OVERLAY_LIST_PANEL } from "../overlay.styles.ts";
 
 /** 폼에 값을 실으려고 react-aria 가 안에 두는 `<select>` 를 숨긴다. 까닭은 `selectionLabelCva` 와 같다. */
 const ROOT = "ui:relative ui:inline-flex ui:flex-col ui:*:data-[react-aria-prevent-focus]:sr-only";
@@ -109,9 +109,9 @@ const Select = (props: SelectProps) => {
 				</IconSizeContext>
 			</Button>
 
-			<Popover {...scope} className={twMerge(OVERLAY_SURFACE_BASE, "ui:min-w-[var(--trigger-width)] ui:p-1")}>
+			<Popover {...scope} className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}>
 				<HideOutside />
-				<ListBox className="ui:max-h-[inherit] ui:overflow-auto ui:outline-none">{children}</ListBox>
+				<ListBox className={OVERLAY_LIST}>{children}</ListBox>
 			</Popover>
 			<KeepValueOnReset />
 		</AriaSelect>
