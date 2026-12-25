@@ -210,7 +210,7 @@ export const PressedTabScrollsIntoView: Story = {
 	render: function Render() {
 		const [docs, setDocs] = useState(SCROLLED);
 		return (
-			<div style={{ width: 340 }}>
+			<div data-testid="칸" style={{ width: 900 }}>
 				<Pane label="문서" docs={docs} setDocs={setDocs} />
 			</div>
 		);
@@ -218,6 +218,9 @@ export const PressedTabScrollsIntoView: Story = {
 	play: async () => {
 		const list = strip("문서");
 		const half = boxOfTab(SCROLLED[2]!);
+		// 글꼴마다 탭의 폭이 다르다. 띠의 끝을 누를 자리 바로 뒤에 둔다.
+		const end = centerOf(nameOf(SCROLLED[2]!)).x + 14;
+		screen.getByTestId("칸").style.width = `${end - list.getBoundingClientRect().left}px`;
 		const edge = list.getBoundingClientRect().right;
 		await expect(half.getBoundingClientRect().right).toBeGreaterThan(edge);
 		const before = half.getBoundingClientRect().left;
