@@ -1257,8 +1257,8 @@ export const ProgressToast: Story = {
 	play: async () => {
 		progressToaster.clear();
 		cancelUpload.mockReset();
-		progressToaster({ id: "up", title: "올리는 중", progress: 10, onCancel: cancelUpload }, { timeout: 300 });
-		const bar = await screen.findByRole("progressbar", { name: "올리는 중" });
+		progressToaster({ id: "up", title: "업로드 중", progress: 10, onCancel: cancelUpload }, { timeout: 300 });
+		const bar = await screen.findByRole("progressbar", { name: "업로드 중" });
 		await expect(bar).toHaveAttribute("aria-valuenow", "10");
 		await expect(bar.closest('[role="alert"]')).toBeNull();
 
@@ -1290,7 +1290,7 @@ export const FailureStays: Story = {
 	play: async () => {
 		failureToaster.clear();
 		failureToaster({ title: "저장하지 못했습니다", color: "danger" }, { timeout: 200 });
-		failureToaster({ id: "up", title: "올리는 중", progress: 40 }, { timeout: 200 });
+		failureToaster({ id: "up", title: "업로드 중", progress: 40 }, { timeout: 200 });
 		failureToaster.update("up", { title: "올리지 못했습니다", color: "danger", progress: undefined });
 		await screen.findByRole("alertdialog", { name: "올리지 못했습니다" });
 		await new Promise((resolve) => setTimeout(resolve, 600));
@@ -1317,8 +1317,8 @@ export const UndoToast: Story = {
 			return original(...args);
 		}) as typeof original;
 		try {
-			undoToaster.undo({ title: "메모를 지웠습니다", onUndo: undo });
-			await screen.findByRole("alertdialog", { name: "메모를 지웠습니다" });
+			undoToaster.undo({ title: "메모를 삭제했습니다", onUndo: undo });
+			await screen.findByRole("alertdialog", { name: "메모를 삭제했습니다" });
 			await waitFor(() => expect(delays).toContain(8000));
 		} finally {
 			window.setTimeout = original;
@@ -1329,7 +1329,7 @@ export const UndoToast: Story = {
 		await waitFor(() => expect(toastCount()).toBe(0));
 		await expect(undo).toHaveBeenCalledTimes(1);
 
-		undoToaster.undo({ title: "할 일을 지웠습니다", onUndo: undo, timeout: 300 });
+		undoToaster.undo({ title: "할 일을 삭제했습니다", onUndo: undo, timeout: 300 });
 		(await screen.findByRole("button", { name: "되돌리기" })).focus();
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		await expect(toastCount()).toBe(1);
@@ -1349,7 +1349,7 @@ export const FirstLineAligned: Story = {
 	play: async () => {
 		alignToaster.clear();
 		alignToaster({ title: "저장했습니다", color: "success" });
-		alignToaster.undo({ title: "지웠습니다", onUndo: undo });
+		alignToaster.undo({ title: "삭제했습니다", onUndo: undo });
 		await waitFor(() => expect(toastCount()).toBe(2));
 		await settleMotion();
 		const middle = (element: Element) => {
@@ -1382,7 +1382,7 @@ export const FocusSurvivesProgressEnd: Story = {
 	),
 	play: async ({ canvas }) => {
 		focusToaster.clear();
-		focusToaster({ id: "up", title: "올리는 중", progress: 0, onCancel: () => {} }, { timeout: 300 });
+		focusToaster({ id: "up", title: "업로드 중", progress: 0, onCancel: () => {} }, { timeout: 300 });
 		(await screen.findByRole("button", { name: "취소" })).focus();
 		focusToaster.update("up", { title: "올렸습니다", progress: undefined });
 		await waitFor(() => expect(screen.getByRole("button", { name: "닫기" })).toHaveFocus());
@@ -1402,7 +1402,7 @@ export const FollowUpStaysPaused: Story = {
 	play: async () => {
 		followUpToaster.clear();
 		followUpToaster.undo({
-			title: "지웠습니다",
+			title: "삭제했습니다",
 			onUndo: () => followUpToaster({ title: "되돌렸습니다" }, { timeout: 300 }),
 		});
 		(await screen.findByRole("button", { name: "되돌리기" })).focus();

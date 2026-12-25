@@ -357,15 +357,15 @@ export const ReturnsFocusToRef: Story = {
 
 			return (
 				<div ref={list} tabIndex={-1} data-testid="list">
-					{hasItem ? <Button label="항목 지우기" onClick={() => setIsOpen(true)} /> : "비었음"}
+					{hasItem ? <Button label="항목 삭제" onClick={() => setIsOpen(true)} /> : "비었음"}
 					<Dialog
-						title="지울까요?"
+						title="삭제할까요?"
 						isOpen={isOpen}
 						onOpenChange={setIsOpen}
 						returnFocusRef={list}
 						footer={({ close }) => (
 							<Button
-								label="지우기"
+								label="삭제"
 								onClick={() => {
 									setHasItem(false);
 									close();
@@ -383,9 +383,9 @@ export const ReturnsFocusToRef: Story = {
 	},
 
 	play: async () => {
-		await userEvent.click(screen.getByRole("button", { name: "항목 지우기" }));
-		await screen.findByRole("dialog", { name: "지울까요?" });
-		await userEvent.click(screen.getByRole("button", { name: "지우기" }));
+		await userEvent.click(screen.getByRole("button", { name: "항목 삭제" }));
+		await screen.findByRole("dialog", { name: "삭제할까요?" });
+		await userEvent.click(screen.getByRole("button", { name: "삭제" }));
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		await waitFor(() => expect(screen.getByTestId("list")).toHaveFocus());
 	},
@@ -410,7 +410,7 @@ const FocusDemo = () => {
 			</h2>
 			{isNoticed && (
 				<p ref={notice} tabIndex={-1}>
-					지웠습니다
+					삭제했습니다
 				</p>
 			)}
 			{hasOpener && <Button label="열기" onClick={() => setOpen("first")} />}
@@ -482,7 +482,7 @@ export const ReturnsFocusToOpener: Story = {
 		await press("제목으로 가는 창");
 		await press("알리고 닫기");
 		await isClosed();
-		const notice = screen.getByText("지웠습니다");
+		const notice = screen.getByText("삭제했습니다");
 		await waitFor(() => expect(notice).toHaveFocus());
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		await expect(notice, "앱이 옮긴 포커스를 빼앗았다").toHaveFocus();

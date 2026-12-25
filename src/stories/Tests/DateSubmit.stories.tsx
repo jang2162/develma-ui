@@ -46,7 +46,7 @@ const WRAPS: Wrap[] = ["form", "field", "named", "validated"];
 type Kind = "date" | "time";
 
 const START = { date: "2024-01-15", time: "09:30:00" };
-const LABEL = { date: "날짜를 끝까지 적어 주세요.", time: "시각을 끝까지 적어 주세요." };
+const LABEL = { date: "날짜를 끝까지 입력하세요.", time: "시각을 끝까지 입력하세요." };
 /** 지웠다가 다시 채우는 칸과 그 값, 그때 실릴 값 */
 const PART = { date: "day", time: "minute" };
 const REFILLED = { date: "2024-01-20", time: "09:20:00" };
@@ -380,13 +380,13 @@ export const ImpossibleDate: Story = {
 		await expect(segment(canvasElement, "month")).toHaveTextContent("02");
 		await WAYS["requestSubmit"]!(canvasElement);
 		await expect(onSubmit).not.toHaveBeenCalled();
-		await waitFor(() => expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인해 주세요."]));
+		await waitFor(() => expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인하세요."]));
 
 		for (const way of Object.values(WAYS)) await way(canvasElement);
 		await expect(onSubmit).not.toHaveBeenCalled();
 		await expect(changed).not.toHaveBeenCalled();
 		await expect(segment(canvasElement, "day")).toHaveTextContent("30");
-		await expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인해 주세요."]);
+		await expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인하세요."]);
 
 		await click(segment(canvasElement, "day"));
 		await press("29");
@@ -476,7 +476,7 @@ export const DayPeriodMissing: Story = {
 		await expect(segment(canvasElement, "dayPeriod")).toHaveTextContent(/오전|AM/);
 		await WAYS["클릭"]!(canvasElement);
 		await expect(onSubmit).not.toHaveBeenCalled();
-		await waitFor(() => expect(errors(canvasElement)).toEqual(["오전과 오후 가운데 골라 주세요."]));
+		await waitFor(() => expect(errors(canvasElement)).toEqual(["오전이나 오후를 선택하세요."]));
 		await expect(segment(canvasElement, "dayPeriod")).toHaveFocus();
 		await press("{ArrowUp}");
 		await waitFor(() => expect(errors(canvasElement)).toEqual([]));

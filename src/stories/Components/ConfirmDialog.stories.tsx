@@ -147,7 +147,7 @@ const TypeNameDemo = () => {
 	const [name, setName] = useState("");
 	return (
 		<Demo title="저장소를 삭제할까요?" tone="danger" confirmLabel="삭제" isConfirmDisabled={name !== "ui"}>
-			<Field label="확인을 위해 ui 를 적어 주세요">
+			<Field label="확인을 위해 ui를 입력하세요">
 				<TextInput value={name} onChange={(event) => setName(event.target.value)} />
 			</Field>
 		</Demo>
@@ -244,7 +244,7 @@ export const DangerNeedsTheButton: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => (
 		<>
-			<Demo title="지울까요?" tone="danger" confirmLabel="삭제" onConfirm={work}>
+			<Demo title="삭제할까요?" tone="danger" confirmLabel="삭제" onConfirm={work}>
 				<TextInput aria-label="이름" />
 			</Demo>
 			<Demo title="바꿀까요?" confirmsOnEnter={false} confirmLabel="바꾸기" onConfirm={work}>
@@ -281,7 +281,7 @@ const amounts = fn<(amount: number) => void>();
 const AmountDemo = () => {
 	const [amount, setAmount] = useState(1);
 	return (
-		<Demo title="몇 개를 지울까요?" onConfirm={() => amounts(amount)}>
+		<Demo title="몇 개를 삭제할까요?" onConfirm={() => amounts(amount)}>
 			<NumberInput aria-label="개수" value={amount} onChange={setAmount} />
 		</Demo>
 	);
@@ -418,7 +418,7 @@ export const EnterStaysInItsDialog: Story = {
 export const ClosingIgnoresConfirm: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => (
-		<Demo title="지울까요?" onConfirm={work}>
+		<Demo title="삭제할까요?" onConfirm={work}>
 			<TextInput aria-label="이름" />
 		</Demo>
 	),
@@ -495,11 +495,11 @@ const ListInDialog = () => {
 			<h3 ref={title} tabIndex={-1}>
 				내 기기
 			</h3>
-			{hasItem && <Button label="기기 지우기" onClick={() => setAsking(true)} />}
+			{hasItem && <Button label="기기 삭제" onClick={() => setAsking(true)} />}
 			<ConfirmDialog
 				isOpen={isAsking}
 				onOpenChange={setAsking}
-				title="지울까요?"
+				title="삭제할까요?"
 				fallbackFocusRef={title}
 				onConfirm={() => setHasItem(false)}
 			/>
@@ -513,9 +513,9 @@ export const FallbackInsideDialog: Story = {
 	render: () => <ListInDialog />,
 	play: async () => {
 		await userEvent.click(button("기기 보기"));
-		await userEvent.click(await screen.findByRole("button", { name: "기기 지우기" }));
+		await userEvent.click(await screen.findByRole("button", { name: "기기 삭제" }));
 		await userEvent.click(await screen.findByRole("button", { name: "확인" }));
-		await waitFor(() => expect(screen.queryByRole("dialog", { name: "지울까요?" })).toBeNull());
+		await waitFor(() => expect(screen.queryByRole("dialog", { name: "삭제할까요?" })).toBeNull());
 		await waitFor(() => expect(screen.getByRole("heading", { name: "내 기기" })).toHaveFocus());
 		await userEvent.keyboard("{Escape}");
 		await isClosed();
@@ -730,8 +730,8 @@ const Overlapping = ({ onConfirm }: { onConfirm: () => void }) => {
 				isOpen={isOpen}
 				onOpenChange={setOpen}
 				tone="danger"
-				title="지울까요?"
-				confirmLabel="지웁니다"
+				title="삭제할까요?"
+				confirmLabel="삭제"
 				onConfirm={onConfirm}
 			/>
 		</>
@@ -747,7 +747,7 @@ export const DoublePressOnlyAsks: Story = {
 		const user = await trustedUserEvent();
 		if (!user) return;
 		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
-		for (const label of ["지웁니다", "취소"]) {
+		for (const label of ["삭제", "취소"]) {
 			Object.assign(ask.style, { left: "0px", top: "0px", width: "60px", height: "30px" });
 			await user.click(ask);
 			const answer = await screen.findByRole("button", { name: label });
@@ -767,7 +767,7 @@ export const DoublePressOnlyAsks: Story = {
 			await new Promise((resolve) => setTimeout(resolve, 600));
 			await expect(args.onConfirm).not.toHaveBeenCalled();
 			await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-			if (label === "취소") await user.click(screen.getByRole("button", { name: "지웁니다" }));
+			if (label === "취소") await user.click(screen.getByRole("button", { name: "삭제" }));
 			else await user.keyboard("{Escape}");
 			await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 		}
@@ -783,7 +783,7 @@ const MountedOnAsk = ({ onConfirm }: { onConfirm: () => void }) => {
 				지우기
 			</button>
 			{isOpen ? (
-				<ConfirmDialog isOpen onOpenChange={setOpen} title="지울까요?" confirmLabel="지웁니다" onConfirm={onConfirm} />
+				<ConfirmDialog isOpen onOpenChange={setOpen} title="삭제할까요?" confirmLabel="삭제" onConfirm={onConfirm} />
 			) : null}
 		</>
 	);
@@ -803,7 +803,7 @@ const manyPressesOnlyAsk = (Subject: typeof MountedOnAsk): Story => ({
 		if (!user || !commands) return;
 		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
 		await user.click(ask);
-		const box = (await screen.findByRole("button", { name: "지웁니다" })).getBoundingClientRect();
+		const box = (await screen.findByRole("button", { name: "삭제" })).getBoundingClientRect();
 		await settleMotion();
 		await user.keyboard("{Escape}");
 		await isClosed();
@@ -821,10 +821,10 @@ const manyPressesOnlyAsk = (Subject: typeof MountedOnAsk): Story => ({
 				await new Promise((resolve) => setTimeout(resolve, 120));
 			}
 			await expect(args.onConfirm).not.toHaveBeenCalled();
-			await expect(screen.getByText("지울까요?")).toBeVisible();
+			await expect(screen.getByText("삭제할까요?")).toBeVisible();
 			// 쉬었다 누른 것은 듣는다.
 			await new Promise((resolve) => setTimeout(resolve, 600));
-			await user.click(screen.getByRole("button", { name: "지웁니다" }));
+			await user.click(screen.getByRole("button", { name: "삭제" }));
 			await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
 		} finally {
 			window.removeEventListener("click", asOne, true);
@@ -855,7 +855,7 @@ export const LateClickIsNotAnswer: Story = {
 		if (!user) return;
 		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
 		await user.click(ask);
-		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		const answer = await screen.findByRole("button", { name: "삭제" });
 		await settleMotion();
 		const box = answer.getBoundingClientRect();
 		await user.keyboard("{Escape}");
@@ -890,7 +890,7 @@ export const LateClickIsNotAnswer: Story = {
 		await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
 
 		// 버린 뒤의 진짜 누름은 듣는다.
-		await user.click(screen.getByRole("button", { name: "지웁니다" }));
+		await user.click(screen.getByRole("button", { name: "삭제" }));
 		await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
 	},
 };
@@ -936,7 +936,7 @@ export const ClickAloneIsHeard: Story = {
 		const user = await trustedUserEvent();
 		if (!user) return;
 		await user.dblClick(canvasElement.querySelector<HTMLElement>("[data-ask]")!);
-		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		const answer = await screen.findByRole("button", { name: "삭제" });
 		await new Promise((resolve) => setTimeout(resolve, 1200));
 		await expect(args.onConfirm).not.toHaveBeenCalled();
 		answer.click();
@@ -1035,9 +1035,9 @@ const SlowAsk = ({ onConfirm }: { onConfirm: () => void }) => {
 				묻기
 			</button>
 			<ConfirmDialog
-				title="지울까요?"
+				title="삭제할까요?"
 				tone="danger"
-				confirmLabel="지웁니다"
+				confirmLabel="삭제"
 				isOpen={isOpen}
 				onOpenChange={setOpen}
 				onConfirm={onConfirm}
@@ -1063,7 +1063,7 @@ export const FrozenDoublePressOnlyAsks: Story = {
 		const commands = await browserCommands();
 		if (!user || !commands || engine() === "firefox") return;
 		await user.click(button("자리 재기"));
-		const answer = await screen.findByRole("button", { name: "지웁니다" });
+		const answer = await screen.findByRole("button", { name: "삭제" });
 		await settleMotion();
 		const box = answer.getBoundingClientRect();
 		await user.keyboard("{Escape}");

@@ -421,8 +421,8 @@ export const ValuePlacement: Story = {
 
 	render: () => (
 		<div className="flex w-64 flex-col gap-4">
-			<Progress value={40} label="올리는 중" showValue />
-			<Progress value={60} aria-label="내려받기" showValue />
+			<Progress value={40} label="업로드 중" showValue />
+			<Progress value={60} aria-label="다운로드" showValue />
 			<Progress value={80} aria-label="숫자 없음" />
 		</div>
 	),
@@ -432,11 +432,11 @@ export const ValuePlacement: Story = {
 		const rect = (el: Element | null | undefined) => (el as Element).getBoundingClientRect();
 		const track = (name: string) => rect(canvas.getByRole("progressbar", { name }).querySelector("div"));
 
-		await expect(rect(canvas.getByText("40%")).bottom).toBeLessThanOrEqual(track("올리는 중").top);
-		await expect(rect(canvas.getByText("40%")).right).toBe(track("올리는 중").right);
-		await expect(track("올리는 중").width).toBe(256);
+		await expect(rect(canvas.getByText("40%")).bottom).toBeLessThanOrEqual(track("업로드 중").top);
+		await expect(rect(canvas.getByText("40%")).right).toBe(track("업로드 중").right);
+		await expect(track("업로드 중").width).toBe(256);
 
-		await expect(rect(canvas.getByText("60%")).left).toBeGreaterThan(track("내려받기").right);
+		await expect(rect(canvas.getByText("60%")).left).toBeGreaterThan(track("다운로드").right);
 		await expect(track("숫자 없음").width).toBe(256);
 	},
 };

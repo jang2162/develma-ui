@@ -170,7 +170,7 @@ export const Slots: Story = {
 	render: () => (
 		<div className="flex flex-col gap-4">
 			<Result status="danger" title="실패" size="sm" action={<Button label="다시 시도" size="sm" />} data-result="full">
-				잠시 후 다시 시도해 주세요.
+				잠시 후 다시 시도하세요.
 			</Result>
 			<Result status="danger" title="실패" size="sm" data-result="omitted" />
 			<Result status="danger" title="실패" size="sm" action={false} data-result="falsy" />
@@ -181,7 +181,7 @@ export const Slots: Story = {
 		const canvas = within(canvasElement);
 		const el = (k: string) => canvasElement.querySelector<HTMLElement>(`[data-result="${k}"]`) as HTMLElement;
 
-		await expect(canvas.getByText("잠시 후 다시 시도해 주세요."), "설명이 렌더되지 않았습니다.").toBeTruthy();
+		await expect(canvas.getByText("잠시 후 다시 시도하세요."), "설명이 렌더되지 않았습니다.").toBeTruthy();
 		await expect(canvas.getByRole("button", { name: "다시 시도" }), "액션이 렌더되지 않았습니다.").toBeTruthy();
 
 		// falsy 액션은 생략과 동일해야 한다(자식 수·높이 절대 일치).

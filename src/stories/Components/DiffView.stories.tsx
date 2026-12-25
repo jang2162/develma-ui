@@ -75,7 +75,7 @@ export const Playground: Story = {
 		await expect(signOf(lineOf("\tif (note.isLocked) return;"))).toBe("+");
 		await expect(signOf(lineOf("\tawait write(note);"))).toBe("−");
 		await expect(signOf(lineOf("};"))).toBe("");
-		await expect(canvas.getAllByText("그대로")).toHaveLength(3);
+		await expect(canvas.getAllByText("변경 없음")).toHaveLength(3);
 		// 말이 묶음 안에 놓여야 스크롤되는 상자 안에서도 화면 밖으로 새지 않는다.
 		await expect(canvas.getByText<HTMLElement>("추가").offsetParent).toBe(added[0]);
 	},
@@ -146,7 +146,7 @@ export const CopyKeepsOnlyText: Story = {
 export const Empty: Story = {
 	args: { rows: [] },
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByRole("group").textContent).toBe("바뀐 내용이 없습니다.");
+		await expect(within(canvasElement).getByRole("group").textContent).toBe("변경 사항이 없습니다");
 	},
 };
 
@@ -409,7 +409,7 @@ export const Folded: Story = {
 	},
 };
 
-/** 줄이 없는 바뀜도 바뀐 것이다. 말없이 빼면 「바뀐 내용이 없습니다」가 뜬다. */
+/** 줄이 없는 바뀜도 바뀐 것이다. 말없이 빼면 「변경 사항이 없습니다」가 뜬다. */
 export const FilesWithoutLines: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => (

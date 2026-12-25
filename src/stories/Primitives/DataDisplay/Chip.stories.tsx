@@ -99,14 +99,14 @@ export const RemovableWithCustomLabel: Story = {
 	parameters: { controls: { disable: true } },
 
 	render: () => (
-		<Chip onRemove={removeSpy} removeLabel="태그 지우기">
+		<Chip onRemove={removeSpy} removeLabel="태그 제거">
 			<strong>React</strong>
 		</Chip>
 	),
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole("button", { name: "태그 지우기" })).toBeInTheDocument();
+		await expect(canvas.getByRole("button", { name: "태그 제거" })).toBeInTheDocument();
 	},
 };
 

@@ -80,7 +80,7 @@ type CommandPaletteProps = {
 	/** 검색 입력 placeholder. 기본 "명령 검색…" */
 	placeholder?: string;
 
-	/** 무결과 표시. 기본 "결과 없음". */
+	/** 무결과 표시. 기본 "검색 결과가 없습니다". */
 	emptyState?: ReactNode;
 
 	/** 패널 className */

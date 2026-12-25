@@ -198,7 +198,7 @@ export const EmptyStateDefault: Story = {
 
 		await userEvent.type(input, "존재하지않는명령");
 		await waitFor(() => expect(screen.queryByRole("menuitem", { name: /새 문서|열기|삭제/ })).toBeNull());
-		await expect(screen.getByText("결과 없음")).toBeInTheDocument();
+		await expect(screen.getByText("검색 결과가 없습니다")).toBeInTheDocument();
 	},
 };
 

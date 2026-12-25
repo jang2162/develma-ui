@@ -197,13 +197,13 @@ export const Disabled: Story = {
 export const AccessibleName: Story = {
 	parameters: { controls: { disable: true } },
 
-	render: () => <FileUpload label="파일 올리기" />,
+	render: () => <FileUpload label="파일 업로드" />,
 
 	play: async ({ canvasElement }) => {
 		// DropZone 은 같은 안내 문구를 접근명으로 쓰는 숨은 a11y 버튼도 갖고 있어
 		// getByRole(name:...) 는 둘 다 매치해 모호해진다 — 트리거 버튼을 직접 짚어 단언한다.
 		const trigger = findTriggerButton(canvasElement);
-		await expect(trigger).toHaveAccessibleName("파일 올리기");
+		await expect(trigger).toHaveAccessibleName("파일 업로드");
 		await expect(trigger).not.toHaveAccessibleName(/upload_file/);
 	},
 };

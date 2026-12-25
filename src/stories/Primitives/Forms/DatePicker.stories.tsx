@@ -382,7 +382,7 @@ const clearDay = async (canvasElement: HTMLElement) => {
 	return day;
 };
 
-const INCOMPLETE = "날짜를 끝까지 적어 주세요.";
+const INCOMPLETE = "날짜를 끝까지 입력하세요.";
 
 /**
  * 있던 날짜의 「일」만 지우면 react-aria 는 값을 옛 날짜로 둔 채 알리지 않는다. 화면과 다른 날짜가 실리지 않게 전송을 막고, 떠나면

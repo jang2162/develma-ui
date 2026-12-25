@@ -266,7 +266,7 @@ export const IncompleteIsInvalid: Story = {
 		await userEvent.keyboard("{Backspace}{Backspace}");
 		await expect(group).not.toHaveAttribute("data-invalid");
 		(document.activeElement as HTMLElement).blur();
-		await expect(await within(canvasElement).findByText("시각을 끝까지 적어 주세요.")).toBeVisible();
+		await expect(await within(canvasElement).findByText("시각을 끝까지 입력하세요.")).toBeVisible();
 		await expect(group).toHaveAttribute("data-invalid");
 	},
 };

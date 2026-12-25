@@ -28,8 +28,10 @@
 - `Tabs`, `DocTabList`, `Tree`, `Table`, `VirtualList` 를 낭독기나 `element.click()` 으로 골라도, 치던 칸이 먼저 저장된다. 마우스만 그랬다.
 - 토스트가 닫히는 0.25초 동안에도 앱이 눌린다. 화면 전체가 전환에 들어가 아무것도 안 눌렸다. 토스트만 움직인다. 이것을 피하려고
   `createToaster({ wrapUpdate })` 를 쓰던 앱은 지워도 된다.
-- 기본 글 넷을 널리 쓰는 말로 바꿨다: `FileUpload` 「파일을 끌어다 놓거나 눌러서 선택하세요」, `Spinner` 「불러오는 중」, `PasswordInput`
-  「비밀번호 숨기기」, 낭독기가 읽는 이름 「페이지 이동」(`Pagination`)과 「현재 위치」(`Breadcrumb`).
+- 부품의 기본 글을 널리 쓰는 말로 바꿨다. `FileUpload` 「파일을 끌어다 놓거나 눌러서 선택하세요」, `Spinner` 「불러오는 중」,
+  `PasswordInput` 「비밀번호 숨기기」, `CommandPalette` 「검색 결과가 없습니다」, `DiffView` 「변경 사항이 없습니다」, `DatePicker` 와
+  `TimeInput` 의 오류 「날짜를 끝까지 입력하세요.」, 낭독기가 읽는 이름 「페이지 이동」(`Pagination`)과 「현재 위치」(`Breadcrumb`) 등이다.
+  앞뒤를 모두 적은 표는 이동 절차의 4번에 있다.
 
 ### 코드가 깨질 수 있다
 

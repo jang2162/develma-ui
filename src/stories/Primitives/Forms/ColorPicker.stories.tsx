@@ -278,7 +278,7 @@ export const NativePicker: Story = {
 	args: { "aria-label": "브랜드 색", defaultValue: "#3B82F6", opensNativePicker: true, onChange: fn() },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
-		const native = canvas.getByLabelText<HTMLInputElement>("색 직접 고르기");
+		const native = canvas.getByLabelText<HTMLInputElement>("색 직접 선택");
 		const hex = canvas.getByRole<HTMLInputElement>("textbox", { name: "HEX 색상 값" });
 		await expect(native).toHaveValue("#3b82f6");
 		const { width, height } = native.getBoundingClientRect();

@@ -55,7 +55,7 @@ export const Playground: Story = {
 			<ListItem
 				icon={<StoryIcon name="mail" />}
 				title="배포가 완료되었습니다"
-				action={<IconButton icon={<StoryIcon name="close" />} label="지우기" size="sm" color="neutral" />}
+				action={<IconButton icon={<StoryIcon name="close" />} label="삭제" size="sm" color="neutral" />}
 			>
 				2분 전 · main
 			</ListItem>
@@ -567,7 +567,7 @@ export const Truncate: Story = {
 				<ListItem
 					icon={<StoryIcon name="mail" />}
 					title="아주 아주 아주 아주 아주 아주 긴 제목이 한 줄을 넘어간다"
-					action={<IconButton icon={<StoryIcon name="close" />} label="지우기" size="sm" color="neutral" />}
+					action={<IconButton icon={<StoryIcon name="close" />} label="삭제" size="sm" color="neutral" />}
 				>
 					아주 아주 아주 아주 아주 아주 긴 설명도 한 줄을 넘어간다
 				</ListItem>
@@ -622,7 +622,7 @@ const WrapDemo = ({ width }: { width: number }) => {
 				<ListItem
 					title="짧은 이름"
 					action={<Button size="sm" color="neutral" label="가기" onClick={() => row.current?.focus()} />}
-					footer={<p data-testid={`footer-${width}`}>연결하지 못했습니다. 주소를 확인해 주세요.</p>}
+					footer={<p data-testid={`footer-${width}`}>연결하지 못했습니다. 주소를 확인하세요.</p>}
 				/>
 			</List>
 		</div>
