@@ -23,6 +23,7 @@ import { DetailedReactHTMLElement } from 'react';
 import { DragEventHandler } from 'react';
 import { FocusEventHandler } from 'react';
 import { FormEvent } from 'react';
+import { FormHTMLAttributes } from 'react';
 import { GridListProps } from 'react-aria-components';
 import { HTMLAttributes } from 'react';
 import { ImgHTMLAttributes } from 'react';
@@ -597,6 +598,7 @@ export type ComboboxProps = {
     onInputChange?: (value: string) => void;
     allowsCustomValue?: boolean;
     menuTrigger?: ComboboxMenuTrigger;
+    autoFocus?: boolean;
     isDisabled?: boolean;
     isRequired?: boolean;
     isInvalid?: boolean;
@@ -632,6 +634,10 @@ export type CommandPaletteProps = {
     shortcut?: string | null;
     placeholder?: string;
     emptyState?: ReactNode;
+    inputValue?: string;
+    onInputChange?: (value: string) => void;
+    filter?: "contains" | "none";
+    defaultFocusedKey?: Key;
     className?: string;
     "aria-label"?: string;
     children: ReactNode;
@@ -675,6 +681,7 @@ export type ConfirmDialogProps = {
     errorMessage?: ReactNode | ((error: unknown) => ReactNode);
     confirmsOnEnter?: boolean;
     closesOnConfirm?: boolean;
+    ignorePressFor?: number;
     isPending?: boolean;
     error?: ReactNode;
     children?: ReactNode;
@@ -838,6 +845,7 @@ export type DatePickerProps = {
     isDateUnavailable?: (date: DateValue) => boolean;
     placeholderValue?: DateValue;
     shouldForceLeadingZeros?: boolean;
+    autoFocus?: boolean;
     isDisabled?: boolean;
     isReadOnly?: boolean;
     isRequired?: boolean;
@@ -1096,6 +1104,7 @@ export type FileTriggerProps = {
     onReject?: (files: File[]) => void;
     acceptedFileTypes?: readonly string[];
     allowsMultiple?: boolean;
+    acceptDirectory?: boolean;
 };
 
 // @public
@@ -1127,7 +1136,7 @@ export type FormProps = {
     onReset?: (event: FormEvent<HTMLFormElement>) => void;
     className?: string;
     children: ReactNode;
-};
+} & Pick<FormHTMLAttributes<HTMLFormElement>, "id" | "aria-label" | "aria-labelledby">;
 
 // @public
 export type FormValues = Record<string, FormDataEntryValue>;
@@ -1899,6 +1908,7 @@ export type NumberInputProps = {
     step?: number;
     commitBehavior?: "snap" | "validate";
     formatOptions?: Intl.NumberFormatOptions;
+    autoFocus?: boolean;
     isDisabled?: boolean;
     isReadOnly?: boolean;
     isRequired?: boolean;
@@ -2233,6 +2243,7 @@ export type SelectProps = {
     selectedKey?: Key | null;
     defaultSelectedKey?: Key;
     onSelectionChange?: (key: Key | null) => void;
+    autoFocus?: boolean;
     isDisabled?: boolean;
     isRequired?: boolean;
     isInvalid?: boolean;
@@ -2752,6 +2763,32 @@ export type TabsProps = {
 };
 
 // @public
+export const TagInput: (props: TagInputProps) => JSX.Element;
+
+// @public (undocumented)
+export type TagInputProps = {
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    onChange?: (value: string[]) => void;
+    validate?: (value: string) => string | undefined;
+    splitsOn?: "newline" | "comma";
+    placeholder?: string;
+    size?: CONTROL_SIZE;
+    name?: string;
+    isDisabled?: boolean;
+    isReadOnly?: boolean;
+    isRequired?: boolean;
+    isInvalid?: boolean;
+    autoFocus?: boolean;
+    id?: string;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    "aria-describedby"?: string;
+    ref?: Ref<HTMLInputElement>;
+    className?: string;
+};
+
+// @public
 const Text_2: (input: TextProps) => DetailedReactHTMLElement<    {
 className: string;
 ref?: Ref<HTMLElement>;
@@ -3101,6 +3138,7 @@ export type TimeInputProps = {
     granularity?: "hour" | "minute" | "second";
     hideTimeZone?: boolean;
     shouldForceLeadingZeros?: boolean;
+    autoFocus?: boolean;
     isDisabled?: boolean;
     isReadOnly?: boolean;
     isRequired?: boolean;
@@ -3378,6 +3416,9 @@ export type UILabels = {
     copyFailed: string;
     copyFieldFailed: string;
     remove: (name: string | undefined) => string;
+    tagAdded: (name: string) => string;
+    tagRemoved: (name: string) => string;
+    tagDuplicate: string;
     rename: string;
     expand: string;
     collapse: string;
@@ -3457,6 +3498,7 @@ export type UIProviderProps = {
     icons?: Partial<Record<SYSTEM_ICON, ReactNode>>;
     labels?: Partial<UILabels>;
     toastRegion?: false | Omit<ToastRegionProps, "queue">;
+    confirmIgnorePressFor?: number;
     children: ReactNode;
 };
 
@@ -3564,19 +3606,39 @@ export type VirtualListHandle = {
 };
 
 // @public (undocumented)
-export type VirtualListProps<T extends object> = {
-    label: string;
+export type VirtualListItemsProps<T extends object> = {
     items: readonly T[];
+    sections?: never;
+} | {
+    sections: readonly VirtualListSection<T>[];
+    items?: never;
+};
+
+// @public (undocumented)
+export type VirtualListOwnProps<T extends object> = {
+    label: string;
     getKey: (item: T) => Key;
     getText: (item: T) => string;
     children: (item: T) => ReactNode;
     onAction?: (item: T) => void;
+    opensOn?: "press" | "doublePress";
     size?: CONTROL_SIZE;
     estimatedRowHeight?: number;
     emptyState?: ReactNode;
     className?: string;
     ref?: Ref<VirtualListHandle>;
-} & Pick<ListBoxProps<object>, "selectionMode" | "selectionBehavior" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
+    selectionBehavior?: ListBoxProps<object>["selectionBehavior"];
+} & Pick<ListBoxProps<object>, "selectionMode" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
+
+// @public (undocumented)
+export type VirtualListProps<T extends object> = VirtualListOwnProps<T> & VirtualListItemsProps<T>;
+
+// @public (undocumented)
+export type VirtualListSection<T extends object> = {
+    id: Key;
+    title: ReactNode;
+    items: readonly T[];
+};
 
 // @public (undocumented)
 export type WrapUpdate = (fn: () => void, action: ToastUpdateAction) => void;

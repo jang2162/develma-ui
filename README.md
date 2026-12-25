@@ -174,6 +174,9 @@ toast.update("up", { title: "업로드했습니다", color: "success", progress:
 `stopImmediatePropagation()` 을 쓰면 안 된다. 부품은 뗀 뒤 80ms 안에 `click` 을 못 보면 스스로 `click()` 을 불러, 버린 누름이 잠시 뒤에
 듣는다. `ConfirmDialog` 는 창을 연 누름의 되풀이를 스스로 거르므로 앱이 막지 않아도 된다.
 
+창이 뜬 직후에 다른 자리를 누른 것까지 버리려면 `<UIProvider confirmIgnorePressFor={350}>` 이나 창의 `ignorePressFor` 를 준다. 기본은 버리지
+않는다. 켜면 창을 띄우자마자 누르는 앱의 시험도 그만큼 기다려야 한다.
+
 ## 창과 포커스
 
 창이 닫히면 포커스가 연 자리로 돌아간다. 창에서 곧바로 다른 창을 열었어도 처음 연 자리다.
@@ -281,6 +284,20 @@ import { I18nProvider } from "react-aria-components";
 묶음을 줄이려고 `@react-aria/optimize-locales-plugin` 을 쓰면 `ko-KR` 과 함께 `en-US` 를 남긴다. `ko-KR` 만 남기면 영어 브라우저에서 날짜
 검증이 화면을 멈춘다.
 
+## 창 버튼이 겹치는 macOS 앱
+
+제목 표시줄을 겹쳐 쓰는 창(`titleBarStyle: Overlay`)에서는 창 버튼이 화면 위에 떠 있다. 그 높이를 한 번 적으면 `Dialog`, `Drawer`,
+`CommandPalette`, 위에 뜨는 토스트가 그만큼 비운다. 전체 화면에서는 창 버튼이 없으니 클래스를 뗀다.
+
+```css
+:root.has-window-buttons {
+	--ui-inset-top: 38px; /* 단위를 뺀 0 은 안 된다 */
+}
+```
+
+기본값은 휴대폰의 노치(`env(safe-area-inset-top)`)다. 화면을 채운 창의 제목을 창 버튼 옆에 두는 앱은 그 창에만
+`className="[--ui-inset-top:0px]"` 를 준다.
+
 ## 끌어 옮기기와 Tauri
 
 `ReorderList` 와 `DocTabList` 는 포인터 이벤트로 끌려서, 파일 놓기를 받는 Tauri 창에서도 된다. `DocTabList` 에 `onDragOutside` 를 주면 탭을 다른
@@ -317,7 +334,7 @@ import { I18nProvider } from "react-aria-components";
 
 ## 버전
 
-`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.11.0`)는 1.0 미만이라 **patch(`0.11.x`)만**
+`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.12.0`)는 1.0 미만이라 **patch(`0.12.x`)만**
 자동으로 받는다 — `0.X.0`(minor bump, "코드가 깨지거나 화면이 바뀌는" 변경)은 caret 범위 밖이라
 소비처가 명시적으로 올려야 들어온다. 무엇이 patch/minor/major 인지, 왜 화면이 바뀌는 변경을
 patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 참고.
@@ -333,7 +350,7 @@ patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang
 
 ```bash
 pnpm exec develma-ui upgrade                    # 최신으로. 보여주고 멈춘다
-pnpm exec develma-ui upgrade --to 0.11.0 --yes  # 읽고 나서 실제로 올린다
+pnpm exec develma-ui upgrade --to 0.12.0 --yes  # 읽고 나서 실제로 올린다
 pnpm exec develma-ui upgrade --yes --verify     # 올린 뒤 이 프로젝트의 build/typecheck 까지 돌린다
 ```
 

@@ -7,6 +7,41 @@
 - 이 파일은 패키지에 실려 `node_modules` 안에서도 읽힌다. 그래서 링크는 절대 주소로 쓴다.
 - `0.7.0` 이 처음 공개한 버전이다. 그 앞은 공개하지 않은 `@pkg/ui` 였다.
 
+## 0.12.0
+
+명령 창에서 한글로 찾은 뒤의 Enter 가 듣고, 긴 목록을 구역으로 나누고, 태그 입력이 생겼다. 없어진 부품과 prop 은 없다.
+이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.11-to-0.12.md>
+
+### 화면이 바뀐다
+
+- **`CommandPalette` 는 늘 첫 결과가 선택되어 있다.** 열자마자 Enter 를 누르면 첫 항목이 실행된다. 지우기, 붙여넣기, 되돌리기 뒤에도 그렇다. macOS
+  의 WKWebView(Tauri 앱)는 한글의 마지막 글자를 조합 이벤트 없이 바꿔 넣어서, 「회의」 를 치고 누른 Enter 가 듣지 않았다. ←, → 로 커서를
+  옮기거나 입력칸을 다시 눌러도 고르던 항목이 남는다.
+- `CommandPalette` 에서 한글을 확정하는 Enter 가 항목을 실행하지 않는다. Safari 와 Tauri 앱에서 그랬다.
+- `VirtualList` 에 `onAction` 과 `selectionMode` 를 함께 주면 마우스로 누르기가 선택이고 두 번 누르기가 열기다. 설명에는 그렇게 적혀 있었는데,
+  `selectionBehavior` 를 안 주면 누를 때마다 열려서 마우스로 선택할 수 없었다.
+- `ListItem` 이 앱이 준 `aria-current` 를 버리지 않는다. 그것만 줘도 선택한 항목의 모양이다. `isCurrent` 와 함께 주면 읽는 말은 `aria-current` 다
+  ([#3](https://github.com/jang2162/develma-ui/issues/3)).
+- 노치가 있는 휴대폰에서 `viewport-fit=cover` 를 쓰는 앱은 `Dialog`, `Drawer`, 위에 뜨는 토스트가 노치만큼 비운다. 화면을 채운 `Dialog` 만 그랬다.
+
+### 코드가 깨질 수 있다
+
+- 앱이 `CommandPalette` 를 열면서 ↓ 를 만들어 보냈으면 지운다. 둘째 항목이 선택된다.
+- `VirtualListProps` 가 합집합 타입이 됐다. `interface` 로 넓힌 앱은 `VirtualListOwnProps` 를 쓴다.
+
+### 더해진 것
+
+- **`TagInput`**: 짧은 글 여럿을 하나씩 추가하고 제거한다. 쉼표가 든 값도 넣을 수 있고, 한글을 조합하는 중의 Enter 로는 추가하지 않고, 키보드만으로
+  다 된다. 값마다 하나씩 폼에 실린다([#6](https://github.com/jang2162/develma-ui/issues/6)).
+- `VirtualList` 의 `sections`(구역의 머리)와 `opensOn="press"`(누르면 선택하고 바로 열기).
+- `CommandPalette` 의 `inputValue`, `onInputChange`, `filter="none"`, `defaultFocusedKey`. 앱이 결과와 순서를 정할 수 있다.
+- `--ui-inset-top`: 화면 위쪽에서 비워 둘 높이. 제목 표시줄을 겹쳐 쓰는 macOS 앱이 창 버튼의 높이를 주면 창과 토스트가 그 밑에 깔리지 않는다.
+- `ConfirmDialog` 의 `ignorePressFor` 와 `UIProvider` 의 `confirmIgnorePressFor`: 창이 뜬 직후의 누름을 버린다. 기본은 버리지 않는다.
+- `FileTrigger` 의 `acceptDirectory`: 폴더를 통째로 고른다([#5](https://github.com/jang2162/develma-ui/issues/5)).
+- `Form` 의 `aria-label`, `aria-labelledby`, `id`, `data-*`. 말없이 버렸다([#2](https://github.com/jang2162/develma-ui/issues/2)).
+- `Select`, `Combobox`, `DatePicker`, `TimeInput`, `NumberInput` 의 타입에 `autoFocus` 가 있다
+  ([#4](https://github.com/jang2162/develma-ui/issues/4)).
+
 ## 0.11.1
 
 결함만 고쳤다. 더하거나 없앤 prop 은 없고 이동 안내도 없다.
