@@ -33,6 +33,10 @@ type UILabels = {
 
 	/** 항목 하나를 빼는 단추: `Chip`, `FileUpload`. 이름을 모르면 `undefined` 다. */
 	remove: (name: string | undefined) => string;
+	/** `TagInput`. 앞의 둘은 낭독기가 읽고, 셋째는 같은 값을 또 넣었을 때 보인다. */
+	tagAdded: (name: string) => string;
+	tagRemoved: (name: string) => string;
+	tagDuplicate: string;
 	/** `EditableText` 의 고치는 단추 */
 	rename: string;
 	/** `Tree` 의 줄을 펴고 접는 단추 */
@@ -150,6 +154,9 @@ const DEFAULT_LABELS: UILabels = {
 	copyFailed: "복사하지 못했습니다",
 	copyFieldFailed: "복사하지 못했습니다. 선택된 값을 직접 복사하세요.",
 	remove: (name) => (name === undefined ? "제거" : `${name} 제거`),
+	tagAdded: (name) => `${name} 추가됨`,
+	tagRemoved: (name) => `${name} 제거됨`,
+	tagDuplicate: "이미 추가했습니다",
 	rename: "이름 바꾸기",
 	expand: "펼치기",
 	collapse: "접기",

@@ -10,6 +10,7 @@ import { DatePicker } from "../../primitives/date-picker/DatePicker.tsx";
 import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { PinInput } from "../../primitives/input/PinInput.tsx";
+import { TagInput } from "../../primitives/input/TagInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { Drawer } from "../../primitives/modal/Drawer.tsx";
@@ -168,6 +169,7 @@ const FIELDS = {
 	DatePicker: <DatePicker aria-label="칸" autoFocus />,
 	TimeInput: <TimeInput aria-label="칸" autoFocus />,
 	NumberInput: <NumberInput aria-label="칸" autoFocus />,
+	TagInput: <TagInput aria-label="칸" defaultValue={["가"]} autoFocus />,
 };
 
 /** 글을 치는 칸이 아니어도 창의 첫 포커스를 받는다. 창 하나에서도, 창 위의 창에서도. */

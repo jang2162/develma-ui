@@ -24,6 +24,9 @@ const chipCva = cva({
 	defaultVariants: { color: "default", variant: "soft", shape: "rounded", interactive: false },
 });
 
-export { chipCva };
+/** 칩 높이를 다 쓴다. 가장 작은 칩에서도 누르는 자리가 24px 이다(WCAG 2.5.8). */
+const CHIP_REMOVE = "ui:-m-px ui:size-(--_ui-chip-h) ui:text-current";
+
+export { CHIP_REMOVE, chipCva };
 
 export type { CHIP_COLOR, CHIP_VARIANT };

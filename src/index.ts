@@ -171,6 +171,7 @@ export * from "./primitives/input/PinInput.tsx";
 export * from "./primitives/input/SearchInput.tsx";
 export * from "./primitives/input/TextInput.tsx";
 export * from "./primitives/input/ShortcutInput.tsx";
+export * from "./primitives/input/TagInput.tsx";
 export * from "./primitives/input/Textarea.tsx";
 export * from "./primitives/layout/AspectRatio.tsx";
 export * from "./primitives/layout/Box.tsx";

@@ -9,7 +9,7 @@ import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { HOVER_ITEM, SELECTED_ITEM } from "../selected.styles.ts";
 import { SteadyText } from "../SteadyText.tsx";
-import { type CHIP_COLOR, type CHIP_VARIANT, chipCva } from "./chip.styles.ts";
+import { type CHIP_COLOR, type CHIP_VARIANT, CHIP_REMOVE, chipCva } from "./chip.styles.ts";
 
 type ChipBaseProps = {
 	/** 색. 기본 회색 */
@@ -99,8 +99,7 @@ const Chip = (props: ChipProps) => {
 					icon={<SystemIcon name="close" />}
 					disabled={isDisabled}
 					onPress={onRemove}
-					// 칩 높이를 다 쓴다. 가장 작은 칩에서도 누르는 자리가 24px 이다(WCAG 2.5.8).
-					className="ui:-m-px ui:size-(--_ui-chip-h) ui:text-current"
+					className={CHIP_REMOVE}
 				/>
 			</span>
 		);

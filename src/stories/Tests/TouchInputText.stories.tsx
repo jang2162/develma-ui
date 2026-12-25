@@ -12,6 +12,7 @@ import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { PasswordInput } from "../../primitives/input/PasswordInput.tsx";
 import { PinInput } from "../../primitives/input/PinInput.tsx";
 import { SearchInput } from "../../primitives/input/SearchInput.tsx";
+import { TagInput } from "../../primitives/input/TagInput.tsx";
 import { Textarea } from "../../primitives/input/Textarea.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { NativeSelect } from "../../primitives/select/NativeSelect.tsx";
@@ -37,6 +38,7 @@ const Inputs = ({ size }: { size: "sm" | "md" }) => (
 		<NumberInput size={size} aria-label="수" />
 		<PinInput size={size} aria-label="번호" length={2} />
 		<Textarea size={size} aria-label="긴 글" rows={1} />
+		<TagInput size={size} aria-label="태그" defaultValue={["가"]} />
 		<NativeSelect size={size} aria-label="고르기">
 			<option>가</option>
 		</NativeSelect>

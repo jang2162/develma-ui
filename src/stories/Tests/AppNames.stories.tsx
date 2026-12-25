@@ -196,6 +196,7 @@ const CASES: Record<string, () => ReactNode> = {
 			</ui.TabList>
 		</ui.Tabs>
 	),
+	TagInput: () => <ui.TagInput defaultValue={["가"]} {...named} />,
 	Text: () => <ui.Text {...named}>가</ui.Text>,
 	TextInput: () => <ui.TextInput {...named} />,
 	Textarea: () => <ui.Textarea {...named} />,

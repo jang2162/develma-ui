@@ -23,6 +23,7 @@ import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
 import { FileUpload } from "../../primitives/file-upload/FileUpload.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
+import { TagInput } from "../../primitives/input/TagInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Meter } from "../../primitives/meter/Meter.tsx";
 import { Segment, SegmentedControl } from "../../primitives/segmented-control/SegmentedControl.tsx";
@@ -110,6 +111,7 @@ const CASES: Record<string, ReactNode> = {
 	ColorPicker: <ColorPicker aria-label="색" opensNativePicker />,
 	ShortcutInput: <ShortcutInput aria-label="키" value="Ctrl+," onChange={() => {}} isMac={false} />,
 	CopyField: <CopyField aria-label="주소" value="a" />,
+	TagInput: <TagInput aria-label="태그" name="tag" defaultValue={["가"]} />,
 	Link: (
 		<Link href="#a" external>
 			밖
