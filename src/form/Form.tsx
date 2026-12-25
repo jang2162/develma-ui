@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, type FormHTMLAttributes, type ReactNode, useState } from "react";
 import { Form as AriaForm } from "react-aria-components";
 
 import { FormSubmitContext } from "./FormSubmitContext.ts";
@@ -27,7 +27,9 @@ type FormProps = {
 	className?: string;
 
 	children: ReactNode;
-};
+
+	// 이름이 없는 폼은 낭독기의 폼 목록에 나오지 않는다. 한 화면에 폼이 둘 이상이면 이름을 준다. `data-*` 도 `<form>` 에 붙는다.
+} & Pick<FormHTMLAttributes<HTMLFormElement>, "id" | "aria-label" | "aria-labelledby">;
 
 const Form = ({
 	onSubmit,
@@ -36,12 +38,14 @@ const Form = ({
 	onReset,
 	className,
 	children,
+	...rest
 }: FormProps) => {
 	// 제출 시도(클라이언트 검증 통과분)마다 증가 — 서버 에러 재제출 재표시 신호. 리렌더엔 안 바뀐다.
 	const [submitGeneration, setSubmitGeneration] = useState(0);
 
 	return (
 		<AriaForm
+			{...rest}
 			validationErrors={validationErrors}
 			validationBehavior={validationBehavior}
 			className={className}

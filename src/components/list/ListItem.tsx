@@ -58,7 +58,8 @@ type ListItemOwnProps = {
 
 	/**
 	 * 지금 보고 있는 항목 — `aria-current` + 고른 항목의 모양. `true` 는 `"page"`(지금 화면)다. 화면이 아니면 무엇인지 적는다:
-	 * 여러 단계 가운데 하나면 `"step"`, 그 밖은 `"true"`. 낭독기가 다르게 읽는다.
+	 * 여러 단계 가운데 하나면 `"step"`, 그 밖은 `"true"`. 낭독기가 다르게 읽는다. `aria-current` 로 줘도 같고, 둘 다 주면 읽는 말은
+	 * `aria-current` 다.
 	 *
 	 * ARIA **선택**(`aria-selected`)이 아니다. 그것은 listbox/grid/tree 안에서만 유효하고,
 	 * `<ul>/<li>` 목록에 얹으면 무효 ARIA 다. 선택형 목록이 필요하면 `Table`/`Tree` 를 쓴다.
@@ -119,6 +120,7 @@ const ListItem = (props: ListItemProps) => {
 		className,
 		href,
 		onClick,
+		"aria-current": given,
 		...rest
 	} = props;
 
@@ -128,16 +130,18 @@ const ListItem = (props: ListItemProps) => {
 
 	const interactive = href !== undefined || onClick !== undefined;
 
+	// 앱이 `aria-current` 를 직접 줘도 같은 뜻이다. JSX 는 그것을 타입으로 막지 못해, 버리면 아무도 모른다.
+	const isHere = isCurrent !== false || (given !== undefined && given !== false && given !== "false");
+	const ariaCurrent = given ?? (isCurrent === true ? "page" : isCurrent || undefined);
+
 	const rowClassName = twMerge(
 		listRowCva({ interactive, disabled: isDisabled, wrap }),
 		tokens.row,
 		// 둘을 함께 두지 않는다. 고른 항목에는 올림을 겹치지 않는다.
-		isCurrent ? SELECTED_ITEM : interactive && !isDisabled ? HOVER_ITEM : "",
+		isHere ? SELECTED_ITEM : interactive && !isDisabled ? HOVER_ITEM : "",
 		isDisabled && "ui:text-disabled-fg",
 		className,
 	);
-
-	const ariaCurrent = isCurrent === true ? "page" : isCurrent || undefined;
 
 	const rowContent = (
 		<>

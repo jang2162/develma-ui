@@ -5,10 +5,16 @@ import { expect, screen, userEvent, waitFor } from "storybook/test";
 import { ConfirmDialog } from "../../components/confirm-dialog/ConfirmDialog.tsx";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
+import { DatePicker } from "../../primitives/date-picker/DatePicker.tsx";
+import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
+import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { PinInput } from "../../primitives/input/PinInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
 import { Drawer } from "../../primitives/modal/Drawer.tsx";
+import { NativeSelect } from "../../primitives/select/NativeSelect.tsx";
+import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { settleMotion } from "../test-utils/motion.ts";
 
@@ -140,5 +146,56 @@ export const ConfirmInDialog: Story = {
 		await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
 		await userEvent.click(await screen.findByRole("button", { name: "물어보기" }));
 		await staysOn(() => screen.getByRole("button", { name: "취소" }));
+	},
+};
+
+const FIELDS = {
+	Select: (
+		<Select aria-label="칸" autoFocus>
+			<SelectItem id="a">가</SelectItem>
+		</Select>
+	),
+	NativeSelect: (
+		<NativeSelect aria-label="칸" autoFocus>
+			<option>가</option>
+		</NativeSelect>
+	),
+	Combobox: (
+		<Combobox aria-label="칸" autoFocus>
+			<ComboboxItem id="a">가</ComboboxItem>
+		</Combobox>
+	),
+	DatePicker: <DatePicker aria-label="칸" autoFocus />,
+	TimeInput: <TimeInput aria-label="칸" autoFocus />,
+	NumberInput: <NumberInput aria-label="칸" autoFocus />,
+};
+
+/** 글을 치는 칸이 아니어도 창의 첫 포커스를 받는다. 창 하나에서도, 창 위의 창에서도. */
+export const EveryField: Story = {
+	render: () => (
+		<Outer>
+			{Object.entries(FIELDS).map(([name, field]) => (
+				<Dialog key={name} title={name} trigger={<Button label={`${name} 창`} />}>
+					<TextInput aria-label="앞 칸" />
+					<div data-testid={name}>{field}</div>
+				</Dialog>
+			))}
+		</Outer>
+	),
+	play: async () => {
+		await userEvent.click(screen.getByRole("button", { name: "열기" }));
+		await screen.findByRole("dialog", { name: "바깥" });
+		for (const name of Object.keys(FIELDS)) {
+			await userEvent.click(screen.getByRole("button", { name: `${name} 창` }));
+			const box = await screen.findByTestId(name);
+			await waitFor(() => expect(box, name).toContainElement(document.activeElement as HTMLElement));
+			await settleMotion();
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			await expect(box, name).toContainElement(document.activeElement as HTMLElement);
+			// 포커스를 받으며 목록이나 달력이 저절로 열리지 않는다.
+			await expect(screen.queryByRole("listbox"), name).toBeNull();
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("dialog", { name })).toBeNull());
+		}
 	},
 };

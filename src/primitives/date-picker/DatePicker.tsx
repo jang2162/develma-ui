@@ -64,6 +64,9 @@ type DatePickerProps = {
 	/** 월·일 앞자리 0 강제. 기본 `true`, `false` 면 로케일 기본을 따른다 */
 	shouldForceLeadingZeros?: boolean;
 
+	/** 처음 그려질 때 포커스를 받는다. 창 안에 두면 창이 열릴 때다 */
+	autoFocus?: boolean;
+
 	isDisabled?: boolean;
 	isReadOnly?: boolean;
 	isRequired?: boolean;

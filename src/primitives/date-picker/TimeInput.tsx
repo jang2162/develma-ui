@@ -48,6 +48,9 @@ type TimeInputProps = {
 	/** 시(hour) 앞자리 0 강제 */
 	shouldForceLeadingZeros?: boolean;
 
+	/** 처음 그려질 때 포커스를 받는다. 창 안에 두면 창이 열릴 때다 */
+	autoFocus?: boolean;
+
 	isDisabled?: boolean;
 	isReadOnly?: boolean;
 	isRequired?: boolean;

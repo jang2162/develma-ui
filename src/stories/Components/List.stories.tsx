@@ -787,3 +787,36 @@ export const LinkOnClick: Story = {
 		await expect(navigate).toHaveBeenCalledWith("/here");
 	},
 };
+
+/** 앱이 준 `aria-current` 를 버리지 않는다. 그것만 줘도 고른 모양이고, `isCurrent` 와 함께 주면 읽는 말은 `aria-current` 다. */
+export const AppAriaCurrent: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<List aria-label="목록">
+			<ListItem title="속성만" aria-current="true" onClick={() => {}} />
+			<ListItem title="둘 다" isCurrent aria-current="step" onClick={() => {}} />
+			<ListItem title="아님" aria-current="false" onClick={() => {}} />
+			<ListItem title="링크" href="#a" aria-current="location" />
+			<ListItem title="기준" isCurrent onClick={() => {}} />
+			<ListItem title="보통" onClick={() => {}} />
+		</List>
+	),
+	play: async ({ canvas }) => {
+		const row = (name: string) => canvas.getByText(name).closest<HTMLElement>("[data-list-row]")!;
+		const look = (name: string) => {
+			const { backgroundColor, color, fontWeight } = getComputedStyle(row(name));
+			return [backgroundColor, color, fontWeight];
+		};
+		for (const [name, value, twin] of [
+			["속성만", "true", "기준"],
+			["둘 다", "step", "기준"],
+			["링크", "location", "기준"],
+			["아님", "false", "보통"],
+		] as const) {
+			await expect(row(name), name).toHaveAttribute("aria-current", value);
+			await expect(look(name), name).toEqual(look(twin));
+		}
+		await expect(look("기준")).not.toEqual(look("보통"));
+		await expect(row("기준")).toHaveAttribute("aria-current", "page");
+	},
+};

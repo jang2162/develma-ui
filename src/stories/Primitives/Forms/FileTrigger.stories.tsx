@@ -88,3 +88,30 @@ export const RejectsOthers: Story = {
 		await expect(args.onReject).toHaveBeenCalledExactlyOnceWith([files[1]]);
 	},
 };
+
+/** 폴더를 통째로 고른다. 파일마다 폴더 안의 경로가 있다. 형식이 다른 파일은 여기서도 거른다. */
+export const PicksFolder: Story = {
+	args: { acceptDirectory: true },
+	parameters: { controls: { disable: true } },
+	play: async ({ args }) => {
+		const onSelect = args.onSelect as ReturnType<typeof fn>;
+		const onReject = args.onReject as ReturnType<typeof fn>;
+		onSelect.mockClear();
+		onReject.mockClear();
+		const input = fileInput(screen.getByRole("button", { name: "파일 불러오기" }))!;
+		await expect(input).toHaveAttribute("webkitdirectory");
+		const inFolder = (name: string, type: string) => {
+			const file = new File(["{}"], name, { type });
+			Object.defineProperty(file, "webkitRelativePath", { value: `화면/${name}` });
+			return file;
+		};
+		// 시험에서는 폴더를 고를 수 없다. 고른 것이 온 뒤부터 본다.
+		const files = [inFolder("a.json", "application/json"), inFolder(".DS_Store", "")];
+		Object.defineProperty(input, "files", { configurable: true, value: files });
+		input.dispatchEvent(new Event("change", { bubbles: true }));
+		await expect(onSelect).toHaveBeenCalledTimes(1);
+		const [picked] = onSelect.mock.calls[0]! as [File[]];
+		await expect(picked.map((file) => file.webkitRelativePath)).toEqual(["화면/a.json"]);
+		await expect(onReject).toHaveBeenCalledTimes(1);
+	},
+};

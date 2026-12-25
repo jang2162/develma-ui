@@ -18,6 +18,12 @@ type FileTriggerProps = {
 
 	/** 여럿을 한꺼번에 고를 수 있는가 */
 	allowsMultiple?: boolean;
+
+	/**
+	 * 파일이 아니라 폴더를 고른다. 안의 파일이 하위 폴더까지 모두 오고, 폴더 안의 경로는 파일마다 `webkitRelativePath` 에 있다.
+	 * `.DS_Store` 같은 숨은 파일도 온다. 브라우저의 폴더 창은 형식을 거르지 않아, `acceptedFileTypes` 에 맞지 않는 것은 `onReject` 로 간다.
+	 */
+	acceptDirectory?: boolean;
 };
 
 /**
@@ -32,12 +38,20 @@ type FileTriggerProps = {
  * </FileTrigger>
  * ```
  */
-const FileTrigger = ({ children, onSelect, onReject, acceptedFileTypes, allowsMultiple = false }: FileTriggerProps) => (
+const FileTrigger = ({
+	children,
+	onSelect,
+	onReject,
+	acceptedFileTypes,
+	allowsMultiple = false,
+	acceptDirectory = false,
+}: FileTriggerProps) => (
 	// react-aria 는 파일 입력을 인라인 `style` 로 숨긴다. 엄격한 CSP 를 건 서버 화면에서는 그것이 막혀 입력이 드러난다.
 	<span className="ui:contents ui:[&>input[type=file]]:hidden">
 		<AriaFileTrigger
 			acceptedFileTypes={acceptedFileTypes}
 			allowsMultiple={allowsMultiple}
+			acceptDirectory={acceptDirectory}
 			onSelect={(list) => {
 				const files = [...(list ?? [])];
 				const accepted = files.filter((file) => matchesAcceptedFileTypes(file, acceptedFileTypes));

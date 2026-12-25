@@ -51,6 +51,9 @@ type ComboboxProps = {
 	/** 메뉴가 열리는 상호작용 방식 (기본 RAC "input") */
 	menuTrigger?: ComboboxMenuTrigger;
 
+	/** 처음 그려질 때 포커스를 받는다. 창 안에 두면 창이 열릴 때다 */
+	autoFocus?: boolean;
+
 	isDisabled?: boolean;
 	isRequired?: boolean;
 	isInvalid?: boolean;

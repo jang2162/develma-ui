@@ -52,6 +52,9 @@ type SelectProps = {
 	defaultSelectedKey?: Key;
 	onSelectionChange?: (key: Key | null) => void;
 
+	/** 처음 그려질 때 포커스를 받는다. 창 안에 두면 창이 열릴 때다 */
+	autoFocus?: boolean;
+
 	isDisabled?: boolean;
 	isRequired?: boolean;
 	isInvalid?: boolean;
