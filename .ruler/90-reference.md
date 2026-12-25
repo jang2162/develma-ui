@@ -8,6 +8,7 @@
 | 버전을 올릴 때, 변경이 major·minor·patch 중 무엇인지 볼 때 | `docs/guides/versioning.md` — **"화면이 바뀌는가"가 따로 있는 축**이다 |
 | 배포할 때                                                  | `docs/guides/releasing.md`                                             |
 | 릴리스에 무엇이 들어갔는지 볼 때, 릴리스 노트를 쓸 때      | `CHANGELOG.md`                                                         |
+| 다음 판에 무엇을 넣고 왜 뺐는지 볼 때                      | `docs/guides/plans/<버전>.md`                                          |
 | 앱이 버전 사이를 옮기는 절차                               | `docs/manual/migration/<이전>-to-<지금>.md`                            |
 | 앱이 이 패키지를 설치하고 설정하는 방법                    | `README.md` — 공개 API 를 바꾸면 여기가 어긋나지 않는지 본다           |
 | 올라온 이슈를 분류하고 닫을 때                             | `docs/guides/issue-roundtrip.md`                                       |
