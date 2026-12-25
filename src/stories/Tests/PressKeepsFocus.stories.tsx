@@ -110,3 +110,46 @@ export const BlurWithinOneFrame: Story = {
 		expect(blurred).toHaveBeenCalledTimes(1);
 	},
 };
+
+const LockedDialog = () => {
+	const [isLocked, setLocked] = useState(true);
+	return (
+		<>
+			<TextInput aria-label="암호" />
+			<Button label="허용" disabled={isLocked} disabledMode="aria" onClick={() => saved("허용")} />
+			<Button label="풀기" onPress={() => setLocked(false)} preventFocusOnPress />
+			<Button label="Tab 에서 뺀 것" tabIndex={-1} />
+		</>
+	);
+};
+
+/** 잠긴 단추를 눌러도 포커스가 옮겨 가지 않는다. 옮기면 잠금이 풀린 뒤 누른 Enter 가 「허용」 이 된다. */
+export const LockedButtonKeepsFocus: Story = {
+	render: () => <LockedDialog />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		saved.mockClear();
+		const field = screen.getByRole("textbox", { name: "암호" });
+		const allow = screen.getByRole("button", { name: "허용" });
+		await user.click(field);
+		await user.click(allow, { force: true });
+		await expect(field).toHaveFocus();
+		await user.click(screen.getByRole("button", { name: "풀기" }));
+		await waitFor(() => expect(allow).not.toHaveAttribute("aria-disabled"));
+		await user.keyboard("{Enter}");
+		await expect(saved).not.toHaveBeenCalled();
+		// 키보드로는 잠긴 채로도 간다. 까닭을 적은 툴팁을 읽어야 한다.
+		allow.focus();
+		await expect(allow).toHaveFocus();
+	},
+};
+
+/** `tabIndex={-1}` 을 말없이 0 으로 덮지 않는다. */
+export const TabIndexIsKept: Story = {
+	render: () => <LockedDialog />,
+	play: async () => {
+		await expect(screen.getByRole("button", { name: "Tab 에서 뺀 것" }).tabIndex).toBe(-1);
+		await expect(screen.getByRole("button", { name: "풀기" }).tabIndex).toBe(0);
+	},
+};

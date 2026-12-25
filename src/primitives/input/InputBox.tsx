@@ -122,7 +122,7 @@ const InputBox = ({
 				{/* 좌우 여백은 입력 요소가 갖는다. 껍데기에 두면 그 자리를 눌러도 포커스가 안 온다. */}
 				<div
 					className={twMerge(
-						"ui:flex ui:min-w-0 ui:grow ui:self-stretch ui:[&>*]:px-[var(--_ui-input-px,var(--ui-px))]",
+						"ui:flex ui:min-w-0 ui:grow ui:self-stretch ui:[font-family:inherit] ui:[&>*]:px-[var(--_ui-input-px,var(--ui-px))]",
 						prefix ? "ui:[&>*]:ps-1.5" : null,
 						suffix ? "ui:[&>*]:pe-1.5" : null,
 					)}

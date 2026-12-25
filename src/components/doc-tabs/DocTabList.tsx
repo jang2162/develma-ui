@@ -171,9 +171,9 @@ const LandingMark = ({ edge }: { edge: "before" | "after" }) => (
 	<span aria-hidden="true" data-doc-tab-landing="" className={docTabDropCva({ edge, active: true })} />
 );
 
-/** 누를 때 포커스를 안 옮긴다. `pointerdown` 까지 막아야 `leave-field.ts` 도 포커스를 안 옮긴다. */
+/** 누를 때 포커스를 안 옮긴다. `pointerdown` 과 `click` 까지 막아야 `leave-field.ts` 도 포커스를 안 옮긴다. */
 const keepFocus = (event: MouseEvent) => event.button === 0 && event.preventDefault();
-const KEEP_FOCUS = { onPointerDownCapture: keepFocus, onMouseDown: keepFocus };
+const KEEP_FOCUS = { onPointerDownCapture: keepFocus, onMouseDown: keepFocus, onClickCapture: keepFocus };
 
 type DocTabLabelProps = ComponentProps<"div"> & { tabKey: Key; onDelete: () => void };
 

@@ -165,6 +165,24 @@ export const InTree = savesFirst("Tree");
 export const InTable = savesFirst("Table");
 export const InVirtualList = savesFirst("VirtualList");
 
+/** 낭독기와 음성 제어는 `pointerdown` 없이 `click` 만 보낸다. */
+const savesFirstByClick = (name: string): Story => ({
+	render: () => <Subject name={name} />,
+	play: async () => {
+		const typed = await type("abc");
+		if (!typed) return;
+		rowOrTab("나").click();
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "칸 b" })).toBeInTheDocument());
+		await expect(logged()).toEqual(["저장 abc", "고름 b"]);
+	},
+});
+
+export const ByClickInTabs = savesFirstByClick("Tabs");
+export const ByClickInDocTabList = savesFirstByClick("DocTabList");
+export const ByClickInTree = savesFirstByClick("Tree");
+export const ByClickInTable = savesFirstByClick("Table");
+export const ByClickInVirtualList = savesFirstByClick("VirtualList");
+
 /** 한글을 조합하는 중에 눌러도 조합하던 글자까지 저장된다. */
 export const WhileComposing: Story = {
 	render: () => <Subject name="Tabs" />,

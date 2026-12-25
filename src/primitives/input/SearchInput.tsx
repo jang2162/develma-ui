@@ -20,7 +20,7 @@ type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 		/** 안의 `<input>` */
 		ref?: Ref<HTMLInputElement>;
 
-		/** × 나 Escape 로 지웠을 때. 안 주면 빈 값으로 `onChange` 를 부른다. */
+		/** × 나 Escape 로 지웠을 때. 글을 지운 Escape 는 입력을 담은 창을 닫지 않는다. 안 주면 빈 값으로 `onChange` 를 부른다. */
 		onClear?: () => void;
 
 		/** clear 버튼 aria-label */
@@ -77,7 +77,11 @@ const SearchInput = (props: SearchInputProps) => {
 	};
 
 	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === "Escape" && current && !isComposingKey(e.nativeEvent)) clear();
+		if (e.key === "Escape" && current && !isComposingKey(e.nativeEvent)) {
+			clear();
+			// 이 Escape 는 글을 지우는 데 썼다. 입력을 담은 창까지 닫히지 않는다.
+			e.stopPropagation();
+		}
 		onKeyDown?.(e);
 	};
 

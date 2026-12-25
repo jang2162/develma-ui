@@ -1,5 +1,8 @@
 const FOCUSABLE = "[tabindex], a[href], button, input, select, textarea, [contenteditable]";
 
+/** 떠날 때 값을 굳히거나 저장하는 것 */
+const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="spinbutton"]';
+
 /**
  * 탭이나 줄을 마우스로 눌러 고를 때, 앱에 알리기 직전에 치던 칸을 떠난다.
  *
@@ -14,8 +17,13 @@ const leaveField = () => {
 	const { event } = window;
 	// 앱이 누름을 막았으면 포커스를 지키겠다는 뜻이다.
 	if (!(event?.target instanceof Element) || event.defaultPrevented) return;
-	// 줄의 체크박스는 뗄 때 고르는데, 그때도 포커스가 아직 치던 칸에 있다.
-	if (event.type !== "pointerdown" && !(event.type === "click" && event.target.closest("label"))) return;
+	// 줄의 체크박스는 뗄 때 고르는데, 그때도 포커스가 아직 치던 칸에 있다. 낭독기와 음성 제어의 누름, `element.click()` 은 `pointerdown`
+	// 없이 `click` 만 오고(`detail` 0) 포커스를 옮기지 않는다.
+	const isLateClick =
+		event.type === "click" &&
+		(event.target.closest("label") !== null ||
+			((event as MouseEvent).detail === 0 && document.activeElement?.matches(FIELD) === true));
+	if (event.type !== "pointerdown" && !isLateClick) return;
 	event.target.closest<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
 };
 

@@ -190,8 +190,8 @@ const ConfirmDialog = ({
 	}, [isOpen]);
 
 	/**
-	 * 두 번 빠르게 누른 것의 둘째인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 둘째 누름이 막 뜬
-	 * 창에 떨어진다. `UIProvider` 없이 열 때 붙인 창은 앞의 누름을 못 보았으므로 `detail` 도 본다.
+	 * 창을 연 누름에 빠르게 이어 누른 것인가. 창은 가운데에 뜨므로 묻는 단추와 답하는 단추가 겹칠 수 있고, 그러면 이어진 누름이 막 뜬
+	 * 창에 떨어진다. `UIProvider` 없이 한 박자 늦게 붙인 창은 앞의 누름을 못 보았으므로 `detail` 도 본다.
 	 */
 	const isRepeat = (event: { detail: number }): boolean => event.detail > 1 || isRepeatOfPressBefore(openedAt.current);
 

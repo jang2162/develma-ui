@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, screen, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { SEMANTIC_COLOR_MAP } from "../../../constant.ts";
 import { SearchInput } from "../../../primitives/input/SearchInput.tsx";
+import { TextInput } from "../../../primitives/input/TextInput.tsx";
+import { Dialog } from "../../../primitives/modal/Dialog.tsx";
 import { uiColor } from "../../test-utils/uiColor.ts";
 import { trustedUserEvent } from "../../test-utils/vitestBrowser.ts";
 
@@ -255,5 +257,50 @@ export const ClearByKeyboardKeepsFocus: Story = {
 			await expect(input).toHaveValue("");
 			await expect(input).toHaveFocus();
 		}
+	},
+};
+
+const closeAsked = fn();
+
+/** 창 안에서 글을 지운 Escape 는 창을 닫지 않는다. 빈 칸에서 누른 것은 닫는다. 앱의 `onKeyDown` 은 둘 다 받는다. */
+export const EscapeInDialog: Story = {
+	parameters: { controls: { disable: true } },
+	args: { "aria-label": "찾기", defaultValue: "글", onKeyDown: fn() },
+	render: (args) => (
+		<Dialog title="설정" isOpen onOpenChange={closeAsked}>
+			<SearchInput {...args} />
+		</Dialog>
+	),
+	play: async ({ args }) => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		closeAsked.mockClear();
+		const input = await screen.findByRole("searchbox", { name: "찾기" });
+		await user.click(input);
+		await user.keyboard("{Escape}");
+		await waitFor(() => expect(input).toHaveValue(""));
+		await expect(closeAsked).not.toHaveBeenCalled();
+		await expect(args.onKeyDown).toHaveBeenCalledTimes(1);
+		await user.keyboard("{Escape}");
+		await waitFor(() => expect(closeAsked).toHaveBeenCalledWith(false));
+	},
+};
+
+/** `className` 으로 준 글꼴이 안의 글자까지 간다. 안 주면 `--ui-font` 그대로다. */
+export const FontReachesTheText: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div>
+			<style>{`@layer utilities { .test-mono { font-family: monospace } }`}</style>
+			<SearchInput aria-label="보통" />
+			<SearchInput aria-label="고정폭 찾기" className="test-mono" />
+			<TextInput aria-label="고정폭 글" className="test-mono" />
+		</div>
+	),
+	play: async () => {
+		const fontOf = (name: string) => getComputedStyle(screen.getByLabelText(name)).fontFamily;
+		await expect(fontOf("고정폭 찾기")).toBe("monospace");
+		await expect(fontOf("고정폭 글")).toBe("monospace");
+		await expect(fontOf("보통")).not.toBe("monospace");
 	},
 };

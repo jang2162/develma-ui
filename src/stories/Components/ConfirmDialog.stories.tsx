@@ -507,7 +507,7 @@ const ListInDialog = () => {
 	);
 };
 
-/** 창 안의 목록에서 지우면 그 창 안의 `fallbackFocusRef` 로 간다. 바깥 창을 연 단추는 있어도 `inert` 라 포커스를 못 받는다. */
+/** 창 안의 목록에서 지우면 그 창 안의 `fallbackFocusRef` 로 간다. 바깥 창을 연 단추는 있어도 가려져 있어 포커스를 주지 않는다. */
 export const FallbackInsideDialog: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => <ListInDialog />,
@@ -774,6 +774,66 @@ export const DoublePressOnlyAsks: Story = {
 		await expect(args.onConfirm).toHaveBeenCalledTimes(1);
 	},
 };
+
+const MountedOnAsk = ({ onConfirm }: { onConfirm: () => void }) => {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<>
+			<button type="button" data-ask="" style={{ position: "fixed", left: 0, top: 0 }} onClick={() => setOpen(true)}>
+				지우기
+			</button>
+			{isOpen ? (
+				<ConfirmDialog isOpen onOpenChange={setOpen} title="지울까요?" confirmLabel="지웁니다" onConfirm={onConfirm} />
+			) : null}
+		</>
+	);
+};
+
+/**
+ * 몇 번을 두드려도 마찬가지다. 셋째 누름의 바로 앞은 창이 열린 뒤의 것이라, 둘만 견주면 새로 누른 것으로 보인다. 창을 그때 처음
+ * 붙이는 앱도 같다. 그 창은 저를 연 누름을 못 보았다.
+ */
+const manyPressesOnlyAsk = (Subject: typeof MountedOnAsk): Story => ({
+	parameters: { controls: { disable: true } },
+	args: { onConfirm: fn() },
+	render: ({ onConfirm }) => <Subject onConfirm={() => void onConfirm?.()} />,
+	play: async ({ args, canvasElement }) => {
+		const user = await trustedUserEvent();
+		const commands = await browserCommands();
+		if (!user || !commands) return;
+		const ask = canvasElement.querySelector<HTMLElement>("[data-ask]")!;
+		await user.click(ask);
+		const box = (await screen.findByRole("button", { name: "지웁니다" })).getBoundingClientRect();
+		await settleMotion();
+		await user.keyboard("{Escape}");
+		await isClosed();
+		Object.assign(ask.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: "30px" });
+		await new Promise((resolve) => setTimeout(resolve, 600));
+
+		// 휴대폰은 이어 두드려도 `detail` 이 늘 1 이다.
+		const asOne = (event: MouseEvent) => Object.defineProperty(event, "detail", { value: 1 });
+		window.addEventListener("click", asOne, true);
+		try {
+			await user.hover(ask);
+			for (let left = 6; left > 0; left--) {
+				await commands.setRealPointerDown(true);
+				await commands.setRealPointerDown(false);
+				await new Promise((resolve) => setTimeout(resolve, 120));
+			}
+			await expect(args.onConfirm).not.toHaveBeenCalled();
+			await expect(screen.getByText("지울까요?")).toBeVisible();
+			// 쉬었다 누른 것은 듣는다.
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			await user.click(screen.getByRole("button", { name: "지웁니다" }));
+			await eventually(() => expect(args.onConfirm).toHaveBeenCalledTimes(1));
+		} finally {
+			window.removeEventListener("click", asOne, true);
+		}
+	},
+});
+
+export const ManyPressesOnlyAsk = manyPressesOnlyAsk(Overlapping);
+export const ManyPressesOnlyAskWhenMounted = manyPressesOnlyAsk(MountedOnAsk);
 
 /** 뗀 바로 뒤에 화면을 멈춘다. */
 const freeze = () =>

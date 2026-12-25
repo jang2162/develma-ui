@@ -132,6 +132,8 @@ const act = async () => (await trustedUserEvent()) ?? synthetic;
 const click = async (element: HTMLElement) => (await act()).click(element);
 const press = async (keys: string) => (await act()).keyboard(keys);
 
+const changed = fn();
+
 const segment = (root: HTMLElement, type: string) => root.querySelector<HTMLElement>(`[data-type="${type}"]`)!;
 const spin = (root: HTMLElement) => root.querySelector<HTMLElement>("[role=spinbutton]")!;
 
@@ -356,7 +358,7 @@ export const PartialWhileFocused: Story = {
 	},
 };
 
-/** 02/30 처럼 없는 날짜는 칸을 떠나야 고쳐진다. 그 전에 보내면 옛 날짜가 나가지 않게 막는다. */
+/** 02/30 처럼 없는 날짜는 28일이나 29일로 바꾸지 않는다. 어떻게 보내도 막고, 다시 적으면 나간다. */
 export const ImpossibleDate: Story = {
 	render: () => (
 		<form
@@ -365,12 +367,14 @@ export const ImpossibleDate: Story = {
 				onSubmit(new FormData(event.currentTarget).get("when"));
 			}}
 		>
-			<DatePicker aria-label="언제" name="when" defaultValue={parseDate("2024-01-30")} />
+			<DatePicker aria-label="언제" name="when" defaultValue={parseDate("2024-01-30")} onChange={changed} />
+			<TextInput aria-label="메모" />
 			<button type="submit">보내기</button>
 		</form>
 	),
 	play: async ({ canvasElement }) => {
 		onSubmit.mockClear();
+		changed.mockClear();
 		await click(segment(canvasElement, "month"));
 		await press("{ArrowUp}");
 		await expect(segment(canvasElement, "month")).toHaveTextContent("02");
@@ -378,6 +382,14 @@ export const ImpossibleDate: Story = {
 		await expect(onSubmit).not.toHaveBeenCalled();
 		await waitFor(() => expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인해 주세요."]));
 
+		for (const way of Object.values(WAYS)) await way(canvasElement);
+		await expect(onSubmit).not.toHaveBeenCalled();
+		await expect(changed).not.toHaveBeenCalled();
+		await expect(segment(canvasElement, "day")).toHaveTextContent("30");
+		await expect(errors(canvasElement)).toEqual(["없는 날짜입니다. 다시 확인해 주세요."]);
+
+		await click(segment(canvasElement, "day"));
+		await press("29");
 		await WAYS["클릭"]!(canvasElement);
 		await expect(onSubmit).toHaveBeenLastCalledWith("2024-02-29");
 		await waitFor(() => expect(errors(canvasElement)).toEqual([]));

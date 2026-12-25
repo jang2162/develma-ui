@@ -22,8 +22,7 @@ import { useHeldBack } from "../../pointer-hold.ts";
 import { segmentCva } from "./date-picker.styles.ts";
 
 /**
- * `partial` 은 몇 칸이 빈 것, `period` 는 오전과 오후만 안 고른 것, `impossible` 은 2월 30일처럼 없는 날짜다. react-aria 는 없는
- * 날짜를 칸을 떠날 때 고친다.
+ * `partial` 은 몇 칸이 빈 것, `period` 는 오전과 오후만 안 고른 것, `impossible` 은 2월 30일처럼 없는 날짜다.
  */
 type Incomplete = "none" | "partial" | "period" | "impossible";
 
@@ -59,6 +58,12 @@ const DateSegment = ({ segment, onReport }: SegmentProps) => {
 	const value = String(state?.value ?? "");
 	// 그리는 차례에 바로 알린다. 한 박자 늦으면 키를 누르자마자 보낸 폼이 옛 값을 싣고 나간다.
 	useLayoutEffect(() => onReport(incomplete, value), [incomplete, value, onReport]);
+
+	// react-aria 는 칸을 떠날 때 없는 날짜를 그 달의 마지막 날로 고친다. 보내기 단추를 누르면 사람이 안 적은 날짜가 그대로 나간다. 고치는
+	// 것을 막고 적은 대로 둔다. 상태는 그릴 때마다 새로 만들어지고, 칸을 떠날 때 부르는 것은 이 객체의 것이다. 잠금: `Tests/DateSubmit`.
+	useLayoutEffect(() => {
+		if (dateState !== null && incomplete === "impossible") dateState.confirmPlaceholder = () => {};
+	}, [dateState, incomplete]);
 
 	return <AriaDateSegment segment={segment} className={segmentCva()} />;
 };

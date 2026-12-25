@@ -41,6 +41,7 @@ const NATIVE_INPUT_KINDS = [
 ].join(" ");
 
 /** `InputBox` 안의 입력 요소가 함께 쓰는 클래스. 좌우 여백은 `InputBox` 가 준다. */
-const INPUT_ELEMENT = "ui:w-full ui:min-w-0 ui:outline-none";
+/** 글꼴은 상자를 따른다. 코드나 키를 적는 칸에 앱이 `className="font-mono"` 를 주면 안의 글자까지 바뀐다. */
+const INPUT_ELEMENT = "ui:w-full ui:min-w-0 ui:[font-family:inherit] ui:outline-none";
 
 export { INPUT_ELEMENT, INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE, NATIVE_INPUT_KINDS };

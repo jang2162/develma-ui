@@ -335,6 +335,8 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 	// DOM <button> 에 스프레드할 rest 만 위 두 상수 기준으로 걸러낸다.
 	const rest = omitReactAriaOwnedProps(props);
 	const ref = useObjectRef(forwardedRef);
+	// react-aria 는 `tabIndex` 를 모르고 늘 0 으로 덮는다.
+	const excludeFromTabOrder = props.excludeFromTabOrder ?? (props.tabIndex !== undefined && props.tabIndex < 0);
 
 	const isAriaDisabled = props.disabledMode === "aria" && Boolean(props.disabled);
 
@@ -344,6 +346,7 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 			onKeyDown: passKeysOn(props.onKeyDown),
 			onKeyUp: passKeysOn(props.onKeyUp),
 			isDisabled: props.disabled,
+			excludeFromTabOrder,
 			// `false` 로 두지 않는다. 메뉴의 단추에는 react-aria 가 문맥으로 `true` 를 거는데 그것까지 덮어, 마우스로 연 메뉴의
 			// 첫 항목이 포커스를 받는다. `undefined` 는 문맥을 덮지 않는다. 잠금: `Tests/MenuPointerFocus`.
 			preventFocusOnPress: props.preventFocusOnPress ? false : undefined,
@@ -370,7 +373,7 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 	 * (`usePress.mjs:57`) `undefined` 는 컨텍스트 값을 덮지 못한다 → 우리가 `onPress` 를
 	 * 지워도 `Menu` 트리거가 비활성인 채로 열린다(실측).
 	 */
-	const { focusableProps: refocusProps } = useFocusable({ excludeFromTabOrder: props.excludeFromTabOrder }, ref);
+	const { focusableProps: refocusProps } = useFocusable({ excludeFromTabOrder }, ref);
 
 	const { focusProps, isFocused, isFocusVisible } = useFocusRing(props);
 
@@ -404,7 +407,8 @@ export const HeadlessButton = (props: HeadlessButtonProps) => {
 				isAriaDisabled ? refocusProps : EMPTY_PROPS,
 				focusProps,
 				hoverProps,
-				props.preventFocusOnPress ? KEEP_FOCUS_HANDLERS : EMPTY_PROPS,
+				// 잠긴 단추를 눌러도 포커스를 옮기지 않는다. 옮기면 풀린 뒤 누른 Enter 가 그 단추의 답이 된다.
+				props.preventFocusOnPress || isAriaDisabled ? KEEP_FOCUS_HANDLERS : EMPTY_PROPS,
 				isAriaDisabled ? ARIA_DISABLED_HANDLERS : EMPTY_PROPS,
 			)}
 			ref={ref}
