@@ -18,8 +18,13 @@ const virtualRowCva = cva({
 	variants: {
 		size: { sm: SMALL_ROW, md: "ui:min-h-(--ui-h) ui:py-1" },
 		interactive: { true: "ui:cursor-pointer", false: "" },
+		// 구역의 첫 줄로 올라가면 그 위의 머리까지 보인다.
+		sectioned: { true: "ui:scroll-mt-(--ui-h-sm)", false: "" },
 	},
-	defaultVariants: { size: "md", interactive: false },
+	defaultVariants: { size: "md", interactive: false, sectioned: false },
 });
 
-export { VIRTUAL_LIST, virtualRowCva };
+/** 구역의 머리. 글은 메뉴의 묶음 이름과 같고, 높이는 작은 줄이다. */
+const VIRTUAL_HEADING = "ui:flex ui:min-h-(--ui-h-sm) ui:items-end ui:px-(--ui-px) ui:pb-1 ui:text-sub ui:text-muted";
+
+export { VIRTUAL_HEADING, VIRTUAL_LIST, virtualRowCva };

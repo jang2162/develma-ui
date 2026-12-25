@@ -6,7 +6,7 @@ import { EmptyState } from "../../components/empty-state/EmptyState.tsx";
 import {
 	VirtualList,
 	type VirtualListHandle,
-	type VirtualListProps,
+	type VirtualListOwnProps,
 } from "../../components/virtual-list/VirtualList.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
@@ -17,7 +17,7 @@ import { expectHoverOverlay, expectSelectedLook } from "../test-utils/selectedLo
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 type Memo = { id: number; name: string; preview?: string };
-type DemoProps = Omit<VirtualListProps<Memo>, "getKey" | "getText" | "children" | "items" | "ref"> & {
+type DemoProps = Omit<VirtualListOwnProps<Memo>, "getKey" | "getText" | "children" | "ref"> & {
 	items?: Memo[];
 	/** 줄 끝에 붙일 말. 항목은 그대로인데 앱의 다른 상태가 바뀐 것을 흉내 낸다. */
 	suffix?: string;
@@ -360,5 +360,141 @@ export const HandleOnMount: Story = {
 	render: () => <FocusOnMount />,
 	play: async () => {
 		await waitFor(() => expect(row(1500)).toHaveFocus());
+	},
+};
+
+const opened = fn<(name: string) => void>();
+const picked = fn<(ids: string) => void>();
+const rowsArgs = {
+	label: "메모",
+	items: memos(5),
+	getKey: (memo: Memo) => memo.id,
+	getText: (memo: Memo) => memo.name,
+	children: (memo: Memo) => memo.name,
+	onAction: (memo: Memo) => opened(memo.name),
+	onSelectionChange: (keys: "all" | Set<unknown>) => picked(keys === "all" ? "all" : [...keys].join("+")),
+	className: "h-60",
+};
+const calls = () => [opened.mock.calls.flat(), picked.mock.calls.flat()];
+const clearCalls = () => {
+	opened.mockClear();
+	picked.mockClear();
+};
+
+/** 고를 수 있고 열 수도 있으면 누르기는 고르기, 두 번 누르기와 Enter 가 열기다. `selectionBehavior` 를 안 적어도 같다. */
+export const PressPicksByDefault: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <VirtualList {...rowsArgs} selectionMode="multiple" />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		clearCalls();
+		await user.click(row(1));
+		await user.click(row(3), { modifiers: ["ControlOrMeta"] });
+		await expect(calls()).toEqual([[], ["1", "1+3"]]);
+		await user.dblClick(row(2));
+		await expect(calls()[0]).toEqual(["메모 2"]);
+		await user.keyboard("{Enter}");
+		await expect(calls()[0]).toEqual(["메모 2", "메모 2"]);
+	},
+};
+
+/** `opensOn="press"`: 누르면 고르고 바로 연다. 여럿을 고르는 누르기와 화살표는 열지 않는다. */
+export const OpensOnPress: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => {
+		const [mark, setMark] = useState("");
+		return (
+			<>
+				<Button label="바꾸기" onClick={() => setMark("새 ")} />
+				<VirtualList
+					{...rowsArgs}
+					selectionMode="multiple"
+					opensOn="press"
+					onAction={(memo) => opened(mark + memo.name)}
+				/>
+			</>
+		);
+	},
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		clearCalls();
+		await user.click(row(1));
+		await expect(calls()).toEqual([["메모 1"], ["1"]]);
+		await user.click(row(3), { modifiers: ["ControlOrMeta"] });
+		await user.click(row(5), { modifiers: ["Shift"] });
+		await expect(calls()).toEqual([["메모 1"], ["1", "1+3", "1+3+4+5"]]);
+		clearCalls();
+		await user.keyboard("{ArrowUp}");
+		await waitFor(() => expect(picked).toHaveBeenCalledWith("4"));
+		await expect(opened).not.toHaveBeenCalled();
+		await user.keyboard("{Enter}");
+		await expect(opened.mock.calls).toEqual([["메모 4"]]);
+		// 습관대로 두 번 눌러도 한 번만 연다.
+		clearCalls();
+		await user.dblClick(row(2));
+		await expect(calls()).toEqual([["메모 2"], ["2"]]);
+		await user.click(button("바꾸기"));
+		await user.click(row(3));
+		await expect(opened).toHaveBeenLastCalledWith("새 메모 3");
+		// 낭독기의 누름은 마우스 없이 온다. 그때도 고르고 연다.
+		clearCalls();
+		row(1).click();
+		await expect(calls()).toEqual([["새 메모 1"], ["1"]]);
+	},
+};
+
+const SECTIONS = [
+	{ id: "pinned", title: "고정", items: MEMOS.slice(0, 3) },
+	{ id: "empty", title: "빈 구역", items: [] },
+	// 구역의 이름표와 줄의 이름표가 같아도 섞이지 않는다.
+	{ id: 7, title: "나머지", items: MEMOS.slice(3) },
+];
+
+/** 구역의 머리. 낭독기에는 묶음의 이름이고, 화살표는 머리를 건너뛴다. 빈 구역은 그리지 않는다. */
+export const Sections: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => {
+		const { items: _, ...rest } = rowsArgs;
+		const ref = useRef<VirtualListHandle>(null);
+		return (
+			<>
+				<Button label="4000번으로" onClick={() => ref.current?.focus(4000)} />
+				<VirtualList {...rest} ref={ref} sections={SECTIONS} selectionMode="single" emptyState="없음" />
+				<VirtualList {...rest} label="빈 목록" sections={[SECTIONS[1]!]} emptyState="없음" />
+			</>
+		);
+	},
+	play: async () => {
+		await waitFor(() => expect(row(1)).toBeVisible());
+		await expect(screen.getAllByRole("option").length).toBeLessThan(30);
+		const pinned = screen.getByRole("group", { name: "고정" });
+		await expect(pinned).toContainElement(row(3));
+		await expect(pinned).not.toContainElement(row(4));
+		await expect(screen.getByRole("group", { name: "나머지" })).toContainElement(row(4));
+		await expect(screen.queryByText("빈 구역")).toBeNull();
+		await expect(screen.getByText("없음")).toBeVisible();
+
+		// 머리와 줄이 겹치지 않고 차례로 놓인다.
+		const boxes = [screen.getByText("고정"), row(1), row(2), row(3), screen.getByText("나머지"), row(4)].map(
+			(element) => element.getBoundingClientRect(),
+		);
+		await expect(boxes[0]!.top).toBeGreaterThanOrEqual(list().getBoundingClientRect().top);
+		for (const [index, box] of boxes.slice(1).entries())
+			await expect(box.top, `${index + 1}`).toBeGreaterThanOrEqual(boxes[index]!.bottom - 0.6);
+
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(row(3));
+		await user.keyboard("{ArrowDown}");
+		await waitFor(() => expect(row(4)).toHaveFocus());
+		await user.click(button("4000번으로"));
+		await waitFor(() => expect(row(4000)).toHaveFocus());
+		await expect(isInView(row(4000))).toBe(true);
+		// 처음으로 돌아오면 첫 구역의 머리까지 보인다.
+		await user.keyboard("{Home}");
+		await waitFor(() => expect(row(1)).toHaveFocus());
+		await waitFor(() => expect(isInView(screen.getByText("고정"))).toBe(true));
 	},
 };

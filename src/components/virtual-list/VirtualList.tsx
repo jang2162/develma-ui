@@ -1,10 +1,26 @@
-import { createContext, type ReactNode, type Ref, use, useCallback, useImperativeHandle, useMemo, useRef } from "react";
+import {
+	type ContextType,
+	createContext,
+	type ReactNode,
+	type Ref,
+	type RefObject,
+	use,
+	useCallback,
+	useEffect,
+	useImperativeHandle,
+	useMemo,
+	useRef,
+} from "react";
 import {
 	type Key,
+	Collection,
+	Header,
 	ListBox as AriaListBox,
 	ListBoxItem as AriaListBoxItem,
 	type ListBoxProps as AriaListBoxProps,
+	ListBoxSection as AriaListBoxSection,
 	ListLayout,
+	ListStateContext,
 	Virtualizer,
 } from "react-aria-components";
 
@@ -13,7 +29,7 @@ import type { CONTROL_SIZE } from "../../constant.ts";
 import { afterLeavingField } from "../../leave-field.ts";
 import { twMerge } from "../../tw.ts";
 import { useDensity } from "../../UIScope.tsx";
-import { VIRTUAL_LIST, virtualRowCva } from "./virtual-list.styles.ts";
+import { VIRTUAL_HEADING, VIRTUAL_LIST, virtualRowCva } from "./virtual-list.styles.ts";
 
 type VirtualListHandle = {
 	/** 그 줄이 다 보일 만큼만 민다. 이미 보이면 그대로 둔다. */
@@ -23,12 +39,30 @@ type VirtualListHandle = {
 	focus: (key: Key) => void;
 };
 
-type VirtualListProps<T extends object> = {
+type VirtualListSection<T extends object> = {
+	id: Key;
+
+	/** 구역의 머리. 낭독기에는 묶음의 이름이다 */
+	title: ReactNode;
+
+	items: readonly T[];
+};
+
+type VirtualListItemsProps<T extends object> =
+	| {
+			/** 바뀐 항목은 새 객체로 준다. 같은 객체면 이름을 다시 읽지 않는다. */
+			items: readonly T[];
+			sections?: never;
+	  }
+	| {
+			/** 구역으로 나눈 항목. `items` 대신 준다. 빈 구역은 머리도 그리지 않는다. 줄의 이름표(`getKey`)는 구역이 달라도 겹치면 안 된다 */
+			sections: readonly VirtualListSection<T>[];
+			items?: never;
+	  };
+
+type VirtualListOwnProps<T extends object> = {
 	/** 목록의 접근명 */
 	label: string;
-
-	/** 바뀐 항목은 새 객체로 준다. 같은 객체면 이름을 다시 읽지 않는다. */
-	items: readonly T[];
 
 	getKey: (item: T) => Key;
 
@@ -38,8 +72,14 @@ type VirtualListProps<T extends object> = {
 	/** 줄의 내용. 단추나 입력을 넣지 않는다(`role="option"` 이다). 그런 목록은 `List` 나 `ReorderList` 다. */
 	children: (item: T) => ReactNode;
 
-	/** 줄을 열었다. 고르기가 있으면 두 번 누르기와 Enter, 없으면 누르기다. */
+	/** 줄을 열었다. 고르기가 없으면 누르기와 Enter, 있으면 `opensOn` 이 정한다. 손가락과 낭독기로는 언제나 한 번 누르기다. */
 	onAction?: (item: T) => void;
+
+	/**
+	 * 고를 수 있는 목록을 마우스로 여는 방법. 기본은 두 번 누르기다. `"press"` 는 누르면 그 줄 하나를 고르고 바로 연다. ⌘(Ctrl) 이나 Shift 를
+	 * 누른 채면 고르기만 하고, 화살표도 고르기만 한다.
+	 */
+	opensOn?: "press" | "doublePress";
 
 	/** 줄 높이. 실제 값은 크기 3단계가 정한다. */
 	size?: CONTROL_SIZE;
@@ -57,15 +97,32 @@ type VirtualListProps<T extends object> = {
 	className?: string;
 
 	ref?: Ref<VirtualListHandle>;
-} & Pick<
-	AriaListBoxProps<object>,
-	"selectionMode" | "selectionBehavior" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange"
->;
+
+	/** 누른 줄을 더하고 뺄지(`"toggle"`), 그 줄만 고를지(`"replace"`). `onAction` 이 있으면 기본이 `"replace"` 다 */
+	selectionBehavior?: AriaListBoxProps<object>["selectionBehavior"];
+} & Pick<AriaListBoxProps<object>, "selectionMode" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
+
+type VirtualListProps<T extends object> = VirtualListOwnProps<T> & VirtualListItemsProps<T>;
+
+type ListState = ContextType<typeof ListStateContext>;
 
 /** 줄의 내용을 그리는 함수. 컬렉션은 항목마다 만든 것을 다시 쓰므로, 앱의 다른 상태가 바뀐 것은 컨텍스트로 닿는다. */
 const RowContext = createContext<(item: never) => ReactNode>(() => null);
 
-const RowContent = ({ item }: { item: object }) => use(RowContext)(item as never);
+/** 목록의 상태는 줄 안에서만 읽을 수 있다. */
+const StateContext = createContext<RefObject<ListState> | null>(null);
+
+const RowContent = ({ item }: { item: object }) => {
+	const state = use(ListStateContext);
+	const shared = use(StateContext);
+	useEffect(() => {
+		if (shared) shared.current = state;
+	});
+	return use(RowContext)(item as never);
+};
+
+/** 구역의 이름표가 줄의 것과 같아도 섞이지 않게 한다. */
+const sectionKey = (id: Key) => `ui-section:${typeof id}:${id}`;
 
 /** 실제로 밀리는 상자. 높이를 안 준 목록은 스스로 밀리지 않고 그것을 담은 상자나 화면이 밀린다. */
 const scrollerOf = (list: HTMLElement): Element => {
@@ -88,22 +145,70 @@ const MAX_CORRECTIONS = 20;
 const VirtualList = <T extends object>({
 	label,
 	items,
+	sections,
 	getKey,
 	getText,
 	children,
 	onAction,
+	opensOn = "doublePress",
 	size = "md",
 	estimatedRowHeight,
 	emptyState,
 	className,
 	ref,
-	...selection
+	...rest
 }: VirtualListProps<T>) => {
 	const list = useRef<HTMLDivElement>(null);
 	const layout = useMemo(() => new ListLayout<object>(), []);
 	const { height, heightSm } = useDensity();
 	const estimated = estimatedRowHeight ?? (size === "sm" ? heightSm : height);
-	const isInteractive = onAction !== undefined || (selection.selectionMode ?? "none") !== "none";
+	const isSectioned = sections !== undefined;
+	const isSelectable = (rest.selectionMode ?? "none") !== "none";
+	const isInteractive = onAction !== undefined || isSelectable;
+	const opensOnPress = isSelectable && onAction !== undefined && opensOn === "press";
+	// 열 수도 있는 목록의 `"toggle"` 은 고른 것이 없는 동안 누를 때마다 연다. 마우스로는 고를 길이 없다.
+	const selectionBehavior = opensOnPress ? "replace" : (rest.selectionBehavior ?? (onAction && "replace"));
+	const selection = { ...rest, selectionBehavior };
+
+	const state = useRef<ListState>(null);
+	const open = (key: Key) => {
+		// `sections` 는 구역마다 찾는다. 줄을 합친 배열을 그릴 때마다 만들지 않는다.
+		const groups: readonly (readonly T[])[] = sections?.map((section) => section.items) ?? [items ?? []];
+		for (const group of groups) {
+			const item = group.find((each) => getKey(each) === key);
+			if (item !== undefined) return onAction?.(item);
+		}
+	};
+
+	// 줄은 항목마다 한 번 만든 것을 다시 쓴다. 앱이 바꿔 준 `onAction` 은 여기서 읽는다.
+	const latestOpen = useRef(open);
+	useEffect(() => {
+		latestOpen.current = open;
+	});
+
+	const drawRow = (item: object) => {
+		const key = getKey(item as T);
+		return (
+			<AriaListBoxItem
+				id={key}
+				textValue={getText(item as T)}
+				className={virtualRowCva({ size, interactive: isInteractive, sectioned: isSectioned })}
+				onPress={
+					opensOnPress
+						? (event) => {
+								// 손가락과 낭독기의 누름은 react-aria 가 연다. 두 번 누르기의 둘째는 이미 연 것이다.
+								const isRepeat = ((window.event as MouseEvent | undefined)?.detail ?? 0) > 1;
+								if (event.pointerType !== "mouse" || event.metaKey || event.ctrlKey || event.shiftKey || isRepeat)
+									return;
+								latestOpen.current(key);
+							}
+						: undefined
+				}
+			>
+				<RowContent item={item} />
+			</AriaListBoxItem>
+		);
+	};
 
 	// 서버가 그린 안쪽 상자의 높이가 CSP 에 막히면 목록이 끝까지 밀리지 않는다.
 	const { key: drawn, ref: checkBlocked } = useRedrawWhenBlocked();
@@ -144,7 +249,9 @@ const VirtualList = <T extends object>({
 					element.clientTop;
 				const top = start + rect.y;
 				const bottom = start + rect.maxY;
-				if (top < before || rect.height > scroller.clientHeight) scroller.scrollTop = top;
+				// 위로 밀 때는 그 위의 머리까지 보인다. 화살표로 갈 때는 줄의 `scroll-margin` 이 같은 일을 한다.
+				const heading = isSectioned ? heightSm : 0;
+				if (top - heading < before || rect.height > scroller.clientHeight) scroller.scrollTop = top - heading;
 				else if (bottom > before + scroller.clientHeight) scroller.scrollTop = bottom - scroller.clientHeight;
 				steady = Math.abs(scroller.scrollTop - before) < 1 ? steady + 1 : 0;
 				left -= 1;
@@ -157,47 +264,60 @@ const VirtualList = <T extends object>({
 			step();
 		};
 		return { scrollTo: (key) => reveal(key, false), focus: (key) => reveal(key, true) };
-	}, [layout]);
+	}, [layout, isSectioned, heightSm]);
 
 	return (
 		<RowContext value={children}>
-			<Virtualizer
-				key={drawn}
-				layout={layout}
-				layoutOptions={useMemo(() => ({ estimatedRowHeight: estimated }), [estimated])}
-				shouldObserveItemSize
-			>
-				<AriaListBox
-					{...selection}
-					onSelectionChange={afterLeavingField(selection.onSelectionChange)}
-					ref={root}
-					aria-label={label}
-					items={items as readonly object[]}
-					dependencies={[size, isInteractive]}
-					onAction={
-						onAction &&
-						((key) => {
-							const item = items.find((each) => getKey(each) === key);
-							if (item) onAction(item);
-						})
-					}
-					renderEmptyState={() => emptyState}
-					className={twMerge(VIRTUAL_LIST, className)}
-				>
-					{(item) => (
-						<AriaListBoxItem
-							id={getKey(item as T)}
-							textValue={getText(item as T)}
-							className={virtualRowCva({ size, interactive: isInteractive })}
-						>
-							<RowContent item={item} />
-						</AriaListBoxItem>
+			<StateContext value={state}>
+				<Virtualizer
+					key={drawn}
+					layout={layout}
+					layoutOptions={useMemo(
+						() => ({ estimatedRowHeight: estimated, estimatedHeadingHeight: heightSm }),
+						[estimated, heightSm],
 					)}
-				</AriaListBox>
-			</Virtualizer>
+					shouldObserveItemSize
+				>
+					<AriaListBox
+						{...selection}
+						onSelectionChange={afterLeavingField(selection.onSelectionChange)}
+						ref={root}
+						aria-label={label}
+						items={(sections?.filter((section) => section.items.length > 0) ?? items) as readonly object[]}
+						dependencies={[size, isInteractive, opensOnPress, isSectioned]}
+						onAction={
+							onAction &&
+							((key) => {
+								if (opensOnPress) {
+									// 마우스는 누를 때 이미 열었다. 나머지는 열기만 하고 고르지는 않으므로 여기서 고른다.
+									if (window.event?.type === "dblclick") return;
+									const manager = state.current?.selectionManager;
+									if (manager?.selectionBehavior === "replace" && !manager.isSelected(key))
+										manager.replaceSelection(key);
+								}
+								open(key);
+							})
+						}
+						renderEmptyState={() => emptyState}
+						className={twMerge(VIRTUAL_LIST, className)}
+					>
+						{sections === undefined
+							? drawRow
+							: (given) => {
+									const section = given as VirtualListSection<T>;
+									return (
+										<AriaListBoxSection id={sectionKey(section.id)}>
+											<Header className={VIRTUAL_HEADING}>{section.title}</Header>
+											<Collection items={section.items as readonly object[]}>{drawRow}</Collection>
+										</AriaListBoxSection>
+									);
+								}}
+					</AriaListBox>
+				</Virtualizer>
+			</StateContext>
 		</RowContext>
 	);
 };
 
 export { VirtualList };
-export type { VirtualListHandle, VirtualListProps };
+export type { VirtualListHandle, VirtualListItemsProps, VirtualListOwnProps, VirtualListProps, VirtualListSection };
