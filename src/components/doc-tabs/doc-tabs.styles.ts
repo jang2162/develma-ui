@@ -25,8 +25,10 @@ const docTabCva = cva({
 	variants: {
 		size: { sm: "ui:h-(--ui-h-sm) ui:text-sub", md: "ui:h-(--ui-h) ui:text-base" },
 		dragging: { true: "ui:text-muted", false: "" },
+		/** 끌려 가는 탭. 다른 탭 위로 지나가므로 바탕이 비치면 안 된다. */
+		held: { true: "ui:z-10 ui:bg-popover ui:outline-1 ui:-outline-offset-1 ui:outline-control", false: "" },
 	},
-	defaultVariants: { size: "md", dragging: false },
+	defaultVariants: { size: "md", dragging: false, held: false },
 });
 
 /** `role="tab"`. 오른쪽을 비워 두고 그 위에 닫기 단추를 겹친다. 그래야 이름의 옆자리를 눌러도 탭이 골라진다. */
@@ -61,4 +63,16 @@ const docTabDropCva = cva({
 	},
 });
 
-export { DOC_TAB_CLOSE, DOC_TAB_LIST, DOC_TAB_NAME, DOC_TAB_UNSAVED, docTabCva, docTabDropCva, docTabLabelCva };
+/** 탭이 하나도 없는 띠의 놓일 자리 */
+const DOC_TAB_LANDING = "ui:pointer-events-none ui:h-(--ui-h) ui:w-0.5 ui:bg-focus ui:forced-colors:bg-[Highlight]";
+
+export {
+	DOC_TAB_CLOSE,
+	DOC_TAB_LANDING,
+	DOC_TAB_LIST,
+	DOC_TAB_NAME,
+	DOC_TAB_UNSAVED,
+	docTabCva,
+	docTabDropCva,
+	docTabLabelCva,
+};

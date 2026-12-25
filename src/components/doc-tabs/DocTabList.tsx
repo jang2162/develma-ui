@@ -3,6 +3,7 @@ import {
 	createContext,
 	type MouseEvent,
 	type ReactNode,
+	type Ref,
 	type RefObject,
 	use,
 	useEffect,
@@ -26,13 +27,14 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
-import { usePressAfterDrag } from "../../press-after-drag.ts";
+import { type OutsidePoint, type PointerDrag, usePointerReorder } from "../../pointer-reorder.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { twMerge } from "../../tw.ts";
 import { reorder } from "../reorder-list/reorder.ts";
 import {
 	DOC_TAB_CLOSE,
+	DOC_TAB_LANDING,
 	DOC_TAB_LIST,
 	DOC_TAB_NAME,
 	DOC_TAB_UNSAVED,
@@ -41,7 +43,23 @@ import {
 	docTabLabelCva,
 } from "./doc-tabs.styles.ts";
 
+/** 탭을 띠 밖으로 끄는 동안 알리는 것. 좌표는 브라우저의 `PointerEvent` 와 같고, 창 밖에서도 온다. */
+type DocTabDragEvent<T> = {
+	/**
+	 * - `move`: 띠 밖에서 움직인다.
+	 * - `return`: 띠로 돌아왔거나, Escape 를 눌렀거나, 창이 포커스를 잃었다. 보이던 표시를 지운다.
+	 * - `drop`: 띠 밖에 놓았다. 목록은 그대로이니 앱이 옮긴다.
+	 */
+	type: "move" | "return" | "drop";
+	item: T;
+	/** 포인터가 이 창 밖에 있는가. 놓으면 새 창으로 떼어 내는 앱이 본다. */
+	isOutsideWindow: boolean;
+} & OutsidePoint;
+
 type DocTabListProps<T> = {
+	/** `role="tablist"` 요소. 다른 띠에서 끌어온 탭의 자리를 `docTabIndexAt` 으로 물을 때 쓴다. */
+	ref?: Ref<HTMLDivElement>;
+
 	/** 띠의 접근명: `열린 문서` */
 	label: string;
 
@@ -69,8 +87,24 @@ type DocTabListProps<T> = {
 	/** 점의 접근명 */
 	unsavedLabel?: string;
 
-	/** 바뀐 순서의 목록 전체. 순서가 그대로면 부르지 않는다. 안 주면 끌리지 않는다. */
+	/** 바뀐 순서의 목록 전체. 순서가 그대로면 부르지 않는다. 안 주면 띠 안에서 끌리지 않는다. */
 	onReorder?: (items: T[]) => void;
+
+	/**
+	 * 탭을 띠 밖으로 끌었다. 주면 마우스와 펜으로 다른 칸, 다른 띠, 창 밖까지 끌 수 있다. 어디에 놓을 수 있는지와 놓았을 때 할 일은
+	 * 앱이 정한다. 끌지 않고도 할 수 있게 메뉴에 같은 일을 둔다.
+	 */
+	onDragOutside?: (event: DocTabDragEvent<T>) => void;
+
+	/** 다른 데서 끌어온 탭이 들어갈 자리에 선을 긋는다. 그 번호의 탭 앞이고, 탭의 수와 같으면 맨 뒤다. */
+	landingIndex?: number | null;
+
+	/**
+	 * 마우스로 탭을 눌러도 포커스를 옮기지 않는다. 치던 편집기가 포커스를 그대로 쥐고, 이어 누른 Delete 가 문서를 닫지 않는다.
+	 *
+	 * 칸을 떠날 때 저장하는 화면이면 앱이 `onSelectionChange` 에서 저장한다. 떠나지 않으므로 `blur` 가 오지 않는다.
+	 */
+	preventFocusOnPress?: boolean;
 
 	/** 키보드로 순서를 바꾸는 방법. 낭독기가 탭의 설명으로 읽는다. */
 	reorderHint?: string;
@@ -101,6 +135,9 @@ const StripContext = createContext<{
 	dropState: DropState;
 	/** 순서를 바꾸는 방법을 적은 요소. 순서가 잠겼으면 없다. */
 	hintId: string | undefined;
+	pointerDrag: PointerDrag | null;
+	landingIndex: number | null;
+	preventFocusOnPress: boolean;
 } | null>(null);
 
 const defaultCloseLabel = (name: string) => `${name} 닫기`;
@@ -130,11 +167,19 @@ const DropMark = ({ target }: { target: ItemDropTarget }) => {
 	);
 };
 
+const LandingMark = ({ edge }: { edge: "before" | "after" }) => (
+	<span aria-hidden="true" data-doc-tab-landing="" className={docTabDropCva({ edge, active: true })} />
+);
+
+/** 누를 때 포커스를 안 옮긴다. `pointerdown` 까지 막아야 `leave-field.ts` 도 포커스를 안 옮긴다. */
+const keepFocus = (event: MouseEvent) => event.button === 0 && event.preventDefault();
+const KEEP_FOCUS = { onPointerDownCapture: keepFocus, onMouseDown: keepFocus };
+
 type DocTabLabelProps = ComponentProps<"div"> & { tabKey: Key; onDelete: () => void };
 
 /** `role="tab"` 요소. react-aria 의 탭에 끌기와 닫는 키를 얹는다. */
 const DocTabLabel = ({ tabKey, onDelete, ref: refProp, ...props }: DocTabLabelProps) => {
-	const { hooks, dragState, hintId } = use(StripContext)!;
+	const { hooks, dragState, hintId, preventFocusOnPress } = use(StripContext)!;
 	const ref = useObjectRef(refProp);
 	// 탭에서는 Enter 가 고르기다. 그래서 끌기는 Alt 와 함께 누를 때만 시작한다.
 	const { dragProps } = hooks.useDraggableItem({ key: tabKey, hasAction: true }, dragState);
@@ -144,7 +189,7 @@ const DocTabLabel = ({ tabKey, onDelete, ref: refProp, ...props }: DocTabLabelPr
 
 	return (
 		<div
-			{...mergeProps(focusableProps, dragProps, props, {
+			{...mergeProps(focusableProps, dragProps, props, preventFocusOnPress ? KEEP_FOCUS : {}, {
 				onKeyDown: (event: React.KeyboardEvent) => {
 					if (event.key !== "Delete" && event.key !== "Backspace") return;
 					if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
@@ -162,6 +207,7 @@ const DocTabLabel = ({ tabKey, onDelete, ref: refProp, ...props }: DocTabLabelPr
 type DocTabProps<T> = {
 	item: T;
 	tabProps: ComponentProps<"div">;
+	index: number;
 	isLast: boolean;
 	onClose: (item: T) => void;
 } & Pick<DocTabListProps<T>, "getKey" | "getText" | "getTooltip" | "onContextMenu"> &
@@ -174,6 +220,7 @@ type DocTabProps<T> = {
 const DocTab = <T,>({
 	item,
 	tabProps,
+	index,
 	isLast,
 	getKey,
 	getText,
@@ -183,7 +230,8 @@ const DocTab = <T,>({
 	closeLabel,
 	size,
 }: DocTabProps<T>) => {
-	const { dragState } = use(StripContext)!;
+	const { dragState, pointerDrag, landingIndex } = use(StripContext)!;
+	const dragging = pointerDrag?.index === index ? pointerDrag : null;
 	const [isCut, setCut] = useState(false);
 	const key = getKey(item);
 	const text = getText(item);
@@ -206,7 +254,11 @@ const DocTab = <T,>({
 			role="presentation"
 			data-doc-tab=""
 			data-selected={tabProps["aria-selected"] || undefined}
-			className={docTabCva({ size, dragging: dragState.isDragging(key) })}
+			className={docTabCva({
+				size,
+				dragging: dragState.isDragging(key) || dragging?.isOutside === true,
+				held: dragging?.isOutside === false,
+			})}
 			// 가운데 단추: 누를 때 막지 않으면 Windows 의 브라우저가 자동 스크롤을 켠다.
 			onMouseDown={(event) => event.button === 1 && event.preventDefault()}
 			onAuxClick={closeOnMiddle}
@@ -214,7 +266,7 @@ const DocTab = <T,>({
 			onClick={closeOnMiddle}
 			onContextMenu={onContextMenu && ((event) => onContextMenu(item, event))}
 		>
-			<Tooltip content={tooltip} isDisabled={tooltip === undefined} placement="bottom">
+			<Tooltip content={tooltip} isDisabled={tooltip === undefined || pointerDrag !== null} placement="bottom">
 				<DocTabLabel {...tabProps} tabKey={key} onDelete={close} />
 			</Tooltip>
 			<InsetIconButton
@@ -230,6 +282,8 @@ const DocTab = <T,>({
 			/>
 			<DropMark target={{ type: "item", key, dropPosition: "before" }} />
 			{isLast ? <DropMark target={{ type: "item", key, dropPosition: "after" }} /> : null}
+			{landingIndex === index ? <LandingMark edge="before" /> : null}
+			{isLast && landingIndex !== null && landingIndex > index ? <LandingMark edge="after" /> : null}
 		</span>
 	);
 };
@@ -318,24 +372,71 @@ const useFocusAfterClose = (ref: RefObject<HTMLElement | null>, keys: Key[], sel
 	});
 };
 
+/** 세로로 이만큼(px) 벗어나도 띠 안이다. 손이 흔들린 것은 떼어 내려는 것이 아니다. */
+const SLACK = 28;
+
+const tabsOf = (strip: HTMLElement) => [...strip.querySelectorAll<HTMLElement>("[data-doc-tab]")];
+
+/** 여유 안이라도 다른 띠 위면 그 띠다. */
+const isOverOtherStrip = (own: HTMLElement | null, x: number, y: number) => {
+	const strip = document.elementFromPoint(x, y)?.closest("[data-doc-tab-list]");
+	return strip != null && strip !== own;
+};
+
+/**
+ * `clientX` 에 놓으면 몇 번째 탭이 되는가. 다른 띠에서 끌어온 탭의 자리를 정할 때 쓴다. 탭의 가운데를 넘으면 그 뒤다.
+ *
+ * `strip` 은 `DocTabList` 의 `ref` 가 준 요소다. `document.elementFromPoint(x, y)?.closest('[role="tablist"]')` 로 찾아도 된다.
+ */
+const docTabIndexAt = (strip: HTMLElement, clientX: number): number => {
+	const isRtl = getComputedStyle(strip).direction === "rtl";
+	return tabsOf(strip).filter((tab) => {
+		const { left, width } = tab.getBoundingClientRect();
+		return isRtl ? clientX < left + width / 2 : clientX > left + width / 2;
+	}).length;
+};
+
 type StripProps<T> = DocTabListProps<T> & { children: ReactNode };
 
 const Strip = <T,>({
+	ref: refProp,
 	label,
 	items,
 	getKey,
 	getText,
 	onReorder,
+	onDragOutside,
+	landingIndex = null,
+	preventFocusOnPress = false,
 	reorderHint = "순서를 바꾸려면 Alt(Option)+Enter 를 누르세요.",
 	className,
 	children,
 }: StripProps<T>) => {
 	const state = use(TabListStateContext)!;
 	const { collection, selectionManager, selectedKey, disabledKeys } = state;
-	const ref = useRef<HTMLDivElement>(null);
+	const ref = useObjectRef(refProp);
 	const id = useId();
 	const hintId = onReorder ? id : undefined;
 
+	const pointerDrag = usePointerReorder(ref, items.map(getKey).join("\n"), {
+		axis: "x",
+		getElements: tabsOf,
+		handle: '[role="tab"]',
+		isDisabled: onReorder === undefined && onDragOutside === undefined,
+		canReorder: onReorder !== undefined,
+		slack: SLACK,
+		isElsewhere: (x, y) => isOverOtherStrip(ref.current, x, y),
+		onDrop: (order) => onReorder?.(order.map((index) => items[index]!)),
+		onOutside:
+			onDragOutside &&
+			((type, index, point) => {
+				const { clientX: x, clientY: y } = point;
+				const isOutsideWindow = x < 0 || y < 0 || x >= innerWidth || y >= innerHeight;
+				onDragOutside({ type, item: items[index]!, isOutsideWindow, ...point });
+			}),
+	});
+
+	// 여기서 온 것은 키보드와 낭독기의 옮기기, 손가락으로 길게 누른 끌기다. 마우스와 펜은 위에서 맡는다.
 	const { dragAndDropHooks } = useDragAndDrop({
 		isDisabled: onReorder === undefined,
 		getItems: (keys) => items.filter((item) => keys.has(getKey(item))).map((item) => ({ "text/plain": getText(item) })),
@@ -391,18 +492,20 @@ const Strip = <T,>({
 	}, []);
 
 	useFocusAfterClose(ref, items.map(getKey), selectedKey);
-	usePressAfterDrag();
 
 	return (
-		<StripContext value={{ hooks, dragState, dropState, hintId }}>
+		<StripContext value={{ hooks, dragState, dropState, hintId, pointerDrag, landingIndex, preventFocusOnPress }}>
 			<AriaTabList
 				aria-label={label}
 				className={twMerge(DOC_TAB_LIST, className)}
 				ref={ref}
 				// `tabIndex`: 탭을 다 닫으면 여기가 포커스를 받는다.
 				render={({ children: tabs, ...props }) => (
-					<div {...mergeProps(props, dropProps)} tabIndex={-1}>
+					<div {...mergeProps(props, dropProps)} data-doc-tab-list="" tabIndex={-1}>
 						{tabs}
+						{items.length === 0 && landingIndex !== null ? (
+							<span aria-hidden="true" className={DOC_TAB_LANDING} />
+						) : null}
 						{hintId === undefined ? null : (
 							<span hidden id={hintId}>
 								{reorderHint}
@@ -424,6 +527,8 @@ const Strip = <T,>({
  *
  * 키보드로는 화살표로 옮기고, Delete 로 닫고, Alt+Enter 로 들어 화살표로 자리를 고른 뒤 Enter 로 놓는다. 고르면 무거운 문서가 바로
  * 열리는 앱은 `Tabs keyboardActivation="manual"` 을 준다.
+ *
+ * 마우스로 끄는 것은 포인터 이벤트라, 파일 놓기를 받는 Tauri 창에서도 된다. 다른 칸이나 창 밖으로 옮기는 앱은 `onDragOutside` 를 쓴다.
  *
  * @example
  * ```tsx
@@ -450,6 +555,7 @@ const DocTabList = <T,>(props: DocTabListProps<T>) => {
 					<DocTab
 						{...{ item, getKey, getText, getTooltip, onContextMenu, onClose, closeLabel, size }}
 						tabProps={tabProps as ComponentProps<"div">}
+						index={index}
 						isLast={index === items.length - 1}
 					/>
 				)}
@@ -469,5 +575,5 @@ const DocTabList = <T,>(props: DocTabListProps<T>) => {
 	return <Strip {...props}>{tabs}</Strip>;
 };
 
-export { DocTabList };
-export type { DocTabListProps };
+export { docTabIndexAt, DocTabList };
+export type { DocTabDragEvent, DocTabListProps };

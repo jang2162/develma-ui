@@ -52,6 +52,9 @@ declare module "vitest/internal/browser" {
 		/** 진짜 마우스의 왼쪽 단추를 누르거나 뗀다. 자리는 마지막 `hover` 다. */
 		setRealPointerDown: (down: boolean) => Promise<void>;
 
+		/** 진짜 마우스를 시험 화면의 이 자리로 옮긴다. 음수나 화면보다 큰 값이면 창 밖이다. */
+		moveRealPointer: (x: number, y: number) => Promise<void>;
+
 		emulateColorScheme: (scheme: "light" | "dark" | null) => Promise<void>;
 
 		/** 글자를 조합하다가 Enter 로 확정한다. 입력기가 보내는 순서 그대로다. Chromium 에서만 된다. */
@@ -93,6 +96,19 @@ const parkRealPointer: BrowserCommand<[]> = async (context) => {
 const setRealPointerDown: BrowserCommand<[down: boolean]> = async (context, down) => {
 	const { page } = context.provider.getCommandsContext(context.sessionId) as { page: Page };
 	await (down ? page.mouse.down() : page.mouse.up());
+};
+
+const moveRealPointer: BrowserCommand<[x: number, y: number]> = async (context, x, y) => {
+	const { page, frame } = context.provider.getCommandsContext(context.sessionId) as {
+		page: Page;
+		frame: () => Promise<Frame>;
+	};
+	// 시험 화면은 페이지 안의 `<iframe>` 이고, 창보다 크면 줄여 그린다.
+	const tester = await frame();
+	const box = (await (await tester.frameElement()).boundingBox())!;
+	const width = await tester.evaluate(() => innerWidth);
+	const scale = box.width / width;
+	await page.mouse.move(box.x + x * scale, box.y + y * scale);
 };
 
 const emulateColorScheme: BrowserCommand<[scheme: "light" | "dark" | null]> = async (context, colorScheme) => {
@@ -212,6 +228,7 @@ export default defineConfig({
 				emulateForcedColors,
 				emulateReducedMotion,
 				emulateTouchDevice,
+				moveRealPointer,
 				parkRealPointer,
 				setRealPointerDown,
 				tapMarked,
