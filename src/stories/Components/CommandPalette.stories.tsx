@@ -12,6 +12,7 @@ import { Button } from "../../primitives/Button.tsx";
 import { normalizeBoxAlignment } from "../test-utils/boxAlignment.ts";
 import { settleMotion } from "../test-utils/motion.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
+import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 const meta: Meta<typeof CommandPalette> = {
 	component: CommandPalette,
@@ -239,7 +240,7 @@ export const RunOnClick: Story = {
 };
 
 /**
- * 키보드 — ↓ 로 첫 항목 가상 활성(aria-activedescendant 실측), Enter 로 실행 + 닫힘.
+ * 키보드 — ↓, ↑ 로 항목 가상 활성(aria-activedescendant 실측), Enter 로 실행 + 닫힘.
  */
 export const KeyboardActivateAndRun: Story = {
 	parameters: { controls: { disable: true } },
@@ -253,8 +254,9 @@ export const KeyboardActivateAndRun: Story = {
 		const input = screen.getByRole("textbox", { name: "명령 검색" });
 		await waitFor(() => expect(input).toHaveFocus());
 
-		// ↓ 로 첫 항목이 가상 포커스된다 — aria-activedescendant 가 실제 항목 id 를 가리킨다.
-		await userEvent.keyboard("{ArrowDown}");
+		// 첫 항목은 열 때부터 골라져 있다. ↓ 로 다음 항목이 가상 포커스된다 — aria-activedescendant 가 실제 항목 id 를 가리킨다.
+		await waitFor(() => expect(pickedRow()).toContain("새 문서"));
+		await userEvent.keyboard("{ArrowDown}{ArrowUp}");
 		let activeId = "";
 		await waitFor(() => {
 			activeId = input.getAttribute("aria-activedescendant") ?? "";
@@ -629,5 +631,190 @@ export const ComposingEscapeKeepsOpen: Story = {
 		await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
 		press(27);
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+	},
+};
+
+/** 골라져 있는 줄의 글. 없으면 `null` */
+const pickedRow = () => document.querySelector("[data-key][data-focused]")?.textContent ?? null;
+const paletteInput = () => screen.getByRole<HTMLInputElement>("textbox", { name: "명령 검색" });
+
+/** 입력기가 알리는 대로 글을 바꾼다. 진짜 입력기를 부를 수 없는 고침(`insertReplacementText`, 붙여넣기)을 만든다. */
+const editTo = async (value: string, inputType: string) => {
+	const input = paletteInput();
+	input.dispatchEvent(new InputEvent("beforeinput", { inputType, bubbles: true, cancelable: true }));
+	Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+	input.dispatchEvent(new InputEvent("input", { inputType, bubbles: true }));
+	await waitFor(() => expect(input).toHaveValue(value));
+};
+
+const MEETINGS = ["회의", "회의록 열기", "주간 회의"];
+const Meetings = ({ names = MEETINGS }: { names?: readonly string[] }) =>
+	names.map((name) => (
+		<CommandItem key={name} id={name} onAction={() => actionSpy(name)}>
+			{name}
+		</CommandItem>
+	));
+
+/** 열자마자 첫 줄이 골라져 있어 Enter 로 바로 실행한다. 입력칸은 포커스를 쥔다. */
+export const FirstRowIsPicked: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness>
+			<CommandItem id="off" isDisabled onAction={() => actionSpy("off")}>
+				막힌 것
+			</CommandItem>
+			<Meetings />
+		</Harness>
+	),
+	play: async () => {
+		actionSpy.mockClear();
+		await openPalette();
+		await waitFor(() => expect(pickedRow()).toBe("회의"));
+		await expect(paletteInput()).toHaveFocus();
+		const row = screen.getByRole("menuitem", { name: "회의" });
+		await waitFor(() => expect(paletteInput()).toHaveAttribute("aria-activedescendant", row.id));
+		await userEvent.keyboard("{Enter}");
+		await expect(actionSpy.mock.calls).toEqual([["회의"]]);
+	},
+};
+
+/**
+ * 글이 어떻게 바뀌어도 첫 결과가 골라져 있다.
+ *
+ * macOS 의 WKWebView 는 한글의 마지막 글자를 바꿀 때 조합 이벤트 없이 `insertReplacementText` 를 보낸다. react-aria 는 그것과 지우기,
+ * 붙여넣기에서 고른 줄을 비워, 「회의」 를 치고 누른 Enter 가 듣지 않았다.
+ */
+export const EveryEditKeepsAPick: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness>
+			<Meetings />
+		</Harness>
+	),
+	play: async () => {
+		actionSpy.mockClear();
+		await openPalette();
+		for (const [value, inputType, first] of [
+			["회", "insertText", "회의"],
+			["회의", "insertReplacementText", "회의"],
+			["회의록", "insertFromPaste", "회의록 열기"],
+			["회의", "deleteContentBackward", "회의"],
+			["주간", "insertReplacementText", "주간 회의"],
+			["회의록", "historyUndo", "회의록 열기"],
+			["", "deleteByCut", "회의"],
+			["없는 것", "insertFromPaste", null],
+			["주", "deleteContentBackward", "주간 회의"],
+		] as const) {
+			await editTo(value, inputType);
+			await waitFor(() => expect(pickedRow(), `${inputType} ${value}`).toBe(first));
+		}
+		// 낭독기에는 조금 뒤에 알린다. 바로 알리면 방금 지운 글자를 읽는 것이 끊긴다.
+		const row = screen.getByRole("menuitem", { name: "주간 회의" });
+		await expect(paletteInput()).not.toHaveAttribute("aria-activedescendant", row.id);
+		await waitFor(() => expect(paletteInput()).toHaveAttribute("aria-activedescendant", row.id), { timeout: 3000 });
+		await userEvent.keyboard("{Enter}");
+		await expect(actionSpy.mock.calls).toEqual([["주간 회의"]]);
+	},
+};
+
+/** 입력칸 안에서 커서를 옮기거나 다시 눌러도 고른 줄이 남는다. */
+export const CaretMovesKeepThePick: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness>
+			<Meetings />
+		</Harness>
+	),
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		actionSpy.mockClear();
+		await openPalette();
+		await waitFor(() => expect(paletteInput()).toHaveFocus());
+		await user.keyboard("회의{ArrowDown}");
+		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
+		await user.keyboard("{ArrowLeft}");
+		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
+		await user.keyboard("{ArrowLeft}");
+		await expect(paletteInput().selectionStart).toBe(0);
+		await user.click(paletteInput());
+		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
+		await user.keyboard("{Enter}");
+		await expect(actionSpy.mock.calls).toEqual([["회의록 열기"]]);
+	},
+};
+
+/** 글자를 확정하는 Enter 는 실행하지 않는다. Safari 는 그 키를 `keyCode` 229 로만 알린다. */
+export const ComposingEnterDoesNotRun: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness>
+			<Meetings />
+		</Harness>
+	),
+	play: async () => {
+		actionSpy.mockClear();
+		await openPalette();
+		await editTo("회", "insertText");
+		await waitFor(() => expect(pickedRow()).toBe("회의"));
+		const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+		Object.defineProperty(enter, "keyCode", { value: 229 });
+		paletteInput().dispatchEvent(enter);
+		paletteInput().dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+		await settleMotion();
+		await expect(actionSpy).not.toHaveBeenCalled();
+		await expect(screen.getByRole("dialog")).toBeInTheDocument();
+		await userEvent.keyboard("{Enter}");
+		await expect(actionSpy.mock.calls).toEqual([["회의"]]);
+	},
+};
+
+const rankSpy = fn();
+
+/** 앱의 순위: 짧은 이름이 먼저고, 이름에 글이 없어도 보인다. */
+const Ranked = () => {
+	const [isOpen, setOpen] = useState(true);
+	const [text, setText] = useState("");
+	const names = text === "" ? MEETINGS : ["추천", ...MEETINGS.filter((name) => name.includes(text)).reverse()];
+	return (
+		<CommandPalette
+			shortcut={null}
+			isOpen={isOpen}
+			onOpenChange={setOpen}
+			filter="none"
+			inputValue={text}
+			onInputChange={(next) => {
+				rankSpy(next);
+				setText(next);
+			}}
+			defaultFocusedKey="회의록 열기"
+		>
+			<Meetings names={names} />
+		</CommandPalette>
+	);
+};
+
+/** 앱이 거르고 순서를 정한다. 부품은 준 대로 보이고 첫 줄을 고른다. 글이 비면 앱이 정한 줄이다. */
+export const AppDecidesTheRows: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Ranked />,
+	play: async () => {
+		rankSpy.mockClear();
+		actionSpy.mockClear();
+		await screen.findByRole("dialog");
+		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(pickedRow()).toBe("주간 회의"));
+		await editTo("회", "insertText");
+		await expect(rankSpy.mock.calls).toEqual([["회"]]);
+		await waitFor(() => expect(pickedRow()).toBe("추천"));
+		await expect(screen.getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
+			"추천",
+			"주간 회의",
+			"회의록 열기",
+			"회의",
+		]);
+		await editTo("", "deleteContentBackward");
+		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
 	},
 };

@@ -34,6 +34,7 @@ import {
 	commandPaletteOverlayCva,
 	commandPalettePanelCva,
 } from "./command-palette.styles.ts";
+import { KeepPick, PickContext, usePick } from "./keep-pick.ts";
 
 /**
  * 팔레트가 자식 `CommandItem` 에게 "실행 후 닫기"를 전달하는 통로.
@@ -84,6 +85,18 @@ type CommandPaletteProps = {
 	/** 무결과 표시. 기본 "검색 결과가 없습니다". */
 	emptyState?: ReactNode;
 
+	/** 입력한 글(제어). 안 주면 부품이 쥐고, 닫으면 비운다. 앱이 쥐면 비우는 것도 앱이 한다 */
+	inputValue?: string;
+
+	/** 입력한 글이 바뀔 때 */
+	onInputChange?: (value: string) => void;
+
+	/** `"none"` 이면 거르지 않는다. 앱이 정한 결과를 준 순서대로 보인다. 기본은 글이 든 항목만 보인다 */
+	filter?: "contains" | "none";
+
+	/** 글이 비어 있을 때 골라져 있을 항목의 `id`. 기본은 첫 항목이다. 글이 있으면 언제나 첫 결과다 */
+	defaultFocusedKey?: Key;
+
 	/** 패널 className */
 	className?: string;
 
@@ -94,12 +107,52 @@ type CommandPaletteProps = {
 	children: ReactNode;
 };
 
+type CommandListProps = Pick<CommandPaletteProps, "placeholder" | "emptyState" | "defaultFocusedKey" | "children">;
+
+const CommandList = ({ placeholder, emptyState, defaultFocusedKey, children }: CommandListProps) => {
+	const labels = useLabels();
+	const pick = usePick(defaultFocusedKey);
+
+	return (
+		<>
+			<div className={commandPaletteInputRowCva()}>
+				<SystemIcon name="search" className="ui:shrink-0 ui:text-muted" size="control" />
+				<AriaTextField aria-label={labels.commandSearch} className="ui:min-w-0 ui:flex-1">
+					<AriaInput
+						ref={pick.input}
+						autoFocus
+						placeholder={placeholder ?? labels.commandPlaceholder}
+						className={`ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none ${TOUCH_INPUT_TEXT.md}`}
+					/>
+				</AriaTextField>
+			</div>
+
+			<PickContext value={pick}>
+				<AriaMenu
+					className={commandPaletteListCva()}
+					renderEmptyState={() => (
+						<div className="ui:px-(--ui-px) ui:py-1.5 ui:text-base ui:text-muted">
+							{emptyState === undefined ? labels.commandEmpty : emptyState}
+						</div>
+					)}
+				>
+					{children}
+				</AriaMenu>
+			</PickContext>
+		</>
+	);
+};
+
 const CommandPalette = ({
 	isOpen,
 	onOpenChange,
 	shortcut = "mod+k",
 	placeholder,
 	emptyState,
+	inputValue,
+	onInputChange,
+	filter = "contains",
+	defaultFocusedKey,
 	className,
 	"aria-label": ariaLabel,
 	children,
@@ -143,28 +196,12 @@ const CommandPalette = ({
 					<ComposingEscape />
 					<OverlayEscape close={contextValue.close} />
 					<CommandPaletteContext.Provider value={contextValue}>
-						<Autocomplete filter={contains}>
-							<div className={commandPaletteInputRowCva()}>
-								<SystemIcon name="search" className="ui:shrink-0 ui:text-muted" size="control" />
-								<AriaTextField aria-label={labels.commandSearch} className="ui:min-w-0 ui:flex-1">
-									<AriaInput
-										autoFocus
-										placeholder={placeholder ?? labels.commandPlaceholder}
-										className={`ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none ${TOUCH_INPUT_TEXT.md}`}
-									/>
-								</AriaTextField>
-							</div>
-
-							<AriaMenu
-								className={commandPaletteListCva()}
-								renderEmptyState={() => (
-									<div className="ui:px-(--ui-px) ui:py-1.5 ui:text-base ui:text-muted">
-										{emptyState === undefined ? labels.commandEmpty : emptyState}
-									</div>
-								)}
-							>
-								{children}
-							</AriaMenu>
+						<Autocomplete
+							filter={filter === "none" ? undefined : contains}
+							inputValue={inputValue}
+							onInputChange={onInputChange}
+						>
+							<CommandList {...{ placeholder, emptyState, defaultFocusedKey }}>{children}</CommandList>
 						</Autocomplete>
 					</CommandPaletteContext.Provider>
 				</AriaDialog>
@@ -253,6 +290,7 @@ const CommandItem = ({
 			}}
 			className={twMerge(commandItemCva({ color }), className)}
 		>
+			<KeepPick />
 			<span className="ui:flex ui:min-w-0 ui:items-center ui:gap-2">
 				{/*
 				 * icon 슬롯 계약 — 무조건 장식(aria-hidden). MenuItem 과 동일한 슬롯 방어.
