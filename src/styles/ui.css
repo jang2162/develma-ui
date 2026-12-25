@@ -409,6 +409,16 @@
 	}
 }
 
+/* 토스트가 닫힐 때의 View Transition. 화면은 빼고 토스트만 움직인다. 전환의 그림이 누르기를 막지 않는다. */
+@layer ui.components {
+	:root[data-ui-toast-moving] {
+		view-transition-name: none;
+	}
+	:root[data-ui-toast-moving]::view-transition {
+		pointer-events: none;
+	}
+}
+
 @layer ui.components {
 	/* 화면 전체나 일부의 바탕. `UIScope` 도 이것을 쓴다. */
 	.ui-root {

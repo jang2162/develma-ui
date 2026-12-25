@@ -1,4 +1,12 @@
-import { createContext, type ReactElement, type ReactNode, useContext } from "react";
+import {
+	type AriaAttributes,
+	type ComponentProps,
+	createContext,
+	type ReactElement,
+	type ReactNode,
+	type Ref,
+	useContext,
+} from "react";
 import {
 	Cell as AriaCell,
 	Collection,
@@ -263,20 +271,33 @@ type RowProps<T> = {
 
 	className?: string;
 
+	/** 줄 요소. 줄의 자리를 재거나 화면에 보이게 밀 때 쓴다. */
+	ref?: Ref<HTMLTableRowElement>;
+
+	/** 지금 보거나 고치고 있는 줄. 모양은 바꾸지 않는다. */
+	"aria-current"?: AriaAttributes["aria-current"];
+
 	children: ReactNode | ((column: T) => ReactElement);
 };
 
 /**
+ * 줄에 준 `data-*` 는 `<tr>` 에 붙는다.
+ *
  * hover 강조는 **상호작용 가능한 행에만** 걸린다 — RAC 는 `selectionMode="none"` 이고 행 액션도
  * 없으면 hover 를 아예 켜지 않는다(`isHovered` 가 계속 false). 정적 표에 올림 표시가 없는 것은
  * 결함이 아니라 그 의미다.
  */
-const Row = <T extends object>({ id, columns, className, children }: RowProps<T>) => {
+const Row = <T extends object>({ id, columns, className, "aria-current": current, children, ...rest }: RowProps<T>) => {
 	const { selectionBehavior } = useTableOptions();
 	const { striped, top, stack } = useContext(TableLookContext);
 
 	return (
 		<AriaRow
+			{...rest}
+			// react-aria 는 모르는 속성을 버린다.
+			{...(current === undefined
+				? null
+				: { render: ((props: ComponentProps<"tr">) => <tr {...props} aria-current={current} />) as never })}
 			id={id}
 			className={({ isSelected }) => twMerge(rowCva({ selected: isSelected, striped }), stack && ROW_STACK, className)}
 		>

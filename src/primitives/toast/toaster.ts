@@ -131,12 +131,22 @@ const prefersReducedMotion = () =>
  * action === "add" 를 그냥 통과시키는 것이 핵심 — 그러지 않으면 CSS 진입 애니메이션과
  * View Transition 이 같은 프레임에서 겹친다.
  */
+let moving = 0;
+
 const viewTransitionWrapUpdate: WrapUpdate = (fn, action) => {
 	if (action === "add") return fn();
 
 	if (!supportsViewTransition() || prefersReducedMotion()) return fn();
 
+	// 그냥 부르면 화면 전체가 전환에 들어가, 끝날 때까지 앱의 어디도 안 눌린다. 토스트만 움직이게 `ui.css` 가 이 표시를 본다.
+	const root = document.documentElement;
+	root.setAttribute("data-ui-toast-moving", "");
+	moving += 1;
 	const transition = document.startViewTransition(fn);
+	void transition.finished.finally(() => {
+		moving -= 1;
+		if (moving === 0) root.removeAttribute("data-ui-toast-moving");
+	});
 
 	// 연속 전환에서 앞 전환이 skip 되는 것은 정상 동작이다 — ready 를 방치하면
 	// AbortError 가 unhandledrejection 으로 새어나가 모니터링에 오탐으로 잡힌다.

@@ -1428,3 +1428,39 @@ export const SyncUpdatesStillExpire: Story = {
 		await eventually(() => expect(toastCount()).toBe(0), 2000);
 	},
 };
+
+// 기본 `wrapUpdate` 를 쓴다. 닫힐 때의 View Transition 을 재는 유일한 스토리다.
+const movingToaster = createToaster();
+const appPressed = fn();
+
+/** 토스트가 닫히는 움직임이 도는 동안에도 앱이 눌리고, 끝나면 표시가 남지 않는다. 화면 전체를 전환에 넣으면 그동안 아무것도 안 눌린다. */
+export const ClosingDoesNotBlockTheApp: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<Button label="앱의 단추" onClick={appPressed} />
+			<ToastRegion queue={movingToaster.queue} />
+		</>
+	),
+	play: async () => {
+		appPressed.mockClear();
+		const root = document.documentElement;
+		const key = movingToaster({ title: "저장했습니다" });
+		await screen.findByText("저장했습니다");
+		await settleMotion();
+		const { left, top } = screen.getByRole("button", { name: "앱의 단추" }).getBoundingClientRect();
+		const under = () => document.elementFromPoint(left + 8, top + 8)?.closest("button");
+		movingToaster.close(key);
+		const seen: (string | null | undefined)[] = [];
+		while (root.hasAttribute("data-ui-toast-moving")) {
+			await expect(getComputedStyle(root).viewTransitionName).toBe("none");
+			seen.push(under()?.textContent);
+			await new Promise(requestAnimationFrame);
+		}
+		// 화면을 찍는 처음 한두 그림 동안은 브라우저가 아무것도 안 눌리게 한다.
+		await expect(seen.length).toBeGreaterThan(4);
+		await expect(seen.slice(3).every((name) => name === "앱의 단추")).toBe(true);
+		await expect(screen.queryByText("저장했습니다")).toBeNull();
+		await expect(getComputedStyle(root).viewTransitionName).not.toBe("none");
+	},
+};

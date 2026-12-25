@@ -57,12 +57,13 @@ type ListItemOwnProps = {
 	rootRef?: Ref<HTMLLIElement>;
 
 	/**
-	 * 지금 보고 있는 항목 — `aria-current="page"` + 고른 항목의 모양.
+	 * 지금 보고 있는 항목 — `aria-current` + 고른 항목의 모양. `true` 는 `"page"`(지금 화면)다. 화면이 아니면 무엇인지 적는다:
+	 * 여러 단계 가운데 하나면 `"step"`, 그 밖은 `"true"`. 낭독기가 다르게 읽는다.
 	 *
 	 * ARIA **선택**(`aria-selected`)이 아니다. 그것은 listbox/grid/tree 안에서만 유효하고,
 	 * `<ul>/<li>` 목록에 얹으면 무효 ARIA 다. 선택형 목록이 필요하면 `Table`/`Tree` 를 쓴다.
 	 */
-	isCurrent?: boolean;
+	isCurrent?: boolean | "page" | "step" | "location" | "date" | "time" | "true";
 
 	/** 인터랙티브 갈래에서만 의미가 있다 — `<a>` 는 `href` 를 떨구고, `<button>` 은 `disabled`. */
 	isDisabled?: boolean;
@@ -136,7 +137,7 @@ const ListItem = (props: ListItemProps) => {
 		className,
 	);
 
-	const ariaCurrent = isCurrent ? "page" : undefined;
+	const ariaCurrent = isCurrent === true ? "page" : isCurrent || undefined;
 
 	const rowContent = (
 		<>

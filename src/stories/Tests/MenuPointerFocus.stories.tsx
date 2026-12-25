@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { type ContextMenuPoint, contextMenuPoint } from "../../primitives/context-menu/contextMenuPoint.ts";
+import { ContextMenuPopup } from "../../primitives/context-menu/ContextMenuPopup.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Menu, MenuItem } from "../../primitives/menu/Menu.tsx";
@@ -79,5 +82,71 @@ export const FieldStillBlurs: Story = {
 		await user.click(screen.getByRole("button", { name: "더 보기" }));
 		await screen.findByRole("menu");
 		await waitFor(() => expect(saved.mock.calls).toEqual([["abc"]]));
+	},
+};
+
+const RowMenu = () => {
+	const [at, setAt] = useState<ContextMenuPoint | null>(null);
+	const open = (event: React.MouseEvent | React.KeyboardEvent) => setAt(contextMenuPoint(event));
+	return (
+		<>
+			<button type="button" onContextMenu={open} onKeyDown={open}>
+				줄
+			</button>
+			<ContextMenuPopup at={at} onClose={() => setAt(null)} label="줄 메뉴">
+				<MenuItem>이름 바꾸기</MenuItem>
+				<MenuItem>지우기</MenuItem>
+			</ContextMenuPopup>
+		</>
+	);
+};
+
+const row = () => screen.getByRole("button", { name: "줄", hidden: true });
+const firstItem = () => screen.getByRole("menuitem", { name: "이름 바꾸기" });
+
+/** 좌표에 연 메뉴도 같다. 마우스로 열면 칠하지 않고, 키보드로 열면 첫 항목에 선다. */
+export const AtAPoint: Story = {
+	render: () => <RowMenu />,
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		await user.click(row(), { button: "right" });
+		const menu = await screen.findByRole("menu");
+		await waitFor(() => expect(menu).toHaveFocus());
+		await settle();
+		await expect(menu).toHaveFocus();
+		await user.keyboard("{ArrowDown}");
+		await waitFor(() => expect(firstItem()).toHaveFocus());
+		await user.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+
+		row().focus();
+		await user.keyboard("{Shift>}{F10}{/Shift}");
+		await waitFor(() => expect(firstItem()).toHaveFocus());
+		await user.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+	},
+};
+
+/** 낭독기의 누름 뒤에 열려도 상자가 아니라 첫 항목에 선다. */
+export const AtAPointByScreenReader: Story = {
+	render: () => <RowMenu />,
+	play: async () => {
+		row().focus();
+		row().click();
+		const { left, top } = row().getBoundingClientRect();
+		row().dispatchEvent(
+			new MouseEvent("contextmenu", {
+				bubbles: true,
+				cancelable: true,
+				button: 2,
+				clientX: left + 4,
+				clientY: top + 4,
+			}),
+		);
+		await screen.findByRole("menu");
+		await waitFor(() => expect(firstItem()).toHaveFocus());
+		await settle();
+		await expect(firstItem()).toHaveFocus();
 	},
 };

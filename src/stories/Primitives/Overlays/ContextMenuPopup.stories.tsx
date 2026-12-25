@@ -92,7 +92,8 @@ const Files = (args: Partial<ComponentProps<typeof ContextMenuPopup>>) => {
 	);
 };
 
-const row = (name: string) => screen.getByRole("listitem", { name: `${name} 줄` });
+/** 메뉴가 떠 있는 동안 줄은 낭독기에서 가려져 있다. */
+const row = (name: string) => screen.getByRole("listitem", { name: `${name} 줄`, hidden: true });
 
 const rightClickAt = (element: Element, clientX: number, clientY: number) =>
 	userEvent.pointer([{ target: element, coords: { clientX, clientY } }, { keys: "[MouseRight]" }]);
@@ -217,7 +218,7 @@ export const RightClickElsewhere: Story = {
 			});
 			const moved = await screen.findByRole("menu", { name: "회의록" });
 			await expect(menu).not.toBeInTheDocument();
-			await waitFor(() => expect(screen.getByRole("menuitem", { name: "이름 바꾸기" })).toHaveFocus());
+			await waitFor(() => expect(moved).toHaveFocus());
 			// 앞 메뉴의 포커스 되돌리기가 뒤늦게 와서 빼앗지 않는다.
 			await settleMotion();
 			await new Promise((resolve) => setTimeout(resolve, 100));

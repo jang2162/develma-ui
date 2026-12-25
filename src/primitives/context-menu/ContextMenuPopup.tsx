@@ -1,4 +1,5 @@
-import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useFocusVisible } from "react-aria";
 import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components";
 import { createPortal } from "react-dom";
 
@@ -86,8 +87,26 @@ type ContextMenuBodyProps = { label: string; onClose: () => void; children: Reac
 const ContextMenuBody = ({ label, onClose, children }: ContextMenuBodyProps) => {
 	const menu = useRef<HTMLDivElement>(null);
 	useTabCloses(menu, onClose);
+	// 마우스로 열었으면 `Menu` 처럼 아무 항목도 칠하지 않는다. 화살표를 누르면 첫 항목으로 간다.
+	const { isFocusVisible } = useFocusVisible();
+	const [isByPointer] = useState(!isFocusVisible);
+	useEffect(() => {
+		if (isByPointer) return;
+		// 낭독기로 열면 react-aria 가 항목에 줄 포커스를 미루고, 그 사이 상자가 먼저 가져간다.
+		const frame = afterFocusReturn(() => {
+			const active = document.activeElement;
+			if (active?.contains(menu.current)) menu.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [isByPointer]);
 	return (
-		<AriaMenu ref={menu} aria-label={label} autoFocus="first" onClose={onClose} className="ui:outline-none">
+		<AriaMenu
+			ref={menu}
+			aria-label={label}
+			autoFocus={isByPointer ? true : "first"}
+			onClose={onClose}
+			className="ui:outline-none"
+		>
 			{children}
 		</AriaMenu>
 	);

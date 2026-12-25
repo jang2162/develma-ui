@@ -3,11 +3,17 @@ import { useState } from "react";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { ConfirmDialog } from "../../components/confirm-dialog/ConfirmDialog.tsx";
+import { List } from "../../components/list/List.tsx";
+import { ListItem } from "../../components/list/ListItem.tsx";
 import { ResizeHandle } from "../../components/resize-handle/ResizeHandle.tsx";
+import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
+import { Segment, SegmentedControl } from "../../primitives/segmented-control/SegmentedControl.tsx";
 import { Switch } from "../../primitives/selection/Switch.tsx";
+import { ToggleButton } from "../../primitives/toggle-button/ToggleButton.tsx";
+import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
@@ -318,5 +324,61 @@ export const ConfirmOwnedByApp: Story = {
 		screen.getByTestId("done").click();
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 		await expect(called.mock.calls).toHaveLength(2);
+	},
+};
+
+/** 줄, 전환 단추, 조각이 준 속성을 요소에 단다. 말없이 버리면 앱이 감싸거나 그린 뒤 직접 고친다. */
+export const AttributesReachTheElement: Story = {
+	render: () => (
+		<>
+			<Table aria-label="코드">
+				<TableHeader>
+					<Column isRowHeader>이름</Column>
+				</TableHeader>
+				<TableBody>
+					<Row
+						id="a"
+						ref={(element) => void element?.setAttribute("data-by-ref", "")}
+						data-code="a"
+						aria-current="true"
+					>
+						<Cell>가</Cell>
+					</Row>
+					<Row id="b">
+						<Cell>나</Cell>
+					</Row>
+				</TableBody>
+			</Table>
+			<ToggleButton id="bold" title="굵게" data-mark="b" aria-describedby="why">
+				굵게
+			</ToggleButton>
+			<SegmentedControl aria-label="보기" defaultValue="list" aria-describedby="why">
+				<Tooltip content="목록으로">
+					<Segment value="list" label="목록" data-mark="s" icon={<StoryIcon name="copy" />} />
+				</Tooltip>
+			</SegmentedControl>
+			<p id="why">설명</p>
+			<List>
+				<ListItem title="녹화 시작" isCurrent="step" />
+				<ListItem title="화면" isCurrent />
+				<ListItem title="그 밖" />
+			</List>
+		</>
+	),
+	play: async () => {
+		const row = screen.getByRole("row", { name: "가" });
+		await expect(row).toHaveAttribute("data-code", "a");
+		await expect(row).toHaveAttribute("aria-current", "true");
+		await expect(row).toHaveAttribute("data-by-ref");
+		await expect(screen.getByRole("row", { name: "나" })).not.toHaveAttribute("aria-current");
+		const bold = screen.getByRole("button", { name: "굵게" });
+		await expect(bold).toHaveAttribute("id", "bold");
+		await expect(bold).toHaveAttribute("title", "굵게");
+		await expect(bold).toHaveAttribute("data-mark", "b");
+		await expect(bold).toHaveAccessibleDescription(/설명/);
+		await expect(screen.getByRole("radio", { name: "목록" })).toHaveAttribute("data-mark", "s");
+		await expect(screen.getByRole("radiogroup")).toHaveAccessibleDescription("설명");
+		const currents = [...document.querySelectorAll("[data-list-row]")].map((each) => each.getAttribute("aria-current"));
+		await expect(currents).toEqual(["step", "page", null]);
 	},
 };

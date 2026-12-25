@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { type ButtonHTMLAttributes, createContext, type ReactNode, type Ref, useContext } from "react";
 import { type Key, ToggleButtonGroup as AriaToggleButtonGroup, ToggleGroupStateContext } from "react-aria-components";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
@@ -34,6 +34,7 @@ type SegmentedControlProps = {
 	/** 단추와 같은 높이. 실제 값은 크기 3단계가 정한다. */
 	size?: CONTROL_SIZE;
 	"aria-label"?: string;
+	"aria-describedby"?: string;
 	isDisabled?: boolean;
 
 	/**
@@ -73,12 +74,14 @@ type SegmentBase = {
 	 */
 	disabledMode?: DISABLED_MODE;
 
+	ref?: Ref<HTMLButtonElement>;
 	className?: string;
-};
+} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "title" | "aria-describedby">;
 type SegmentProps = SegmentBase & ({ children: ReactNode; label?: never } | { children?: undefined; label: string });
 
 /**
- * 세그먼트 단일 항목. `SegmentedControl` 안에서만 의미가 있다(id=value).
+ * 세그먼트 단일 항목. `SegmentedControl` 안에서만 의미가 있다(id=value). `data-*` 는 `<button>` 에 붙는다. 올리면 뜨는 설명은
+ * `<Tooltip content="…"><Segment …/></Tooltip>` 으로 감싼다.
  * size/orientation/disabledMode 기본값은 자기 prop 으로 노출하지 않고 SegmentedControlStyleContext
  * 로 받는다(그룹이 소유).
  *
@@ -100,7 +103,7 @@ type SegmentProps = SegmentBase & ({ children: ReactNode; label?: never } | { ch
  * ③ 비활성 = `props.isDisabled || state.isDisabled` ④ single 이면 `role="radio"` +
  * `aria-checked`, `aria-pressed` 는 내지 않음. 네 줄 모두 아래에 그대로 있다.
  */
-const Segment = ({ value, icon, label, children, isDisabled, disabledMode, className }: SegmentProps) => {
+const Segment = ({ value, icon, label, children, isDisabled, disabledMode, className, ...rest }: SegmentProps) => {
 	const { size, orientation, disabledMode: groupDisabledMode } = useContext(SegmentedControlStyleContext);
 	const groupState = useContext(ToggleGroupStateContext);
 	if (!groupState) throw new Error("<Segment> 는 <SegmentedControl> 안에서만 쓸 수 있습니다.");
@@ -110,6 +113,7 @@ const Segment = ({ value, icon, label, children, isDisabled, disabledMode, class
 
 	return (
 		<HeadlessButton
+			{...rest}
 			// 그룹은 항상 selectionMode="single" 이다(아래 SegmentedControl) → 항상 radio.
 			role="radio"
 			aria-checked={selected}

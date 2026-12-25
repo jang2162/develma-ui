@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ButtonHTMLAttributes, type ReactNode, type Ref, useState } from "react";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { CONTROL_ICON_SIZE, IconSizeContext } from "../../contexts.ts";
@@ -30,8 +30,9 @@ type ToggleButtonBase = {
 	 */
 	disabledMode?: DISABLED_MODE;
 
+	ref?: Ref<HTMLButtonElement>;
 	className?: string;
-};
+} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "title" | "aria-describedby">;
 
 /** 텍스트 토글(children 이 접근명) | 아이콘 전용(label 필수) */
 type ToggleButtonProps = ToggleButtonBase &
@@ -40,7 +41,7 @@ type ToggleButtonProps = ToggleButtonBase &
 /**
  * 2상태 토글 버튼.
  *
- * 켜진 모양은 고른 항목과 같다(`selected.styles.ts`). 색을 고르는 prop 은 없다.
+ * 켜진 모양은 고른 항목과 같다(`selected.styles.ts`). 색을 고르는 prop 은 없다. `data-*` 는 `<button>` 에 붙는다.
  *
  * ## 왜 RAC `ToggleButton` 이 아니라 `HeadlessButton` 인가
  *
@@ -83,6 +84,7 @@ const ToggleButton = ({
 	isDisabled,
 	disabledMode,
 	className,
+	...rest
 }: ToggleButtonProps) => {
 	const iconOnly = children === undefined;
 	// controlled/uncontrolled 를 가르는 것은 **읽기 한 줄**이다 — `isSelected` 가 있으면 그것을
@@ -100,6 +102,7 @@ const ToggleButton = ({
 	return (
 		<IconSizeContext value={CONTROL_ICON_SIZE[size]}>
 			<HeadlessButton
+				{...rest}
 				disabled={isDisabled}
 				disabledMode={disabledMode}
 				// 토글은 `onPress` 에 실린다 — 비활성 차단이 `usePress` 의 `isDisabled` 게이트
