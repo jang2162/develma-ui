@@ -72,8 +72,11 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
   경고만 찍고 버린다. 스위치 손잡이가 안 움직인 적이 있다. `pnpm build` 가 이 경고를 실패로 친다.
 - **꾸밀 요소의 앞에 자리를 두지 않는다**: `[&>*:not(:last-child)>*]`, `divide-y`, `space-y`, `group-last:` 를 쓰지 않는다. 부품의 CSS 는 한 파일이라,
   이런 규칙 하나가 있으면 툴팁이 뜰 때마다 앱 전체의 스타일이 다시 계산된다. 줄 사이의 선은 `ui:rows` 를 쓰고, 마지막이 아닌 자식은
-  `:not(:last-child)` 가 아니라 `:nth-last-child(n+2)` 로 짚는다. 새로 연 화면만 재지 말고 창을 열고 닫은 뒤에도 잰다. `pnpm build` 와
+  `:not(:last-child)` 가 아니라 `:nth-last-child(n+2)` 로, 첫째가 아닌 자식은 `:nth-child(n+2)` 로 짚는다. 새로 연 화면만 재지 말고 창을 열고 닫은 뒤에도 잰다. `pnpm build` 와
   `Tests/SelectorCost` 가 막고, 까닭과 잰 값은 `scripts/css-cost.mjs` 에 있다.
+- **메뉴나 창을 새로 만들면 안에 `<HideOutside />` 를 둔다**(`src/hide-outside.tsx`). 없으면 react-aria 가 앱의 뿌리에 `inert` 를 걸어 뜰 때마다
+  문서 전체를 다시 계산한다. `Tests/HideOutside` 의 `EveryOverlay` 에도 더한다.
+- **끌어서 옮기는 부품은 `src/pointer-reorder.ts` 를 쓴다.** HTML5 의 끌기는 파일 놓기를 받는 Tauri 창에서 안 된다.
 - 클래스는 `*.tsx` 안에 흩지 말고 `*.styles.ts` 에 둔다.
 - 옛 이름(`surface-0`, `primary` 등)이 다시 들어오면 `Tests/NoLegacyStyle` 이 막는다.
 - 확인 창은 `ConfirmDialog` 와 `useConfirm`, 되돌리기는 `toast.undo` 다. 채운 빨강(`DANGER_CONFIRM`)은 확인 창의 마지막 단추에만 쓴다.
@@ -108,6 +111,7 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 | `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다    |
 | `LeaveField/ByTouch`, `LeaveField/WhileComposing`          | Chromium 만          | 터치와 조합의 흉내가 CDP 다         |
 | `ConfirmDialog/FrozenDoublePressOnlyAsks`                  | Firefox 빼고         | 멈춘 동안의 누름을 풀린 뒤에 만든다 |
+| `PointerReorder/TabOutOfTheWindow` 뒤쪽                    | Firefox 빼고         | Playwright 가 창 밖으로 못 옮긴다   |
 | `ConfirmDialog/ComposingEnterIsNotConfirm`                 | Chromium 만          | 진짜 글자 조합 흉내가 CDP 다        |
 
 ## Storybook 구성

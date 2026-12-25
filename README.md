@@ -8,7 +8,7 @@ Docs and default strings are in Korean; every default string can be overridden b
 
 ![라이트와 다크로 그린 예시 화면](https://raw.githubusercontent.com/jang2162/develma-ui/main/docs/manual/images/overview.png)
 
-- **부품 70여 개.** 단추와 입력부터 표, 대화상자, 날짜 선택, 토스트까지. 동작과 접근성은 [React Aria](https://react-spectrum.adobe.com/react-aria/)
+- **부품 70여 개.** 버튼과 입력부터 표, 대화상자, 날짜 선택, 토스트까지. 동작과 접근성은 [React Aria](https://react-spectrum.adobe.com/react-aria/)
   위에 있다.
 - **대비를 도구가 맞춘다.** 글자 4.5:1, 조작 요소의 테두리 3:1.
 - **Tailwind 가 없어도 된다.** 있으면 함께 쓴다. 부품의 클래스는 `ui:` 로 시작해 앱의 것과 섞이지 않는다.
@@ -71,19 +71,19 @@ export const Root = () => (
 ## 색
 
 `develma-ui theme` 이 강조색에서 색 전부를 만들고, 글자 4.5:1 과 조작 요소 테두리 3:1 을 맞춘다. 끝내 못 맞추면
-까닭을 적고 exit 1 이다.
+이유를 적고 exit 1 이다.
 
 | 옵션                          | 언제                                                                    |
 | ----------------------------- | ----------------------------------------------------------------------- |
 | `--accent`                    | 필수. 보통 로고 색                                                      |
 | `--accent-dark`               | 다크 강조색을 따로 정할 때. 없으면 `--accent` 에서 만든다               |
 | `--surface`, `--surface-dark` | 바탕색이 정해져 있을 때. 회색과 카드가 이 색을 따른다                   |
-| `--danger`                    | 강조색이 빨강에 가까울 때. 안 주면 삭제 단추와 구별이 안 돼 exit 1 이다 |
+| `--danger`                    | 강조색이 빨강에 가까울 때. 안 주면 삭제 버튼과 구별이 안 돼 exit 1 이다 |
 | `--mode light` 또는 `dark`    | 한 모드만 쓰는 앱                                                       |
 
 색 이름은 `--ui-*` 다(`--ui-accent`, `--ui-fg`, `--ui-card` …). 전체와 뜻은 [디자인 규칙](https://github.com/jang2162/develma-ui/blob/main/docs/guides/design-system.md#색)에 있다.
 
-- **진한 강조색(`accent`)은 주요 단추와 켜지거나 채워진 것에만 쓴다.** 고른 항목은 옅은 강조색(`accent-soft`)이다.
+- **진한 강조색(`accent`)은 주요 버튼과 켜지거나 채워진 것에만 쓴다.** 고른 항목은 옅은 강조색(`accent-soft`)이다.
 - 앱이 색을 더 쓸 때도 `--ui-*` 를 쓴다. 두 모드를 저절로 따라간다.
 - 손으로 덮을 때는 `brand.css` 뒤에 `:root { --ui-…: … }` 로 쓴다. 대비는 스스로 확인해야 한다. 다크까지
   덮으려면 `[data-ui-theme="dark"]` 와 `prefers-color-scheme` 둘 다 써야 하므로, 되도록 `develma-ui theme` 의 옵션으로 푼다.
@@ -100,7 +100,7 @@ document.documentElement.dataset.uiTheme = "dark"; // `mode` 와 같게. 스크�
 
 ## 크기
 
-`data-ui-density` 로 고른다. 단추 높이가 `compact` 28px, `regular` 36px, `comfortable` 44px 이고 글자, 여백, 모서리가
+`data-ui-density` 로 고른다. 버튼 높이가 `compact` 28px, `regular` 36px, `comfortable` 44px 이고 글자, 여백, 모서리가
 함께 바뀐다. 부품의 `size` 는 그 안에서 `sm` 과 `md` 뿐이다.
 
 - 화면 일부만 바꾸려면 `<UIScope density="compact">` 로 감싼다. 거기서 연 메뉴와 대화상자도 따른다.
@@ -149,23 +149,26 @@ const stop = watchMode(() => chart.setOption({ textStyle: { color: readColor("--
 
 ```tsx
 remove(id);
-toast.undo({ title: "메모를 지웠습니다", onUndo: () => restore(id) });
+toast.undo({ title: "메모를 삭제했습니다", onUndo: () => restore(id) });
 
 const confirm = useConfirm();
 await confirm({
 	tone: "danger",
 	title: "프로젝트를 삭제할까요?",
-	description: "안에 든 파일까지 지워지고 되돌릴 수 없습니다.",
+	description: "안의 파일도 삭제되며 되돌릴 수 없습니다.",
 	confirmLabel: "삭제",
-	onConfirm: () => api.remove(id), // 끝날 때까지 창을 지키고, 던지면 까닭을 안에 보인다
+	onConfirm: () => api.remove(id), // 끝날 때까지 창을 지키고, 던지면 이유를 안에 보인다
 });
 
-toast({ id: "up", title: "올리는 중", progress: 0, onCancel: abort }, { timeout: 4000 });
+toast({ id: "up", title: "업로드 중", progress: 0, onCancel: abort }, { timeout: 4000 });
 toast.update("up", { progress: 60 });
-toast.update("up", { title: "올렸습니다", color: "success", progress: undefined });
+toast.update("up", { title: "업로드했습니다", color: "success", progress: undefined });
 ```
 
 진행 중이거나 실패한 토스트는 저절로 닫히지 않는다.
+
+`confirmLabel` 에는 **하는 일을 적는다**: 「삭제」, 「내보내기」. 안 주면 「확인」 이 나오는데, 제목을 안 읽고 누르는 사람은 무엇을 확인하는지
+모른다.
 
 앱이 누름을 버려야 할 때(연타, 끌고 난 뒤)는 `document` 의 캡처 단계에서 `stopPropagation()` 으로 막는다. `window` 에서 막거나
 `stopImmediatePropagation()` 을 쓰면 안 된다. 부품은 뗀 뒤 80ms 안에 `click` 을 못 보면 스스로 `click()` 을 불러, 버린 누름이 잠시 뒤에
@@ -175,10 +178,10 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 
 창이 닫히면 포커스가 연 자리로 돌아간다. 창에서 곧바로 다른 창을 열었어도 처음 연 자리다.
 
-- 지운 항목의 단추처럼 **연 자리가 사라질 수 있으면** `fallbackFocusRef` 를 준다. 언제나 정한 자리로 보내려면 `returnFocusRef` 다.
+- 지운 항목의 버튼처럼 **연 자리가 사라질 수 있으면** `fallbackFocusRef` 를 준다. 언제나 정한 자리로 보내려면 `returnFocusRef` 다.
   닫힌 뒤에 목록을 다시 읽어 항목이 사라지는 화면도 `returnFocusRef` 를 쓴다.
 - 닫으면서 알림 같은 곳으로 옮기려면 effect 에서 `focus()` 를 부른다. 그 포커스는 건드리지 않는다. 닫는 처리 안에서 바로 부르면 뒤 화면이
-  아직 `inert` 라 듣지 않는다.
+  아직 가려져 있어 듣지 않는다.
 - **나갈 때 저장하는 칸이 있는 화면을 앱이 직접 바꾸면**(단축키, 타이머) 그 전에 `document.activeElement` 를 `blur()` 한다. React 는
   사라지는 칸의 `blur` 를 알리지 않아 친 글이 없어진다. `Tabs` 나 `Tree` 를 사람이 눌러 바꾸는 것은 부품이 먼저 칸을 떠난다.
 - **메뉴에서 고른 일이 창을 열거나 다른 칸에 포커스를 주면 `onAfterClose` 에서 한다.** `onAction` 은 메뉴가 닫히기 전에 불려서, 거기서
@@ -197,10 +200,10 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
   </Menu>;
   ```
 
-- **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 `inert` 다. effect 에서 준다.
+- **창을 치우면서 새로 그리는 화면에서는 `autoFocus` 가 듣지 않는다.** 그 순간까지 뒤 화면이 가려져 있다. effect 에서 준다.
   `useEffect(() => input.current?.focus(), [])`
 - `ConfirmDialog` 안의 글 입력에서 Enter 를 누르면 확인이다. 찾기와 고르기 입력, 안에 직접 둔 `<form>` 의 입력은 아니다.
-  **`tone="danger"` 에서는 확인하지 않는다.** 확인 단추를 눌러야 한다. 바꾸려면 `confirmsOnEnter` 를 준다.
+  **`tone="danger"` 에서는 확인하지 않는다.** 확인 버튼을 눌러야 한다. 바꾸려면 `confirmsOnEnter` 를 준다.
 - 창은 서버에서 그려지지 않는다(`renderToString` 에 안 나온다). 브라우저 없이 시험하려면 창에 넣는 내용을 부품으로 따로 뺀다.
 
 ## 부품 기본값 바꾸기
@@ -212,6 +215,17 @@ toast.update("up", { title: "올렸습니다", color: "success", progress: undef
 <UIConfigProvider defaults={{ Button: { shape: "pill" }, TextInput: { size: "sm" } }}>
 	<App />
 </UIConfigProvider>
+```
+
+부품이 스스로 적는 글(닫기, 취소, 불러오는 중)은 `UIProvider` 의 `labels` 로 바꾼다. 영어나 해요체를 쓰는 앱이 한곳에서 정한다. 준 것만
+바뀌고, 부품에 준 prop(`closeLabel`)이 늘 먼저다. 이름은 `UILabels` 타입에 있다.
+
+```tsx
+const LABELS: Partial<UILabels> = { close: "Close", cancel: "Cancel", closeTab: (name) => `Close ${name}` };
+
+<UIProvider labels={LABELS}>
+	<App />
+</UIProvider>;
 ```
 
 내장 아이콘은 `<UIProvider icons={{ close: <MyClose /> }}>` 로 바꾼다. 준 이름만 바뀐다. 앱에서도 `<SystemIcon name="arrowUp" />`
@@ -230,7 +244,7 @@ react-aria 가 `<style>` 을 둘 넣으려 하고,
 
 | 언제 넣나              | 무엇                                  | 막히면                                                   |
 | ---------------------- | ------------------------------------- | -------------------------------------------------------- |
-| 단추를 처음 그릴 때    | 터치 동작                             | 달라지지 않는다. 같은 규칙이 `styles.css` 에 있다        |
+| 버튼을 처음 그릴 때    | 터치 동작                             | 달라지지 않는다. 같은 규칙이 `styles.css` 에 있다        |
 | iPhone 에서 창을 열 때 | 스크롤이 뒤 화면으로 번지지 않게 한다 | 창의 본문은 `styles.css` 가 막는다. 그 밖은 번질 수 있다 |
 
 **응답마다 HTML 을 만드는 서버**는 nonce 를 준다. react-aria 가 이 `<meta>` 를 읽는다.
@@ -254,7 +268,7 @@ react-aria 가 `<style>` 을 둘 넣으려 하고,
 일부만 지우면 `onChange` 를 부르지 않으므로, `onChange` 의 값만 저장하거나 `new FormData(form)` 을 직접 읽으면 지우기 전의 날짜가 나온다.
 저장하기 전에 `form.reportValidity()` 를 부르면 같은 막음을 쓸 수 있다.
 
-날짜 부품의 순서와 표기, 막힌 까닭의 글은 브라우저의 언어를 따른다. 한국어로 고정하려면 앱을 react-aria 의 `I18nProvider` 로 감싼다.
+날짜 부품의 순서와 표기, 막힌 이유의 글은 브라우저의 언어를 따른다. 한국어로 고정하려면 앱을 react-aria 의 `I18nProvider` 로 감싼다.
 
 ```tsx
 import { I18nProvider } from "react-aria-components";
@@ -269,7 +283,24 @@ import { I18nProvider } from "react-aria-components";
 
 ## 끌어 옮기기와 Tauri
 
-`ReorderList`, `DocTabList` 와 `Tree` 의 끌기는 HTML5 끌기다. **Tauri 앱의 창이 파일 놓기를 받으면(`dragDropEnabled`, 기본값) 마우스로 안
+`ReorderList` 와 `DocTabList` 는 포인터 이벤트로 끌려서, 파일 놓기를 받는 Tauri 창에서도 된다. `DocTabList` 에 `onDragOutside` 를 주면 탭을 다른
+칸이나 창 밖으로 끌 수 있다. 놓을 자리와 놓았을 때 할 일은 앱이 정한다.
+
+```tsx
+<DocTabList
+	ref={strip}
+	landingIndex={landing} // 다른 띠에서 온 탭이 들어갈 자리에 선을 긋는다
+	onDragOutside={({ type, item, clientX, clientY, screenX, screenY, isOutsideWindow }) => {
+		const target = type === "return" ? null : paneAt(clientX, clientY); // 앱이 아는 칸
+		showDropZone(type === "move" ? target : null);
+		if (type !== "drop") return;
+		if (isOutsideWindow) openInNewWindow(item, { x: screenX, y: screenY });
+		else if (target) moveTo(target, item, docTabIndexAt(target.strip, clientX));
+	}}
+/>
+```
+
+`Tree` 의 끌기는 HTML5 끌기다. **Tauri 앱의 창이 파일 놓기를 받으면(`dragDropEnabled`, 기본값) 마우스로 안
 끌린다.** Tauri 가 끌기를 가져간다. 키보드로 옮기는 것은 된다. 파일을 받을 일이 없는 창이면 `dragDropEnabled: false` 로 푼다. 받아야 하면
 지금은 앱에서 포인터로 끌게 해야 한다.
 
@@ -286,7 +317,7 @@ import { I18nProvider } from "react-aria-components";
 
 ## 버전
 
-`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.10.1`)는 1.0 미만이라 **patch(`0.10.x`)만**
+`pnpm add` 가 기본으로 넣는 caret 범위(지금이면 `^0.11.0`)는 1.0 미만이라 **patch(`0.11.x`)만**
 자동으로 받는다 — `0.X.0`(minor bump, "코드가 깨지거나 화면이 바뀌는" 변경)은 caret 범위 밖이라
 소비처가 명시적으로 올려야 들어온다. 무엇이 patch/minor/major 인지, 왜 화면이 바뀌는 변경을
 patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang2162/develma-ui/blob/main/docs/guides/versioning.md) 참고.
@@ -302,7 +333,7 @@ patch 에 안 넣는지는 [`docs/guides/versioning.md`](https://github.com/jang
 
 ```bash
 pnpm exec develma-ui upgrade                    # 최신으로. 보여주고 멈춘다
-pnpm exec develma-ui upgrade --to 0.10.1 --yes  # 읽고 나서 실제로 올린다
+pnpm exec develma-ui upgrade --to 0.11.0 --yes  # 읽고 나서 실제로 올린다
 pnpm exec develma-ui upgrade --yes --verify     # 올린 뒤 이 프로젝트의 build/typecheck 까지 돌린다
 ```
 
@@ -391,7 +422,7 @@ pnpm ui-storybook --build      # 정적 카탈로그를 빌드한다(기본 출�
 ```
 
 지정하는 파일은 **앱이 실제로 쓰는 CSS 진입점**이다 — `@import "@develma/ui/styles.css"` 와 앱의 색
-파일을 부르는 그 파일. 런처는 거기에 카탈로그 스토리용 Tailwind 만 더한다. 소비처가 실제로 쓰는
+파일을 부르는 그 파일. 런처는 거기에 카탈로그 스토리용 Tailwind 만 추가한다. 소비처가 실제로 쓰는
 CSS 를 그대로 통과시켜야 "테마가 먹었는지"를 정직하게 잴 수 있기 때문이다.
 
 **진입점을 지정하지 않으면 뜨지 않는다.** `@develma/ui` 기본 테마로 대신 띄우면 런처는 언제나
@@ -454,7 +485,7 @@ pnpm exec develma-ui-issue --submit --title "…"  # 채운 그 본문을 이슈
 
 ## 기여
 
-부품을 고치거나 더하는 방법은 [CONTRIBUTING.md](https://github.com/jang2162/develma-ui/blob/main/CONTRIBUTING.md), 취약점 신고는
+부품을 고치거나 추가하는 방법은 [CONTRIBUTING.md](https://github.com/jang2162/develma-ui/blob/main/CONTRIBUTING.md), 취약점 신고는
 [SECURITY.md](https://github.com/jang2162/develma-ui/blob/main/SECURITY.md) 에 있다.
 
 ## 라이선스

@@ -537,6 +537,8 @@ export type ColorPickerProps = {
     inputLabel?: string;
     showInput?: boolean;
     showPreview?: boolean;
+    opensNativePicker?: boolean;
+    nativePickerLabel?: string;
     isDisabled?: boolean;
     isInvalid?: boolean;
     id?: string;
@@ -945,10 +947,28 @@ export type DividerProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "role" | "aria-orientation">;
 
 // @public
+export type DocTabDragEvent<T> = {
+    type: "move" | "return" | "drop";
+    item: T;
+    isOutsideWindow: boolean;
+    clientX: number;
+    clientY: number;
+    screenX: number;
+    screenY: number;
+    offsetX: number;
+    offsetY: number;
+    width: number;
+};
+
+// @public
+export const docTabIndexAt: (strip: HTMLElement, clientX: number) => number;
+
+// @public
 export const DocTabList: <T>(props: DocTabListProps<T>) => JSX.Element;
 
 // @public (undocumented)
 export type DocTabListProps<T> = {
+    ref?: Ref<HTMLDivElement>;
     label: string;
     items: readonly T[];
     getKey: (item: T) => Key;
@@ -958,6 +978,9 @@ export type DocTabListProps<T> = {
     isUnsaved?: (item: T) => boolean;
     unsavedLabel?: string;
     onReorder?: (items: T[]) => void;
+    onDragOutside?: (event: DocTabDragEvent<T>) => void;
+    landingIndex?: number | null;
+    preventFocusOnPress?: boolean;
     reorderHint?: string;
     getIcon?: (item: T) => ReactNode;
     getBadge?: (item: T) => ReactNode;
@@ -1623,7 +1646,7 @@ export type ListItemOwnProps = {
     action?: ReactNode;
     footer?: ReactNode;
     rootRef?: Ref<HTMLLIElement>;
-    isCurrent?: boolean;
+    isCurrent?: boolean | "page" | "step" | "location" | "date" | "time" | "true";
     isDisabled?: boolean;
     className?: string;
 };
@@ -2077,6 +2100,8 @@ export type ReorderListProps<T> = {
     onReorder: (items: T[]) => void;
     children: (item: T) => ReactNode;
     isDisabled?: boolean;
+    isFixed?: (item: T) => boolean;
+    onReorderPreview?: (items: T[] | null) => void;
     emptyState?: ReactNode;
     className?: string;
 } & Pick<GridListProps<object>, "selectionMode" | "selectionBehavior" | "selectedKeys" | "defaultSelectedKeys" | "onSelectionChange">;
@@ -2128,6 +2153,8 @@ export type RowProps<T> = {
     id?: Key;
     columns?: Iterable<T>;
     className?: string;
+    ref?: Ref<HTMLTableRowElement>;
+    "aria-current"?: AriaAttributes["aria-current"];
     children: ReactNode | ((column: T) => ReactElement);
 };
 
@@ -2150,8 +2177,9 @@ export type SegmentBase = {
     icon?: ReactNode;
     isDisabled?: boolean;
     disabledMode?: DISABLED_MODE;
+    ref?: Ref<HTMLButtonElement>;
     className?: string;
-};
+} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "title" | "aria-describedby">;
 
 // @public
 export const SegmentedControl: (input: SegmentedControlProps) => JSX.Element;
@@ -2165,6 +2193,7 @@ export type SegmentedControlProps = {
     orientation?: "horizontal" | "vertical";
     size?: CONTROL_SIZE;
     "aria-label"?: string;
+    "aria-describedby"?: string;
     isDisabled?: boolean;
     disabledMode?: DISABLED_MODE;
     children: ReactNode;
@@ -3185,8 +3214,9 @@ export type ToggleButtonBase = {
     icon?: ReactNode;
     isDisabled?: boolean;
     disabledMode?: DISABLED_MODE;
+    ref?: Ref<HTMLButtonElement>;
     className?: string;
-};
+} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "id" | "title" | "aria-describedby">;
 
 // @public
 export type ToggleButtonProps = ToggleButtonBase & ({
@@ -3334,6 +3364,89 @@ export const UIConfigProvider: (input: {
 }) => JSX.Element;
 
 // @public
+export type UILabels = {
+    close: string;
+    confirm: string;
+    cancel: string;
+    actionFailed: string;
+    undo: string;
+    notifications: string;
+    maximize: string;
+    loading: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    copyFieldFailed: string;
+    remove: (name: string | undefined) => string;
+    rename: string;
+    expand: string;
+    collapse: string;
+    moreActions: (action: string) => string;
+    contextMenu: string;
+    commandPalette: string;
+    commandSearch: string;
+    commandPlaceholder: string;
+    commandEmpty: string;
+    closeTab: (name: string) => string;
+    unsaved: string;
+    reorderTabs: string;
+    clearSearch: string;
+    showPassword: string;
+    hidePassword: string;
+    increase: string;
+    decrease: string;
+    pinCell: (position: number) => string;
+    rangeStart: string;
+    rangeEnd: string;
+    dateIncomplete: string;
+    dateImpossible: string;
+    timeIncomplete: string;
+    dayPeriodMissing: string;
+    colorPalette: string;
+    hexColor: string;
+    pickColor: string;
+    paletteColors: readonly string[];
+    dropFiles: string;
+    shortcutEmpty: string;
+    shortcutRecording: string;
+    clearShortcut: string;
+    keyNames: Readonly<Record<string, string>>;
+    saved: string;
+    changed: string;
+    reset: string;
+    mainMenu: string;
+    statusBar: string;
+    tableOfContents: string;
+    breadcrumb: string;
+    pagination: string;
+    steps: string;
+    expandBreadcrumb: string;
+    firstPage: string;
+    previousPage: string;
+    nextPage: string;
+    lastPage: string;
+    previous: string;
+    next: string;
+    totalItems: (total: number) => string;
+    diffAdded: string;
+    diffRemoved: string;
+    diffUnchanged: string;
+    diffEmpty: string;
+    diffMore: (count: number) => string;
+    trendUp: string;
+    trendDown: string;
+    trendFlat: string;
+    meterOptimal: string;
+    meterSuboptimal: string;
+    meterPoor: string;
+    meter: string;
+    progress: string;
+    otherPeople: (count: number) => string;
+    pixels: (size: number) => string;
+    opensInNewWindow: string;
+};
+
+// @public
 export const UIProvider: (input: UIProviderProps) => JSX.Element;
 
 // @public (undocumented)
@@ -3342,6 +3455,7 @@ export type UIProviderProps = {
     theme?: ThemePreference;
     navigate?: Navigate;
     icons?: Partial<Record<SYSTEM_ICON, ReactNode>>;
+    labels?: Partial<UILabels>;
     toastRegion?: false | Omit<ToastRegionProps, "queue">;
     children: ReactNode;
 };

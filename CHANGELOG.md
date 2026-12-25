@@ -7,6 +7,55 @@
 - 이 파일은 패키지에 실려 `node_modules` 안에서도 읽힌다. 그래서 링크는 절대 주소로 쓴다.
 - `0.7.0` 이 처음 공개한 버전이다. 그 앞은 공개하지 않은 `@pkg/ui` 였다.
 
+## 0.11.0
+
+마우스로 끌어 옮기기가 Tauri 창에서도 되고, 메뉴와 창이 빨리 뜨고, 부품의 글을 한곳에서 바꾼다. 없어진 부품과 prop 은 없다.
+이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.10-to-0.11.md>
+
+### 화면이 바뀐다
+
+- **`ReorderList` 와 `DocTabList` 를 마우스로 끌면 끄는 것이 포인터를 따라오고 나머지가 비켜 준다.** 전에는 브라우저가 흐린 그림을 끌고
+  놓일 자리에 선을 그었다. 브라우저의 끌기가 아니라 포인터 이벤트라, 파일 놓기를 받는 Tauri 창(`dragDropEnabled`)에서도 된다. 목록 밖에
+  놓거나 Escape 를 누르면 되돌아간다. 키보드로 옮기는 방법은 그대로다. `ReorderList` 는 손가락으로도 손잡이를 바로 끈다.
+- **`DatePicker` 가 없는 날짜(2월 30일)를 그 달의 마지막 날로 바꾸지 않는다.** 칸을 떠나는 순간 28일이 되어, 전송 버튼을 누르면 사람이
+  적지 않은 날짜가 나갔다. 적은 대로 두고 이유를 보이며 폼을 막는다.
+- **`ConfirmDialog` 는 묻는 버튼을 빠르게 여러 번 눌러도 답하지 않는다.** 둘째 누름만 걸러서 셋째나 넷째가 확인이 됐다. 묻는 순간 창을
+  처음 붙이는 앱도 같다.
+- `ContextMenuPopup` 을 마우스로 열면 `Menu` 처럼 아무 항목도 칠하지 않는다. 키보드와 낭독기로 열면 첫 항목에 선다.
+- 창 안의 `SearchInput` 에서 글을 지운 Escape 는 창을 닫지 않는다. 한 번 더 누르면 닫힌다.
+- `ReorderList` 의 줄 안에 포커스가 있어도 Escape 가 목록을 담은 창을 닫는다.
+- 잠긴 버튼(`disabledMode="aria"`)을 마우스로 눌러도 포커스가 옮겨 가지 않는다. 잠금이 풀린 뒤 누른 Enter 가 그 버튼의 답이 됐다.
+- `Tabs`, `DocTabList`, `Tree`, `Table`, `VirtualList` 를 낭독기나 `element.click()` 으로 골라도, 치던 칸이 먼저 저장된다. 마우스만 그랬다.
+- 토스트가 닫히는 0.25초 동안에도 앱이 눌린다. 화면 전체가 전환에 들어가 아무것도 안 눌렸다. 토스트만 움직인다. 이것을 피하려고
+  `createToaster({ wrapUpdate })` 를 쓰던 앱은 지워도 된다.
+- 기본 글 넷을 널리 쓰는 말로 바꿨다: `FileUpload` 「파일을 끌어다 놓거나 눌러서 선택하세요」, `Spinner` 「불러오는 중」, `PasswordInput`
+  「비밀번호 숨기기」, 낭독기가 읽는 이름 「페이지 이동」(`Pagination`)과 「현재 위치」(`Breadcrumb`).
+
+### 코드가 깨질 수 있다
+
+- **메뉴나 창이 떠 있는 동안 바깥이 `inert` 가 아니라 `aria-hidden="true"` 다.** 역할로 찾는 시험(`getByRole`)은 그동안 바깥의 요소를 못
+  찾는다. 창 위에 확인 창을 띄우면 아래 창도 그렇다. Testing Library 는 `{ hidden: true }`, Playwright 는 `{ includeHidden: true }` 를
+  준다. jsdom 은 처음부터 이랬다. 눌리지 않고 포커스가 못 가는 것은 그대로다.
+- 손잡이나 탭에 앱이 포인터 끌기를 따로 얹었으면 지운다. 둘 다 돌아 순서가 두 번 바뀐다.
+- `Button` 에 준 `tabIndex={-1}` 을 지킨다. 말없이 `0` 으로 덮었다.
+
+### 더해진 것
+
+- **메뉴와 창이 빨리 뜬다.** react-aria 가 앱의 뿌리에 `inert` 를 걸 때마다 브라우저가 그 아래 모든 요소의 스타일을 다시 계산했다. 요소
+  1만 개 화면에서 메뉴를 눌러 보일 때까지 WebKit 59 → 22ms, Chromium 29 → 8ms, Firefox 75 → 32ms 다. 메뉴에서 창을 여는 화면은 이 값을
+  여러 번 치렀다. react-aria 로 직접 만든 창은 그대로다.
+- 창 위에 창을 한 번 띄운 뒤 `body` 의 맨 앞에 무엇이 들어올 때 WebKit 이 문서 전체를 다시 계산하지 않는다(57 → 0ms).
+- `UIProvider` 의 `labels`: 부품이 스스로 적는 글을 한곳에서 바꾼다. 영어나 해요체를 쓰는 앱이 부품마다 prop 을 줄 일이 없다. 부품에 준
+  prop 이 늘 먼저다. 이름은 `UILabels` 타입에 있다.
+- `DocTabList` 의 `onDragOutside`: 탭을 다른 칸, 다른 띠, 창 밖으로 끈다. 어디에 놓을 수 있는지는 앱이 정한다. 받는 띠에는
+  `landingIndex` 로 자리를 긋고, 자리는 `docTabIndexAt` 으로 잰다. `ref` 도 받는다.
+- `DocTabList` 의 `preventFocusOnPress`: 마우스로 탭을 눌러도 편집기가 포커스를 쥔다.
+- `ReorderList` 의 `isFixed`(제자리를 지키는 줄), `onReorderPreview`(끄는 동안의 순서).
+- `ColorPicker` 의 `opensNativePicker`: 미리보기를 누르면 브라우저의 색 창이 열린다.
+- `Row` 의 `ref`, `data-*`, `aria-current`. `ToggleButton` 과 `Segment` 의 `ref`, `id`, `title`, `data-*`, `aria-describedby`.
+- `ListItem` 의 `isCurrent` 가 `"step"`, `"location"`, `"true"` 같은 말을 받는다. 늘 `page` 로 읽혔다.
+- 입력에 `className` 으로 준 글꼴(`font-mono`)이 안의 글자까지 간다.
+
 ## 0.10.1
 
 결함만 고쳤다. 더하거나 없앤 prop 은 없고 이동 안내도 없다.
