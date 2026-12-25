@@ -4,6 +4,7 @@ import { DateInput as AriaDateInput, TimeField as AriaTimeField, type TimeValue 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
 import { useFieldValidatedControl } from "../../FieldContext.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { fieldCva } from "./date-picker.styles.ts";
 import { DateError, DateSegment, IncompleteGuard, useIncomplete } from "./incomplete.tsx";
@@ -85,17 +86,18 @@ type TimeInputProps = {
  * 판단 근거 전문은 `DatePicker.tsx` 의 docblock 이 갖는다.
  */
 const TimeInput = (props: TimeInputProps) => {
+	const labels = useLabels();
 	const ctxSize = useContext(ControlSizeContext);
 
 	const { className, size = ctxSize ?? "md", shape = "rounded", incompleteLabel, ...rest } = props;
 
 	// Field 계약 소비 — Field 안에 놓이면 aria/상태가 자동 배선된다(DatePicker 와 동일).
 	const control = useFieldValidatedControl(rest);
-	const partial = incompleteLabel ?? "시각을 끝까지 적어 주세요.";
+	const partial = incompleteLabel ?? labels.timeIncomplete;
 	const incomplete = useIncomplete({
 		partial,
 		// 「오전」은 안 골랐을 때도 자리 글로 보여, 다 적은 줄 안다.
-		period: incompleteLabel ?? "오전과 오후 가운데 골라 주세요.",
+		period: incompleteLabel ?? labels.dayPeriodMissing,
 		impossible: partial,
 	});
 

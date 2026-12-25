@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { resizeHandleCva } from "./resize-handle.styles.ts";
 
@@ -83,10 +84,12 @@ const ResizeHandle = ({
 	panel = "start",
 	orientation = "vertical",
 	step = 16,
-	formatValue = (size) => `${size}픽셀`,
+	formatValue: formatValueProp,
 	isDisabled = false,
 	className,
 }: ResizeHandleProps) => {
+	const labels = useLabels();
+	const formatValue = formatValueProp ?? labels.pixels;
 	const [isDragging, setDragging] = useState(false);
 	const drag = useRef<Drag>(null);
 

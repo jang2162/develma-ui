@@ -10,6 +10,7 @@ import {
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { alertLineCva, alertTextCva } from "../alert/alert.styles.ts";
@@ -96,6 +97,7 @@ const ToastButton = ({
 };
 
 const ToastItem = ({ toast, queue, closeLabel, enter }: ToastItemProps) => {
+	const labels = useLabels();
 	const {
 		title,
 		description,
@@ -104,7 +106,7 @@ const ToastItem = ({ toast, queue, closeLabel, enter }: ToastItemProps) => {
 		action,
 		progress,
 		onCancel,
-		cancelLabel = "취소",
+		cancelLabel = labels.cancel,
 	} = useToastContent(toast, queue);
 
 	// 색별 기본 글리프는 Alert·Banner·Result 와 같은 공유 맵에서 온다(status-icon.ts).
@@ -181,7 +183,9 @@ const ToastItem = ({ toast, queue, closeLabel, enter }: ToastItemProps) => {
 				/>
 			) : null}
 
-			{action !== undefined ? <ToastButton label={action.label} onPress={action.onPress} onVanish={keepFocus} /> : null}
+			{action !== undefined ? (
+				<ToastButton label={action.label ?? labels.undo} onPress={action.onPress} onVanish={keepFocus} />
+			) : null}
 
 			{/*
 			 * RAC 의 ButtonContext 슬롯(slot="close")을 쓰지 않는다 — 슬롯 소비에는
@@ -205,10 +209,11 @@ const ToastItem = ({ toast, queue, closeLabel, enter }: ToastItemProps) => {
 const ToastRegion = ({
 	queue = defaultToaster.queue,
 	placement = "bottom-end",
-	closeLabel = "닫기",
-	"aria-label": ariaLabel = "알림",
+	closeLabel,
+	"aria-label": ariaLabel,
 	className,
 }: ToastRegionProps) => {
+	const labels = useLabels();
 	const scope = useScopeAttributes();
 
 	// placement 6종 중 진입 애니메이션에 영향을 주는 것은 세로축뿐이다.
@@ -218,10 +223,10 @@ const ToastRegion = ({
 		<AriaToastRegion
 			{...scope}
 			queue={queue}
-			aria-label={ariaLabel}
+			aria-label={ariaLabel ?? labels.notifications}
 			className={twMerge(toastRegionCva({ placement }), className)}
 		>
-			{({ toast }) => <ToastItem toast={toast} queue={queue} closeLabel={closeLabel} enter={enter} />}
+			{({ toast }) => <ToastItem toast={toast} queue={queue} closeLabel={closeLabel ?? labels.close} enter={enter} />}
 		</AriaToastRegion>
 	);
 };

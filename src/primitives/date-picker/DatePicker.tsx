@@ -21,6 +21,7 @@ import { ControlSizeContext } from "../../contexts.ts";
 import { useFieldValidatedControl } from "../../FieldContext.ts";
 import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { OVERLAY_SURFACE_BASE } from "../overlay.styles.ts";
@@ -107,6 +108,7 @@ type DatePickerProps = {
  * 직접 준다 — 그쪽은 통과형이라 그대로 RAC 로 흘러간다.
  */
 const DatePicker = (props: DatePickerProps) => {
+	const labels = useLabels();
 	const ctxSize = useContext(ControlSizeContext);
 
 	const {
@@ -120,11 +122,11 @@ const DatePicker = (props: DatePickerProps) => {
 
 	// Field 계약 소비 — Field 안에 놓이면 aria/상태가 자동 배선된다(Select 와 동일).
 	const control = useFieldValidatedControl(rest);
-	const partial = incompleteLabel ?? "날짜를 끝까지 적어 주세요.";
+	const partial = incompleteLabel ?? labels.dateIncomplete;
 	const incomplete = useIncomplete({
 		partial,
 		period: partial,
-		impossible: incompleteLabel ?? "없는 날짜입니다. 다시 확인해 주세요.",
+		impossible: incompleteLabel ?? labels.dateImpossible,
 	});
 	const scope = useScopeAttributes();
 

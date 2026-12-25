@@ -2,6 +2,7 @@ import { Children, type HTMLAttributes, isValidElement, type ReactNode, useState
 
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import {
@@ -44,7 +45,7 @@ const BreadcrumbItem = ({ href, children, className, ...rest }: BreadcrumbItemPr
 };
 
 const Breadcrumb = ({
-	"aria-label": ariaLabel = "브레드크럼",
+	"aria-label": ariaLabel,
 	separator = <SystemIcon name="chevronRight" size="control-sm" />,
 	maxItems,
 	itemsBeforeCollapse = 1,
@@ -53,6 +54,7 @@ const Breadcrumb = ({
 	className,
 	...rest
 }: BreadcrumbProps) => {
+	const labels = useLabels();
 	const [expanded, setExpanded] = useState(false);
 	const items = Children.toArray(children).filter(isValidElement);
 	const total = items.length;
@@ -72,7 +74,7 @@ const Breadcrumb = ({
 				<InsetIconButton
 					key="__expand"
 					size="sm"
-					label="생략된 경로 펼치기"
+					label={labels.expandBreadcrumb}
 					icon={<SystemIcon name="more" />}
 					onPress={() => setExpanded(true)}
 				/>,
@@ -81,7 +83,7 @@ const Breadcrumb = ({
 		: items;
 
 	return (
-		<nav {...rest} aria-label={ariaLabel} className={className}>
+		<nav {...rest} aria-label={ariaLabel ?? labels.breadcrumb} className={className}>
 			<ol className={breadcrumbListCva()}>
 				{rendered.map((item, i) => (
 					// eslint-disable-next-line react/no-array-index-key -- 목록 항목은 순서 고정, 재정렬 없음

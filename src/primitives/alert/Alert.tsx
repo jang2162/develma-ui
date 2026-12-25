@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
@@ -48,11 +49,12 @@ const Alert = ({
 	action,
 	children,
 	onClose,
-	closeLabel = "닫기",
+	closeLabel,
 	live,
 	className,
 	...rest
 }: AlertProps) => {
+	const labels = useLabels();
 	// 색별 기본 글리프는 Toast·Banner·Result 와 같은 공유 맵에서 온다(status-icon.ts).
 	const glyph = DEFAULT_STATUS_ICON[color];
 	// icon 이 명시되면(null·false 포함) 그것을 따르고, undefined 일 때만 기본 아이콘을 쓴다.
@@ -87,7 +89,7 @@ const Alert = ({
 				<div className={alertLineCva({ action: hasAction })}>
 					<InsetIconButton
 						size="sm"
-						label={closeLabel}
+						label={closeLabel ?? labels.close}
 						icon={<SystemIcon name="close" />}
 						onPress={onClose}
 						className="ui:text-current"

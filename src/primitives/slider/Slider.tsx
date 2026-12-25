@@ -9,6 +9,7 @@ import {
 
 import { useRedrawWhenBlocked } from "../../blocked-style.tsx";
 import { useFieldGroupControl } from "../../FieldContext.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { sliderFillCva, sliderThumbCva, sliderTrackCva } from "./slider.styles.ts";
 
@@ -127,6 +128,7 @@ type SliderProps<T extends number | number[] = number> = {
  * 필요하면 `isDisabled` 를 쓴다.
  */
 const Slider = <T extends number | number[] = number>(props: SliderProps<T>) => {
+	const labels = useLabels();
 	const {
 		value,
 		defaultValue,
@@ -138,7 +140,7 @@ const Slider = <T extends number | number[] = number>(props: SliderProps<T>) => 
 		orientation = "horizontal",
 		showValue = false,
 		formatOptions,
-		rangeThumbLabels = ["최솟값", "최댓값"],
+		rangeThumbLabels = [labels.rangeStart, labels.rangeEnd],
 		name,
 		className,
 		...rest

@@ -4,6 +4,7 @@ import type { DEFAULT_SHAPE } from "../../constant.ts";
 import { HeadlessButton } from "../../headless/HeadlessButton.tsx";
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { HOVER_ITEM, SELECTED_ITEM } from "../selected.styles.ts";
@@ -67,6 +68,7 @@ type ChipProps =
 
 /** 고르거나 지울 수 있는 작은 표식. 눌리지 않는 표식은 `Badge` 다. */
 const Chip = (props: ChipProps) => {
+	const labels = useLabels();
 	const {
 		color,
 		variant,
@@ -78,7 +80,7 @@ const Chip = (props: ChipProps) => {
 		onRemove,
 		href,
 		isSelected = false,
-		removeLabel = typeof children === "string" ? `${children} 제거` : "제거",
+		removeLabel = labels.remove(typeof children === "string" ? children : undefined),
 		...rest
 	} = props;
 

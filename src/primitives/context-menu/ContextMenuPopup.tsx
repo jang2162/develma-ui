@@ -4,6 +4,7 @@ import { Menu as AriaMenu, Popover as AriaPopover } from "react-aria-components"
 import { createPortal } from "react-dom";
 
 import { HideOutside } from "../../hide-outside.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { AfterClose, afterFocusReturn } from "../after-close.tsx";
@@ -137,12 +138,14 @@ const ContextMenuPopup = ({
 	onClose,
 	onAfterClose,
 	children,
-	label = "컨텍스트 메뉴",
+	label: labelProp,
 	placement = "bottom start",
 	offset = 0,
 	fallbackFocusRef,
 	className,
 }: ContextMenuPopupProps) => {
+	const labels = useLabels();
+	const label = labelProp ?? labels.contextMenu;
 	const scope = useScopeAttributes();
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const panelRef = useRef<HTMLElement>(null);

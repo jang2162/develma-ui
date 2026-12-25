@@ -2,6 +2,7 @@ import { type FocusEvent, type KeyboardEvent, type ReactNode, useEffect, useId, 
 
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { twMerge } from "../../tw.ts";
@@ -45,7 +46,7 @@ const EditableText = ({
 	value,
 	onSave,
 	label,
-	editLabel = "이름 바꾸기",
+	editLabel: editLabelProp,
 	validate,
 	isEditing: isEditingProp,
 	onEditingChange,
@@ -55,6 +56,8 @@ const EditableText = ({
 	isDisabled = false,
 	className,
 }: EditableTextProps) => {
+	const labels = useLabels();
+	const editLabel = editLabelProp ?? labels.rename;
 	const [isEditingState, setEditingState] = useState(false);
 	const isEditing = (isEditingProp ?? isEditingState) && !isDisabled;
 	const [draft, setDraft] = useState(value);

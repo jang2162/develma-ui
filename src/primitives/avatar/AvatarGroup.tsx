@@ -2,6 +2,7 @@ import { Children, type HTMLAttributes, type ReactNode } from "react";
 
 import type { DEFAULT_SIZE } from "../../constant.ts";
 import { AvatarSizeContext } from "../../contexts.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { avatarCva, avatarGroupCva, avatarOverlapCva } from "./avatar.styles.ts";
 
@@ -29,6 +30,7 @@ type AvatarGroupProps = {
  * 위 결정으로 그룹 시맨틱을 호출자가 얹어야 하므로 그 통로가 필요하다.
  */
 const AvatarGroup = ({ children, max, size = "md", className, ...rest }: AvatarGroupProps) => {
+	const labels = useLabels();
 	const items = Children.toArray(children);
 
 	const visible = max !== undefined && items.length > max ? items.slice(0, max) : items;
@@ -40,7 +42,11 @@ const AvatarGroup = ({ children, max, size = "md", className, ...rest }: AvatarG
 				{visible}
 
 				{overflowCount > 0 ? (
-					<span className={avatarCva({ size, shape: "circle" })} role="img" aria-label={`외 ${overflowCount}명`}>
+					<span
+						className={avatarCva({ size, shape: "circle" })}
+						role="img"
+						aria-label={labels.otherPeople(overflowCount)}
+					>
 						{`+${overflowCount}`}
 					</span>
 				) : null}

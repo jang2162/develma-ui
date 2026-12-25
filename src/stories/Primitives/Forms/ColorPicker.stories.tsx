@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { ColorPicker } from "../../../primitives/color-picker/ColorPicker.tsx";
 
@@ -15,7 +15,17 @@ const meta: Meta<typeof ColorPicker> = {
 	// 스타일·구성 prop 만 컨트롤로 노출한다(value·onChange·swatches 등 비시각 prop 제외).
 	parameters: {
 		controls: {
-			include: ["size", "shape", "inputFieldStyle", "layout", "showInput", "showPreview", "isDisabled", "isInvalid"],
+			include: [
+				"size",
+				"shape",
+				"inputFieldStyle",
+				"layout",
+				"showInput",
+				"showPreview",
+				"opensNativePicker",
+				"isDisabled",
+				"isInvalid",
+			],
 		},
 	},
 
@@ -26,6 +36,7 @@ const meta: Meta<typeof ColorPicker> = {
 		layout: { control: "select", options: ["grid", "stack"] },
 		showInput: { control: "boolean" },
 		showPreview: { control: "boolean" },
+		opensNativePicker: { control: "boolean" },
 		isDisabled: { control: "boolean" },
 		isInvalid: { control: "boolean" },
 	},
@@ -259,4 +270,26 @@ export const States: Story = {
 			<ColorPicker aria-label="비활성" defaultValue="#3B82F6" isDisabled />
 		</div>
 	),
+};
+
+/** 미리보기가 브라우저의 색 창을 여는 칸이 된다. 거기서 고른 색이 값과 HEX 입력에 함께 간다. 팔레트에서 골라도 칸이 따라간다. */
+export const NativePicker: Story = {
+	parameters: { controls: { disable: true } },
+	args: { "aria-label": "브랜드 색", defaultValue: "#3B82F6", opensNativePicker: true, onChange: fn() },
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const native = canvas.getByLabelText<HTMLInputElement>("색 직접 고르기");
+		const hex = canvas.getByRole<HTMLInputElement>("textbox", { name: "HEX 색상 값" });
+		await expect(native).toHaveValue("#3b82f6");
+		const { width, height } = native.getBoundingClientRect();
+		await expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+		await fireEvent.input(native, { target: { value: "#123456" } });
+		await waitFor(() => expect(hex).toHaveValue("#123456"));
+		await expect(args.onChange).toHaveBeenCalled();
+		await userEvent.click(canvas.getByRole("option", { name: "빨강" }));
+		await waitFor(() => expect(native).toHaveValue("#ef4444"));
+		await userEvent.tab({ shift: true });
+		native.focus();
+		await expect(getComputedStyle(native.parentElement!).outlineStyle).toBe("solid");
+	},
 };

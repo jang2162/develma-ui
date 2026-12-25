@@ -389,8 +389,6 @@ export const DragToReorder: Story = {
 		await waitFor(() => expect(names()).toEqual(["할 일", "장보기", "회의록", "여행 계획"]));
 		await expect(args.onReordered).toHaveBeenCalledTimes(1);
 		await expect(tab("회의록")).toHaveAttribute("aria-selected", "true");
-		// Playwright 의 WebKit 은 끌기 바로 뒤의 첫 `pointerdown` 을 빠뜨린다(`ReorderList` 의 `Playground` 참고).
-		await user.click(screen.getByRole("textbox"));
 	},
 };
 
@@ -530,7 +528,7 @@ const BareDemo = ({ onReordered }: Pick<DemoProps, "onReordered">) => {
 	);
 };
 
-/** `UIProvider` 밖에서 써도 순서를 바꾼 뒤 첫 클릭이 듣는다. WebKit 은 이때 `pointerdown` 을 보내지 않는다. */
+/** `UIProvider` 밖에서 써도 순서를 바꾼 뒤 첫 클릭이 듣는다. 브라우저의 끌기를 쓰면 WebKit 은 이때 `pointerdown` 을 보내지 않는다. */
 export const FirstClickAfterReorder: Story = {
 	parameters: { controls: { disable: true } },
 	render: ({ onReordered }) => <BareDemo onReordered={onReordered} />,

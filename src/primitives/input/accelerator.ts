@@ -147,7 +147,7 @@ const acceleratorKeys = (accelerator: string, isMac: boolean): string[] => {
 	return key ? [...modifierKeys(held, isMac), keyCap(key, isMac)] : [accelerator];
 };
 
-/** 기호와 문장부호는 낭독기가 건너뛰거나 제각각 읽는다. */
+/** 기호는 낭독기가 건너뛰거나 제각각 읽는다. 문장부호와 화살표의 이름은 앱의 말이라 `labels.ts` 에 있다. */
 const SPOKEN_KEYS: Record<string, string> = {
 	"⌃": "Control",
 	"⌥": "Option",
@@ -157,24 +157,10 @@ const SPOKEN_KEYS: Record<string, string> = {
 	"⇥": "Tab",
 	"⌫": "Backspace",
 	"⌦": "Delete",
-	"↑": "위쪽 화살표",
-	"↓": "아래쪽 화살표",
-	"←": "왼쪽 화살표",
-	"→": "오른쪽 화살표",
-	"`": "백틱",
-	"\\": "역슬래시",
-	"[": "여는 대괄호",
-	"]": "닫는 대괄호",
-	",": "쉼표",
-	"=": "등호",
-	"-": "빼기",
-	".": "마침표",
-	"'": "작은따옴표",
-	";": "세미콜론",
-	"/": "슬래시",
 };
 
-const spokenKeys = (keys: readonly string[]): string => keys.map((key) => SPOKEN_KEYS[key] ?? key).join(" ");
+const spokenKeys = (keys: readonly string[], names: Readonly<Record<string, string>>): string =>
+	keys.map((key) => SPOKEN_KEYS[key] ?? names[key] ?? key).join(" ");
 
 export { acceleratorFromPress, acceleratorKeys, modifierKeys, spokenKeys };
 export type { ShortcutPress };

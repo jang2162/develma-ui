@@ -5,6 +5,7 @@ import type { CONTROL_SIZE } from "../../constant.ts";
 import { ControlSizeContext } from "../../contexts.ts";
 import { useFieldGroupControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { useIsMac } from "../../platform.ts";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
@@ -125,15 +126,19 @@ const ShortcutInput = ({
 	isRecording: isRecordingProp,
 	onRecordingChange,
 	isClearable = true,
-	emptyLabel = "없음",
-	recordingLabel = "키를 누르세요 (Esc 취소)",
-	clearLabel = "단축키 지우기",
+	emptyLabel: emptyLabelProp,
+	recordingLabel: recordingLabelProp,
+	clearLabel: clearLabelProp,
 	valueLabel,
 	size: sizeProp,
 	ref: refProp,
 	className,
 	...rest
 }: ShortcutInputProps) => {
+	const labels = useLabels();
+	const emptyLabel = emptyLabelProp ?? labels.shortcutEmpty;
+	const recordingLabel = recordingLabelProp ?? labels.shortcutRecording;
+	const clearLabel = clearLabelProp ?? labels.clearShortcut;
 	const groupSize = useContext(ControlSizeContext);
 	const size = sizeProp ?? groupSize ?? "md";
 	const control = useFieldGroupControl(rest);
@@ -224,7 +229,7 @@ const ShortcutInput = ({
 
 	const keys = value === null ? [] : keysOf(value, isMac);
 	const heldKeys = modifierKeys(held, isMac);
-	const spoken = value === null ? emptyLabel : (valueLabel ?? spokenKeys(keys));
+	const spoken = value === null ? emptyLabel : (valueLabel ?? spokenKeys(keys, labels.keyNames));
 	const canClear = isClearable && value !== null && !isRecording && !isLocked;
 	const shown = isRecording ? heldKeys : keys;
 

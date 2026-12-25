@@ -210,7 +210,7 @@ export * from "./primitives/typography/Text.tsx";
 export * from "./tw.ts";
 export * from "./UIConfigProvider.tsx";
 export { UIProvider } from "./UIProvider.tsx";
-export type { Navigate, UIProviderProps } from "./UIProvider.tsx";
+export type { Navigate, UILabels, UIProviderProps } from "./UIProvider.tsx";
 export { UIScope, useDensity } from "./UIScope.tsx";
 export type { Density, ThemePreference, UIScopeProps } from "./UIScope.tsx";
 export * from "./utils.ts";

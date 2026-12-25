@@ -3,6 +3,7 @@ import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } fro
 
 import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { hasContent } from "../../utils.ts";
 import { AfterClose } from "../after-close.tsx";
@@ -229,7 +230,7 @@ const ModalShell = ({
 	returnFocusRef,
 	fallbackFocusRef,
 	showCloseButton = true,
-	closeLabel = "닫기",
+	closeLabel,
 	isDismissable = false,
 	isKeyboardDismissDisabled = false,
 	overlayClassName,
@@ -242,6 +243,7 @@ const ModalShell = ({
 	"aria-label": ariaLabel,
 	"aria-describedby": ariaDescribedby,
 }: ModalShellProps) => {
+	const labels = useLabels();
 	const scope = useScopeAttributes();
 
 	const hasNav = hasContent(nav);
@@ -308,7 +310,7 @@ const ModalShell = ({
 												{showCloseButton ? (
 													<InsetIconButton
 														icon={<SystemIcon name="close" />}
-														label={closeLabel}
+														label={closeLabel ?? labels.close}
 														size="sm"
 														onClick={close}
 													/>

@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { hasContent } from "../../utils.ts";
 import { defaultButtonStyle } from "../button.styles.ts";
 import { Button, type ButtonLookProps } from "../Button.tsx";
@@ -139,6 +140,7 @@ const SplitButton = ({
 	menuClassName,
 	...rest
 }: SplitButtonProps) => {
+	const labels = useLabels();
 	// 두 반쪽이 같은 축을 받아야 한 덩어리로 보인다 — 어느 한쪽만 빠지면 색·높이가 어긋난다.
 	const look = { color, buttonStyle } as ButtonLookProps;
 	const shared = { size, shape, disabled, disabledMode, ...look };
@@ -161,7 +163,7 @@ const SplitButton = ({
 				trigger={
 					<IconButton
 						{...shared}
-						label={menuLabel ?? `${label} 더 보기`}
+						label={menuLabel ?? labels.moreActions(label)}
 						icon={hasContent(menuIcon) ? menuIcon : <SystemIcon name="chevronDown" />}
 					/>
 				}

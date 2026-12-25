@@ -69,7 +69,7 @@ export const Playground: Story = {
 		await userEvent.click(toggle);
 		await expect(input).toHaveAttribute("type", "text");
 
-		const pressed = canvas.getByRole("button", { name: "비밀번호 숨김" });
+		const pressed = canvas.getByRole("button", { name: "비밀번호 숨기기" });
 		await expect(pressed).toBeInTheDocument();
 		await expect(pressed).toHaveAttribute("aria-pressed", "true");
 	},

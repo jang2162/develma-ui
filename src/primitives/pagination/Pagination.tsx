@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { type SYSTEM_ICON, SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { Button } from "../Button.tsx";
 import { IconButton } from "../IconButton.tsx";
@@ -130,10 +131,9 @@ type SimplePaginationProps = {
 
 type PaginationProps = PaginationBase & (NumberedPaginationProps | SimplePaginationProps);
 
-const defaultFormatTotal = (total: number) => `전체 ${total.toLocaleString("ko-KR")}건`;
-
 const Pagination = (props: PaginationProps) => {
-	const { page, onChange, getHref, "aria-label": ariaLabel = "페이지네이션", disabled = false, className } = props;
+	const labels = useLabels();
+	const { page, onChange, getHref, "aria-label": ariaLabel = labels.pagination, disabled = false, className } = props;
 
 	/**
 	 * 그 쪽으로 가는 단추에 붙일 것.
@@ -159,9 +159,9 @@ const Pagination = (props: PaginationProps) => {
 			count,
 			total,
 			hasNext = false,
-			previousLabel = "이전",
-			nextLabel = "다음",
-			formatTotal = defaultFormatTotal,
+			previousLabel = labels.previous,
+			nextLabel = labels.next,
+			formatTotal = labels.totalItems,
 			...rest
 		} = props;
 
@@ -210,8 +210,8 @@ const Pagination = (props: PaginationProps) => {
 	return (
 		<nav {...rest} aria-label={ariaLabel} className={twMerge(paginationNavCva(), className)}>
 			<ul className={paginationListCva()}>
-				{showFirstLast ? arrow("처음 페이지", "chevronsLeft", 1, atStart) : null}
-				{arrow("이전 페이지", "chevronLeft", page - 1, atStart)}
+				{showFirstLast ? arrow(labels.firstPage, "chevronsLeft", 1, atStart) : null}
+				{arrow(labels.previousPage, "chevronLeft", page - 1, atStart)}
 
 				{items.map((item, i) =>
 					item === "ellipsis" ? (
@@ -237,8 +237,8 @@ const Pagination = (props: PaginationProps) => {
 					),
 				)}
 
-				{arrow("다음 페이지", "chevronRight", page + 1, atEnd)}
-				{showFirstLast ? arrow("마지막 페이지", "chevronsRight", count, atEnd) : null}
+				{arrow(labels.nextPage, "chevronRight", page + 1, atEnd)}
+				{showFirstLast ? arrow(labels.lastPage, "chevronsRight", count, atEnd) : null}
 			</ul>
 		</nav>
 	);

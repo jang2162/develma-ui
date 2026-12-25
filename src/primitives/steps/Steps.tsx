@@ -11,6 +11,7 @@ import {
 import { IconSizeContext } from "../../contexts.ts";
 import { HeadlessButton } from "../../headless/HeadlessButton.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import {
 	collapseWidth,
@@ -135,14 +136,15 @@ const Steps = ({
 	orientation = "horizontal",
 	onStepChange,
 	allowsAnyStep = false,
-	"aria-label": ariaLabel = "단계",
+	"aria-label": ariaLabel,
 	children,
 	className,
 	...rest
 }: StepsProps) => {
+	const labels = useLabels();
 	const steps = Children.toArray(children).filter(isValidElement) as ReactElement<StepProps>[];
 	return (
-		<ol {...rest} aria-label={ariaLabel} className={twMerge(stepsListCva({ orientation }), className)}>
+		<ol {...rest} aria-label={ariaLabel ?? labels.steps} className={twMerge(stepsListCva({ orientation }), className)}>
 			{steps.map((step, index) => {
 				const status = deriveStatus(index, current, step.props.error);
 				// 상태가 아니라 자리로 본다. 오류가 난 지난 단계로도 돌아가 고칠 수 있어야 한다.

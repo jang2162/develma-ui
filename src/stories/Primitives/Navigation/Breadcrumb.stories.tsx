@@ -38,7 +38,7 @@ export const Semantics: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		// nav 랜드마크
-		await expect(canvas.getByRole("navigation", { name: "브레드크럼" })).toBeInTheDocument();
+		await expect(canvas.getByRole("navigation", { name: "현재 위치" })).toBeInTheDocument();
 		// 링크 항목은 <a href>
 		const homeLink = canvas.getByRole("link", { name: "홈" });
 		await expect(homeLink).toHaveAttribute("href", "/");

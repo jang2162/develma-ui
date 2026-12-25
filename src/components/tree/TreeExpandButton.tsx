@@ -2,6 +2,7 @@ import type { PressEvent } from "react-aria";
 import { ButtonContext, useSlottedContext } from "react-aria-components";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Spinner } from "../../primitives/Spinner.tsx";
 import { TREE_EXPANDER_SIZE, treeChevronCva } from "./tree.styles.ts";
@@ -58,12 +59,13 @@ const TreeExpandButton = ({
 	isDisabled?: boolean;
 	isLoading?: boolean;
 }) => {
+	const labels = useLabels();
 	const buttonProps = (useSlottedContext(ButtonContext, "chevron") ?? {}) as ChevronSlotProps;
 
 	return (
 		<InsetIconButton
 			size="sm"
-			label={isExpanded ? "접기" : "펼치기"}
+			label={isExpanded ? labels.collapse : labels.expand}
 			icon={
 				/*
 				 * 로딩 중에도 **버튼 자체는 남는다.** 버튼을 통째로 교체하면 RAC 의

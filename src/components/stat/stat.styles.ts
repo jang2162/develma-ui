@@ -37,15 +37,6 @@ const STAT_TREND_GLYPH: Record<STAT_TREND, SYSTEM_ICON> = {
 };
 
 /**
- * 방향 → 접근명(sr-only).
- *
- * 화살표 `Icon` 은 라벨이 없으면 스스로 `aria-hidden` 이 되고 색도 접근성 트리에 없다. 즉 `trend`
- * 는 시각 채널 하나뿐이라 이 텍스트가 **유일한** 접근 경로다. 한국어 단일 로케일이므로 하드코딩하고
- * (저장소 전역 제약) 호출자는 `trendLabel` 로 덮는다.
- */
-const STAT_TREND_LABEL: Record<STAT_TREND, string> = { up: "증가", down: "감소", flat: "변동 없음" };
-
-/**
  * 변화 텍스트의 전경색.
  *
  * `typography.styles.ts` 의 `SHARED_COLOR_CLASS` 와 값이 겹치지만 **재사용할 수 없다** — 그 상수는
@@ -159,7 +150,6 @@ export {
 	STAT_TREND_COLOR_CLASS,
 	STAT_TREND_GLYPH,
 	STAT_TREND_ICON_SIZE,
-	STAT_TREND_LABEL,
 	statChangeCva,
 	statCva,
 	statIconCva,

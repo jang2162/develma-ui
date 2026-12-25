@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "react";
 
 import type { COLOR, ICON_SIZE } from "../constant.ts";
 import { SystemIcon } from "../icons/SystemIcon.tsx";
+import { useLabels } from "../labels.ts";
 import { twMerge } from "../tw.ts";
 
 type SpinnerProps = {
@@ -62,21 +63,15 @@ const spinnerCva = cva({
  * 애니메이션은 `--animate-spinner` 토큰을 경유한다 — Tailwind 기본 `animate-spin` 을
  * 쓰면 `prefers-reduced-motion` 을 무시한다(우리 reduced-motion 블록 밖이라서).
  * reduced-motion 에서는 회전이 꺼지는 대신 **밝기 맥동으로 교체**된다. 끄면
- * "로딩 중"이라는 정보 자체가 사라지기 때문이다.
+ * 「불러오는 중」 이라는 정보 자체가 사라지기 때문이다.
  */
-const Spinner = ({
-	size = "md",
-	color = "current",
-	label = "로딩 중",
-	decorative = false,
-	className,
-	...rest
-}: SpinnerProps) => {
+const Spinner = ({ size = "md", color = "current", label, decorative = false, className, ...rest }: SpinnerProps) => {
+	const labels = useLabels();
 	return (
 		<span
 			{...rest}
 			role={decorative ? undefined : "status"}
-			aria-label={decorative ? undefined : label}
+			aria-label={decorative ? undefined : (label ?? labels.loading)}
 			aria-hidden={decorative ? true : undefined}
 			className={twMerge(spinnerCva({ color }), className)}
 		>

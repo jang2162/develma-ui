@@ -95,9 +95,9 @@ type Toaster = {
 	 *
 	 * @example
 	 * ```ts
-	 * toast({ id: "upload", title: "올리는 중", progress: 0 }, { timeout: 4000 });
+	 * toast({ id: "upload", title: "업로드 중", progress: 0 }, { timeout: 4000 });
 	 * toast.update("upload", { progress: 60 });
-	 * toast.update("upload", { title: "올렸습니다", color: "success", progress: undefined }); // 4초 뒤 닫힌다
+	 * toast.update("upload", { title: "업로드했습니다", color: "success", progress: undefined }); // 4초 뒤 닫힌다
 	 * ```
 	 */
 	update(
@@ -123,6 +123,9 @@ const supportsViewTransition = () =>
 const prefersReducedMotion = () =>
 	typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** 도는 중인 전환의 수. 이어 닫으면 앞의 것이 끝나기 전에 다음 것이 시작한다. */
+let moving = 0;
+
 /**
  * 기본 wrapUpdate.
  *
@@ -131,8 +134,6 @@ const prefersReducedMotion = () =>
  * action === "add" 를 그냥 통과시키는 것이 핵심 — 그러지 않으면 CSS 진입 애니메이션과
  * View Transition 이 같은 프레임에서 겹친다.
  */
-let moving = 0;
-
 const viewTransitionWrapUpdate: WrapUpdate = (fn, action) => {
 	if (action === "add") return fn();
 
@@ -169,7 +170,7 @@ const createToaster = (options: CreateToasterOptions = {}): Toaster => {
 
 	toaster.update = (idOrKey, patch, updateOptions) => queue.update(idOrKey, patch, updateOptions?.timeout);
 
-	toaster.undo = ({ id, title, description, onUndo, label = "되돌리기", timeout = UNDO_MS, onClose }) => {
+	toaster.undo = ({ id, title, description, onUndo, label, timeout = UNDO_MS, onClose }) => {
 		let isUndone = false;
 		const key = queue.add(
 			{
@@ -177,7 +178,8 @@ const createToaster = (options: CreateToasterOptions = {}): Toaster => {
 				title,
 				description,
 				action: {
-					label,
+					// 안 줬으면 비워 둔다. 앱이 `UIProvider` 에 정한 글은 토스트를 그리는 자리에서만 안다.
+					label: label as string,
 					onPress: () => {
 						// 닫히는 동안에도 단추가 잠깐 남는다. 두 번 눌러도 한 번만 되돌린다.
 						if (isUndone) return;

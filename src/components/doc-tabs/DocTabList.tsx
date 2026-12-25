@@ -27,7 +27,8 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
-import { type OutsidePoint, type PointerDrag, usePointerReorder } from "../../pointer-reorder.ts";
+import { useLabels } from "../../labels.ts";
+import { type PointerDrag, usePointerReorder } from "../../pointer-reorder.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { twMerge } from "../../tw.ts";
@@ -54,7 +55,19 @@ type DocTabDragEvent<T> = {
 	item: T;
 	/** 포인터가 이 창 밖에 있는가. 놓으면 새 창으로 떼어 내는 앱이 본다. */
 	isOutsideWindow: boolean;
-} & OutsidePoint;
+
+	clientX: number;
+	clientY: number;
+	screenX: number;
+	screenY: number;
+
+	/** 탭의 왼쪽 위에서 누른 자리까지. 새 창을 포인터 아래에 맞출 때 쓴다. */
+	offsetX: number;
+	offsetY: number;
+
+	/** 탭의 폭. 다른 띠에서 자리를 벌려 보일 때 쓴다. */
+	width: number;
+};
 
 type DocTabListProps<T> = {
 	/** `role="tablist"` 요소. 다른 띠에서 끌어온 탭의 자리를 `docTabIndexAt` 으로 물을 때 쓴다. */
@@ -139,8 +152,6 @@ const StripContext = createContext<{
 	landingIndex: number | null;
 	preventFocusOnPress: boolean;
 } | null>(null);
-
-const defaultCloseLabel = (name: string) => `${name} 닫기`;
 
 /** 닫을지 물은 창이 사라지는 동안 기다리는 시간. 창 안에 있던 포커스는 창이 다 사라진 뒤에야 갈 곳을 잃는다. */
 const DIALOG_EXIT_MS = 1000;
@@ -408,10 +419,11 @@ const Strip = <T,>({
 	onDragOutside,
 	landingIndex = null,
 	preventFocusOnPress = false,
-	reorderHint = "순서를 바꾸려면 Alt(Option)+Enter 를 누르세요.",
+	reorderHint,
 	className,
 	children,
 }: StripProps<T>) => {
+	const labels = useLabels();
 	const state = use(TabListStateContext)!;
 	const { collection, selectionManager, selectedKey, disabledKeys } = state;
 	const ref = useObjectRef(refProp);
@@ -508,7 +520,7 @@ const Strip = <T,>({
 						) : null}
 						{hintId === undefined ? null : (
 							<span hidden id={hintId}>
-								{reorderHint}
+								{reorderHint ?? labels.reorderTabs}
 							</span>
 						)}
 					</div>
@@ -539,8 +551,9 @@ const Strip = <T,>({
  * ```
  */
 const DocTabList = <T,>(props: DocTabListProps<T>) => {
-	const { items, getKey, getText, isUnsaved, unsavedLabel = "저장 안 됨", getIcon, getBadge, onClose } = props;
-	const { closeLabel = defaultCloseLabel, getTooltip, onContextMenu, size = "md" } = props;
+	const labels = useLabels();
+	const { items, getKey, getText, isUnsaved, unsavedLabel = labels.unsaved, getIcon, getBadge, onClose } = props;
+	const { closeLabel = labels.closeTab, getTooltip, onContextMenu, size = "md" } = props;
 
 	const tabs = items.map((item, index) => {
 		const text = getText(item);

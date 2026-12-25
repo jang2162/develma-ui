@@ -11,6 +11,7 @@ import {
 import type { CONTROL_SIZE, DEFAULT_SHAPE, INPUT_FIELD_STYLE } from "../../constant.ts";
 import { FieldContext, useFieldValidatedControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
@@ -179,6 +180,7 @@ const TypedInput = ({
 };
 
 const NumberInput = (props: NumberInputProps) => {
+	const labels = useLabels();
 	// prefix·suffix 는 여기서 반드시 꺼낸다 — `rest` 로 새면 `AriaNumberField` 를 거쳐
 	// DOM 에 알 수 없는 속성으로 흘러간다.
 	const { ref, className, color, size, shape, inputFieldStyle, placeholder, prefix, suffix, onInputChange, ...rest } =
@@ -203,8 +205,8 @@ const NumberInput = (props: NumberInputProps) => {
 						{/* 두 단추가 입력창의 안쪽 높이를 반씩 나눈다. 고정 크기면 촘촘에서 입력창을 밀어 키운다. */}
 						<div className="ui:relative ui:w-5 ui:self-stretch">
 							<div className="ui:absolute ui:inset-0 ui:flex ui:flex-col">
-								<StepperButton slot="increment" label="증가" icon={<SystemIcon name="plus" />} />
-								<StepperButton slot="decrement" label="감소" icon={<SystemIcon name="minus" />} />
+								<StepperButton slot="increment" label={labels.increase} icon={<SystemIcon name="plus" />} />
+								<StepperButton slot="decrement" label={labels.decrease} icon={<SystemIcon name="minus" />} />
 							</div>
 						</div>
 					</>

@@ -9,13 +9,12 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { HeadlessButton } from "../../headless/HeadlessButton.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { LIST_RESET } from "../list-reset.styles.ts";
 import { matchesAcceptedFileTypes } from "./accepted-file-types.ts";
 import { dropzoneCva, dropzoneHintCva, dropzoneTriggerCva, fileRowCva } from "./file-upload.styles.ts";
-
-const DEFAULT_LABEL = "파일을 드래그하여 놓거나 클릭하여 선택하세요";
 
 const formatFileSize = (bytes: number): string => {
 	if (bytes < 1024) return `${bytes}B`;
@@ -79,6 +78,7 @@ type FileUploadProps = {
  * `aria-label` 을 손으로 주지 않는다("DropZone 의 aria 는 RAC 소유").
  */
 const FileUpload = (props: FileUploadProps) => {
+	const labels = useLabels();
 	const {
 		value,
 		defaultValue,
@@ -88,7 +88,7 @@ const FileUpload = (props: FileUploadProps) => {
 		allowsMultiple = false,
 		isDisabled = false,
 		size = "md",
-		label = DEFAULT_LABEL,
+		label = labels.dropFiles,
 		description,
 		className,
 	} = props;
@@ -155,7 +155,7 @@ const FileUpload = (props: FileUploadProps) => {
 							<span className="ui:shrink-0 ui:text-sub ui:text-muted ui:tabular-nums">{formatFileSize(file.size)}</span>
 							<InsetIconButton
 								size="sm"
-								label={`${file.name} 제거`}
+								label={labels.remove(file.name)}
 								icon={<SystemIcon name="close" />}
 								disabled={isDisabled}
 								onPress={() => removeFileAt(index)}

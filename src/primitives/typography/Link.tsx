@@ -2,6 +2,7 @@ import type { AnchorHTMLAttributes, ReactNode, Ref } from "react";
 
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import {
 	type LINK_COLOR,
@@ -94,11 +95,12 @@ const Link = ({
 	underline = "always",
 	weight,
 	external = false,
-	externalLabel = "(새 창에서 열림)",
+	externalLabel,
 	className,
 	children,
 	...rest
 }: LinkProps) => {
+	const labels = useLabels();
 	// external 은 기본값만 제공한다 — 같은 탭에서 여는 외부 링크도 정당하므로
 	// 호출자가 명시한 target 이 항상 이긴다.
 	const target = rest.target ?? (external ? "_blank" : undefined);
@@ -122,7 +124,7 @@ const Link = ({
 					 * 라벨을 주지 않으므로 Icon 이 스스로 aria-hidden 을 단다(장식).
 					 */}
 					<SystemIcon name="externalLink" size="control-sm" className="ui:ms-0.5" />
-					<span className="ui:sr-only">{externalLabel}</span>
+					<span className="ui:sr-only">{externalLabel ?? labels.opensInNewWindow}</span>
 				</>
 			) : null}
 		</HeadlessLink>

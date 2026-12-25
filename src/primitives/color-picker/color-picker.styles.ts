@@ -53,4 +53,7 @@ const swatchCva = cva({
 	},
 });
 
-export { paletteCva, swatchCva, swatchItemCva };
+/** 안의 색 입력은 투명하다. 포커스는 미리보기가 그린다. */
+const PREVIEW_RING = "ui:outline-0 ui:has-[input:focus-visible]:focus-ring";
+
+export { paletteCva, PREVIEW_RING, swatchCva, swatchItemCva };

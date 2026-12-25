@@ -1,0 +1,171 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
+
+import { CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
+import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
+import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
+import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
+import { useLabels } from "../../labels.ts";
+import { Alert } from "../../primitives/alert/Alert.tsx";
+import { Chip } from "../../primitives/badge/Chip.tsx";
+import { Button } from "../../primitives/Button.tsx";
+import { NumberInput } from "../../primitives/input/NumberInput.tsx";
+import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
+import { Pagination } from "../../primitives/pagination/Pagination.tsx";
+import { Spinner } from "../../primitives/Spinner.tsx";
+import { Tabs } from "../../primitives/tabs/Tabs.tsx";
+import { toast } from "../../primitives/toast/toaster.ts";
+import { type UILabels, UIProvider } from "../../UIProvider.tsx";
+
+/** 부품이 스스로 적는 글을 앱이 `UIProvider` 한곳에서 바꾼다. 부품에 준 prop 이 먼저고, 안 준 것은 한국어 그대로다. */
+const meta: Meta = { tags: ["!autodocs"], parameters: { controls: { disable: true } } };
+export default meta;
+type Story = StoryObj;
+
+const ENGLISH: Partial<UILabels> = {
+	close: "Close",
+	cancel: "Cancel",
+	confirm: "OK",
+	undo: "Undo",
+	notifications: "Notifications",
+	loading: "Loading",
+	copy: "Copy",
+	increase: "Increase",
+	commandPalette: "Commands",
+	commandSearch: "Search commands",
+	commandEmpty: "No results",
+	remove: (name) => (name === undefined ? "Remove" : `Remove ${name}`),
+	closeTab: (name) => `Close ${name}`,
+	totalItems: (total) => `${total} items`,
+	keyNames: { ",": "Comma" },
+};
+
+const Asks = () => {
+	const confirm = useConfirm();
+	return <Button label="ask" onClick={() => void confirm({ title: "Delete?" })} />;
+};
+
+const Everything = ({ labels }: { labels?: Partial<UILabels> }) => (
+	<UIProvider labels={labels}>
+		<Spinner />
+		<CopyButton value="x" />
+		<Alert onClose={() => {}}>글</Alert>
+		<Alert onClose={() => {}} closeLabel="직접 준 이름">
+			글
+		</Alert>
+		<Chip onRemove={() => {}}>가</Chip>
+		<NumberInput aria-label="수" />
+		<ShortcutInput aria-label="키" value="Ctrl+," onChange={() => {}} isMac={false} />
+		<Pagination variant="simple" page={1} count={3} total={42} onChange={() => {}} />
+		<Tabs>
+			<DocTabList label="문서" items={["나"]} getKey={String} getText={String} onClose={() => {}} />
+		</Tabs>
+		<CommandPalette isOpen={false} onOpenChange={() => {}} shortcut={null}>
+			{[]}
+		</CommandPalette>
+		<Asks />
+	</UIProvider>
+);
+
+const button = (name: string) => screen.getByRole("button", { name });
+
+export const FromOnePlace: Story = {
+	render: () => <Everything labels={ENGLISH} />,
+	play: async () => {
+		for (const name of ["Copy", "Close", "직접 준 이름", "Remove 가", "Close 나"])
+			await expect(button(name)).toBeInTheDocument();
+		await expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
+		await expect(screen.getByRole("button", { name: /^Increase/, hidden: true })).toBeVisible();
+		await expect(screen.getByRole("button", { name: /Comma/ })).toBeVisible();
+		await expect(screen.getByText("42 items")).toBeVisible();
+		// 안 준 것은 그대로다.
+		await expect(screen.getByRole("navigation", { name: "페이지 이동" })).toBeVisible();
+
+		await userEvent.click(button("ask"));
+		const dialog = await screen.findByRole("dialog");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "OK" })).toBeVisible());
+		await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		const key = toast.undo({ title: "Deleted", onUndo: () => {} });
+		await expect(await screen.findByRole("button", { name: "Undo" })).toBeInTheDocument();
+		await expect(screen.getByRole("region", { name: "Notifications" })).toBeVisible();
+		toast.close(key);
+		await waitFor(() => expect(screen.queryByText("Deleted")).toBeNull());
+	},
+};
+
+export const KoreanByDefault: Story = {
+	render: () => <Everything />,
+	play: async () => {
+		for (const name of ["복사", "닫기", "가 제거", "나 닫기"]) await expect(button(name)).toBeInTheDocument();
+		await expect(screen.getByRole("status", { name: "불러오는 중" })).toBeVisible();
+		await expect(screen.getByRole("button", { name: /쉼표/ })).toBeVisible();
+		await expect(screen.getByText("전체 42건")).toBeVisible();
+	},
+};
+
+const seen = fn<(labels: UILabels) => void>();
+const Reader = () => {
+	seen(useLabels());
+	return null;
+};
+const reader = <Reader />;
+
+const Rerenders = () => {
+	const [count, setCount] = useState(0);
+	return (
+		<UIProvider labels={{ close: "Close", keyNames: { ",": "Comma" } }} toastRegion={false}>
+			<Button label={`다시 ${count}`} onClick={() => setCount(count + 1)} />
+			<UIProvider labels={{ cancel: "Cancel", close: undefined }}>{reader}</UIProvider>
+		</UIProvider>
+	);
+};
+
+/** 앱이 그릴 때마다 새 객체를 줘도 부품을 다시 그리지 않는다. 안쪽에 또 두면 바깥 것에 얹는다. */
+export const SteadyAndNested: Story = {
+	render: () => <Rerenders />,
+	play: async () => {
+		const last = seen.mock.lastCall![0];
+		await expect([last.close, last.cancel, last.confirm]).toEqual(["Close", "Cancel", "확인"]);
+		await expect([last.keyNames[","], last.keyNames["."]]).toEqual(["Comma", "마침표"]);
+		seen.mockClear();
+		await userEvent.click(button("다시 0"));
+		await expect(button("다시 1")).toBeVisible();
+		await expect(seen).not.toHaveBeenCalled();
+	},
+};
+
+const SOURCES = import.meta.glob(["../../**/*.{ts,tsx}", "!../../stories/**"], {
+	query: "?raw",
+	import: "default",
+	eager: true,
+}) as Record<string, string>;
+
+/** 글이 있어도 되는 파일. 이름의 첫 글자를 뽑는 정규식과, 앱이 가져다 고치는 기본 팔레트다. */
+const HAS_KOREAN = ["/labels.ts", "/getInitials.ts", "/ColorPicker.tsx"];
+
+/** 주석과 개발자가 읽는 오류를 뺀 것 */
+const shownText = (source: string) =>
+	source
+		.replaceAll(/\/\*[\s\S]*?\*\//g, "")
+		.replaceAll(/(?:^|\s)\/\/ .*$/gm, "")
+		.replaceAll(/(?:throw new Error|console\.error)\([\s\S]*?\);/g, "");
+
+/** 부품 안에 글을 바로 적으면 앱이 못 바꾼다. `labels.ts` 에 둔다. */
+export const NothingIsHardCoded: Story = {
+	render: () => <></>,
+	play: async () => {
+		await expect(Object.keys(SOURCES).length).toBeGreaterThan(100);
+		const found = Object.entries(SOURCES)
+			.filter(([path]) => !HAS_KOREAN.some((file) => path.endsWith(file)))
+			.flatMap(([path, source]) =>
+				shownText(source)
+					.split("\n")
+					.filter((line) => /[가-힣]/.test(line))
+					.map((line) => `${path}: ${line.trim()}`),
+			);
+		await expect(found).toEqual([]);
+	},
+};

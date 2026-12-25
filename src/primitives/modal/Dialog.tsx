@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { SELECTED_ITEM } from "../selected.styles.ts";
@@ -29,13 +30,8 @@ type DialogProps = Omit<ModalShellProps, "overlayClassName" | "panelClassName" |
 	className?: string;
 };
 
-const Dialog = ({
-	size = "md",
-	isMaximizable = false,
-	maximizeLabel = "크게 보기",
-	className,
-	...props
-}: DialogProps) => {
+const Dialog = ({ size = "md", isMaximizable = false, maximizeLabel, className, ...props }: DialogProps) => {
+	const labels = useLabels();
 	const [isMaximized, setMaximized] = useState(false);
 	const isWindow = size === "window";
 	const isFilled = isMaximizable && isMaximized;
@@ -48,7 +44,7 @@ const Dialog = ({
 				isMaximizable ? (
 					<InsetIconButton
 						icon={<SystemIcon name={isMaximized ? "minimize" : "maximize"} />}
-						label={maximizeLabel}
+						label={maximizeLabel ?? labels.maximize}
 						size="sm"
 						aria-pressed={isMaximized}
 						onClick={() => setMaximized(!isMaximized)}

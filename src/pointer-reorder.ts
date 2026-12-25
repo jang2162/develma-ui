@@ -391,4 +391,4 @@ const usePointerReorder = (
 };
 
 export { keepFixed, usePointerReorder };
-export type { OutsidePoint, PointerDrag };
+export type { PointerDrag };

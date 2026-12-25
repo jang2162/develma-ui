@@ -135,8 +135,8 @@ export const Loading: Story = {
 		await expect(getComputedStyle(labelSpan as HTMLElement).visibility).toBe("visible");
 
 		// 로딩 중에도 접근명이 남는다. **정확한 이름**을 단언하므로 스피너 누출도 함께 잠긴다 —
-		// Spinner 가 decorative 가 아니면 role="status" + aria-label="로딩 중" 이 새어 들어와
-		// 접근명이 "loading 로딩 중" 이 된다(원래 빈 문자열 단언이 지키던 것과 같은 계약).
+		// Spinner 가 decorative 가 아니면 role="status" + aria-label="불러오는 중" 이 새어 들어와
+		// 접근명이 "loading 불러오는 중" 이 된다(원래 빈 문자열 단언이 지키던 것과 같은 계약).
 		await expect(btn).toHaveAccessibleName("loading");
 	},
 };

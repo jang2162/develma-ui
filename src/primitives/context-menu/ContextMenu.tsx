@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { contextMenuTriggerCva } from "./context-menu.styles.ts";
 import { type ContextMenuPoint, isContextMenuKey, pointInside } from "./contextMenuPoint.ts";
@@ -82,7 +83,7 @@ type ContextMenuProps = {
 const ContextMenu = ({
 	children,
 	items,
-	label = "컨텍스트 메뉴",
+	label: labelProp,
 	isDisabled = false,
 	offset = 0,
 	placement = "bottom start",
@@ -91,6 +92,8 @@ const ContextMenu = ({
 	className,
 	triggerClassName,
 }: ContextMenuProps) => {
+	const labels = useLabels();
+	const label = labelProp ?? labels.contextMenu;
 	const [at, setAt] = useState<ContextMenuPoint | null>(null);
 	const triggerRef = useRef<HTMLDivElement>(null);
 

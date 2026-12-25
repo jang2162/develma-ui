@@ -10,6 +10,7 @@ import {
 	useContext,
 } from "react";
 
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { anchorLinkCva, anchorListCva, anchorNavCva } from "./anchor.styles.ts";
 import { useScrollSpy } from "./useScrollSpy.ts";
@@ -117,7 +118,8 @@ type AnchorProps = {
  * 경로에 넣은 것은 `href` 문자열 하나뿐이고, 그것은 `HrefTargets` 가 **실제 대상 요소가
  * 존재하는지**까지 확인한다.
  */
-const Anchor = ({ "aria-label": ariaLabel = "목차", root, activeId, className, children, ...rest }: AnchorProps) => {
+const Anchor = ({ "aria-label": ariaLabel, root, activeId, className, children, ...rest }: AnchorProps) => {
+	const labels = useLabels();
 	const items = Children.toArray(children).filter(isValidElement) as ReactElement<AnchorItemProps>[];
 	const ids = items.map((item) => item.props.id);
 
@@ -126,7 +128,7 @@ const Anchor = ({ "aria-label": ariaLabel = "목차", root, activeId, className,
 	const currentId = activeId ?? spiedId;
 
 	return (
-		<nav {...rest} aria-label={ariaLabel} className={twMerge(anchorNavCva(), className)}>
+		<nav {...rest} aria-label={ariaLabel ?? labels.tableOfContents} className={twMerge(anchorNavCva(), className)}>
 			<ol className={anchorListCva()}>
 				{items.map((item) => (
 					<AnchorRenderContext.Provider key={item.props.id} value={{ isActive: item.props.id === currentId }}>

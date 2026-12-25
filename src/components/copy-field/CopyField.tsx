@@ -1,6 +1,7 @@
 import { type FocusEvent, type Ref, useRef, useState } from "react";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { ControlGroup } from "../../primitives/control-group/ControlGroup.tsx";
 import { Textarea, type TextareaProps } from "../../primitives/input/Textarea.tsx";
@@ -41,16 +42,20 @@ type CopyFieldProps = {
 const CopyField = ({
 	value,
 	rows,
-	copyLabel = "복사",
-	copiedLabel = "복사됨",
+	copyLabel: copyLabelProp,
+	copiedLabel: copiedLabelProp,
 	copiedDuration,
-	failedLabel = "복사하지 못했습니다. 골라 둔 값을 직접 복사해 주세요.",
+	failedLabel: failedLabelProp,
 	onCopied,
 	onFocus,
 	className,
 	size,
 	...rest
 }: CopyFieldProps) => {
+	const labels = useLabels();
+	const copyLabel = copyLabelProp ?? labels.copy;
+	const copiedLabel = copiedLabelProp ?? labels.copied;
+	const failedLabel = failedLabelProp ?? labels.copyFieldFailed;
 	const { state, copy, announce, reset } = useCopy(copiedDuration);
 	const root = useRef<HTMLDivElement>(null);
 

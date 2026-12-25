@@ -27,18 +27,6 @@ const ZONE_COLOR: Record<METER_ZONE, COLOR> = {
 };
 
 /**
- * 구간의 접근명 표기 — `aria-describedby` 로만 나간다(화면 쪽 채널은 `ZONE_PATTERN` 이 진다).
- *
- * `aria-valuetext` 에 섞지 않는 이유는 `Meter.tsx` 의 "임계 색" 절에 적었다.
- * 한국어 하드코딩은 이 저장소의 단일 로케일 정책대로다.
- */
-const ZONE_DESCRIPTION: Record<METER_ZONE, string> = {
-	optimal: "정상 범위",
-	suboptimal: "주의 범위",
-	"least-good": "위험 범위",
-};
-
-/**
  * 구간 → **바 무늬**. WCAG 1.4.1 의 비-색 채널을 **여기서** 진다.
  *
  * ## 왜 눈금이 아니라 무늬인가
@@ -103,6 +91,6 @@ const ZONE_PATTERN: Record<METER_ZONE, string | undefined> = {
  */
 const THRESHOLD_TICK = "ui:absolute ui:inset-y-0 ui:w-px ui:bg-control";
 
-export { THRESHOLD_TICK, ZONE_COLOR, ZONE_DESCRIPTION, ZONE_PATTERN };
+export { THRESHOLD_TICK, ZONE_COLOR, ZONE_PATTERN };
 
 export type { METER_ZONE };

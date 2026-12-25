@@ -1,6 +1,7 @@
 import { type HTMLAttributes, type ReactNode, useMemo } from "react";
 
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import {
 	DIFF_MORE,
@@ -74,14 +75,20 @@ const DiffView = ({
 	rows,
 	wrap = true,
 	maxRows,
-	moreLabel = (count) => `나머지 ${count}줄 보기`,
-	emptyLabel = "바뀐 내용이 없습니다.",
-	addedLabel = "추가",
-	removedLabel = "삭제",
-	unchangedLabel = "그대로",
+	moreLabel: moreLabelProp,
+	emptyLabel: emptyLabelProp,
+	addedLabel: addedLabelProp,
+	removedLabel: removedLabelProp,
+	unchangedLabel: unchangedLabelProp,
 	className,
 	...rest
 }: DiffViewProps) => {
+	const texts = useLabels();
+	const moreLabel = moreLabelProp ?? texts.diffMore;
+	const emptyLabel = emptyLabelProp === undefined ? texts.diffEmpty : emptyLabelProp;
+	const addedLabel = addedLabelProp ?? texts.diffAdded;
+	const removedLabel = removedLabelProp ?? texts.diffRemoved;
+	const unchangedLabel = unchangedLabelProp ?? texts.diffUnchanged;
 	// 수천 줄이어도 앱이 다시 그릴 때마다 줄을 새로 만들지 않게 붙들어 둔다.
 	const [shown, folded] = useMemo(() => {
 		const labels = { added: addedLabel, removed: removedLabel, unchanged: unchangedLabel };

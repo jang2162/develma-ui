@@ -3,6 +3,7 @@ import { useField } from "react-aria";
 
 import { FieldContext } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
@@ -48,8 +49,6 @@ type SettingsRowProps = {
 	className?: string;
 };
 
-const STATUS_LABEL: Record<SettingsRowStatus, string> = { saved: "저장됨", changed: "변경됨" };
-
 /** 설정 한 줄. 라벨은 왼쪽, 값은 오른쪽, 오류는 아래다. 좁으면 값이 라벨 아래로 내려간다. */
 const SettingsRow = ({
 	label,
@@ -58,11 +57,12 @@ const SettingsRow = ({
 	status,
 	statusLabel,
 	onReset,
-	resetLabel = "되돌리기",
+	resetLabel,
 	isDisabled,
 	children,
 	className,
 }: SettingsRowProps) => {
+	const labels = useLabels();
 	const isInvalid = hasContent(error);
 	const { labelProps, fieldProps, descriptionProps, errorMessageProps } = useField({
 		label,
@@ -83,7 +83,7 @@ const SettingsRow = ({
 						aria-live="polite"
 						className={twMerge("ui:text-sub", status === "saved" ? "ui:text-success-text" : "ui:text-muted")}
 					>
-						{status ? (statusLabel ?? STATUS_LABEL[status]) : null}
+						{status ? (statusLabel ?? labels[status]) : null}
 					</span>
 				</div>
 				{hasContent(description) ? (
@@ -95,7 +95,12 @@ const SettingsRow = ({
 
 			<div className={SETTINGS_CONTROL}>
 				{onReset ? (
-					<IconButton size="sm" label={resetLabel} icon={<SystemIcon name="undo" />} onClick={onReset} />
+					<IconButton
+						size="sm"
+						label={resetLabel ?? labels.reset}
+						icon={<SystemIcon name="undo" />}
+						onClick={onReset}
+					/>
 				) : null}
 				<FieldContext
 					value={{

@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import {
@@ -11,7 +12,6 @@ import {
 	STAT_ICON_SIZE,
 	STAT_TREND_GLYPH,
 	STAT_TREND_ICON_SIZE,
-	STAT_TREND_LABEL,
 	statChangeCva,
 	statCva,
 	statIconCva,
@@ -103,6 +103,9 @@ const Stat = ({
 	className,
 	...rest
 }: StatProps) => {
+	const labels = useLabels();
+	// 화살표는 그림이고 색도 낭독기에 없다. 이 글이 방향을 알리는 유일한 길이다.
+	const trendTexts = { up: labels.trendUp, down: labels.trendDown, flat: labels.trendFlat };
 	const hasChange = hasContent(change) || trend !== undefined;
 	const hasDescription = hasContent(children);
 
@@ -138,7 +141,7 @@ const Stat = ({
 										<>
 											<SystemIcon name={STAT_TREND_GLYPH[trend]} />
 											{/* 화살표도 색도 접근성 트리에 없다 — 방향의 유일한 접근 경로다. */}
-											<span className="ui:sr-only">{trendLabel ?? STAT_TREND_LABEL[trend]}</span>
+											<span className="ui:sr-only">{trendLabel ?? trendTexts[trend]}</span>
 										</>
 									) : null}
 									{change}

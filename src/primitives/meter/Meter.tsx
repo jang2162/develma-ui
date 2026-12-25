@@ -3,10 +3,11 @@ import { Label, Meter as AriaMeter } from "react-aria-components";
 
 import { StyledDiv } from "../../blocked-style.tsx";
 import type { COLOR } from "../../constant.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import { progressBarCva, progressTrackCva } from "../progress/progress.styles.ts";
-import { type METER_ZONE, THRESHOLD_TICK, ZONE_COLOR, ZONE_DESCRIPTION, ZONE_PATTERN } from "./meter.styles.ts";
+import { type METER_ZONE, THRESHOLD_TICK, ZONE_COLOR, ZONE_PATTERN } from "./meter.styles.ts";
 
 /**
  * 임계 경계 — HTML `<meter>` 의 `low`·`high`·`optimum` 과 **같은 의미**다.
@@ -127,14 +128,6 @@ type MeterProps = MeterBaseProps &
  */
 const namesSomething = (node: ReactNode): boolean =>
 	hasContent(node) && (typeof node !== "string" || node.trim() !== "");
-
-/**
- * 접근명이 하나도 없을 때 마지막으로 붙는 이름.
- *
- * `Progress` 의 `"진행률"` 과 **다른 문구**여야 한다 — 무엇의 값인지는 몰라도 "진행"인지
- * "측정"인지는 구분돼야 한다(그것이 이 컴포넌트가 따로 있는 이유다).
- */
-const FALLBACK_ACCESSIBLE_NAME = "측정값";
 
 /**
  * 값 축 좌표 → 0~100 백분율.
@@ -281,7 +274,7 @@ const resolveMeterZone = (
  * | 바 색                   | 등급                             | `ZONE_COLOR`              |
  * | **바 무늬**             | **등급**(색을 지워도 남는다)     | `ZONE_PATTERN`            |
  * | 눈금                    | 경계 위치(등급 아님)             | `THRESHOLD_TICK`          |
- * | `aria-describedby`      | 등급(sr-only 구간 이름)          | `ZONE_DESCRIPTION`        |
+ * | `aria-describedby`      | 등급(sr-only 구간 이름)          | `labels.meterOptimal` 들    |
  *
  * WCAG 1.4.1 을 지는 것은 **무늬**다. 앞선 구현은 눈금이 그 역할을 한다고 적었는데 실측이
  * 뒤집었다 — `low`/`high`/`value` 가 같고 `optimum` 만 반대인 두 게이지는 눈금 위치·바 폭·트랙
@@ -329,6 +322,13 @@ const Meter = ({
 	className,
 	...rest
 }: MeterProps) => {
+	const labels = useLabels();
+	// `aria-valuetext` 에 섞지 않는 까닭은 위의 "임계 색" 절에 적었다.
+	const zoneTexts = {
+		optimal: labels.meterOptimal,
+		suboptimal: labels.meterSuboptimal,
+		"least-good": labels.meterPoor,
+	};
 	// 세 이름 prop 은 갈래 전부에 선언돼 있어 구조분해가 성립한다(`never` 갈래에서는 undefined).
 	const hasLabelSlot = namesSomething(label);
 	const isLabelled = hasLabelSlot || namesSomething(ariaLabel) || namesSomething(ariaLabelledby);
@@ -342,7 +342,7 @@ const Meter = ({
 	// 프로덕션 번들에서는 Vite 가 `import.meta.env.DEV` 를 `false` 로 치환해 통째로 사라진다.
 	if (import.meta.env.DEV && !isLabelled) {
 		console.error(
-			`Meter: 접근명이 없습니다. label · aria-label · aria-labelledby 중 하나에 비어 있지 않은 값을 주세요. 임시로 "${FALLBACK_ACCESSIBLE_NAME}" 을 씁니다.`,
+			`Meter: 접근명이 없습니다. label · aria-label · aria-labelledby 중 하나에 비어 있지 않은 값을 주세요. 임시로 "${labels.meter}" 을 씁니다.`,
 		);
 	}
 
@@ -357,7 +357,7 @@ const Meter = ({
 			maxValue={maxValue}
 			// 빈 라벨을 그려 두면 RAC 가 `aria-labelledby` 에 요소 자신의 id 까지 묶어 접근명이
 			// "폴백 + 빈 문자열"의 연결이 된다 — 이름을 못 만드는 슬롯은 아예 렌더하지 않는다.
-			aria-label={isLabelled ? ariaLabel : FALLBACK_ACCESSIBLE_NAME}
+			aria-label={isLabelled ? ariaLabel : labels.meter}
 			aria-labelledby={ariaLabelledby}
 			aria-describedby={describedBy === "" ? undefined : describedBy}
 			className={twMerge("ui:grid ui:grid-cols-[minmax(0,1fr)_auto] ui:items-center ui:gap-x-2 ui:gap-y-1", className)}
@@ -422,7 +422,7 @@ const Meter = ({
 
 						{zone === null ? null : (
 							<span id={zoneDescriptionId} className="ui:sr-only">
-								{ZONE_DESCRIPTION[zone]}
+								{zoneTexts[zone]}
 							</span>
 						)}
 					</>

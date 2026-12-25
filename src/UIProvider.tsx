@@ -4,6 +4,7 @@ import { RouterProvider } from "react-aria-components";
 import { ConfirmContext, ConfirmHost } from "./components/confirm-dialog/useConfirm.tsx";
 import { NavigateContext } from "./headless/navigate.ts";
 import { type SYSTEM_ICON, SystemIconsContext } from "./icons/SystemIcon.tsx";
+import { LabelsContext, type UILabels, useMergedLabels } from "./labels.ts";
 import { ToastRegion, type ToastRegionProps } from "./primitives/toast/ToastRegion.tsx";
 import { useRecentPresses } from "./recent-presses.ts";
 import type { Density } from "./theme/density.ts";
@@ -27,6 +28,12 @@ type UIProviderProps = {
 
 	/** 내장 아이콘 바꾸기: `{ close: <MyClose /> }`. 준 이름만 바뀐다. 값은 `<svg>` 하나다. */
 	icons?: Partial<Record<SYSTEM_ICON, ReactNode>>;
+
+	/**
+	 * 부품이 스스로 적는 글 바꾸기: `{ close: "Close", cancel: "Cancel" }`. 준 것만 바뀌고, 부품에 준 prop 이 늘 먼저다. 영어나 해요체를
+	 * 쓰는 앱이 한곳에서 정한다. 함수가 든 묶음은 부품 밖에 한 번 만들어 둔다.
+	 */
+	labels?: Partial<UILabels>;
 
 	/** 토스트 자리의 위치와 글. `false` 면 두지 않는다 — 앱이 `ToastRegion` 을 직접 그릴 때. */
 	toastRegion?: false | Omit<ToastRegionProps, "queue">;
@@ -53,7 +60,7 @@ const useRootAttribute = (name: string, value: string | undefined) => {
  *
  * 첫 그림부터 맞아야 하는 값(크기, 고정 모드)은 HTML 에 직접 적고 여기에는 주지 않는다.
  */
-const UIProvider = ({ density, theme, navigate, icons, toastRegion, children }: UIProviderProps) => {
+const UIProvider = ({ density, theme, navigate, icons, labels, toastRegion, children }: UIProviderProps) => {
 	useRootAttribute("data-ui-density", density);
 	useRootAttribute("data-ui-theme", theme);
 	useRecentPresses();
@@ -68,7 +75,12 @@ const UIProvider = ({ density, theme, navigate, icons, toastRegion, children }: 
 			{toastRegion === false ? null : <ToastRegion {...toastRegion} />}
 		</ConfirmHost>
 	);
-	const content = <SystemIconsContext value={icons ?? inheritedIcons}>{hosted}</SystemIconsContext>;
+	const mergedLabels = useMergedLabels(labels);
+	const content = (
+		<LabelsContext value={mergedLabels}>
+			<SystemIconsContext value={icons ?? inheritedIcons}>{hosted}</SystemIconsContext>
+		</LabelsContext>
+	);
 	return navigate === undefined ? (
 		<>{content}</>
 	) : (
@@ -79,4 +91,4 @@ const UIProvider = ({ density, theme, navigate, icons, toastRegion, children }: 
 };
 
 export { UIProvider };
-export type { Navigate, UIProviderProps };
+export type { Navigate, UILabels, UIProviderProps };

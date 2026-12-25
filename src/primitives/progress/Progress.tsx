@@ -3,6 +3,7 @@ import { Label, ProgressBar as AriaProgressBar } from "react-aria-components";
 
 import { StyledDiv } from "../../blocked-style.tsx";
 import type { COLOR, DEFAULT_SIZE } from "../../constant.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import {
@@ -107,15 +108,6 @@ type ProgressProps = ProgressBaseProps &
 const namesSomething = (node: ReactNode): boolean =>
 	hasContent(node) && (typeof node !== "string" || node.trim() !== "");
 
-/**
- * 접근명이 하나도 없을 때 마지막으로 붙는 이름.
- *
- * 무명 progressbar 는 스크린리더에서 "진행 표시줄" 이라고만 읽혀 **무엇의 진행인지** 알 수 없다.
- * 이름을 지어내는 것이 이상적이지는 않지만, 아무 이름도 없는 것보다는 낫다(WCAG 4.1.2).
- * 개발 중에는 아래 `console.error` 가 호출자에게 진짜 이름을 달라고 요구한다.
- */
-const FALLBACK_ACCESSIBLE_NAME = "진행률";
-
 /** SVG viewBox 기준 반지름 — 두께(strokeWidth)와 함께 viewBox 안에서 스케일된다 */
 const CIRCLE_RADIUS = 20;
 const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
@@ -164,15 +156,17 @@ const Progress = ({
 	className,
 	...rest
 }: ProgressProps) => {
+	const labels = useLabels();
 	// 세 이름 prop 은 갈래 전부에 선언돼 있어 구조분해가 성립한다(`never` 갈래에서는 undefined).
 	const hasLabelSlot = namesSomething(label);
 	const isLabelled = hasLabelSlot || namesSomething(ariaLabel) || namesSomething(ariaLabelledby);
 
+	// 무명 progressbar 는 "진행 표시줄" 이라고만 읽혀 무엇의 진행인지 모른다. 지어낸 이름이라도 있는 편이 낫다(WCAG 4.1.2).
 	// 런타임 백스톱 — 타입이 못 보는 칸(값이 `""`·공백)에서 무명 progressbar 가 나가지 않게 한다.
 	// 프로덕션 번들에서는 Vite 가 `import.meta.env.DEV` 를 `false` 로 치환해 통째로 사라진다.
 	if (import.meta.env.DEV && !isLabelled) {
 		console.error(
-			`Progress: 접근명이 없습니다. label · aria-label · aria-labelledby 중 하나에 비어 있지 않은 값을 주세요. 임시로 "${FALLBACK_ACCESSIBLE_NAME}" 을 씁니다.`,
+			`Progress: 접근명이 없습니다. label · aria-label · aria-labelledby 중 하나에 비어 있지 않은 값을 주세요. 임시로 "${labels.progress}" 을 씁니다.`,
 		);
 	}
 
@@ -182,7 +176,7 @@ const Progress = ({
 			// 라벨 슬롯이 이름을 못 만들면 `<Label>` 을 아예 렌더하지 않는다(아래). 빈 라벨을 그려 두면
 			// RAC 가 `aria-labelledby` 에 **요소 자신의 id 까지** 묶어(위 JSDoc 참조) 접근명이
 			// "폴백 + 빈 문자열"의 연결이 된다 — 실측으로 값은 같아도 이름 출처가 둘로 갈린다.
-			aria-label={isLabelled ? ariaLabel : FALLBACK_ACCESSIBLE_NAME}
+			aria-label={isLabelled ? ariaLabel : labels.progress}
 			aria-labelledby={ariaLabelledby}
 			className={twMerge(
 				variant === "circular"

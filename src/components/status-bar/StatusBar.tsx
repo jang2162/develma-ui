@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { HeadlessButton, type HeadlessButtonProps } from "../../headless/HeadlessButton.tsx";
+import { useLabels } from "../../labels.ts";
 import type { STATUS_COLOR } from "../../primitives/status-color.styles.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
@@ -34,14 +35,17 @@ type StatusBarProps = {
  * </StatusBar>
  * ```
  */
-const StatusBar = ({ label = "상태 표시줄", children, end, className, ...rest }: StatusBarProps) => (
-	<footer {...rest} aria-label={label} className={twMerge(STATUS_BAR, className)}>
-		<IconSizeContext value="control-sm">
-			<div className={STATUS_BAR_START}>{children}</div>
-			{hasContent(end) ? <div className={STATUS_BAR_END}>{end}</div> : null}
-		</IconSizeContext>
-	</footer>
-);
+const StatusBar = ({ label, children, end, className, ...rest }: StatusBarProps) => {
+	const labels = useLabels();
+	return (
+		<footer {...rest} aria-label={label ?? labels.statusBar} className={twMerge(STATUS_BAR, className)}>
+			<IconSizeContext value="control-sm">
+				<div className={STATUS_BAR_START}>{children}</div>
+				{hasContent(end) ? <div className={STATUS_BAR_END}>{end}</div> : null}
+			</IconSizeContext>
+		</footer>
+	);
+};
 
 type StatusBarItemOwnProps = {
 	icon?: ReactNode;

@@ -11,6 +11,7 @@ import {
 import { isComposingKey } from "../../composing.ts";
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { InputBox, type InputBoxProps } from "./InputBox.tsx";
@@ -28,6 +29,7 @@ type SearchInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> &
 	};
 
 const SearchInput = (props: SearchInputProps) => {
+	const labels = useLabels();
 	const {
 		ref,
 		className,
@@ -44,7 +46,7 @@ const SearchInput = (props: SearchInputProps) => {
 		onChange,
 		onKeyDown,
 		onClear,
-		clearLabel = "검색어 지우기",
+		clearLabel = labels.clearSearch,
 		...nativeProps
 	} = props;
 

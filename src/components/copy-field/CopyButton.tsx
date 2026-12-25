@@ -1,4 +1,5 @@
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { Button, type ButtonProps } from "../../primitives/Button.tsx";
 import { IconButton } from "../../primitives/IconButton.tsx";
 import { SwapLabel } from "./SwapLabel.tsx";
@@ -36,22 +37,27 @@ const ANNOUNCEMENT =
 /** 옆의 값을 복사하는 단추. 값도 함께 보여야 하면 `CopyField` 를 쓴다. */
 const CopyButton = ({
 	value,
-	label = "복사",
-	copiedLabel = "복사됨",
+	label,
+	copiedLabel,
 	copiedDuration,
-	failedLabel = "복사하지 못했습니다",
+	failedLabel,
 	isIconOnly = false,
 	buttonStyle,
 	onCopied,
 	...rest
 }: CopyButtonProps) => {
+	const texts = useLabels();
 	const { state, copy, announce } = useCopy(copiedDuration);
 
 	const onClick = async () => {
 		if (await copy(typeof value === "function" ? value() : value)) onCopied?.();
 	};
 
-	const labels = { idle: label, copied: copiedLabel, failed: failedLabel };
+	const labels = {
+		idle: label ?? texts.copy,
+		copied: copiedLabel ?? texts.copied,
+		failed: failedLabel ?? texts.copyFailed,
+	};
 	const icon = <SystemIcon name={state === "copied" ? "check" : state === "failed" ? "error" : "copy"} />;
 
 	return (
@@ -74,9 +80,9 @@ const CopyButton = ({
 				>
 					{/* 실패한 글은 길어서 자리를 미리 잡아 두지 않는다. 그때만 폭이 바뀐다. */}
 					{state === "failed" ? (
-						failedLabel
+						labels.failed
 					) : (
-						<SwapLabel labels={[label, copiedLabel]} shown={state === "copied" ? 1 : 0} />
+						<SwapLabel labels={[labels.idle, labels.copied]} shown={state === "copied" ? 1 : 0} />
 					)}
 				</Button>
 			)}

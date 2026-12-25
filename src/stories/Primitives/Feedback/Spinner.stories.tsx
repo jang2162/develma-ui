@@ -66,7 +66,7 @@ export const AccessibleName: Story = {
 		// 기본 — role="status" 와 한국어 기본 접근명
 		const statuses = canvas.getAllByRole("status");
 		await expect(statuses).toHaveLength(2);
-		await expect(statuses[0]).toHaveAccessibleName("로딩 중");
+		await expect(statuses[0]).toHaveAccessibleName("불러오는 중");
 		await expect(statuses[1]).toHaveAccessibleName("저장 중");
 
 		// 장식 — role 이 없고 aria-hidden 이다

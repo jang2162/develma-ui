@@ -66,9 +66,6 @@ export const Playground: Story = {
 		await dragTo(grip("제목"), row("배경"), { x: 60, y: height - 3 });
 		await waitFor(() => expect(names()).toEqual(["그림", "배경", "제목"]));
 		await expect(args.onReorder).toHaveBeenCalledTimes(1);
-		// Playwright 의 WebKit 은 끌기 바로 뒤의 첫 `pointerdown` 을 빠뜨린다(맨 HTML 에서도 그렇다). 다음 시험의 클릭이
-		// 사라지지 않게 여기서 한 번 쓴다.
-		await user.click(screen.getByRole("grid"), { position: { x: 100, y: 10 } });
 	},
 };
 

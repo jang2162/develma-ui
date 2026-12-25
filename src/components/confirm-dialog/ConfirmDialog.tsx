@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 
+import { useLabels } from "../../labels.ts";
 import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
 import { Dialog } from "../../primitives/modal/Dialog.tsx";
@@ -21,7 +22,10 @@ type ConfirmDialogProps = {
 	/** `danger` 는 되돌릴 수 없는 일. 확인 단추가 빨강으로 채워지고 역할이 `alertdialog` 가 된다. */
 	tone?: "default" | "danger";
 
-	/** 확인 단추의 글. 「삭제」처럼 할 일을 적는다. */
+	/**
+	 * 확인 단추의 글. **하는 일을 적는다**: 「삭제」, 「내보내기」. 안 주면 「확인」 인데, 제목을 안 읽고 누르는 사람은 무엇을 확인하는지
+	 * 모른다. 알림을 닫기만 하는 창에만 둔다.
+	 */
 	confirmLabel?: string;
 
 	cancelLabel?: string;
@@ -57,11 +61,9 @@ type ConfirmDialogProps = {
 	children?: ReactNode;
 } & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef" | "onAfterClose">;
 
-const DEFAULT_ERROR = "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
-
-const describeError = (error: unknown, message: ConfirmDialogProps["errorMessage"]): ReactNode => {
+const describeError = (error: unknown, message: ConfirmDialogProps["errorMessage"], fallback: string): ReactNode => {
 	if (typeof message === "function") return message(error);
-	return message ?? ((error instanceof Error && error.message) || DEFAULT_ERROR);
+	return message ?? ((error instanceof Error && error.message) || fallback);
 };
 
 const FIRST_INPUT = ["input:not([type=hidden])", "textarea", "select"].map((tag) => `${tag}:enabled`).join(", ");
@@ -114,8 +116,8 @@ const ConfirmDialog = ({
 	title,
 	description,
 	tone = "default",
-	confirmLabel = "확인",
-	cancelLabel = "취소",
+	confirmLabel,
+	cancelLabel,
 	isConfirmDisabled = false,
 	confirmsOnEnter = tone !== "danger",
 	onConfirm,
@@ -128,6 +130,7 @@ const ConfirmDialog = ({
 	onAfterClose,
 	children,
 }: ConfirmDialogProps) => {
+	const labels = useLabels();
 	const descriptionId = useId();
 	const cancel = useRef<HTMLButtonElement>(null);
 	const confirmButton = useRef<HTMLButtonElement>(null);
@@ -207,7 +210,7 @@ const ConfirmDialog = ({
 			await onConfirm?.();
 			if (!isStale() && closesOnConfirm) onOpenChange(false);
 		} catch (caught) {
-			if (!isStale()) setError(describeError(caught, errorMessage));
+			if (!isStale()) setError(describeError(caught, errorMessage, labels.actionFailed));
 		} finally {
 			if (!isStale()) {
 				running.current = false;
@@ -247,7 +250,7 @@ const ConfirmDialog = ({
 					<Button
 						ref={cancel}
 						color="neutral"
-						label={cancelLabel}
+						label={cancelLabel ?? labels.cancel}
 						disabled={isPending}
 						disabledMode="aria"
 						onClick={(event) => {
@@ -258,7 +261,7 @@ const ConfirmDialog = ({
 						ref={confirmButton}
 						color={tone === "danger" ? "danger" : "primary"}
 						className={tone === "danger" && !isConfirmDisabled ? DANGER_CONFIRM : undefined}
-						label={confirmLabel}
+						label={confirmLabel ?? labels.confirm}
 						loading={isPending}
 						disabled={isConfirmDisabled}
 						disabledMode="aria"

@@ -1,5 +1,6 @@
 import { type HTMLAttributes, type ReactNode, useId } from "react";
 
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { SidebarLevelContext, useSidebarContext } from "./context.ts";
 import { sidebarListCva, sidebarNavCva, sidebarSectionLabelCva } from "./sidebar.styles.ts";
@@ -7,7 +8,7 @@ import { sidebarListCva, sidebarNavCva, sidebarSectionLabelCva } from "./sidebar
 type SidebarNavProps = {
 	/**
 	 * 랜드마크 접근명. 앱에 nav 가 여럿이면 서로 구분되게 바꾼다.
-	 * 한국어 단일 로케일이라 기본값을 하드코딩한다(Breadcrumb 의 "브레드크럼" 선례).
+	 * 기본값은 「주 메뉴」(`UIProvider` 의 `labels.mainMenu`)다.
 	 */
 	"aria-label"?: string;
 
@@ -30,13 +31,16 @@ type SidebarSectionProps = {
  *
  * 자식은 `<li>` 를 렌더하는 것들이어야 한다(SidebarItem·SidebarSection·SidebarGroup).
  */
-const SidebarNav = ({ "aria-label": ariaLabel = "주 메뉴", children, className, ...rest }: SidebarNavProps) => (
-	<nav {...rest} aria-label={ariaLabel} className={twMerge(sidebarNavCva(), className)}>
-		<SidebarLevelContext value={0}>
-			<ul className={sidebarListCva()}>{children}</ul>
-		</SidebarLevelContext>
-	</nav>
-);
+const SidebarNav = ({ "aria-label": ariaLabel, children, className, ...rest }: SidebarNavProps) => {
+	const labels = useLabels();
+	return (
+		<nav {...rest} aria-label={ariaLabel ?? labels.mainMenu} className={twMerge(sidebarNavCva(), className)}>
+			<SidebarLevelContext value={0}>
+				<ul className={sidebarListCva()}>{children}</ul>
+			</SidebarLevelContext>
+		</nav>
+	);
+};
 
 /**
  * 접히지 않는 라벨 그룹("일반"·"관리" 같은 정적 구분).

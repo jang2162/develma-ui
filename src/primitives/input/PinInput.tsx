@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE, INPUT_FIELD_STYLE } from "../../constant.ts";
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
+import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { type INPUT_COLOR, InputBox } from "./InputBox.tsx";
@@ -64,8 +65,6 @@ const PATTERN = {
 	alphanumeric: /[0-9A-Za-z]/,
 } as const;
 
-const defaultCellLabel = (index: number) => `${index + 1}번째 자리`;
-
 /** 빈 칸 자리표시자. 허용 문자 집합(숫자/영숫자)에 공백이 없으므로 모호하지 않다. */
 const GAP = " ";
 
@@ -79,6 +78,7 @@ const GAP = " ";
  * 값을 왼쪽으로 압축해버리면 제어 모드에서 글자가 칸을 건너뛰어 이동한다 — 칸은 위치가 정체성이다.
  */
 const PinInput = (props: PinInputProps) => {
+	const labels = useLabels();
 	const {
 		className,
 		length = 6,
@@ -89,7 +89,7 @@ const PinInput = (props: PinInputProps) => {
 		onChange,
 		onComplete,
 		autoFocus,
-		cellLabel = defaultCellLabel,
+		cellLabel = (index: number) => labels.pinCell(index + 1),
 		name,
 		color,
 		size = "md",

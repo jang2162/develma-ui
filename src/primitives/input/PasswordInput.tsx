@@ -2,6 +2,7 @@ import { type InputHTMLAttributes, useState, type Ref } from "react";
 
 import { isAriaInvalid, useFieldControl } from "../../FieldContext.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { InputBox, type InputBoxProps } from "./InputBox.tsx";
@@ -19,6 +20,7 @@ type PasswordInputProps = Omit<InputBoxProps, "children" | "invalid" | "align"> 
 	};
 
 const PasswordInput = (props: PasswordInputProps) => {
+	const labels = useLabels();
 	const {
 		className,
 		prefix,
@@ -29,8 +31,8 @@ const PasswordInput = (props: PasswordInputProps) => {
 		size,
 		shape,
 		inputFieldStyle,
-		showLabel = "비밀번호 표시",
-		hideLabel = "비밀번호 숨김",
+		showLabel = labels.showPassword,
+		hideLabel = labels.hidePassword,
 		...nativeProps
 	} = props;
 

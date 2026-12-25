@@ -17,6 +17,7 @@ import {
 import type { COLOR } from "../../constant.ts";
 import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { useLabels } from "../../labels.ts";
 import { isMacPlatform } from "../../platform.ts";
 import { ComposingEscape } from "../../primitives/ComposingEscape.tsx";
 import { menuSectionLabelCva } from "../../primitives/menu/menu.styles.ts";
@@ -96,12 +97,13 @@ const CommandPalette = ({
 	isOpen,
 	onOpenChange,
 	shortcut = "mod+k",
-	placeholder = "명령 검색…",
-	emptyState = "결과 없음",
+	placeholder,
+	emptyState,
 	className,
-	"aria-label": ariaLabel = "명령 팔레트",
+	"aria-label": ariaLabel,
 	children,
 }: CommandPaletteProps) => {
+	const labels = useLabels();
 	const { contains } = useFilter({ sensitivity: "base" });
 	const scope = useScopeAttributes();
 
@@ -132,7 +134,10 @@ const CommandPalette = ({
 			className={commandPaletteOverlayCva()}
 		>
 			<AriaModal className={twMerge(commandPalettePanelCva(), className)}>
-				<AriaDialog aria-label={ariaLabel} className="ui:flex ui:min-h-0 ui:flex-col ui:outline-none">
+				<AriaDialog
+					aria-label={ariaLabel ?? labels.commandPalette}
+					className="ui:flex ui:min-h-0 ui:flex-col ui:outline-none"
+				>
 					<HideOutside />
 					<ComposingEscape />
 					<OverlayEscape close={contextValue.close} />
@@ -140,10 +145,10 @@ const CommandPalette = ({
 						<Autocomplete filter={contains}>
 							<div className={commandPaletteInputRowCva()}>
 								<SystemIcon name="search" className="ui:shrink-0 ui:text-muted" size="control" />
-								<AriaTextField aria-label="명령 검색" className="ui:min-w-0 ui:flex-1">
+								<AriaTextField aria-label={labels.commandSearch} className="ui:min-w-0 ui:flex-1">
 									<AriaInput
 										autoFocus
-										placeholder={placeholder}
+										placeholder={placeholder ?? labels.commandPlaceholder}
 										className="ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none"
 									/>
 								</AriaTextField>
@@ -152,7 +157,9 @@ const CommandPalette = ({
 							<AriaMenu
 								className={commandPaletteListCva()}
 								renderEmptyState={() => (
-									<div className="ui:px-(--ui-px) ui:py-1.5 ui:text-base ui:text-muted">{emptyState}</div>
+									<div className="ui:px-(--ui-px) ui:py-1.5 ui:text-base ui:text-muted">
+										{emptyState === undefined ? labels.commandEmpty : emptyState}
+									</div>
 								)}
 							>
 								{children}
