@@ -18,7 +18,8 @@ const descriptionListCva = cva({
 
 	variants: {
 		layout: {
-			horizontal: "ui:grid-cols-[max-content_1fr]",
+			// 이름은 제 글만큼 쓰되 절반을 넘지 않는다. 넘으면 줄을 바꾼다.
+			horizontal: "ui:grid-cols-[fit-content(50%)_1fr]",
 			vertical: "ui:grid-cols-1",
 		},
 

@@ -27,6 +27,9 @@ export default meta;
 
 type Story = StoryObj<typeof Badge>;
 
+/** 글은 말줄임하려고 한 겹 안에 있다. */
+const badgeOf = (text: HTMLElement) => text.parentElement!;
+
 export const Playground: Story = {
 	args: { children: "배지" },
 
@@ -92,12 +95,15 @@ export const Densities: Story = {
 	),
 
 	play: async ({ canvasElement }) => {
-		await expect(readDensities(canvasElement, (row) => boxOf(row.getByText("soft")))).toEqual([
+		await expect(readDensities(canvasElement, (row) => boxOf(badgeOf(row.getByText("soft"))))).toEqual([
 			"18px/12px/6px/3px",
 			"20px/12px/8px/4px",
 			"24px/14px/8px/6px",
 		]);
-		const heights = readDensities(canvasElement, (row) => row.getByText("outline").getBoundingClientRect().height);
+		const heights = readDensities(
+			canvasElement,
+			(row) => badgeOf(row.getByText("outline")).getBoundingClientRect().height,
+		);
 		await expect(heights).toEqual([18, 20, 24]);
 	},
 };
@@ -129,12 +135,14 @@ export const Shapes: Story = {
 		// sanity — 두 참조가 서로 달라야 아래 대조가 구별력을 갖는다(측정 수단 검증).
 		await expect(refRounded, "rounded 와 rounded-full 참조가 같습니다 — 대조가 무의미합니다.").not.toBe(refPill);
 
-		await expect(radiusOf(canvas.getByText("rounded")), "shape=rounded 가 --ui-radius-sm 이 아닙니다.").toBe(
+		await expect(radiusOf(badgeOf(canvas.getByText("rounded"))), "shape=rounded 가 --ui-radius-sm 이 아닙니다.").toBe(
 			refRounded,
 		);
-		await expect(radiusOf(canvas.getByText("pill")), "shape=pill 이 rounded-full 유틸리티와 다릅니다.").toBe(refPill);
+		await expect(radiusOf(badgeOf(canvas.getByText("pill"))), "shape=pill 이 rounded-full 유틸리티와 다릅니다.").toBe(
+			refPill,
+		);
 
 		// sharp-corner 는 아무 둥글기도 주지 않는다(cva 에서 빈 문자열).
-		await expect(radiusOf(canvas.getByText("sharp")), "shape=sharp-corner 가 각지지 않았습니다.").toBe("0px");
+		await expect(radiusOf(badgeOf(canvas.getByText("sharp"))), "shape=sharp-corner 가 각지지 않았습니다.").toBe("0px");
 	},
 };

@@ -128,7 +128,7 @@ const ToggleButton = ({
 					className,
 				)}
 			>
-				<span className="ui:inline-flex ui:items-center ui:gap-1.5">
+				<span className="ui:inline-flex ui:min-w-0 ui:items-center ui:gap-1.5">
 					{icon}
 					<SteadyText>{children}</SteadyText>
 				</span>

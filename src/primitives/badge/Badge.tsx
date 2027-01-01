@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import type { DEFAULT_SHAPE } from "../../constant.ts";
 import { twMerge } from "../../tw.ts";
+import { withEllipsis } from "../with-ellipsis.tsx";
 import { type BADGE_COLOR, type BADGE_VARIANT, badgeCva } from "./badge.styles.ts";
 
 type BadgeProps = {
@@ -37,7 +38,7 @@ const Badge = ({
 }: BadgeProps) => {
 	return (
 		<span {...rest} className={twMerge(badgeCva({ color, variant, shape }), className)}>
-			{children}
+			{withEllipsis(children)}
 		</span>
 	);
 };

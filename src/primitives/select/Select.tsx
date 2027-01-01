@@ -23,7 +23,7 @@ import { SELECTABLE_ITEM } from "../list-item.styles.ts";
 import { OVERLAY_LIST, OVERLAY_LIST_PANEL } from "../overlay.styles.ts";
 
 /** 폼에 값을 실으려고 react-aria 가 안에 두는 `<select>` 를 숨긴다. 까닭은 `selectionLabelCva` 와 같다. */
-const ROOT = "ui:relative ui:inline-flex ui:flex-col ui:*:data-[react-aria-prevent-focus]:sr-only";
+const ROOT = "ui:relative ui:inline-flex ui:max-w-full ui:flex-col ui:*:data-[react-aria-prevent-focus]:sr-only";
 
 const triggerCva = cva({
 	base: [

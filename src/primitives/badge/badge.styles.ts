@@ -27,7 +27,7 @@ const BADGE_TONES = [
 ];
 
 const badgeCva = cva({
-	base: "ui:inline-flex ui:h-(--_ui-badge-h) ui:shrink-0 ui:items-center ui:justify-center ui:gap-1 ui:px-(--_ui-badge-px) ui:text-sub ui:font-semibold ui:whitespace-nowrap",
+	base: "ui:inline-flex ui:h-(--_ui-badge-h) ui:max-w-full ui:shrink-0 ui:items-center ui:justify-center ui:gap-1 ui:px-(--_ui-badge-px) ui:text-sub ui:font-semibold ui:whitespace-nowrap",
 
 	variants: {
 		variant: { soft: "", outline: "ui:border" },

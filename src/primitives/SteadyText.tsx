@@ -15,9 +15,10 @@ const SteadyText = ({ children }: { children?: ReactNode }) => {
 	return (
 		<span
 			data-text={text}
-			className="ui:inline-flex ui:flex-col ui:after:invisible ui:after:h-0 ui:after:overflow-hidden ui:after:font-semibold ui:after:content-[attr(data-text)/'']"
+			className="ui:inline-flex ui:min-w-0 ui:flex-col ui:after:invisible ui:after:h-0 ui:after:overflow-hidden ui:after:font-semibold ui:after:content-[attr(data-text)/'']"
 		>
-			{text}
+			{/* 줄을 바꾸는지는 놓인 곳이 정한다. 안 바꾸는 곳에서는 넘친 글을 말줄임한다. */}
+			<span className="ui:overflow-hidden ui:text-ellipsis">{text}</span>
 		</span>
 	);
 };

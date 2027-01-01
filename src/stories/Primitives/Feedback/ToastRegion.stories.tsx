@@ -1484,7 +1484,8 @@ export const F6GoesAndComesBack: Story = {
 		const user = await trustedUserEvent();
 		if (!user) return;
 		const outside = canvas.getByRole("button", { name: "밖" });
-		await user.click(outside);
+		// Safari 는 누른 단추에 포커스를 주지 않는다.
+		outside.focus();
 		await user.keyboard("{F6}");
 		await expect(outside).toHaveFocus();
 
@@ -1536,7 +1537,7 @@ export const F6SharesLandmarks: Story = {
 		if (!user) return;
 		sharedToaster({ title: "저장했습니다" }, { timeout: 0 });
 		const close = await screen.findByRole("button", { name: "닫기" });
-		await user.click(canvas.getByRole("button", { name: "밖" }));
+		canvas.getByRole("button", { name: "밖" }).focus();
 		await user.keyboard("{F6}");
 		await waitFor(() => expect(canvas.getByRole("main")).toHaveFocus());
 		await user.keyboard("{F6}");
