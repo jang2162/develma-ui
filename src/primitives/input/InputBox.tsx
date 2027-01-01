@@ -83,7 +83,7 @@ const boxCva = cva({
 /** 앞뒤에 붙는 것의 줄. 단추가 들어 있으면 테두리 쪽으로 당겨 단추의 여백만큼 안쪽으로 밀리지 않게 한다. */
 const affixClass = (align: "center" | "start", side: string) =>
 	twMerge(
-		"ui:flex ui:shrink-0 ui:gap-1 ui:self-stretch ui:text-muted",
+		"ui:flex ui:gap-1 ui:self-stretch ui:text-muted",
 		// 여러 줄 입력에서는 첫 줄과 나란하다.
 		align === "start" ? "ui:items-start ui:pt-(--_ui-textarea-py)" : "ui:items-center",
 		side,
@@ -115,14 +115,17 @@ const InputBox = ({
 				data-invalid={invalid || undefined}
 			>
 				{prefix ? (
-					<div className={affixClass(align, "ui:ps-(--ui-px) ui:has-[button]:ps-[3px]")} data-input-field-affix={true}>
+					<div
+						className={affixClass(align, "ui:shrink-0 ui:ps-(--ui-px) ui:has-[button]:ps-[3px]")}
+						data-input-field-affix={true}
+					>
 						{prefix}
 					</div>
 				) : null}
 				{/* 좌우 여백은 입력 요소가 갖는다. 껍데기에 두면 그 자리를 눌러도 포커스가 안 온다. */}
 				<div
 					className={twMerge(
-						"ui:flex ui:min-w-0 ui:grow ui:self-stretch ui:[font-family:inherit] ui:[&>*]:px-[var(--_ui-input-px,var(--ui-px))]",
+						"ui:flex ui:min-w-[var(--_ui-input-min,0px)] ui:shrink-[var(--_ui-input-shrink,1)] ui:grow ui:self-stretch ui:[font-family:inherit] ui:[&>*]:px-[var(--_ui-input-px,var(--ui-px))]",
 						prefix ? "ui:[&>*]:ps-1.5" : null,
 						suffix ? "ui:[&>*]:pe-1.5" : null,
 					)}
@@ -130,7 +133,13 @@ const InputBox = ({
 					{children}
 				</div>
 				{suffix ? (
-					<div className={affixClass(align, "ui:pe-(--ui-px) ui:has-[button]:pe-[3px]")} data-input-field-affix={true}>
+					<div
+						className={affixClass(
+							align,
+							"ui:min-w-[var(--_ui-suffix-min,auto)] ui:shrink-[var(--_ui-suffix-shrink,0)] ui:pe-(--ui-px) ui:has-[button]:pe-[3px]",
+						)}
+						data-input-field-affix={true}
+					>
 						{suffix}
 					</div>
 				) : null}

@@ -3,6 +3,7 @@ import { expect, within } from "storybook/test";
 
 import { ReorderList } from "../../components/reorder-list/ReorderList.tsx";
 import { Alert } from "../../primitives/alert/Alert.tsx";
+import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { PasswordInput } from "../../primitives/input/PasswordInput.tsx";
 import { SearchInput } from "../../primitives/input/SearchInput.tsx";
 import { engine } from "../test-utils/engine.ts";
@@ -65,5 +66,94 @@ export const WiderForFingers: Story = {
 		} finally {
 			await commands.emulateTouchDevice(false);
 		}
+	},
+};
+
+const WIDTHS = [300, 220, 140, 96, 80] as const;
+
+/**
+ * 숫자 칸의 두 단추는 터치에서 40px 씩 옆으로 선다. 칸이 좁으면 숫자의 자리를 먼저 지키고, 단추가 좁아지다가 위아래로 돌아간다.
+ *
+ * 조건은 크기 3단계가 바뀌는 것과 같은 `pointer: coarse` 하나다. 터치와 마우스가 함께 있는 기기에서 마우스를 움직이거나 눌러도 배치가
+ * 바뀌지 않는다.
+ */
+export const NumberSteppers: Story = {
+	render: () => (
+		<div className="flex flex-col items-start gap-2 p-4">
+			{WIDTHS.map((width) => (
+				<div key={width} data-width={width} style={{ width }}>
+					<NumberInput aria-label={`${width}`} defaultValue={123} className="w-full" />
+				</div>
+			))}
+			<div data-width="단위" style={{ width: 300 }}>
+				<NumberInput aria-label="단위" defaultValue={71} suffix="kg" prefix="₩" className="w-full" />
+			</div>
+			<div data-width="제 폭">
+				<NumberInput aria-label="제 폭" defaultValue={123} className="w-24" />
+			</div>
+			<div data-width="촘촘" data-ui-density="compact" data-ui-density-lock="" style={{ width: 300 }}>
+				<NumberInput aria-label="촘촘" defaultValue={71} className="w-full" />
+			</div>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const commands = await browserCommands();
+		if (commands === null || engine() !== "chromium") return;
+		const read = (width: number | string) => {
+			const box = canvasElement.querySelector<HTMLElement>(`[data-width="${width}"]`)!;
+			const [plus, minus] = [/증가/, /감소/].map((name) =>
+				within(box).getByRole("button", { name, hidden: true }).getBoundingClientRect(),
+			);
+			const shell = box.querySelector(".input-field-wrapper")!;
+			const input = box.querySelector("input")!;
+			const { paddingLeft, paddingRight } = getComputedStyle(input);
+			return {
+				plus: plus!,
+				minus: minus!,
+				shell: shell.getBoundingClientRect(),
+				/** 글이 들어갈 폭 */
+				room: input.offsetWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight),
+				layout: plus!.top === minus!.top ? "옆" : "위아래",
+				overflow: shell.scrollWidth - shell.clientWidth,
+			};
+		};
+		const all = [...WIDTHS, "단위", "제 폭", "촘촘"] as const;
+		const layouts = () => all.map((width) => read(width).layout);
+		const MOUSE = all.map(() => "위아래");
+
+		await expect(layouts()).toEqual(MOUSE);
+		await expect([read(300).plus.width, read(300).shell.height]).toEqual([20, 36]);
+		await commands.emulateTouchDevice(true);
+		try {
+			await expect(layouts()).toEqual(["옆", "옆", "위아래", "위아래", "위아래", "옆", "위아래", "옆"]);
+			for (const width of all) {
+				const { plus, minus, shell, overflow, room } = read(width);
+				await expect(overflow, `${width}: 넘침`).toBe(0);
+				if (typeof width === "number") await expect(shell.width, `${width}: 폭`).toBeLessThanOrEqual(width);
+				await expect(shell.height, `${width}: 높이`).toBe(width === "촘촘" ? 28 : 44);
+				// 세 자리 수는 어디서나 보인다.
+				await expect(room, `${width}: 숫자의 자리`).toBeGreaterThanOrEqual(28);
+				await expect(Math.min(plus.width, minus.width), `${width}: 단추의 폭`).toBeGreaterThanOrEqual(20);
+				if (read(width).layout === "위아래") {
+					await expect(plus.bottom, `${width}: 위가 늘리기`).toBeLessThanOrEqual(minus.top + 0.5);
+					continue;
+				}
+				await expect([plus.width, minus.width, plus.height], `${width}: 단추`).toEqual([40, 40, shell.height - 2]);
+				await expect(minus.right, `${width}: 왼쪽이 줄이기`).toBeLessThanOrEqual(plus.left);
+			}
+
+			// 터치 기기에 이은 마우스
+			const before = JSON.stringify(all.map(read));
+			const input = within(canvasElement).getByRole("textbox", { name: "300" });
+			const mouse = { pointerType: "mouse", bubbles: true, isPrimary: true } as const;
+			for (const type of ["pointerover", "pointermove", "pointerdown", "pointerup"])
+				input.dispatchEvent(new PointerEvent(type, mouse));
+			input.focus();
+			await expect(JSON.stringify(all.map(read))).toBe(before);
+			input.blur();
+		} finally {
+			await commands.emulateTouchDevice(false);
+		}
+		await expect(layouts()).toEqual(MOUSE);
 	},
 };

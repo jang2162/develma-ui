@@ -16,6 +16,7 @@ import { twMerge } from "../../tw.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { type INPUT_COLOR, InputBox } from "./InputBox.tsx";
+import { NUMBER_BOX, STEPPER_BUTTON, STEPPER_GRID, STEPPERS } from "./number-input.styles.ts";
 
 type NumberInputProps = {
 	/** 안의 `<input>` */
@@ -123,19 +124,13 @@ const StepperButton = ({ slot, icon, label }: { slot: "increment" | "decrement";
 	const { isDisabled, ...buttonProps } = ctx;
 
 	/*
-	 * 히트 영역은 높이가 입력창의 절반이라 WCAG 2.5.8(AA, 24×24) 미만이지만 **의도적으로 둔다.**
-	 *
-	 * (a) "Equivalent" 예외 — 같은 기능(값 증감)을 입력 타이핑과 ↑/↓ 키로 달성할 수 있다.
-	 * (b) 두 스텝퍼가 세로로 맞붙어 있어 각각을 24 로 키우면 겹친다.
-	 *     겹친 타겟은 오조작을 늘려 오히려 후퇴다.
-	 *
-	 * 대체수단이 없는 `Chip` 제거 버튼은 (a)·(b) 어느 쪽도 성립하지 않아 그쪽만 넓혔다
-	 * (`Chip.tsx` 의 히트 영역 주석 참조).
+	 * 마우스에서는 높이가 입력창의 절반이라 WCAG 2.5.8(AA, 24×24) 미만이지만 **의도적으로 둔다.** 같은 일을 타이핑과 ↑/↓ 키로 할 수 있고
+	 * ("Equivalent" 예외), 둘이 세로로 맞붙어 있어 각각을 24 로 키우면 겹친다. 터치에서는 옆으로 세워 40px 씩 준다.
 	 */
 	return (
 		<InsetIconButton
 			size="mini"
-			className="ui:h-auto ui:min-h-0 ui:w-full ui:flex-1 ui:border-0"
+			className={STEPPER_BUTTON}
 			icon={icon}
 			label={label}
 			disabled={isDisabled}
@@ -195,7 +190,7 @@ const NumberInput = (props: NumberInputProps) => {
 	return (
 		<AriaNumberField {...control} className="ui:inline-flex">
 			<InputBox
-				className={twMerge("ui:w-full", className)}
+				className={twMerge(NUMBER_BOX, className)}
 				{...{ color, size, shape, inputFieldStyle, prefix }}
 				readonly={control.isReadOnly}
 				disabled={control.isDisabled}
@@ -205,9 +200,8 @@ const NumberInput = (props: NumberInputProps) => {
 					// `SearchInput` 의 `<>{suffix}{clearBtn}</>` 과 같은 순서다.
 					<>
 						{suffix}
-						{/* 두 단추가 입력창의 안쪽 높이를 반씩 나눈다. 고정 크기면 촘촘에서 입력창을 밀어 키운다. */}
-						<div className="ui:relative ui:w-5 ui:self-stretch">
-							<div className="ui:absolute ui:inset-0 ui:flex ui:flex-col">
+						<div className={STEPPERS}>
+							<div className={STEPPER_GRID}>
 								<StepperButton slot="increment" label={labels.increase} icon={<SystemIcon name="plus" />} />
 								<StepperButton slot="decrement" label={labels.decrease} icon={<SystemIcon name="minus" />} />
 							</div>
