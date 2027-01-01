@@ -1,13 +1,33 @@
-import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode, useContext, useEffect } from "react";
+import {
+	type AnchorHTMLAttributes,
+	type ButtonHTMLAttributes,
+	type ComponentProps,
+	type MouseEventHandler,
+	type PointerEventHandler,
+	type ReactNode,
+	useContext,
+	useEffect,
+} from "react";
 import { Link as AriaLink } from "react-aria-components";
 
 import { IconSizeContext } from "../../contexts.ts";
 import { HeadlessButton } from "../../headless/HeadlessButton.tsx";
+import { passPressOn } from "../../headless/passPressOn.ts";
 import { HOVER_ITEM, SELECTED_ITEM } from "../../primitives/selected.styles.ts";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { twMerge } from "../../tw.ts";
+import { hasContent } from "../../utils.ts";
 import { SidebarActiveContext, SidebarLevelContext, useSidebarContext } from "./context.ts";
-import { indentFor, sidebarGlyphCva, sidebarRowCva } from "./sidebar.styles.ts";
+import {
+	indentFor,
+	SIDEBAR_END,
+	SIDEBAR_ITEM_ROOT,
+	SIDEBAR_MENU,
+	SIDEBAR_MENU_HOVER,
+	SIDEBAR_MENU_ROOM,
+	sidebarGlyphCva,
+	sidebarRowCva,
+} from "./sidebar.styles.ts";
 
 type SidebarItemBase = {
 	/** 라벨. 항목의 **접근명 소스**라 필수다 */
@@ -25,6 +45,18 @@ type SidebarItemBase = {
 	isActive?: boolean;
 
 	isDisabled?: boolean;
+
+	/** 줄 끝의 표시: 수, 상태. 항목의 이름에 이어 읽힌다. 누를 것은 여기 두지 않고 `menu` 에 둔다 */
+	end?: ReactNode;
+
+	/** 줄 끝에 겹치는 단추: 「⋯」 메뉴. 마우스를 올리거나 키보드로 가면 보이고, 터치 기기에서는 늘 보인다 */
+	menu?: ReactNode;
+
+	/**
+	 * 바깥 `<li>` 의 속성과 `ref`. 끌어 옮기는 도구를 줄 전체에 잇는다. 줄을 누르기 시작한 이벤트(`onPointerDown`, `onMouseDown`,
+	 * `onTouchStart`)와 링크에서 누른 Space 가 여기까지 온다. `menu` 를 누른 것은 오지 않는다
+	 */
+	rootProps?: ComponentProps<"li"> & Record<`data-${string}`, unknown>;
 
 	className?: string;
 };
@@ -100,7 +132,19 @@ const railInitial = (children: ReactNode): string | null => {
  * 붙으므로, 한쪽에서 배운 것을 그대로 옮기면 다른 요소에 걸린다.
  */
 const SidebarItem = (props: SidebarItemProps) => {
-	const { href, onPress, children, icon, isActive = false, isDisabled, className, ...rest } = props;
+	const {
+		href,
+		onPress,
+		children,
+		icon,
+		isActive = false,
+		isDisabled,
+		end,
+		menu,
+		rootProps,
+		className,
+		...rest
+	} = props;
 
 	const { isCollapsed } = useSidebarContext();
 	const level = useContext(SidebarLevelContext);
@@ -139,16 +183,25 @@ const SidebarItem = (props: SidebarItemProps) => {
 			 * 한다. 회귀 가드: RailAccessibleName(정확일치).
 			 */}
 			<span className={isCollapsed ? "ui:sr-only" : "ui:truncate"}>{children}</span>
+			{hasContent(end) ? <span className={isCollapsed ? "ui:sr-only" : SIDEBAR_END}>{end}</span> : null}
 		</>
 	);
 
+	const hasMenu = hasContent(menu) && !isCollapsed;
 	const styles = twMerge(
 		sidebarRowCva({ collapsed: isCollapsed }),
+		hasMenu && SIDEBAR_MENU_ROOM,
 		isActive ? SELECTED_ITEM : HOVER_ITEM,
+		hasMenu && !isActive && !isDisabled && SIDEBAR_MENU_HOVER,
 		isDisabled && "ui:text-disabled-fg",
 		isCollapsed ? "" : indentFor(level),
 		className,
 	);
+
+	const pressPassed = rootProps && {
+		onPointerDown: passPressOn(rest.onPointerDown as PointerEventHandler | undefined),
+		onMouseDown: passPressOn(rest.onMouseDown as MouseEventHandler | undefined),
+	};
 
 	const control =
 		href !== undefined ? (
@@ -179,6 +232,7 @@ const SidebarItem = (props: SidebarItemProps) => {
 					AnchorHTMLAttributes<HTMLAnchorElement>,
 					"onClick" | "onFocus" | "onBlur" | "onKeyDown" | "onKeyUp"
 				>)}
+				{...pressPassed}
 				href={href}
 				isDisabled={isDisabled}
 				// 현재 페이지 고지. 활성이 아닐 때는 속성 자체를 만들지 않는다.
@@ -193,6 +247,7 @@ const SidebarItem = (props: SidebarItemProps) => {
 					ButtonHTMLAttributes<HTMLButtonElement>,
 					"onClick" | "onFocus" | "onBlur" | "onKeyDown" | "onKeyUp" | "value"
 				>)}
+				{...pressPassed}
 				// RAC 는 isDisabled, HeadlessButton 은 native disabled 를 본다.
 				disabled={isDisabled}
 				onPress={onPress}
@@ -204,7 +259,7 @@ const SidebarItem = (props: SidebarItemProps) => {
 		);
 
 	return (
-		<li>
+		<li {...rootProps} className={twMerge(SIDEBAR_ITEM_ROOT, rootProps?.className)}>
 			{/*
 			 * 레일에서만 툴팁을 단다 — 확장 상태에서는 라벨이 이미 보이므로 중복이다.
 			 * 접근명은 툴팁이 아니라 sr-only 라벨이 담당한다(툴팁이 없어도 접근성은 온전하다).
@@ -216,6 +271,7 @@ const SidebarItem = (props: SidebarItemProps) => {
 			) : (
 				control
 			)}
+			{hasMenu ? <span className={SIDEBAR_MENU}>{menu}</span> : null}
 		</li>
 	);
 };

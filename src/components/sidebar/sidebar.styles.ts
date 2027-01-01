@@ -61,6 +61,20 @@ const sidebarGlyphCva = cva({
 	base: "ui:flex ui:min-w-(--ui-icon) ui:shrink-0 ui:items-center ui:justify-center",
 });
 
+/** 줄 끝의 표시 */
+const SIDEBAR_END = "ui:relative ui:ms-auto ui:flex ui:shrink-0 ui:items-center ui:gap-1.5 ui:ps-1";
+
+const SIDEBAR_ITEM_ROOT = "ui:group/sidebar-item ui:relative ui:rounded-sm";
+
+/** 메뉴 단추가 설 자리를 비워 둔다. 올릴 때마다 표시가 비켜나면 눈이 따라간다. */
+const SIDEBAR_MENU_ROOM = "ui:pe-[calc(var(--ui-h-sm)_+_8px)]";
+
+/** 메뉴 단추는 줄 위에 겹친 형제라, 그리로 가면 줄 자신은 올린 것이 아니게 된다. 바깥 줄을 보아 깜빡이지 않게 한다. */
+const SIDEBAR_MENU_HOVER = "ui:group-hover/sidebar-item:overlay-hover";
+
+const SIDEBAR_MENU =
+	"ui:absolute ui:inset-y-0 ui:end-0.5 ui:flex ui:items-center ui:opacity-0 ui:group-hover/sidebar-item:opacity-100 ui:has-focus-visible:opacity-100 ui:has-aria-expanded:opacity-100 ui:pointer-coarse:opacity-100";
+
 const sidebarPanelCva = cva({
 	base: "ui:h-[var(--disclosure-panel-height)] ui:overflow-hidden ui:transition-[height] ui:duration-[var(--ui-motion-disclosure)]",
 });
@@ -69,6 +83,11 @@ export {
 	indentFor,
 	LEVEL_INDENT,
 	SIDEBAR_ACTIVE_GROUP,
+	SIDEBAR_END,
+	SIDEBAR_ITEM_ROOT,
+	SIDEBAR_MENU,
+	SIDEBAR_MENU_HOVER,
+	SIDEBAR_MENU_ROOM,
 	sidebarFooterCva,
 	sidebarGlyphCva,
 	sidebarHeaderCva,
