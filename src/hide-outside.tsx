@@ -91,7 +91,7 @@ const useTakeBack = (isOpen: boolean) => {
 		};
 		const takeBack = () => {
 			const { activeElement } = document;
-			if (hasTakenBack || boxes.at(-1) !== mine) return;
+			if (hasTakenBack || boxes[boxes.length - 1] !== mine) return;
 			if (!(activeElement instanceof HTMLIFrameElement) || !isBehind(activeElement)) return;
 			// 뺏기자마자 다시 가져가는 문서도 있다. 한 그림에 한 번만 되찾는다. 그다음은 react-aria 가 그림마다 되찾는다.
 			hasTakenBack = true;

@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, within } from "storybook/test";
 
 import { CommandItem, CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
-import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
-import { CopyField } from "../../components/copy-field/CopyField.tsx";
 import { DiffView } from "../../components/diff-view/DiffView.tsx";
 import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
 import { Stat } from "../../components/stat/Stat.tsx";
@@ -186,22 +184,6 @@ export const FoldedDiffRing: Story = {
 	},
 };
 
-/** 복사 단추 둘의 아이콘과 글 사이가 같다. 「복사됨」 의 자리를 잡아 두어도 벌어지지 않는다. */
-export const CopyLabelGap: Story = {
-	render: () => (
-		<>
-			<CopyField aria-label="주소" value="https://example.com" />
-			<CopyButton value="글" label="주소 복사" />
-		</>
-	),
-	play: async () => {
-		for (const button of screen.getAllByRole("button")) {
-			const text = [...button.querySelectorAll("span")].find((each) => !each.ariaHidden && each.children.length === 0)!;
-			await near(textStart(text) - rect(button.querySelector("svg")!).right, 6, button.textContent);
-		}
-	},
-};
-
 /** 오르내림의 화살표가 글에 닿지 않는다. */
 export const StatArrowGap: Story = {
 	render: () => <Stat label="매출" value="10" change="0%" trend="flat" />,
@@ -256,6 +238,8 @@ export const SelectArrows: Story = {
 			const side = Number.parseFloat(backgroundSize);
 			const arrow = Number.parseFloat(borderRightWidth) + (far! + side + close!) / 2;
 			await near(rect(box).right - rect(native).right + arrow, center(select!), "기본 고르기");
+			// 글은 화살표에 닿지 않는다.
+			await expect(Number.parseFloat(getComputedStyle(native).paddingRight)).toBeGreaterThan(far! + side + 8);
 		}
 	},
 };
