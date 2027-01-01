@@ -13,6 +13,7 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { CONTROL_ICON_SIZE, IconSizeContext } from "../../contexts.ts";
 import { HeadlessLink } from "../../headless/HeadlessLink.tsx";
+import { watchOverflowEnds } from "../../overflow-ends.ts";
 import { HOVER_ITEM, SELECTED_ITEM } from "../../primitives/selected.styles.ts";
 import { SteadyText } from "../../primitives/SteadyText.tsx";
 import { twMerge } from "../../tw.ts";
@@ -61,40 +62,21 @@ const useScrollingList = () => {
 	useEffect(() => {
 		const list = ref.current;
 		if (list === null) return;
-		const update = () => {
-			// 확대한 화면에서는 끝까지 밀어도 1px 이 안 되게 남는다.
-			const before = Math.abs(list.scrollLeft) > 1;
-			const after = list.scrollWidth - list.clientWidth - Math.abs(list.scrollLeft) > 1;
-			const more = before && after ? "both" : before ? "start" : after ? "end" : null;
-			if (more === null) list.removeAttribute("data-more");
-			else list.setAttribute("data-more", more);
-		};
+		const stopWatching = watchOverflowEnds(list);
 		// 자리의 폭이나 항목이 바뀌면 지금 항목을 다시 맞춘다. 그 밖에는 사람이 밀어 둔 자리를 빼앗지 않는다.
 		let width = list.clientWidth;
 		const observer = new ResizeObserver(() => {
-			if (list.clientWidth !== width) {
-				width = list.clientWidth;
-				reveal(list, currentOf(list));
-			}
-			update();
-		});
-		const observeAll = () => {
-			observer.disconnect();
-			observer.observe(list);
-			for (const item of list.children) observer.observe(item);
-		};
-		observeAll();
-		const children = new MutationObserver(() => {
-			observeAll();
+			if (list.clientWidth === width) return;
+			width = list.clientWidth;
 			reveal(list, currentOf(list));
-			update();
 		});
+		observer.observe(list);
+		const children = new MutationObserver(() => reveal(list, currentOf(list)));
 		children.observe(list, { childList: true });
-		list.addEventListener("scroll", update, { passive: true });
 		return () => {
+			stopWatching();
 			observer.disconnect();
 			children.disconnect();
-			list.removeEventListener("scroll", update);
 		};
 	}, []);
 

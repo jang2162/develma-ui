@@ -510,8 +510,9 @@ export const KeepsChosenInView: Story = {
 				each.getBoundingClientRect(),
 			);
 			await expect(tab!.width).toBeGreaterThan(0);
-			await expect(tab!.left).toBeGreaterThanOrEqual(outer!.left - 1);
-			await expect(tab!.right).toBeLessThanOrEqual(outer!.right + 1);
+			// 양 끝 32px 은 더 있다고 흐려 둔 자리다.
+			await expect(tab!.left).toBeGreaterThanOrEqual(outer!.left + 31);
+			await expect(tab!.right).toBeLessThanOrEqual(outer!.right - 31);
 		};
 		box.style.width = "200px";
 		await waitFor(isShown);

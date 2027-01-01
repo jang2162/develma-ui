@@ -1,5 +1,6 @@
 import { cva } from "cva";
 
+import { OVERFLOW_ENDS } from "../../overflow-ends.ts";
 import { HOVER_ITEM, SELECTED_STATE } from "../selected.styles.ts";
 
 type TABS_VARIANT = "underline" | "pill";
@@ -36,8 +37,10 @@ const tabListCva = cva({
 		{
 			variant: "underline",
 			orientation: "horizontal",
-			className:
-				"ui:-mt-1 ui:overflow-x-auto ui:overflow-y-hidden ui:pt-1 ui:[scrollbar-width:none] ui:shadow-[inset_0_-1px_0_var(--ui-border)] ui:forced-colors:border-b",
+			className: [
+				"ui:-mt-1 ui:overflow-x-auto ui:overflow-y-hidden ui:pt-1 ui:shadow-[inset_0_-1px_0_var(--ui-border)] ui:forced-colors:border-b",
+				OVERFLOW_ENDS,
+			],
 		},
 		{ variant: "underline", orientation: "vertical", className: "ui:border-r" },
 	],

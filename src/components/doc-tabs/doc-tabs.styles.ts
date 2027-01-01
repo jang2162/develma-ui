@@ -1,12 +1,15 @@
 import { cva } from "cva";
 
+import { OVERFLOW_ENDS } from "../../overflow-ends.ts";
+
 /**
- * 탭 띠. 넘치면 가로로 민다. 막대는 숨긴다 — 띠 높이가 막대만큼 늘었다 줄었다 하고, 잘려 보이는 탭이 더 있다는 것을 알린다.
+ * 탭 띠. 넘치면 가로로 민다. 막대는 띠 높이가 막대만큼 늘었다 줄었다 해서 숨기고, 더 있는 쪽의 끝을 흐린다.
  *
  * 밑줄은 테두리가 아니라 바탕으로 깐다. 넘침을 자르는 상자에서는 안의 탭이 테두리 위로 나올 수 없어 고른 탭의 밑줄과 두 겹이 된다.
  */
 const DOC_TAB_LIST = [
-	"ui:relative ui:flex ui:min-w-0 ui:overflow-x-auto ui:overflow-y-hidden ui:[scrollbar-width:none]",
+	"ui:relative ui:flex ui:min-w-0 ui:overflow-x-auto ui:overflow-y-hidden",
+	OVERFLOW_ENDS,
 	"ui:bg-[linear-gradient(var(--ui-border)_0_0)] ui:bg-[position:0_100%] ui:bg-[size:100%_1px] ui:bg-no-repeat",
 	"ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:focusvisible:outline-2",
 ].join(" ");

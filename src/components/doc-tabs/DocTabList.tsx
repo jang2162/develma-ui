@@ -28,6 +28,7 @@ import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useLabels } from "../../labels.ts";
+import { revealInStrip, watchOverflowEnds } from "../../overflow-ends.ts";
 import { type PointerDrag, usePointerReorder } from "../../pointer-reorder.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
@@ -474,15 +475,12 @@ const Strip = <T,>({
 	// `id` 는 합치지 않는다. react-aria 가 둘을 하나로 맞추면서 탭의 `aria-controls` 와 패널의 `id` 가 어긋난다.
 	const { id: _, ...dropProps } = collectionProps;
 
-	/** 고른 탭이 다 보이게 민다. `scrollIntoView` 는 띠를 담은 화면까지 함께 민다. */
+	/** 고른 탭이 다 보이게 민다. */
 	useLayoutEffect(() => {
 		const strip = ref.current!;
 		const reveal = () => {
 			const tab = strip.querySelector<HTMLElement>("[data-doc-tab][data-selected]");
-			if (!tab) return;
-			const end = tab.offsetLeft + tab.offsetWidth;
-			if (tab.offsetLeft < strip.scrollLeft) strip.scrollLeft = tab.offsetLeft;
-			else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth;
+			if (tab) revealInStrip(strip, tab);
 		};
 		reveal();
 		const observer = new ResizeObserver(reveal);
@@ -490,6 +488,8 @@ const Strip = <T,>({
 		return () => observer.disconnect();
 		// 표시나 순서가 바뀔 때는 하지 않는다. 사람이 밀어 둔 자리를 빼앗지 않는다.
 	}, [selectedKey, collection.size]);
+
+	useEffect(() => watchOverflowEnds(ref.current!), []);
 
 	/** 막대를 숨겼으므로 세로 바퀴만 있는 마우스로도 밀리게 한다. 더 갈 데가 없으면 화면에 넘긴다. */
 	useEffect(() => {

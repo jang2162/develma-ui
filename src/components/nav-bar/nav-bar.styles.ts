@@ -1,5 +1,6 @@
 import { cva } from "cva";
 
+import { OVERFLOW_ENDS } from "../../overflow-ends.ts";
 import { LIST_RESET } from "../../primitives/list-reset.styles.ts";
 
 /**
@@ -22,9 +23,7 @@ const NAV_BAR_LIST = [
 	"ui:flex ui:flex-wrap ui:items-center ui:gap-1",
 	"ui:@max-[640px]/app-header:has-[>li:nth-child(4)]:-m-[3px] ui:@max-[640px]/app-header:has-[>li:nth-child(4)]:flex-nowrap",
 	"ui:@max-[640px]/app-header:has-[>li:nth-child(4)]:overflow-x-auto ui:@max-[640px]/app-header:has-[>li:nth-child(4)]:p-[3px]",
-	"ui:scroll-px-8 ui:[scrollbar-width:none]",
-	"ui:data-[more=end]:mask-r-from-[calc(100%_-_32px)] ui:data-[more=start]:mask-l-from-[calc(100%_-_32px)]",
-	"ui:data-[more=both]:mask-x-from-[calc(100%_-_32px)]",
+	OVERFLOW_ENDS,
 ].join(" ");
 
 /** 항목이 화면보다 길 때만 글이 줄바꿈되고, 그때 높이가 늘어난다. 고른 모양은 `selected.styles.ts` 다. */

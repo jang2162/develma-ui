@@ -22,6 +22,7 @@ import {
 import type { CONTROL_SIZE } from "../../constant.ts";
 import { IconSizeContext } from "../../contexts.ts";
 import { afterLeavingField } from "../../leave-field.ts";
+import { revealInStrip, watchOverflowEnds } from "../../overflow-ends.ts";
 import { twMerge } from "../../tw.ts";
 import { SteadyText } from "../SteadyText.tsx";
 import { tabCva, tabListCva, tabsRootCva, type TABS_ORIENTATION, type TABS_VARIANT } from "./tabs.styles.ts";
@@ -89,8 +90,8 @@ type TabStyleInjection = {
 	orientation: TABS_ORIENTATION;
 };
 
-/** 좁은 탭 줄에서 고른 탭이 잘린 자리에 있으면 줄을 민다. `scrollIntoView` 는 화면까지 밀어서 쓰지 않는다. */
-const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
+/** 좁은 탭 줄에서 고른 탭이 잘렸거나 흐린 자리에 있으면 줄을 밀고, 더 있는 쪽의 끝을 흐린다. */
+const useScrollingTabs = (list: RefObject<HTMLElement | null>) => {
 	const state = useContext(TabListStateContext);
 	const selectedKey = state?.selectedKey;
 	// 탭은 줄보다 한 박자 늦게 그려진다. 수가 바뀔 때마다 밀면 사람이 밀어 둔 줄이 되돌아간다.
@@ -99,11 +100,8 @@ const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
 		const element = list.current;
 		if (!element) return;
 		const reveal = () => {
-			const box = element.getBoundingClientRect();
-			const tab = element.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
-			if (!tab) return;
-			if (tab.left < box.left) element.scrollLeft += tab.left - box.left;
-			else if (tab.right > box.right) element.scrollLeft += tab.right - box.right;
+			const tab = element.querySelector('[role="tab"][aria-selected="true"]');
+			if (tab) revealInStrip(element, tab);
 		};
 		reveal();
 		// 폭이 줄거나, 숨겨 둔 줄이 보일 때. 앱의 시험이 도는 jsdom 에는 이것이 없다.
@@ -112,6 +110,7 @@ const useRevealSelected = (list: RefObject<HTMLElement | null>) => {
 		observer.observe(element);
 		return () => observer.disconnect();
 	}, [list, selectedKey, hasTabs]);
+	useEffect(() => (list.current ? watchOverflowEnds(list.current) : undefined), [list, hasTabs]);
 };
 
 type TabListProps = {
@@ -140,7 +139,7 @@ const TabList = ({
 }: TabListProps) => {
 	const orientation = useContext(TabsOrientationContext);
 	const list = useRef<HTMLDivElement>(null);
-	useRevealSelected(list);
+	useScrollingTabs(list);
 
 	/*
 	 * RAC 는 <TabList>{...children}</TabList> 의 각 <Tab> 을 숨은 트리에서 한 번 렌더해
