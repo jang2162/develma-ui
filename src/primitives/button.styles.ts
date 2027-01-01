@@ -13,6 +13,14 @@ type BUTTON_CORE_SIZE = "sm" | "md" | "inset" | "inset-sm";
 /** 올림과 누름은 바탕을 갈지 않고 위에 겹친다. */
 const OVERLAY = "ui:hovered:overlay-hover ui:pressed:overlay-press";
 
+/**
+ * 다른 것 안에 든 작은 아이콘 단추가 손가락에는 사방 4px 더 넓게 받는다. 보이는 크기는 그대로다. 테두리 1px 안에서 재므로 5px 이다.
+ *
+ * 위아래로 맞붙은 단추(숫자 입력의 올림과 내림)에는 쓰지 않는다. 겹치면 엉뚱한 것이 눌린다.
+ */
+const TOUCH_REACH =
+	"ui:pointer-coarse:overflow-visible ui:pointer-coarse:before:absolute ui:pointer-coarse:before:-inset-[5px] ui:pointer-coarse:before:content-['']";
+
 const buttonCva = cva({
 	base: [
 		"ui:relative ui:inline-flex ui:max-w-full ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5",
@@ -87,6 +95,6 @@ const DANGER_CONFIRM =
 /** `buttonStyle` 을 안 줬을 때. 주요 단추만 채우고 나머지는 테두리다. */
 const defaultButtonStyle = (color: BUTTON_COLOR): "solid" | "outline" => (color === "primary" ? "solid" : "outline");
 
-export { buttonCva, DANGER_CONFIRM, defaultButtonStyle };
+export { buttonCva, TOUCH_REACH, DANGER_CONFIRM, defaultButtonStyle };
 
 export type { BUTTON_COLOR, BUTTON_CORE_SIZE };

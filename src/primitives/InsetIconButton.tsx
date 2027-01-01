@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { DEFAULT_SHAPE } from "../constant.ts";
 import type { HeadlessButtonProps } from "../headless/HeadlessButton.tsx";
 import { twMerge } from "../tw.ts";
+import { TOUCH_REACH } from "./button.styles.ts";
 import { ButtonCore } from "./ButtonCore.tsx";
 
 type InsetIconButtonProps = {
@@ -33,7 +34,7 @@ const InsetIconButton = ({ label, icon, size = "md", shape = "rounded", classNam
 		color="neutral"
 		buttonStyle="plain"
 		shape={shape}
-		className={twMerge("ui:text-muted", size === "mini" && "ui:size-4 ui:rounded-sm", className)}
+		className={twMerge("ui:text-muted", size === "mini" ? "ui:size-4 ui:rounded-sm" : TOUCH_REACH, className)}
 	>
 		{icon}
 	</ButtonCore>

@@ -11,8 +11,9 @@ import {
 
 import { IconSizeContext } from "../../contexts.ts";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { renderListRow, useTabWatch } from "../../landed-focus.tsx";
 import { keepFixed, usePointerReorder } from "../../pointer-reorder.ts";
-import { buttonCva } from "../../primitives/button.styles.ts";
+import { buttonCva, TOUCH_REACH } from "../../primitives/button.styles.ts";
 import { SELECTED_STATE } from "../../primitives/selected.styles.ts";
 import { twMerge } from "../../tw.ts";
 import { reorder } from "./reorder.ts";
@@ -115,6 +116,7 @@ const ReorderList = <T,>({
 	...selection
 }: ReorderListProps<T>) => {
 	const list = useRef<HTMLDivElement>(null);
+	useTabWatch();
 	const isFixedAt = isFixed && ((index: number) => isFixed(items[index]!));
 	const drag = usePointerReorder(list, items.map(getKey).join("\n"), {
 		axis: "y",
@@ -171,6 +173,7 @@ const ReorderList = <T,>({
 					key={getKey(item)}
 					id={getKey(item)}
 					textValue={getText(item)}
+					render={renderListRow as never}
 					className={({ isDragging }) =>
 						twMerge(
 							ROW,
@@ -186,6 +189,7 @@ const ReorderList = <T,>({
 								isDisabled={isFixed?.(item)}
 								className={twMerge(
 									buttonCva({ size: "inset", sizing: "square", color: "neutral", buttonStyle: "plain" }),
+									TOUCH_REACH,
 									// 손가락이 화면을 밀지 않고 줄을 끈다.
 									"ui:cursor-grab ui:touch-none ui:text-muted ui:isdisabled:invisible",
 								)}
