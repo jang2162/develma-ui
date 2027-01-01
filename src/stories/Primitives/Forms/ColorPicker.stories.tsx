@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { ColorPicker } from "../../../primitives/color-picker/ColorPicker.tsx";
+import { trustedUserEvent } from "../../test-utils/vitestBrowser.ts";
 
 const SIZE = ["sm", "md"];
 const SHAPE = ["rounded", "pill", "sharp-corner"];
@@ -206,6 +207,21 @@ export const FocusVisibleRing: Story = {
  * 회귀 가드 — size prop 이 실제 스와치 크기에 닿는다(절대값).
  * `color-picker.styles.ts` 의 sm=size-5(20px) / xl=size-9(36px).
  */
+/** 막힌 팔레트도 Tab 이 선다. 고를 칸이 없어 상자가 포커스를 받고, 그때 링이 보인다. */
+export const DisabledPaletteRing: Story = {
+	parameters: { controls: { disable: true } },
+	args: { isDisabled: true, showInput: false },
+	play: async () => {
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const palette = screen.getByRole("listbox");
+		await user.keyboard("{Tab}");
+		await expect(palette).toHaveFocus();
+		const { outlineStyle, outlineWidth } = getComputedStyle(palette);
+		await expect([outlineStyle, outlineWidth]).toEqual(["solid", "2px"]);
+	},
+};
+
 export const SwatchSize: Story = {
 	parameters: { controls: { disable: true } },
 
