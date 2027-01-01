@@ -68,17 +68,31 @@ const dialogPanelCva = cva({
 /**
  * Drawer 패널 — 가장자리 고정.
  * start/end 는 전체 높이 + width 로, top/bottom 은 전체 너비 + height 로 크기를 정한다.
+ *
+ * 붙은 쪽은 모서리와 테두리를 없앤다. 둥글면 화면의 끝에 틈이 보인다. 반대쪽은 바깥을 눌러 닫을 자리를 48px 남긴다. 화면의 끝에 닿는
+ * 쪽마다 안전 영역을 비운다.
  */
 const drawerPanelCva = cva({
 	base: [MODAL_PANEL_BASE],
 
 	variants: {
 		placement: {
-			start:
-				"ui:data-[entering]:animate-drawer-start-in ui:data-[exiting]:animate-drawer-start-out ui:h-full ui:pt-(--ui-inset-top)",
-			end: "ui:data-[entering]:animate-drawer-end-in ui:data-[exiting]:animate-drawer-end-out ui:h-full ui:pt-(--ui-inset-top)",
-			top: "ui:data-[entering]:animate-drawer-top-in ui:data-[exiting]:animate-drawer-top-out ui:w-full ui:pt-(--ui-inset-top)",
-			bottom: "ui:data-[entering]:animate-drawer-bottom-in ui:data-[exiting]:animate-drawer-bottom-out ui:w-full",
+			start: [
+				"ui:data-[entering]:animate-drawer-start-in ui:data-[exiting]:animate-drawer-start-out ui:h-full ui:max-w-[calc(100%_-_48px)] ui:rounded-s-none ui:border-s-0",
+				"ui:pt-(--ui-inset-top) ui:pb-[env(safe-area-inset-bottom)] ui:pl-[env(safe-area-inset-left)]",
+			],
+			end: [
+				"ui:data-[entering]:animate-drawer-end-in ui:data-[exiting]:animate-drawer-end-out ui:h-full ui:max-w-[calc(100%_-_48px)] ui:rounded-e-none ui:border-e-0",
+				"ui:pt-(--ui-inset-top) ui:pr-[env(safe-area-inset-right)] ui:pb-[env(safe-area-inset-bottom)]",
+			],
+			top: [
+				"ui:data-[entering]:animate-drawer-top-in ui:data-[exiting]:animate-drawer-top-out ui:max-h-[calc(100%_-_48px)] ui:w-full ui:rounded-t-none ui:border-t-0",
+				"ui:pt-(--ui-inset-top) ui:pr-[env(safe-area-inset-right)] ui:pl-[env(safe-area-inset-left)]",
+			],
+			bottom: [
+				"ui:data-[entering]:animate-drawer-bottom-in ui:data-[exiting]:animate-drawer-bottom-out ui:max-h-[calc(100%_-_48px)] ui:w-full ui:rounded-b-none ui:border-b-0",
+				"ui:pr-[env(safe-area-inset-right)] ui:pb-[env(safe-area-inset-bottom)] ui:pl-[env(safe-area-inset-left)]",
+			],
 		},
 
 		// size 축은 placement 와 조합될 때만 실제 값을 가진다(가로 드로어는 width, 세로는
