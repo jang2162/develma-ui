@@ -154,6 +154,28 @@ type UILabels = {
 	yearMonthDay: (date: Date) => string;
 	/** `RelativeTime` 에 마우스를 올리면 보이는 정확한 때 */
 	exactTime: (date: Date) => string;
+
+	/** `ApprovalRequest` 의 단추 */
+	allow: string;
+	deny: string;
+	/** 얼마나 위험한가. 그림 대신 낭독기가 읽는다 */
+	approvalSeverity: (color: "info" | "warn" | "danger") => string;
+	/** 답한 뒤의 결과 */
+	approvalAllowed: string;
+	approvalDenied: string;
+	approvalExpired: string;
+	approvalCancelled: string;
+	approvalTooLate: string;
+	/** 답할 수 있는 시간이 얼마나 남았나 */
+	timeLeft: (seconds: number) => string;
+	/** 긴 명령의 접힌 가운데. 한 줄이 길면 줄이 아니라 글자로 센다 */
+	commandMore: (count: number, unit: "lines" | "letters") => string;
+	commandLess: (count: number, unit: "lines" | "letters") => string;
+	commandFolded: (count: number, unit: "lines" | "letters") => string;
+	/** 앱이 자른 명령 */
+	commandCut: string;
+	commandShowAll: string;
+	commandShowLess: string;
 };
 
 // `Intl` 로 적지 않는다. 서버의 Node 와 브라우저가 빈칸을 다른 글자로 넣으면 이어받을 때 어긋난다.
@@ -162,6 +184,18 @@ const timeOfDay = (date: Date): string => {
 	return `${hours < 12 ? "오전" : "오후"} ${hours % 12 || 12}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
 const monthDay = (date: Date): string => `${date.getMonth() + 1}월 ${date.getDate()}일`;
+
+/** 큰 단위 둘만 적는다: 「6일 23시간 남음」, 「8분 29초 남음」. 초를 세는 동안에는 0 도 적어 폭이 덜 흔들린다. */
+const timeLeft = (seconds: number): string => {
+	const days = Math.floor(seconds / 86_400);
+	const hours = Math.floor(seconds / 3600) % 24;
+	const minutes = Math.floor(seconds / 60) % 60;
+	if (days > 0) return `${days}일${hours > 0 ? ` ${hours}시간` : ""} 남음`;
+	if (hours > 0) return `${hours}시간${minutes > 0 ? ` ${minutes}분` : ""} 남음`;
+	return `${minutes > 0 ? `${minutes}분 ` : ""}${seconds % 60}초 남음`;
+};
+const amount = (count: number, unit: "lines" | "letters"): string =>
+	`${count.toLocaleString("ko-KR")}${unit === "lines" ? "줄" : "자"}`;
 
 const DEFAULT_LABELS: UILabels = {
 	close: "닫기",
@@ -272,6 +306,21 @@ const DEFAULT_LABELS: UILabels = {
 	monthDay,
 	yearMonthDay: (date) => `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`,
 	exactTime: (date) => `${date.getFullYear()}년 ${monthDay(date)} ${timeOfDay(date)}`,
+	allow: "허용",
+	deny: "거부",
+	approvalSeverity: (color) => ({ info: "정보", warn: "주의", danger: "위험" })[color],
+	approvalAllowed: "허용함",
+	approvalDenied: "거부함",
+	approvalExpired: "만료됨",
+	approvalCancelled: "취소됨",
+	approvalTooLate: "시간이 지나 답할 수 없습니다.",
+	timeLeft,
+	commandMore: (count, unit) => `가운데 ${amount(count, unit)} 보기`,
+	commandLess: (count, unit) => `가운데 ${amount(count, unit)} 접기`,
+	commandFolded: (count, unit) => `가운데 ${amount(count, unit)}${unit === "lines" ? "이" : "가"} 접혀 있습니다.`,
+	commandCut: "일부만 보입니다.",
+	commandShowAll: "전체 보기",
+	commandShowLess: "전체 접기",
 };
 
 const LabelsContext = createContext<UILabels>(DEFAULT_LABELS);

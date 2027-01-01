@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
+import { ApprovalRequest } from "../../components/approval-request/ApprovalRequest.tsx";
 import { CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
@@ -17,6 +18,7 @@ import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
 import { MenuItem } from "../../primitives/menu/Menu.tsx";
 import { Pagination } from "../../primitives/pagination/Pagination.tsx";
+import { RelativeTime } from "../../primitives/relative-time/RelativeTime.tsx";
 import { Spinner } from "../../primitives/Spinner.tsx";
 import { SplitButton } from "../../primitives/split-button/SplitButton.tsx";
 import { Tabs } from "../../primitives/tabs/Tabs.tsx";
@@ -50,6 +52,22 @@ const ENGLISH: Partial<UILabels> = {
 	diffMore: (count) => `Show ${count} more lines`,
 	diffLess: (count) => `Hide ${count} lines`,
 	keyNames: { ",": "Comma" },
+	minutesAgo: (minutes) => `${minutes} min ago`,
+	allow: "Allow",
+	deny: "Deny",
+	approvalSeverity: (color) => ({ info: "Info", warn: "Caution", danger: "Danger" })[color],
+	approvalAllowed: "Allowed",
+	approvalDenied: "Denied",
+	approvalExpired: "Expired",
+	approvalCancelled: "Cancelled",
+	approvalTooLate: "It is too late to answer.",
+	timeLeft: (seconds) => `${Math.ceil(seconds / 60)} min left`,
+	commandMore: (count, unit) => `Show ${count} hidden ${unit}`,
+	commandLess: (count, unit) => `Hide ${count} ${unit}`,
+	commandFolded: (count, unit) => `${count} ${unit} in the middle are hidden.`,
+	commandCut: "Only part of it is shown.",
+	commandShowAll: "Show all",
+	commandShowLess: "Show less",
 };
 
 const Asks = () => {
@@ -87,6 +105,10 @@ const Everything = ({ labels }: { labels?: Partial<UILabels> }) => (
 			]}
 		/>
 		<Asks />
+		<RelativeTime value={Date.now() - 180_500} />
+		<ApprovalRequest title="긴 것" command={"a\n".repeat(20)} expiresAt={Date.now() + 599_500} />
+		<ApprovalRequest title="잘린 것" command="a" fullCommand="ab" />
+		<ApprovalRequest title="늦은 것" expiresAt={0} />
 	</UIProvider>
 );
 
@@ -108,6 +130,19 @@ export const FromOnePlace: Story = {
 		await expect(screen.getByText("Show 1 more lines")).toBeVisible();
 		await userEvent.click(screen.getByText("Show 1 more lines"));
 		await expect(screen.getByText("Hide 1 lines")).toBeVisible();
+		await expect(screen.getByText("3 min ago")).toBeVisible();
+		await expect(screen.getByText("10 min left")).toBeVisible();
+		await expect(screen.getByText("Only part of it is shown.")).toBeVisible();
+		await expect(button("Show all")).toBeVisible();
+		const long = within(screen.getByRole("group", { name: "Caution 긴 것" }));
+		await expect(long.getByRole("button", { name: "Deny" })).toBeVisible();
+		await expect(long.getByRole("button", { name: "Allow" })).toHaveAccessibleDescription(
+			"11 lines in the middle are hidden.",
+		);
+		await userEvent.click(long.getByRole("button", { name: "Show 11 hidden lines" }));
+		await expect(long.getByRole("button", { name: "Hide 11 lines" })).toBeVisible();
+		await expect(screen.getByText("Expired")).toBeVisible();
+		await expect(screen.getByText("It is too late to answer.")).toBeVisible();
 		// 안 준 것은 그대로다.
 		await expect(screen.getByRole("navigation", { name: "페이지 이동" })).toBeVisible();
 

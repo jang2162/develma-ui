@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { expect } from "storybook/test";
 
+import { ApprovalRequest } from "../../components/approval-request/ApprovalRequest.tsx";
 import { CopyField } from "../../components/copy-field/CopyField.tsx";
 import { DiffView } from "../../components/diff-view/DiffView.tsx";
 import { List } from "../../components/list/List.tsx";
@@ -14,6 +15,7 @@ import { SidebarNav, SidebarSection } from "../../components/sidebar/SidebarNav.
 import { Stat } from "../../components/stat/Stat.tsx";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Field } from "../../form/Field.tsx";
+import { Badge } from "../../primitives/badge/Badge.tsx";
 import { BadgeWrapper } from "../../primitives/badge/BadgeWrapper.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { ColorPicker } from "../../primitives/color-picker/ColorPicker.tsx";
@@ -138,6 +140,8 @@ const CASES: Record<string, ReactNode> = {
 			<Button label="알림" />
 		</BadgeWrapper>
 	),
+	"수를 적은 Badge": <Badge count={3} label="읽지 않은 글 3개" />,
+	"긴 명령의 ApprovalRequest": <ApprovalRequest title="가" command={"a\n".repeat(20)} />,
 	DiffView: <DiffView rows={[{ kind: "added", text: "a" }]} />,
 	Table: (
 		<div style={{ width: 300 }}>

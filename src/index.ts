@@ -93,6 +93,7 @@ export type {
 } from "./primitives/typography/typography.styles.ts";
 
 export * from "./components/app-header/AppHeader.tsx";
+export * from "./components/approval-request/ApprovalRequest.tsx";
 export * from "./components/command-palette/CommandPalette.tsx";
 export * from "./components/confirm-dialog/ConfirmDialog.tsx";
 export { useConfirm } from "./components/confirm-dialog/useConfirm.tsx";

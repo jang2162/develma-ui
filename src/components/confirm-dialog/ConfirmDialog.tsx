@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, type RefObject, use, useEffect, useId, useRef, useState } from "react";
 
+import { describeError } from "../../describe-error.ts";
 import { useLabels } from "../../labels.ts";
 import { DANGER_CONFIRM } from "../../primitives/button.styles.ts";
 import { Button } from "../../primitives/Button.tsx";
@@ -73,11 +74,6 @@ type ConfirmDialogProps = {
 	/** 이름 입력 같은 추가 내용. 입력이 있으면 첫 포커스가 그 입력이다. */
 	children?: ReactNode;
 } & Pick<ModalShellProps, "returnFocusRef" | "fallbackFocusRef" | "onAfterClose">;
-
-const describeError = (error: unknown, message: ConfirmDialogProps["errorMessage"], fallback: string): ReactNode => {
-	if (typeof message === "function") return message(error);
-	return message ?? ((error instanceof Error && error.message) || fallback);
-};
 
 const FIRST_INPUT = ["input:not([type=hidden])", "textarea", "select"].map((tag) => `${tag}:enabled`).join(", ");
 
