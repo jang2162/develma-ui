@@ -1,5 +1,7 @@
 import type { ComponentProps, KeyboardEvent, KeyboardEventHandler, SyntheticEvent } from "react";
 
+import { useTableLanded, useTabWatch } from "../../landed-focus.tsx";
+
 const VERTICAL = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
 const HORIZONTAL = ["ArrowLeft", "ArrowRight"];
 
@@ -88,16 +90,21 @@ const isTyping = (event: KeyboardEvent): boolean =>
  * 찾기는 `onKeyDown` 이 하고, 찾는 도중의 Space 만 캡처가 먹는다. 그래서 둘 다 거른다. 칸에서 전파를 멈추지 않는 것은 앱이 표
  * 바깥에서 받는 키까지 사라지지 않게 하려는 것이다.
  */
-const renderTable = ({ onKeyDown, onKeyDownCapture, ...props }: ComponentProps<"table">) => (
-	<table
-		{...props}
-		onKeyDownCapture={(event) => {
-			if (!isTyping(event)) onKeyDownCapture?.(event);
-		}}
-		onKeyDown={(event) => {
-			if (!isTyping(event)) onKeyDown?.(event);
-		}}
-	/>
-);
+const TableRoot = ({ onKeyDown, onKeyDownCapture, ...props }: ComponentProps<"table">) => {
+	useTabWatch();
+	return (
+		<table
+			{...props}
+			onFocusCapture={useTableLanded()}
+			onKeyDownCapture={(event) => {
+				if (!isTyping(event)) onKeyDownCapture?.(event);
+			}}
+			onKeyDown={(event) => {
+				if (!isTyping(event)) onKeyDown?.(event);
+			}}
+		/>
+	);
+};
+const renderTable = (props: ComponentProps<"table">) => <TableRoot {...props} />;
 
 export { renderCell, renderColumn, renderTable };

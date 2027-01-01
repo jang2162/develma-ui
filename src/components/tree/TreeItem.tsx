@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { TreeItem as AriaTreeItem, Collection, type Key, TreeItemContent } from "react-aria-components";
 
 import { IconSizeContext } from "../../contexts.ts";
+import { renderTreeRow } from "../../landed-focus.tsx";
 import { HOVER_ITEM, SELECTED_ITEM } from "../../primitives/selected.styles.ts";
 import { Checkbox } from "../../primitives/selection/Checkbox.tsx";
 import { twMerge } from "../../tw.ts";
@@ -136,6 +137,7 @@ const TreeItem = ({
 			id={id}
 			hasChildItems={hasChildItems}
 			textValue={textValue ?? (typeof title === "string" ? title : "")}
+			render={renderTreeRow as never}
 			// 들여쓰기가 행 자체에 걸려야 한다 — 셀은 `display: contents` 라(실측) 안쪽 래퍼에
 			// 주면 행의 paddingInlineStart 가 0 으로 남는다.
 			//

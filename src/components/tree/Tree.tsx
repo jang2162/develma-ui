@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext } from "react";
 import { Tree as AriaTree, type TreeProps as AriaTreeProps, type SelectionMode } from "react-aria-components";
 
 import type { CONTROL_SIZE } from "../../constant.ts";
+import { useTabWatch } from "../../landed-focus.tsx";
 import { afterLeavingField } from "../../leave-field.ts";
 import { twMerge } from "../../tw.ts";
 import { treeCva, treeEmptyCva } from "./tree.styles.ts";
@@ -107,6 +108,7 @@ const Tree = <T extends object>({
 	className,
 	...rest
 }: TreeProps<T>) => {
+	useTabWatch();
 	return (
 		<TreeStyleContext.Provider value={{ size, showCheckbox, selectionMode: rest.selectionMode }}>
 			<TreeRenderContext.Provider
