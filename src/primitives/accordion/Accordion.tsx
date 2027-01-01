@@ -1,4 +1,4 @@
-import { type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import type { PressEvent } from "react-aria";
 import {
 	ButtonContext,
@@ -16,11 +16,18 @@ import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { twMerge } from "../../tw.ts";
 import {
 	accordionBodyCva,
+	accordionChevronCva,
+	accordionCountCva,
 	accordionCva,
 	accordionItemCva,
 	accordionPanelCva,
+	accordionTitleCva,
 	accordionTriggerCva,
 } from "./accordion.styles.ts";
+
+type ACCORDION_VARIANT = "box" | "plain";
+
+const AccordionVariantContext = createContext<ACCORDION_VARIANT>("box");
 
 /**
  * RAC Disclosure 가 ButtonContext 의 "trigger" 슬롯에 넣어 두는 props.
@@ -56,14 +63,21 @@ type DisclosureTriggerSlotProps = {
  *    ARIA_ONLY_PROPS/REACT_ARIA_OWNED_DOM_PROPS 에 **명시된 키만** 지운다
  *    (HeadlessButton.tsx:82-89). 목록 밖의 비-DOM prop 은 <button> 으로 샌다.
  */
-const AccordionTrigger = ({ title, icon }: { title: ReactNode; icon?: ReactNode }) => {
+const AccordionTrigger = ({ title, icon, count }: { title: ReactNode; icon?: ReactNode; count?: number }) => {
+	const variant = useContext(AccordionVariantContext);
 	const ctx = (useSlottedContext(ButtonContext, "trigger") ?? {}) as DisclosureTriggerSlotProps;
 
 	// RAC 는 isDisabled, HeadlessButton 은 native disabled 를 본다 — 이름만 바꿔 전달한다.
 	const { isDisabled, ...triggerProps } = ctx;
 
+	// 화살표는 부품의 것이다(prop 이 아니다). 펼침은 항목의 뿌리에만 적히므로(Disclosure.mjs:118) 그 이름 붙인 group 을 보고 돈다.
+	const chevron = (
+		<SystemIcon name="chevronDown" size="control" className={accordionChevronCva({ variant, muted: !isDisabled })} />
+	);
+
 	return (
-		<HeadlessButton {...triggerProps} disabled={isDisabled} className={accordionTriggerCva()}>
+		<HeadlessButton {...triggerProps} disabled={isDisabled} className={accordionTriggerCva({ variant })}>
+			{variant === "plain" ? chevron : null}
 			{icon !== undefined ? (
 				/*
 				 * icon 슬롯에 들어온 것은 무조건 장식이라는 계약을 여기서 강제한다.
@@ -79,20 +93,10 @@ const AccordionTrigger = ({ title, icon }: { title: ReactNode; icon?: ReactNode 
 				</span>
 			) : null}
 
-			<span className="ui:grow">{title}</span>
+			<span className={accordionTitleCva({ variant })}>{title}</span>
+			{count === undefined ? null : <span className={accordionCountCva({ muted: !isDisabled })}>{count}</span>}
 
-			{/*
-			 * chevron 은 컴포넌트 소유다(소비자 prop 아님).
-			 * data-expanded 는 Disclosure 루트에만 붙으므로(Disclosure.mjs:118)
-			 * 항목 루트의 named group 을 기준으로 회전시킨다.
-			 * 회전도 모션이라 패널과 같은 duration 토큰을 쓴다 — reduced-motion 에서
-			 * 한 곳(0s)으로 함께 꺼진다.
-			 */}
-			<SystemIcon
-				name="chevronDown"
-				size="control"
-				className="ui:shrink-0 ui:transition-transform ui:duration-[var(--ui-motion-disclosure)] ui:group-data-[expanded]/accordion-item:rotate-180"
-			/>
+			{variant === "box" ? chevron : null}
 		</HeadlessButton>
 	);
 };
@@ -122,9 +126,10 @@ const AccordionTrigger = ({ title, icon }: { title: ReactNode; icon?: ReactNode 
  */
 const AccordionPanelBody = ({ children }: { children: ReactNode }) => {
 	const state = useContext(DisclosureStateContext);
+	const variant = useContext(AccordionVariantContext);
 
 	return (
-		<div inert={!state?.isExpanded || undefined} className={accordionBodyCva()}>
+		<div inert={!state?.isExpanded || undefined} className={accordionBodyCva({ variant })}>
 			{children}
 		</div>
 	);
@@ -133,6 +138,9 @@ const AccordionPanelBody = ({ children }: { children: ReactNode }) => {
 type AccordionProps = {
 	/** AccordionItem 들 */
 	children: ReactNode;
+
+	/** `box` 는 테두리 있는 상자, `plain` 은 목록 위에 두는 묶음 머리. `plain` 은 본문에 여백을 두지 않는다 */
+	variant?: ACCORDION_VARIANT;
 
 	/** 여러 항목을 동시에 펼칠 수 있는지 */
 	allowsMultipleExpanded?: boolean;
@@ -167,6 +175,7 @@ type AccordionProps = {
  */
 const Accordion = ({
 	children,
+	variant = "box",
 	allowsMultipleExpanded = false,
 	expandedKeys,
 	defaultExpandedKeys,
@@ -181,9 +190,9 @@ const Accordion = ({
 			defaultExpandedKeys={defaultExpandedKeys}
 			onExpandedChange={onExpandedChange}
 			isDisabled={isDisabled}
-			className={twMerge(accordionCva(), className)}
+			className={twMerge(accordionCva({ variant }), className)}
 		>
-			{children}
+			<AccordionVariantContext value={variant}>{children}</AccordionVariantContext>
 		</DisclosureGroup>
 	);
 };
@@ -191,6 +200,9 @@ const Accordion = ({
 type AccordionItemProps = {
 	/** 트리거 라벨 */
 	title: ReactNode;
+
+	/** 제목 옆에 흐리게 적는 수. 접어도 몇 개인지 안다 */
+	count?: number;
 
 	/** 패널 본문 */
 	children: ReactNode;
@@ -226,6 +238,7 @@ type AccordionItemProps = {
  */
 const AccordionItem = ({
 	title,
+	count,
 	children,
 	id,
 	icon,
@@ -234,13 +247,14 @@ const AccordionItem = ({
 	panelRole = "group",
 	className,
 }: AccordionItemProps) => {
+	const variant = useContext(AccordionVariantContext);
 	return (
 		<Disclosure id={id} isDisabled={isDisabled} className={twMerge(accordionItemCva(), className)}>
 			<Heading level={headingLevel} className="ui:m-0">
-				<AccordionTrigger title={title} icon={icon} />
+				<AccordionTrigger {...{ title, icon, count }} />
 			</Heading>
 
-			<DisclosurePanel role={panelRole} className={accordionPanelCva()}>
+			<DisclosurePanel role={panelRole} className={accordionPanelCva({ variant })}>
 				<AccordionPanelBody>{children}</AccordionPanelBody>
 			</DisclosurePanel>
 		</Disclosure>
@@ -249,4 +263,4 @@ const AccordionItem = ({
 
 export { Accordion, AccordionItem };
 
-export type { AccordionItemProps, AccordionProps };
+export type { ACCORDION_VARIANT, AccordionItemProps, AccordionProps };

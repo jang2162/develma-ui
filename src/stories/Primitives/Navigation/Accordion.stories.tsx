@@ -6,6 +6,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Accordion, AccordionItem } from "../../../primitives/accordion/Accordion.tsx";
 import { duringMotion, settleMotion } from "../../test-utils/motion.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
+import { TRANSPARENT, uiColor } from "../../test-utils/uiColor.ts";
 
 /**
  * 접힌 패널은 hidden + aria-hidden 이라 role 쿼리로 잡히지 않는다.
@@ -24,10 +25,11 @@ const meta: Meta<typeof Accordion> = {
 	tags: ["autodocs"],
 
 	parameters: {
-		controls: { include: ["allowsMultipleExpanded", "isDisabled"] },
+		controls: { include: ["variant", "allowsMultipleExpanded", "isDisabled"] },
 	},
 
 	argTypes: {
+		variant: { control: "select", options: ["box", "plain"] },
 		allowsMultipleExpanded: { control: "boolean" },
 		isDisabled: { control: "boolean" },
 	},
@@ -520,5 +522,82 @@ export const CollapsingPanelIsInert: Story = {
 		await settleMotion();
 		inside.focus();
 		await expect(document.activeElement).toBe(inside);
+	},
+};
+
+/** 목록 위에 두는 묶음 머리. 테두리와 여백이 없고 제목 옆에 수를 적는다. */
+export const PlainWithCount: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="w-80 px-4">
+			<div data-testid="list">
+				<Accordion variant="plain" allowsMultipleExpanded defaultExpandedKeys={["mine"]}>
+					<AccordionItem id="mine" title="내가 할 것" count={4}>
+						<div data-testid="body">본문</div>
+						<div data-testid="row" className="-mx-2">
+							줄의 바탕은 글보다 넓다
+						</div>
+					</AccordionItem>
+					<AccordionItem id="waiting" title="대기 중" count={0}>
+						본문
+					</AccordionItem>
+					<AccordionItem id="blocked" title="막힌 것" count={2} isDisabled>
+						본문
+					</AccordionItem>
+				</Accordion>
+			</div>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const mine = canvas.getByRole("button", { name: "내가 할 것 4" });
+		const waiting = canvas.getByRole("button", { name: "대기 중 0" });
+		await expect([mine, waiting].map((button) => button.getAttribute("aria-expanded"))).toEqual(["true", "false"]);
+
+		const group = mine.closest<HTMLElement>('[data-testid="list"]')!.firstElementChild!;
+		await expect([getComputedStyle(group).borderTopWidth, getComputedStyle(group).backgroundColor]).toEqual([
+			"0px",
+			TRANSPARENT,
+		]);
+		// 본문은 머리의 화살표와 같은 자리에서 시작한다. 여백은 안에 든 목록이 갖는다.
+		const edge = canvas.getByTestId("list").getBoundingClientRect().left;
+		await expect(canvas.getByTestId("body").getBoundingClientRect().left).toBe(edge);
+		await expect(mine.querySelector("svg")!.getBoundingClientRect().left).toBeCloseTo(edge, 0);
+
+		// 바깥까지 칠하는 줄(`List flush`)이 본문의 끝에서 잘리지 않는다.
+		const row = canvas.getByTestId("row").getBoundingClientRect();
+		await expect(document.elementFromPoint(edge - 4, row.top + row.height / 2)).toBe(canvas.getByTestId("row"));
+
+		// 접으면 화살표가 오른쪽을, 펴면 아래를 본다.
+		const angle = (button: HTMLElement) => getComputedStyle(button.querySelector('[data-icon="chevronDown"]')!).rotate;
+		await expect(["none", "0deg"]).toContain(angle(mine));
+		await expect(angle(waiting)).toBe("-90deg");
+
+		const count = (button: HTMLElement) => button.querySelector<HTMLElement>("span:last-child")!;
+		await expect(getComputedStyle(count(mine)).color).toBe(uiColor("muted"));
+		const blocked = canvas.getByRole("button", { name: "막힌 것 2" });
+		await expect(getComputedStyle(count(blocked)).color).toBe(uiColor("disabled-fg"));
+	},
+};
+
+/** 긴 이름은 줄이고 수는 끝까지 보인다. */
+export const PlainLongTitle: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div className="w-48" data-testid="narrow">
+			<Accordion variant="plain">
+				<AccordionItem title="아주 길어서 한 줄에 다 안 들어가는 묶음의 이름" count={128}>
+					본문
+				</AccordionItem>
+			</Accordion>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const box = within(canvasElement).getByTestId("narrow").getBoundingClientRect();
+		const count = within(canvasElement).getByText("128");
+		await expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(box.right + 4);
+		await expect(count.scrollWidth).toBeLessThanOrEqual(count.clientWidth + 1);
+		const title = within(canvasElement).getByText(/아주 길어서/);
+		await expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
 	},
 };
