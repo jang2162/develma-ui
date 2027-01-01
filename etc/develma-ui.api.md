@@ -935,6 +935,7 @@ export type DiffViewProps = {
     wrap?: boolean;
     maxRows?: number;
     moreLabel?: (count: number) => ReactNode;
+    lessLabel?: (count: number) => ReactNode;
     emptyLabel?: ReactNode;
     addedLabel?: string;
     removedLabel?: string;
@@ -3466,6 +3467,7 @@ export type UILabels = {
     previousPage: string;
     nextPage: string;
     lastPage: string;
+    currentPage: (page: number, count: number) => string;
     previous: string;
     next: string;
     totalItems: (total: number) => string;
@@ -3474,6 +3476,7 @@ export type UILabels = {
     diffUnchanged: string;
     diffEmpty: string;
     diffMore: (count: number) => string;
+    diffLess: (count: number) => string;
     trendUp: string;
     trendDown: string;
     trendFlat: string;
