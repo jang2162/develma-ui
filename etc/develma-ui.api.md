@@ -47,6 +47,7 @@ import { SelectionMode as SelectionMode_2 } from 'react-aria-components';
 import { SortDescriptor } from 'react-aria-components';
 import { SubmitEventHandler } from 'react';
 import { TextareaHTMLAttributes } from 'react';
+import { TimeHTMLAttributes } from 'react';
 import { TimeValue } from 'react-aria-components';
 import { ToggleEventHandler } from 'react';
 import { TouchEventHandler } from 'react';
@@ -65,12 +66,16 @@ export const acceleratorKeys: (accelerator: string, isMac: boolean) => string[];
 // @public
 export const Accordion: (input: AccordionProps) => JSX.Element;
 
+// @public (undocumented)
+export type ACCORDION_VARIANT = "box" | "plain";
+
 // @public
 export const AccordionItem: (input: AccordionItemProps) => JSX.Element;
 
 // @public (undocumented)
 export type AccordionItemProps = {
     title: ReactNode;
+    count?: number;
     children: ReactNode;
     id?: Key;
     icon?: ReactNode;
@@ -83,6 +88,7 @@ export type AccordionItemProps = {
 // @public (undocumented)
 export type AccordionProps = {
     children: ReactNode;
+    variant?: ACCORDION_VARIANT;
     allowsMultipleExpanded?: boolean;
     expandedKeys?: Iterable<Key>;
     defaultExpandedKeys?: Iterable<Key>;
@@ -145,6 +151,41 @@ export type AppHeaderProps = {
     className?: string;
 } & Omit<HTMLAttributes<HTMLElement>, "className" | "children">;
 
+// @public (undocumented)
+export type APPROVAL_STATUS = "pending" | "allowed" | "denied" | "expired" | "cancelled";
+
+// @public
+export type ApprovalAnswer = {
+    id: string;
+    label: string;
+};
+
+// @public
+export const ApprovalRequest: (input: ApprovalRequestProps) => JSX.Element;
+
+// @public (undocumented)
+export type ApprovalRequestProps = {
+    ref?: Ref<HTMLDivElement>;
+    title: ReactNode;
+    description?: ReactNode;
+    color?: "info" | "warn" | "danger";
+    children?: ReactNode;
+    command?: string;
+    fullCommand?: string;
+    isCommandCut?: boolean;
+    expiresAt?: Date | number | string;
+    status?: APPROVAL_STATUS;
+    outcome?: ReactNode;
+    answers?: readonly ApprovalAnswer[];
+    denyLabel?: string;
+    onAnswer?: (answer: string) => unknown;
+    pendingAnswer?: string;
+    isDisabled?: boolean;
+    blockedReason?: ReactNode;
+    error?: ReactNode;
+    errorMessage?: ReactNode | ((error: unknown) => ReactNode);
+} & Omit<HTMLAttributes<HTMLDivElement>, "title" | "children" | "color" | "role">;
+
 // @public
 export const AspectRatio: (input: AspectRatioProps) => JSX.Element;
 
@@ -182,13 +223,26 @@ export type AvatarProps = {
 export const AvatarSizeContext: Context<DEFAULT_SIZE | "xs" | null>;
 
 // @public
-export const Badge: (input: BadgeProps) => JSX.Element;
+export const Badge: (props: BadgeProps | BadgeCountProps) => JSX.Element;
 
 // @public
 export type BADGE_COLOR = STATUS_COLOR | "primary";
 
 // @public (undocumented)
 export type BADGE_VARIANT = "soft" | "outline";
+
+// @public
+export type BadgeCountProps = {
+    count: number;
+    max?: number;
+    label: string;
+    showZero?: boolean;
+    color?: BADGE_COLOR;
+    variant?: BADGE_VARIANT | "solid";
+    shape?: DEFAULT_SHAPE;
+    children?: never;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLSpanElement>, "className" | "color" | "children">;
 
 // @public (undocumented)
 export type BadgeProps = {
@@ -616,6 +670,8 @@ export type CommandItemProps = {
     onAction: () => void;
     children: ReactNode;
     icon?: ReactNode;
+    description?: ReactNode;
+    end?: ReactNode;
     shortcut?: ReactNode;
     keywords?: readonly string[];
     isDisabled?: boolean;
@@ -638,6 +694,8 @@ export type CommandPaletteProps = {
     onInputChange?: (value: string) => void;
     filter?: "contains" | "none";
     defaultFocusedKey?: Key;
+    inputEnd?: ReactNode;
+    isLoading?: boolean;
     className?: string;
     "aria-label"?: string;
     children: ReactNode;
@@ -2099,6 +2157,20 @@ export type RadioProps = {
     isDisabled?: boolean;
 };
 
+// @public (undocumented)
+export type RELATIVE_TIME_VARIANT = "relative" | "clock";
+
+// @public
+export const RelativeTime: (input: RelativeTimeProps) => JSX.Element;
+
+// @public (undocumented)
+export type RelativeTimeProps = {
+    ref?: Ref<HTMLTimeElement>;
+    value: Date | number | string;
+    variant?: RELATIVE_TIME_VARIANT;
+    className?: string;
+} & Omit<TimeHTMLAttributes<HTMLTimeElement>, "className" | "children" | "dateTime" | "title">;
+
 // @public
 export const ReorderList: <T>(input: ReorderListProps<T>) => JSX.Element;
 
@@ -2365,6 +2437,9 @@ export type SidebarItemBase = {
     icon?: ReactNode;
     isActive?: boolean;
     isDisabled?: boolean;
+    end?: ReactNode;
+    menu?: ReactNode;
+    rootProps?: ComponentProps<"li"> & Record<`data-${string}`, unknown>;
     className?: string;
 };
 
@@ -2566,6 +2641,9 @@ export type StatProps = {
 export type STATUS_COLOR = "default" | "danger" | "warn" | "success" | "info";
 
 // @public
+export type STATUS_DOT_SHAPE = "dot" | "ring" | "triangle";
+
+// @public
 export const StatusBar: (input: StatusBarProps) => JSX.Element;
 
 // @public
@@ -2598,6 +2676,22 @@ export type StatusBarProps = {
     end?: ReactNode;
     className?: string;
 } & Omit<HTMLAttributes<HTMLElement>, "aria-label" | "children" | "className">;
+
+// @public
+export const StatusDot: (input: StatusDotProps) => JSX.Element;
+
+// @public
+export type StatusDotProps = {
+    color?: BADGE_COLOR;
+    shape?: STATUS_DOT_SHAPE;
+    className?: string;
+} & Omit<HTMLAttributes<HTMLSpanElement>, "className" | "color" | "children" | "aria-label"> & ({
+    children: Exclude<ReactNode, boolean | null | undefined>;
+    "aria-label"?: never;
+} | {
+    children?: never;
+    "aria-label": string;
+});
 
 // @public
 export const Step: (input: StepProps) => JSX.Element | null;
@@ -3488,6 +3582,29 @@ export type UILabels = {
     otherPeople: (count: number) => string;
     pixels: (size: number) => string;
     opensInNewWindow: string;
+    justNow: string;
+    minutesAgo: (minutes: number) => string;
+    hoursAgo: (hours: number) => string;
+    daysAgo: (days: number) => string;
+    timeOfDay: (date: Date) => string;
+    monthDay: (date: Date) => string;
+    yearMonthDay: (date: Date) => string;
+    exactTime: (date: Date) => string;
+    allow: string;
+    deny: string;
+    approvalSeverity: (color: "info" | "warn" | "danger") => string;
+    approvalAllowed: string;
+    approvalDenied: string;
+    approvalExpired: string;
+    approvalCancelled: string;
+    approvalTooLate: string;
+    timeLeft: (seconds: number) => string;
+    commandMore: (count: number, unit: "lines" | "letters") => string;
+    commandLess: (count: number, unit: "lines" | "letters") => string;
+    commandFolded: (count: number, unit: "lines" | "letters") => string;
+    commandCut: string;
+    commandShowAll: string;
+    commandShowLess: string;
 };
 
 // @public

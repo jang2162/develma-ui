@@ -41,7 +41,7 @@ const ApprovalCommand = ({ command, fullCommand, isCut, noteId }: ApprovalComman
 	const [isFull, setFull] = useState(false);
 	const showsFull = isFull && fullCommand !== undefined;
 	// Windows 의 줄바꿈은 숨은 글자가 아니다.
-	const text = (showsFull ? fullCommand : command).replaceAll("\r\n", "\n");
+	const text = (showsFull ? fullCommand : command).replace(/\r\n/g, "\n");
 	const fold = showsFull ? null : foldCommand(text);
 
 	return (

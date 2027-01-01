@@ -7,10 +7,8 @@ import { statusDotCva, statusDotGlyphCva } from "./status-dot.styles.ts";
 /** 점의 모양. 색을 못 가리는 사람은 모양으로 안다. */
 type STATUS_DOT_SHAPE = "dot" | "ring" | "triangle";
 
-/** 비어 있지 않은 글. 조건이 거짓이라 아무것도 안 그리는 것은 글이 아니다. */
-type StatusText = Exclude<ReactNode, boolean | null | undefined>;
-
-type StatusDotBaseProps = {
+/** 색만으로는 뜻을 모른다. 보이는 글이나 낭독기가 읽을 이름 가운데 하나를 꼭 준다. */
+type StatusDotProps = {
 	/** 상태의 색. 기본은 회색(꺼짐, 모름) */
 	color?: BADGE_COLOR;
 
@@ -18,14 +16,11 @@ type StatusDotBaseProps = {
 	shape?: STATUS_DOT_SHAPE;
 
 	className?: string;
-} & Omit<HTMLAttributes<HTMLSpanElement>, "className" | "color" | "children" | "aria-label">;
-
-/** 색만으로는 뜻을 모른다. 보이는 글이나 낭독기가 읽을 이름 가운데 하나를 꼭 준다. */
-type StatusDotProps = StatusDotBaseProps &
+} & Omit<HTMLAttributes<HTMLSpanElement>, "className" | "color" | "children" | "aria-label"> &
 	(
 		| {
-				/** 점 옆에 보이는 상태 이름 */
-				children: StatusText;
+				/** 점 옆에 보이는 상태 이름. 조건이 거짓이라 아무것도 안 그리는 것은 이름이 아니라 받지 않는다 */
+				children: Exclude<ReactNode, boolean | null | undefined>;
 				"aria-label"?: never;
 		  }
 		| {
