@@ -149,6 +149,8 @@
 		--_ui-box: 16px;
 		--_ui-radius-box: 4px;
 		--_ui-dot: 6px;
+		--_ui-swatch: 24px;
+		--_ui-swatch-sm: 20px;
 		--_ui-switch-w: 34px;
 		--_ui-switch-h: 20px;
 		--_ui-cell-py: 6px;
@@ -190,6 +192,8 @@
 		--_ui-box: 14px;
 		--_ui-radius-box: 3px;
 		--_ui-dot: 6px;
+		--_ui-swatch: 24px;
+		--_ui-swatch-sm: 20px;
 		--_ui-switch-w: 28px;
 		--_ui-switch-h: 16px;
 		--_ui-cell-py: 4px;
@@ -231,6 +235,8 @@
 		--_ui-box: 20px;
 		--_ui-radius-box: 4px;
 		--_ui-dot: 8px;
+		--_ui-swatch: 28px;
+		--_ui-swatch-sm: 24px;
 		--_ui-switch-w: 44px;
 		--_ui-switch-h: 26px;
 		--_ui-cell-py: 8px;
@@ -274,6 +280,8 @@
 			--_ui-box: 20px;
 			--_ui-radius-box: 4px;
 			--_ui-dot: 8px;
+			--_ui-swatch: 28px;
+			--_ui-swatch-sm: 24px;
 			--_ui-switch-w: 44px;
 			--_ui-switch-h: 26px;
 			--_ui-cell-py: 8px;

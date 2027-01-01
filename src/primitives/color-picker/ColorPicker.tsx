@@ -18,7 +18,7 @@ import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { InputBox } from "../input/InputBox.tsx";
-import { paletteCva, PREVIEW_RING, swatchCva, swatchItemCva } from "./color-picker.styles.ts";
+import { paletteCva, PREVIEW_RING, SWATCH_BORDER, swatchCva, swatchItemCva } from "./color-picker.styles.ts";
 
 /** 팔레트 항목. 문자열이면 접근명을 RAC 이 자동 생성(영문)하므로 한국어 이름은 객체로 준다. */
 type ColorSwatchOption = string | { color: string; name: string };
@@ -178,7 +178,7 @@ const ColorPicker = (props: ColorPickerProps) => {
 					<div className="ui:flex ui:items-center ui:gap-2">
 						{showPreview && (
 							<span className={twMerge("ui:relative", PREVIEW_RING, swatchCva({ size, shape }))}>
-								<AriaColorSwatch className={twMerge(swatchCva({ size, shape }), "ui:border-border ui:border")} />
+								<AriaColorSwatch className={twMerge(swatchCva({ size, shape }), SWATCH_BORDER)} />
 								{opensNativePicker ? <NativePicker label={nativePickerLabel} isDisabled={isDisabled} /> : null}
 							</span>
 						)}
@@ -211,7 +211,7 @@ const ColorPicker = (props: ColorPickerProps) => {
 								isDisabled={isDisabled}
 								className={swatchItemCva({ shape })}
 							>
-								<AriaColorSwatch colorName={name} className={swatchCva({ size, shape })} />
+								<AriaColorSwatch colorName={name} className={twMerge(swatchCva({ size, shape }), SWATCH_BORDER)} />
 							</AriaColorSwatchPickerItem>
 						);
 					})}

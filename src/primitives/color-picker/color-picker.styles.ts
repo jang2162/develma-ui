@@ -41,20 +41,20 @@ const swatchItemCva = cva({
 	},
 });
 
-/**
- * 스와치 색면(RAC `ColorSwatch`, role="img"). 크기·모서리만 정한다 —
- * 색은 RAC 이 인라인 `background-color` 로 넣으므로 색 토큰이 관여하지 않는다.
- */
+/** 스와치의 크기와 모서리. 미리보기를 감싸는 상자도 쓴다. 색면의 색은 RAC 이 인라인 `background-color` 로 넣는다. */
 const swatchCva = cva({
 	base: "ui:block",
 
 	variants: {
-		size: { sm: "ui:size-5", md: "ui:size-6" },
+		size: { sm: "ui:size-(--_ui-swatch-sm)", md: "ui:size-(--_ui-swatch)" },
 		shape: { rounded: "ui:rounded-sm", pill: "ui:rounded-full", "sharp-corner": "" },
 	},
 });
 
+/** 앱이 주는 색은 무엇이든 될 수 있어 바탕과 같을 수도 있다. 테두리가 칸을 보인다. */
+const SWATCH_BORDER = "ui:border ui:border-control";
+
 /** 안의 색 입력은 투명하다. 포커스는 미리보기가 그린다. */
 const PREVIEW_RING = "ui:outline-0 ui:has-[input:focus-visible]:focus-ring";
 
-export { paletteCva, PREVIEW_RING, swatchCva, swatchItemCva };
+export { paletteCva, PREVIEW_RING, SWATCH_BORDER, swatchCva, swatchItemCva };

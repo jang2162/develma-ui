@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { ColorPicker } from "../../../primitives/color-picker/ColorPicker.tsx";
+import { DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
+import { uiColor } from "../../test-utils/uiColor.ts";
 import { trustedUserEvent } from "../../test-utils/vitestBrowser.ts";
 
 const SIZE = ["sm", "md"];
@@ -218,30 +220,56 @@ export const DisabledPaletteRing: Story = {
 	},
 };
 
-/**
- * 회귀 가드 — size prop 이 실제 스와치 크기에 닿는다(절대값).
- * `color-picker.styles.ts` 의 sm=size-5(20px) / md=size-6(24px).
- */
+/** 색 칸과 미리보기가 크기 3단계를 따른다. 촘촘에서도 손가락과 마우스로 고를 만한 20px, 24px 아래로 내려가지 않는다. */
 export const SwatchSize: Story = {
 	parameters: { controls: { disable: true } },
 
 	render: () => (
-		<div className="inline-flex flex-col gap-3">
-			<div data-probe="sm">
-				<ColorPicker aria-label="sm" swatches={SWATCHES} size="sm" showInput={false} showPreview={false} />
-			</div>
-			<div data-probe="md">
-				<ColorPicker aria-label="md" swatches={SWATCHES} size="md" showInput={false} showPreview={false} />
-			</div>
-		</div>
+		<DensityRows>
+			{(["sm", "md"] as const).map((size) => (
+				<ColorPicker key={size} aria-label={size} swatches={SWATCHES} size={size} />
+			))}
+		</DensityRows>
 	),
 
 	play: async ({ canvasElement }) => {
-		const swatchOf = (probe: string) =>
-			canvasElement.querySelector(`[data-probe="${probe}"] [role="option"] [role="img"]`) as HTMLElement;
+		const sizes = (name: string) =>
+			readDensities(canvasElement, (row) => {
+				const widths = within(row.getByRole("group", { name }))
+					.getAllByRole("img")
+					.map((swatch) => swatch.getBoundingClientRect().width);
+				return [...new Set(widths)];
+			});
+		await expect(sizes("sm")).toEqual([[20], [20], [24]]);
+		await expect(sizes("md")).toEqual([[24], [24], [28]]);
+	},
+};
 
-		await expect(swatchOf("sm").getBoundingClientRect().width).toBe(20);
-		await expect(swatchOf("md").getBoundingClientRect().width).toBe(24);
+/** 바탕과 비슷한 색도 칸이 보인다. 색마다 테두리가 있고, 그 색은 바탕과 3:1 을 지키는 `control` 이다. */
+export const SwatchBorder: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			{(["light", "dark"] as const).map((mode) => (
+				<div key={mode} data-ui-theme={mode} data-testid={mode} className="ui-root p-4">
+					<ColorPicker aria-label={mode} defaultValue="#0F172A" />
+				</div>
+			))}
+		</>
+	),
+	play: async ({ canvas }) => {
+		for (const mode of ["light", "dark"]) {
+			const scope = canvas.getByTestId(mode);
+			const swatches = within(scope).getAllByRole("img");
+			await expect(swatches.length).toBeGreaterThan(8);
+			for (const swatch of swatches) {
+				const { borderTopColor, borderTopWidth } = getComputedStyle(swatch);
+				await expect([borderTopColor, borderTopWidth], `${mode} ${swatch.ariaLabel}`).toEqual([
+					uiColor("control", scope),
+					"1px",
+				]);
+			}
+		}
 	},
 };
 

@@ -36,6 +36,8 @@ const PART_TOKENS = {
 	box: [14, 16, 20],
 	"radius-box": [3, 4, 4],
 	dot: [6, 6, 8],
+	swatch: [24, 24, 28],
+	"swatch-sm": [20, 20, 24],
 	"switch-w": [28, 34, 44],
 	"switch-h": [16, 20, 26],
 	"cell-py": [4, 6, 8],
