@@ -178,7 +178,7 @@ export const NeverFightsForever: Story = {
 		let taken = 0;
 		// 스무 번을 넘으면 그만둔다. 구현이 틀렸을 때 시험까지 멈추면 까닭을 못 본다.
 		const again = () => {
-			if (++taken < 20) thief.focus();
+			if (++taken < 20) queueMicrotask(() => thief.focus());
 		};
 		await user.click(within(canvasElement).getByRole("button", { name: "메뉴" }));
 		await waitFor(() => expect(isInBox()).toBe(true));
