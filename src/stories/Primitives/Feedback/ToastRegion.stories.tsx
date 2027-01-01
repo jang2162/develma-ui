@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ReactNode, useRef } from "react";
+import { useLandmark } from "react-aria";
 import { flushSync } from "react-dom";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
@@ -11,6 +13,7 @@ import { settleMotion } from "../../test-utils/motion.ts";
 import { hoverTrigger } from "../../test-utils/pointerModality.ts";
 import { StoryIcon } from "../../test-utils/StoryIcon.tsx";
 import { uiColor } from "../../test-utils/uiColor.ts";
+import { trustedUserEvent } from "../../test-utils/vitestBrowser.ts";
 
 // controls.include/argTypes 는 prop 이 늘어날 때마다 함께 늘린다.
 const meta: Meta<typeof ToastRegion> = {
@@ -1462,5 +1465,84 @@ export const ClosingDoesNotBlockTheApp: Story = {
 		await expect(seen.slice(3).every((name) => name === "앱의 단추")).toBe(true);
 		await expect(screen.queryByText("저장했습니다")).toBeNull();
 		await expect(getComputedStyle(root).viewTransitionName).not.toBe("none");
+	},
+};
+
+const landmarkToaster = newToaster();
+
+/** F6 으로 알림에 가고, 다시 누르면 있던 자리로 돌아온다. 닫아도 있던 자리다. 마우스 없이는 이것이 되돌리기에 가는 빠른 길이다. */
+export const F6GoesAndComesBack: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<button type="button">밖</button>
+			<ToastRegion queue={landmarkToaster.queue} />
+		</>
+	),
+	play: async ({ canvas }) => {
+		landmarkToaster.clear();
+		const user = await trustedUserEvent();
+		if (!user) return;
+		const outside = canvas.getByRole("button", { name: "밖" });
+		await user.click(outside);
+		await user.keyboard("{F6}");
+		await expect(outside).toHaveFocus();
+
+		// 영역이 선 뒤에 온 알림, 알림이 모두 사라졌다가 다시 온 알림 둘 다 닿는다.
+		for (const title of ["첫 알림", "다음 알림"]) {
+			landmarkToaster.undo({ title, onUndo: () => {} });
+			const undo = await screen.findByRole("button", { name: "되돌리기" });
+			await user.keyboard("{F6}");
+			await waitFor(() => expect(undo, title).toHaveFocus());
+			await expect(getComputedStyle(undo).outlineStyle, title).toBe("solid");
+			await user.keyboard("{F6}");
+			await waitFor(() => expect(outside, title).toHaveFocus());
+			await user.keyboard("{Shift>}{F6}{/Shift}");
+			await waitFor(() => expect(undo, title).toHaveFocus());
+			await user.keyboard("{Tab}{Enter}");
+			await waitFor(() => expect(toastCount(), title).toBe(0));
+			await waitFor(() => expect(outside, title).toHaveFocus());
+		}
+	},
+};
+
+const Main = ({ children }: { children: ReactNode }) => {
+	const ref = useRef<HTMLElement>(null);
+	const { landmarkProps } = useLandmark({ role: "main" }, ref);
+	return (
+		<main ref={ref} {...landmarkProps}>
+			{children}
+		</main>
+	);
+};
+
+const sharedToaster = newToaster();
+
+/** 앱이 react-aria 의 랜드마크를 쓰면 그 차례에 함께 든다. 알림에서 나갈 때도 그 차례를 따른다. */
+export const F6SharesLandmarks: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			<button type="button">밖</button>
+			<Main>
+				<button type="button">본문의 단추</button>
+			</Main>
+			<ToastRegion queue={sharedToaster.queue} />
+		</>
+	),
+	play: async ({ canvas }) => {
+		sharedToaster.clear();
+		const user = await trustedUserEvent();
+		if (!user) return;
+		sharedToaster({ title: "저장했습니다" }, { timeout: 0 });
+		const close = await screen.findByRole("button", { name: "닫기" });
+		await user.click(canvas.getByRole("button", { name: "밖" }));
+		await user.keyboard("{F6}");
+		await waitFor(() => expect(canvas.getByRole("main")).toHaveFocus());
+		await user.keyboard("{F6}");
+		await waitFor(() => expect(close).toHaveFocus());
+		await user.keyboard("{F6}");
+		await waitFor(() => expect(canvas.getByRole("main")).toHaveFocus());
+		sharedToaster.clear();
 	},
 };

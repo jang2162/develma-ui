@@ -206,6 +206,44 @@ const ToastItem = ({ toast, queue, closeLabel, enter }: ToastItemProps) => {
 	);
 };
 
+const FIRST_BUTTON = '[role="alertdialog"] button';
+
+/**
+ * react-aria 의 랜드마크 이동(F6)이 데려온 포커스를 가장 새 알림의 첫 단추로 보낸다. 다른 랜드마크가 없으면 F6 을 다시 눌렀을 때
+ * 있던 자리로 돌려보낸다. 그냥 두면 차례가 이 영역 하나라 제자리를 돈다.
+ */
+const followF6 = (region: HTMLDivElement | null) => {
+	if (region === null) return;
+	let cameFrom: EventTarget | null = null;
+	const onFocusIn = ({ target, relatedTarget }: FocusEvent) => {
+		if (!region.contains(relatedTarget as Node | null)) cameFrom = relatedTarget;
+		if (target === region) region.querySelector<HTMLElement>(FIRST_BUTTON)?.focus();
+	};
+	// 차례의 끝에서 나온다. 이 뒤에 react-aria 가 처음 랜드마크로 간다. 그래도 그대로면 갈 곳이 없는 것이다.
+	const onLastLandmark = () => {
+		const { activeElement } = document;
+		queueMicrotask(() => {
+			if (document.activeElement !== activeElement || !region.contains(activeElement)) return;
+			if (cameFrom instanceof HTMLElement && cameFrom.isConnected) cameFrom.focus();
+			else if (activeElement instanceof HTMLElement) activeElement.blur();
+		});
+	};
+	region.addEventListener("focusin", onFocusIn);
+	region.addEventListener("react-aria-landmark-navigation", onLastLandmark);
+	return () => {
+		region.removeEventListener("focusin", onFocusIn);
+		region.removeEventListener("react-aria-landmark-navigation", onLastLandmark);
+	};
+};
+
+/** 보이는 알림이 있나 */
+const useHasToasts = (queue: UNSTABLE_ToastQueue<ToastContent>) =>
+	useSyncExternalStore(
+		useCallback((listener) => queue.subscribe(listener), [queue]),
+		() => queue.visibleToasts.length > 0,
+		() => false,
+	);
+
 const ToastRegion = ({
 	queue = defaultToaster.queue,
 	placement = "bottom-end",
@@ -219,9 +257,13 @@ const ToastRegion = ({
 	// placement 6종 중 진입 애니메이션에 영향을 주는 것은 세로축뿐이다.
 	const enter = placement.startsWith("top") ? "top" : "bottom";
 
+	// react-aria 는 처음 그릴 때 한 번만 랜드마크로 올리는데, 알림이 없으면 그때 올릴 요소가 없다. 첫 알림과 함께 세운다.
+	if (!useHasToasts(queue)) return null;
+
 	return (
 		<AriaToastRegion
 			{...scope}
+			ref={followF6}
 			queue={queue}
 			aria-label={ariaLabel ?? labels.notifications}
 			className={twMerge(toastRegionCva({ placement }), className)}
