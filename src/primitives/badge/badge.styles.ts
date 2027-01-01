@@ -45,6 +45,7 @@ const badgeCountCva = cva({
 	base: "ui:relative ui:min-w-(--_ui-badge-h) ui:px-[calc((var(--_ui-badge-h)_-_1ch)/2)] ui:tabular-nums",
 	variants: {
 		solid: TONE_FILL,
+		outline: { true: "ui:px-[calc((var(--_ui-badge-h)_-_1ch)/2_-_1px)]" },
 	},
 });
 

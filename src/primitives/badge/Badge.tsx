@@ -67,7 +67,7 @@ const BadgeCount = ({
 			{...rest}
 			className={twMerge(
 				badgeCva({ color, variant: isSolid ? "soft" : variant, shape }),
-				badgeCountCva({ solid: isSolid ? color : undefined }),
+				badgeCountCva({ solid: isSolid ? color : undefined, outline: variant === "outline" }),
 				className,
 			)}
 		>

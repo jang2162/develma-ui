@@ -200,14 +200,16 @@ export const CountKeepsWidth: Story = {
 					data-testid={`n${count}`}
 				/>
 			))}
+			<Badge count={1} variant="outline" label="테두리" data-testid="outline" />
 		</DensityRows>
 	),
 
 	play: async ({ canvasElement }) => {
 		const sizes = readDensities(canvasElement, (row) =>
-			["n1", "n8", "n11", "n88"].map((id) => row.getByTestId(id).getBoundingClientRect()),
+			["n1", "n8", "n11", "n88", "outline"].map((id) => row.getByTestId(id).getBoundingClientRect()),
 		);
-		for (const [one, eight, eleven, more] of sizes) {
+		for (const [one, eight, eleven, more, outline] of sizes) {
+			await expect(outline!.width).toBeCloseTo(outline!.height, 0);
 			await expect(one!.width).toBeCloseTo(one!.height, 0);
 			await expect(eight!.width).toBeCloseTo(one!.width, 1);
 			await expect(more!.width).toBeCloseTo(eleven!.width, 1);
