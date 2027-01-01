@@ -142,7 +142,26 @@ type UILabels = {
 	pixels: (size: number) => string;
 	/** `Link external` 뒤에 낭독기만 읽는 글 */
 	opensInNewWindow: string;
+
+	/** `RelativeTime` */
+	justNow: string;
+	minutesAgo: (minutes: number) => string;
+	hoursAgo: (hours: number) => string;
+	daysAgo: (days: number) => string;
+	/** `RelativeTime` 이 때를 적는 꼴: 「오후 4:47」, 「12월 31일」, 「2026. 12. 31.」 */
+	timeOfDay: (date: Date) => string;
+	monthDay: (date: Date) => string;
+	yearMonthDay: (date: Date) => string;
+	/** `RelativeTime` 에 마우스를 올리면 보이는 정확한 때 */
+	exactTime: (date: Date) => string;
 };
+
+// `Intl` 로 적지 않는다. 서버의 Node 와 브라우저가 빈칸을 다른 글자로 넣으면 이어받을 때 어긋난다.
+const timeOfDay = (date: Date): string => {
+	const hours = date.getHours();
+	return `${hours < 12 ? "오전" : "오후"} ${hours % 12 || 12}:${String(date.getMinutes()).padStart(2, "0")}`;
+};
+const monthDay = (date: Date): string => `${date.getMonth() + 1}월 ${date.getDate()}일`;
 
 const DEFAULT_LABELS: UILabels = {
 	close: "닫기",
@@ -245,6 +264,14 @@ const DEFAULT_LABELS: UILabels = {
 	otherPeople: (count) => `외 ${count}명`,
 	pixels: (size) => `${size}픽셀`,
 	opensInNewWindow: "(새 창에서 열림)",
+	justNow: "방금",
+	minutesAgo: (minutes) => `${minutes}분 전`,
+	hoursAgo: (hours) => `${hours}시간 전`,
+	daysAgo: (days) => `${days}일 전`,
+	timeOfDay,
+	monthDay,
+	yearMonthDay: (date) => `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`,
+	exactTime: (date) => `${date.getFullYear()}년 ${monthDay(date)} ${timeOfDay(date)}`,
 };
 
 const LabelsContext = createContext<UILabels>(DEFAULT_LABELS);
