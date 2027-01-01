@@ -111,11 +111,18 @@ export const DenyComesFirst: Story = {
 /** 무엇을 누구에게 묻는지와 얼마나 위험한지가 카드의 이름이다. */
 export const Names: Story = {
 	...SHOWCASE,
-	render: () => <Card color="danger" title="지난 백업 삭제" description="@서고지기" denyLabel="그만두기" />,
+	render: () => (
+		<>
+			<Card color="danger" title="지난 백업 삭제" description="@서고지기" denyLabel="그만두기" />
+			<Card title="가" aria-label="승인 요청: 가" />
+		</>
+	),
 	play: async ({ canvasElement }) => {
 		const card = within(canvasElement).getByRole("group", { name: "위험 지난 백업 삭제" });
 		await expect(within(card).getByRole("button", { name: "그만두기" })).toBeVisible();
 		await expect(getComputedStyle(within(card).getByText("@서고지기")).color).toBe(uiColor("muted"));
+		// 앱이 이름을 주면 그것이 이름이다.
+		await expect(within(canvasElement).getByRole("group", { name: "승인 요청: 가" })).toBeVisible();
 	},
 };
 

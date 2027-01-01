@@ -28,6 +28,7 @@ const CASES: Record<string, () => ReactNode> = {
 		</ui.Anchor>
 	),
 	AppHeader: () => <ui.AppHeader {...named}>가</ui.AppHeader>,
+	ApprovalRequest: () => <ui.ApprovalRequest title="가" {...named} />,
 	AspectRatio: () => (
 		<ui.AspectRatio ratio="1 / 1" {...named}>
 			가
@@ -272,12 +273,14 @@ const NOT_NAMED: [reason: string, parts: string[]][] = [
 			"MenuItem",
 			"NavBarItem",
 			"Radio",
+			"RelativeTime",
 			"Row",
 			"Segment",
 			"SelectItem",
 			"SidebarItem",
 			"StatusBarButton",
 			"StatusBarItem",
+			"StatusDot",
 			"Step",
 			"Tab",
 			"TabPanel",

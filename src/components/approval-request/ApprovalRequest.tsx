@@ -286,11 +286,11 @@ const ApprovalRequest = ({
 
 	return (
 		<div
-			{...rest}
 			ref={card}
-			role="group"
 			tabIndex={-1}
-			aria-labelledby={`${severityId} ${titleId}`}
+			aria-labelledby={rest["aria-label"] === undefined ? `${severityId} ${titleId}` : undefined}
+			{...rest}
+			role="group"
 			className={twMerge(APPROVAL, className)}
 		>
 			<div className={APPROVAL_HEAD}>
