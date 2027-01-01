@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useContext, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useContext, useEffect, useRef } from "react";
 import {
 	type Key,
 	Button,
@@ -98,6 +98,9 @@ const KeepFocusedInView = ({ list }: { list: RefObject<HTMLDivElement | null> })
 	return null;
 };
 
+/** react-aria 가 글자 칸에서 잰 폭을 물려 준다. 비우면 `triggerRef` 의 폭을 스스로 잰다. */
+const OWN_TRIGGER_WIDTH = { "--trigger-width": undefined } as CSSProperties;
+
 const Combobox = (props: ComboboxProps) => {
 	const ctxSize = useContext(ControlSizeContext);
 
@@ -105,10 +108,11 @@ const Combobox = (props: ComboboxProps) => {
 
 	const control = useFieldValidatedControl(rest, "onSelectionChange");
 	const scope = useScopeAttributes();
+	const box = useRef<HTMLDivElement>(null);
 	const list = useRef<HTMLDivElement>(null);
 
 	return (
-		<AriaComboBox {...control} className={twMerge(comboboxCva({ size, shape }), className)}>
+		<AriaComboBox {...control} ref={box} className={twMerge(comboboxCva({ size, shape }), className)}>
 			<AriaInput placeholder={placeholder} className={INPUT_ELEMENT} />
 
 			{/* RAC 토글 버튼 — ButtonContext 로 자동 배선되고 접근명(aria-label/labelledby)도 RAC 가 준다.
@@ -119,7 +123,15 @@ const Combobox = (props: ComboboxProps) => {
 				</IconSizeContext>
 			</Button>
 
-			<Popover {...scope} className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}>
+			{/* 기준을 안 주면 안쪽 글자 칸에 맞춰, 목록이 칸보다 안으로 들어가고 테두리를 덮는다. */}
+			<Popover
+				{...scope}
+				triggerRef={box}
+				offset={4}
+				// `scope` 의 `style` 은 앱이 그 영역에 준 색이다. 함께 준다.
+				style={{ ...scope.style, ...OWN_TRIGGER_WIDTH }}
+				className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}
+			>
 				<KeepFocusedInView list={list} />
 				<ListBox ref={list} className={`${OVERLAY_LIST} ui:max-h-60`}>
 					{children}

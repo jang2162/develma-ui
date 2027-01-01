@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, screen, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { CommandItem, CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
 import { DiffView } from "../../components/diff-view/DiffView.tsx";
@@ -240,6 +240,39 @@ export const SelectArrows: Story = {
 			await near(rect(box).right - rect(native).right + arrow, center(select!), "기본 고르기");
 			// 글은 화살표에 닿지 않는다.
 			await expect(Number.parseFloat(getComputedStyle(native).paddingRight)).toBeGreaterThan(far! + side + 8);
+		}
+	},
+};
+
+/** 고르는 칸의 목록이 칸의 양 끝에 맞고 4px 아래에 뜬다. 칸은 테두리까지가 칸이다. */
+export const ListUnderField: Story = {
+	render: () => (
+		// 화면 끝에 붙으면 react-aria 가 목록을 안으로 민다.
+		<div className="m-5 flex w-60 flex-col gap-2">
+			<Select aria-label="고르기" defaultSelectedKey="a">
+				<SelectItem id="a">가</SelectItem>
+			</Select>
+			<Combobox aria-label="찾아 고르기" defaultSelectedKey="a">
+				<ComboboxItem id="a">가</ComboboxItem>
+			</Combobox>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const box = canvasElement.querySelector(".w-60")!;
+		const [select, arrow] = box.querySelectorAll("button");
+		const fields = [
+			[select!, select!, "고르기"],
+			[arrow!.parentElement!, arrow!, "찾아 고르기"],
+		] as const;
+		for (const [field, trigger, name] of fields) {
+			await userEvent.click(trigger);
+			const list = (await screen.findByRole("listbox")).parentElement!;
+			await settleMotion();
+			await near(rect(list).left, rect(field).left, `${name} 의 왼쪽`);
+			await near(rect(list).right, rect(field).right, `${name} 의 오른쪽`);
+			await near(rect(list).top - rect(field).bottom, 4, `${name} 과의 사이`);
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
 		}
 	},
 };

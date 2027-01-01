@@ -112,7 +112,7 @@ const Select = (props: SelectProps) => {
 				</IconSizeContext>
 			</Button>
 
-			<Popover {...scope} className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}>
+			<Popover {...scope} offset={4} className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}>
 				<HideOutside />
 				<ListBox className={OVERLAY_LIST}>{children}</ListBox>
 			</Popover>
