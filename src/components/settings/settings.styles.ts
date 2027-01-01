@@ -5,6 +5,12 @@ const SETTINGS_TITLE = "ui:font-semibold";
 
 const SETTINGS_LABEL = "ui:text-fg";
 
+/** 이름, 상태, 되돌리기 */
+const SETTINGS_HEAD = "ui:flex ui:flex-wrap ui:items-baseline ui:gap-x-2";
+
+/** 값 옆에 두면 값을 바꾸는 순간 자리가 모자라 줄이 둘로 접힌다. 위아래를 당겨 줄도 높이지 않고, 앞을 당겨 아이콘이 글의 간격에 선다. */
+const SETTINGS_RESET = "ui:-my-2 ui:-ms-2 ui:self-center";
+
 const SETTINGS_DESCRIPTION = "ui:text-sub ui:text-muted";
 
 const SETTINGS_BOX = "ui:rows ui:rounded-lg ui:border ui:border-border ui:bg-card";
@@ -25,7 +31,9 @@ export {
 	SETTINGS_DESCRIPTION,
 	SETTINGS_ERROR,
 	SETTINGS_GROUP,
+	SETTINGS_HEAD,
 	SETTINGS_LABEL,
+	SETTINGS_RESET,
 	SETTINGS_ROW,
 	SETTINGS_TEXT,
 	SETTINGS_TITLE,

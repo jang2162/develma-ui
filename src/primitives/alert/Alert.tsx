@@ -7,7 +7,7 @@ import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
 import { InsetIconButton } from "../InsetIconButton.tsx";
 import { DEFAULT_STATUS_ICON } from "../status-icon.ts";
-import { type ALERT_COLOR, alertCva, alertLineCva, alertTextCva } from "./alert.styles.ts";
+import { ALERT_BODY, type ALERT_COLOR, alertCva, alertLineCva, alertTextCva } from "./alert.styles.ts";
 
 type AlertProps = {
 	/** 상태 */
@@ -70,18 +70,15 @@ const Alert = ({
 			{...(live !== undefined ? { role, "aria-live": live } : {})}
 			className={twMerge(alertCva({ color }), className)}
 		>
-			<div className="ui:flex ui:min-w-0 ui:flex-1 ui:flex-wrap ui:items-start ui:justify-end ui:gap-x-3">
-				{/* 글이 이 폭보다 좁아지면 할 일 단추가 아래로 내려간다. */}
-				<div className="ui:flex ui:min-w-0 ui:flex-1 ui:basis-48 ui:items-start ui:gap-2">
-					{hasContent(resolvedIcon) ? (
-						<span aria-hidden="true" className={alertLineCva({ action: hasAction })}>
-							<IconSizeContext value="control">{resolvedIcon}</IconSizeContext>
-						</span>
-					) : null}
-					<div className={alertTextCva({ action: hasAction })}>
-						{hasContent(title) ? <div className="ui:font-semibold">{title}</div> : null}
-						{hasContent(children) ? <div>{children}</div> : null}
-					</div>
+			{hasContent(resolvedIcon) ? (
+				<span aria-hidden="true" className={alertLineCva({ action: hasAction })}>
+					<IconSizeContext value="control">{resolvedIcon}</IconSizeContext>
+				</span>
+			) : null}
+			<div className={ALERT_BODY}>
+				<div className={alertTextCva({ action: hasAction })}>
+					{hasContent(title) ? <div className="ui:font-semibold">{title}</div> : null}
+					{hasContent(children) ? <div>{children}</div> : null}
 				</div>
 				{hasAction ? <div className="ui:flex ui:shrink-0 ui:items-center ui:gap-2">{action}</div> : null}
 			</div>

@@ -4,11 +4,14 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import { CommandItem, CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
 import { DiffView } from "../../components/diff-view/DiffView.tsx";
 import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
+import { SettingsGroup } from "../../components/settings/SettingsGroup.tsx";
+import { SettingsRow } from "../../components/settings/SettingsRow.tsx";
 import { Stat } from "../../components/stat/Stat.tsx";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Tree } from "../../components/tree/Tree.tsx";
 import { TreeItem } from "../../components/tree/TreeItem.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
+import { Alert } from "../../primitives/alert/Alert.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { ColorPicker } from "../../primitives/color-picker/ColorPicker.tsx";
 import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
@@ -354,5 +357,88 @@ export const CommandIcon: Story = {
 		const item = await screen.findByRole("menuitem", { name: "새 문서" });
 		await settleMotion();
 		await expect(rect(item.querySelector("svg")!).width).toBe(densityValue("icon", "regular"));
+	},
+};
+
+/** 좁아서 내려온 할 일 단추는 글의 왼쪽에 맞는다. 넓으면 첫 줄의 오른쪽 끝이다. */
+export const AlertActionUnderText: Story = {
+	render: () => (
+		<>
+			{[240, 600].map((width) => (
+				<div key={width} data-testid={`${width}`} style={{ width }}>
+					<Alert
+						color="warn"
+						title="저장 공간이 거의 찼습니다."
+						action={<Button size="sm" color="neutral" label="자세히" />}
+						onClose={noop}
+					/>
+				</div>
+			))}
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const parts = (width: number) => {
+			const box = within(within(canvasElement).getByTestId(`${width}`));
+			const [text, action, close] = [
+				box.getByText("저장 공간이 거의 찼습니다."),
+				box.getByRole("button", { name: "자세히" }),
+				box.getByRole("button", { name: "닫기" }),
+			].map(rect);
+			return { text: text!, action: action!, close: close! };
+		};
+		const narrow = parts(240);
+		await expect(narrow.action.top).toBeGreaterThanOrEqual(narrow.text.bottom);
+		await near(narrow.action.left, narrow.text.left, "내려온 단추");
+		await expect(narrow.close.bottom, "닫기는 첫 줄에 남는다").toBeLessThanOrEqual(narrow.action.top + 1);
+		const wide = parts(600);
+		await near((wide.action.top + wide.action.bottom) / 2, (wide.text.top + wide.text.bottom) / 2, "넓을 때의 줄");
+		await expect(wide.close.left - wide.action.right).toBeLessThanOrEqual(13);
+	},
+};
+
+const Language = ({ isChanged, label = "언어" }: { isChanged: boolean; label?: string }) => (
+	<SettingsGroup title={`${label} ${isChanged}`}>
+		<SettingsRow label={label} status={isChanged ? "changed" : undefined} onReset={isChanged ? noop : undefined}>
+			<Select aria-label="언어" defaultSelectedKey="ko">
+				<SelectItem id="ko">한국어</SelectItem>
+			</Select>
+		</SettingsRow>
+	</SettingsGroup>
+);
+
+/** 되돌리기 단추는 이름 옆이라, 값을 바꾸는 순간 줄이 둘로 접히거나 높아지지 않는다. */
+export const SettingsResetKeepsRow: Story = {
+	render: () => (
+		<>
+			{[300, 700].map((width) => (
+				<DensityRows key={width}>
+					{[false, true].map((isChanged) => (
+						<div key={String(isChanged)} data-row={`${width} ${isChanged}`} style={{ width, flex: "none" }}>
+							<Language isChanged={isChanged} />
+						</div>
+					))}
+				</DensityRows>
+			))}
+			<div data-row="긴 이름" style={{ width: 300 }}>
+				<Language isChanged label="화면에 보이는 모든 글의 언어와 지역" />
+			</div>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const rows = (name: string) => [...canvasElement.querySelectorAll(`[data-row="${name}"]`)];
+		const fieldOf = (row: Element) => rect(within(row as HTMLElement).getByRole("button", { name: /한국어/ }));
+		const resetOf = (row: Element) => within(row as HTMLElement).getByRole("button", { name: /되돌리기|기본값/ });
+		for (const width of [300, 700])
+			for (const [index, before] of rows(`${width} false`).entries()) {
+				const after = rows(`${width} true`)[index]!;
+				await near(rect(after).height, rect(before).height, `${width} 의 높이`);
+				await near(rect(after).right - fieldOf(after).right, rect(before).right - fieldOf(before).right, "값의 자리");
+				await near(middle(resetOf(after)), middle(within(after as HTMLElement).getByText("언어")), "되돌리기의 높이");
+			}
+		// 이름이 길어 다음 줄로 가도 아이콘이 글의 왼쪽에 맞는다.
+		const [long] = rows("긴 이름");
+		const label = within(long as HTMLElement).getByText("화면에 보이는 모든 글의 언어와 지역");
+		const status = within(long as HTMLElement).getByText("변경됨");
+		if (rect(status).top > rect(label).top + 4) await near(rect(status).left, rect(label).left, "둘째 줄");
 	},
 };

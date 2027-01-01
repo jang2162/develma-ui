@@ -21,10 +21,13 @@ const alertLineCva = cva({
 	variants: { action: { true: "ui:h-(--ui-h-sm)", false: "ui:h-[1.5em]" } },
 });
 
+/** 글과 할 일 단추. 글이 제 `basis` 보다 좁아지면 단추가 아래로 내려가 글의 왼쪽에 맞는다. */
+const ALERT_BODY = "ui:flex ui:min-w-0 ui:flex-1 ui:flex-wrap ui:items-start ui:gap-x-3";
+
 const alertTextCva = cva({
-	base: "ui:min-w-0 ui:flex-1",
+	base: "ui:min-w-0 ui:flex-1 ui:basis-42",
 	variants: { action: { true: "ui:py-[calc((var(--ui-h-sm)_-_1.5em)/2)]", false: "" } },
 });
 
-export { alertCva, alertLineCva, alertTextCva };
+export { ALERT_BODY, alertCva, alertLineCva, alertTextCva };
 export type { ALERT_COLOR };

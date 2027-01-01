@@ -11,7 +11,9 @@ import {
 	SETTINGS_CONTROL,
 	SETTINGS_DESCRIPTION,
 	SETTINGS_ERROR,
+	SETTINGS_HEAD,
 	SETTINGS_LABEL,
+	SETTINGS_RESET,
 	SETTINGS_ROW,
 	SETTINGS_TEXT,
 } from "./settings.styles.ts";
@@ -32,7 +34,7 @@ type SettingsRowProps = {
 	/** 상태 글을 바꾼다. 기본은 「저장됨」, 「변경됨」 */
 	statusLabel?: ReactNode;
 
-	/** 주면 되돌리기 단추가 나온다. */
+	/** 주면 이름 옆에 되돌리기 단추가 나온다. */
 	onReset?: () => void;
 
 	resetLabel?: string;
@@ -74,7 +76,7 @@ const SettingsRow = ({
 	return (
 		<div className={twMerge(SETTINGS_ROW, className)}>
 			<div className={SETTINGS_TEXT}>
-				<div className="ui:flex ui:flex-wrap ui:items-baseline ui:gap-x-2">
+				<div className={SETTINGS_HEAD}>
 					<label {...labelProps} className={isDisabled ? "ui:text-disabled-fg" : SETTINGS_LABEL}>
 						{label}
 					</label>
@@ -85,6 +87,15 @@ const SettingsRow = ({
 					>
 						{status ? (statusLabel ?? labels[status]) : null}
 					</span>
+					{onReset ? (
+						<IconButton
+							size="sm"
+							label={resetLabel ?? labels.reset}
+							icon={<SystemIcon name="undo" />}
+							onClick={onReset}
+							className={SETTINGS_RESET}
+						/>
+					) : null}
 				</div>
 				{hasContent(description) ? (
 					<div {...descriptionProps} className={SETTINGS_DESCRIPTION}>
@@ -94,14 +105,6 @@ const SettingsRow = ({
 			</div>
 
 			<div className={SETTINGS_CONTROL}>
-				{onReset ? (
-					<IconButton
-						size="sm"
-						label={resetLabel ?? labels.reset}
-						icon={<SystemIcon name="undo" />}
-						onClick={onReset}
-					/>
-				) : null}
 				<FieldContext
 					value={{
 						id: fieldProps.id,
