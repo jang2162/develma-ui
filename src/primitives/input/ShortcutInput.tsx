@@ -239,6 +239,7 @@ const ShortcutInput = ({
 			data-recording={isRecording || undefined}
 			data-invalid={control.isInvalid || undefined}
 			data-disabled={control.isDisabled || undefined}
+			data-readonly={control.isReadOnly || undefined}
 		>
 			<button
 				type="button"

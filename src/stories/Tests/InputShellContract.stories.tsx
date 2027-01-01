@@ -3,16 +3,24 @@ import type { ReactNode } from "react";
 import { expect } from "storybook/test";
 
 import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../../constant.ts";
+import { Field } from "../../form/Field.tsx";
 import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
 import { DatePicker } from "../../primitives/date-picker/DatePicker.tsx";
 import { TimeInput } from "../../primitives/date-picker/TimeInput.tsx";
+import { NumberInput } from "../../primitives/input/NumberInput.tsx";
+import { PasswordInput } from "../../primitives/input/PasswordInput.tsx";
+import { PinInput } from "../../primitives/input/PinInput.tsx";
+import { SearchInput } from "../../primitives/input/SearchInput.tsx";
+import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
+import { TagInput } from "../../primitives/input/TagInput.tsx";
+import { Textarea } from "../../primitives/input/Textarea.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { NativeSelect } from "../../primitives/select/NativeSelect.tsx";
 import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { DENSITIES } from "../../theme/density.ts";
 import { boxOf, DensityRows } from "../test-utils/densityRows.tsx";
 import { settleTransitions } from "../test-utils/settleTransitions.ts";
-import { uiColor } from "../test-utils/uiColor.ts";
+import { TRANSPARENT, uiColor } from "../test-utils/uiColor.ts";
 
 /**
  * 폼 안에 나란히 놓이는 입력들이 **같은 껍데기**인가 — 높이, 글자, 여백, 모서리, 테두리, 비활성, 오류.
@@ -197,6 +205,82 @@ export const FocusOnInvalid: Story = {
 				"2px",
 			]);
 			target.blur();
+		}
+	},
+};
+
+const READ_ONLY: Record<string, { node: ReactNode; find: string }> = {
+	TextInput: { node: <TextInput defaultValue="가" />, find: ".input-field-wrapper" },
+	Textarea: { node: <Textarea defaultValue="가" />, find: ".input-field-wrapper" },
+	PasswordInput: { node: <PasswordInput defaultValue="가" />, find: ".input-field-wrapper" },
+	SearchInput: { node: <SearchInput defaultValue="가" />, find: ".input-field-wrapper" },
+	NumberInput: { node: <NumberInput defaultValue={1} />, find: ".input-field-wrapper" },
+	PinInput: { node: <PinInput length={4} defaultValue="12" />, find: ".input-field-wrapper" },
+	TagInput: { node: <TagInput defaultValue={["가"]} />, find: "[data-tag-input]" },
+	ShortcutInput: {
+		node: <ShortcutInput value="Ctrl+K" onChange={() => {}} isMac={false} />,
+		find: "div:has(> [data-shortcut-keys])",
+	},
+	Combobox: {
+		node: (
+			<Combobox defaultSelectedKey="a">
+				<ComboboxItem id="a">가</ComboboxItem>
+			</Combobox>
+		),
+		find: 'div:has(> [role="combobox"])',
+	},
+	DatePicker: { node: <DatePicker />, find: '[role="group"]' },
+	TimeInput: { node: <TimeInput />, find: '[role="group"]' },
+};
+
+/** 읽기 전용은 바탕과 테두리가 옅고 글자는 그대로 진하다. 고칠 수 있는 칸과도, 막힌 칸과도 다르다. 포커스와 오류는 보통 칸과 같다. */
+export const ReadOnly: Story = {
+	render: () => (
+		<>
+			{(["light", "dark"] as const).map((mode) => (
+				<div key={mode} data-ui-theme={mode} data-testid={mode} className="ui-root">
+					{Object.entries(READ_ONLY).map(([name, { node }]) => (
+						<div key={name} data-shell={name}>
+							<Field label={`${mode} ${name}`} isReadOnly>
+								{node}
+							</Field>
+						</div>
+					))}
+					<div data-shell="오류">
+						<Field label={`${mode} 오류`} isReadOnly isInvalid errorMessage="틀렸습니다">
+							<TextInput defaultValue="가" />
+						</Field>
+					</div>
+					<div data-shell="plain">
+						<TextInput aria-label={`${mode} plain`} inputFieldStyle="plain" readonly defaultValue="가" />
+					</div>
+					<div data-shell="색">
+						<TextInput aria-label={`${mode} 색`} color="success" readonly defaultValue="가" />
+					</div>
+				</div>
+			))}
+		</>
+	),
+	play: async ({ canvas }) => {
+		for (const mode of ["light", "dark"]) {
+			const scope = canvas.getByTestId(mode);
+			const color = (name: string) => uiColor(name, scope);
+			const shellOf = (name: string) =>
+				scope.querySelector<HTMLElement>(`[data-shell="${name}"] ${READ_ONLY[name]?.find ?? ".input-field-wrapper"}`)!;
+			const look = (name: string) => colorsOf(shellOf(name)).slice(0, 3);
+			const names = Object.keys(READ_ONLY);
+			await expect(Object.fromEntries(names.map((name) => [name, look(name)])), mode).toEqual(
+				Object.fromEntries(names.map((name) => [name, [color("sunken"), color("border"), color("fg")]])),
+			);
+			await expect(look("오류"), `${mode} 오류`).toEqual([color("sunken"), color("danger-text"), color("fg")]);
+			await expect(look("색"), `${mode} 색`).toEqual([color("sunken"), color("success-text"), color("fg")]);
+			await expect(look("plain")[0], `${mode} plain`).toBe(TRANSPARENT);
+
+			for (const name of ["TextInput", "TagInput", "Combobox"]) {
+				scope.querySelector<HTMLElement>(`[data-shell="${name}"] input:not([type="hidden"])`)!.focus();
+				await settleTransitions(shellOf(name));
+				await expect(look(name)[1], `${mode} ${name} 포커스`).toBe(color("focus"));
+			}
 		}
 	},
 };

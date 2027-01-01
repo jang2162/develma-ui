@@ -54,11 +54,11 @@ const boxCva = cva({
 		color: {
 			default:
 				"ui:not-data-[invalid]:has-[:is(input,textarea):focus]:not-has-[[data-input-field-affix]:focus-within]:border-focus",
-			primary: "ui:border-accent-text",
-			danger: "ui:border-danger-text",
-			warn: "ui:border-warn-text",
-			success: "ui:border-success-text",
-			info: "ui:border-info-text",
+			primary: "ui:border-accent-text ui:isreadonly:border-accent-text",
+			danger: "ui:border-danger-text ui:isreadonly:border-danger-text",
+			warn: "ui:border-warn-text ui:isreadonly:border-warn-text",
+			success: "ui:border-success-text ui:isreadonly:border-success-text",
+			info: "ui:border-info-text ui:isreadonly:border-info-text",
 		},
 
 		size: INPUT_SHELL_SIZE,
@@ -67,7 +67,7 @@ const boxCva = cva({
 
 		inputFieldStyle: {
 			default: "",
-			plain: "ui:border-0 ui:bg-transparent ui:isdisabled:bg-transparent",
+			plain: "ui:border-0 ui:bg-transparent ui:isreadonly:bg-transparent ui:isdisabled:bg-transparent",
 		},
 
 		align: { center: "", start: "ui:items-start" },

@@ -269,6 +269,7 @@ const TagInput = (props: TagInputProps) => {
 				ref={root}
 				data-tag-input=""
 				data-disabled={isDisabled || undefined}
+				data-readonly={isReadOnly || undefined}
 				data-invalid={isWrong || undefined}
 				className={tagInputCva({ size, disabled: isDisabled })}
 				onMouseDown={onMouseDown}

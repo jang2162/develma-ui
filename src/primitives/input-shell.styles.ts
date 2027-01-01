@@ -5,11 +5,13 @@ import type { CONTROL_SIZE, DEFAULT_SHAPE } from "../constant.ts";
  *
  * 포커스 링을 켜는 선택자만 부품마다 다르다. 포커스를 받는 요소가 껍데기 자신이기도 하고 안쪽 입력이기도 해서다.
  *
- * 테두리 색의 순서: 포커스 < 오류 < 비활성. 오류인 칸에 포커스가 와도 테두리는 빨갛고 링이 포커스를 알린다.
+ * 테두리 색의 순서: 읽기 전용 < 포커스 < 오류 < 비활성. 오류인 칸에 포커스가 와도 테두리는 빨갛고 링이 포커스를 알린다.
+ * 읽기 전용은 글자가 그대로 진하다. 읽는 글이고, 그래야 막힌 칸과 다르다.
  */
 const INPUT_SHELL_BASE = [
 	"ui:bg-card ui:border ui:border-control ui:text-fg ui:font-normal ui:inline-flex ui:items-center",
 	"ui:transition-focus ui:outline-0 ui:outline-offset-0 ui:outline-transparent",
+	"ui:isreadonly:border-border ui:isreadonly:bg-sunken",
 	"ui:isinvalid:border-danger-text",
 	"ui:isdisabled:bg-disabled-bg ui:isdisabled:border-disabled-bg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 ].join(" ");

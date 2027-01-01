@@ -142,7 +142,7 @@ const DatePicker = (props: DatePickerProps) => {
 			className={twMerge(ROOT, className)}
 		>
 			<IncompleteGuard {...incomplete.guard} isDisabled={control.isDisabled} />
-			<AriaGroup className={fieldCva({ size, shape })}>
+			<AriaGroup isReadOnly={control.isReadOnly} className={fieldCva({ size, shape })}>
 				<AriaDateInput className="ui:flex ui:flex-1 ui:items-center">
 					{(segment) => <DateSegment segment={segment} onReport={incomplete.report} />}
 				</AriaDateInput>

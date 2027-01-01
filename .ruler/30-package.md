@@ -63,8 +63,8 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
   부품에서 색을 섞거나 유틸리티에 `/N` 을 붙이지 않는다. 필요한 색이 없으면 그 파일에 토큰을 더한다.
 - `src/styles/tokens.css` 는 생성물이다. `src/theme/` 를 고치면 `pnpm gen:tokens` 를 돌린다.
 - 높이와 여백은 크기 3단계 표(`src/theme/density.ts`)에서 온다. 부품의 `size` 는 `sm`, `md` 뿐이다.
-- **상태는 `ui.css` 의 변형으로 쓴다**: `hovered` `pressed` `isselected` `isopen` `isinvalid` `focusvisible`
-  `isdisabled`, 상자용 `box*`. react-aria 요소와 네이티브 요소를 함께 받는다. `data-[…]:` 나 `hover:` 를 바로 쓰지 않는다.
+- **상태는 `ui.css` 의 변형으로 쓴다**: `hovered` `pressed` `isselected` `isopen` `isreadonly` `isinvalid`
+  `focusvisible` `isdisabled`, 상자용 `box*`. react-aria 요소와 네이티브 요소를 함께 받는다. `data-[…]:` 나 `hover:` 를 바로 쓰지 않는다.
 - 올림과 누름은 `overlay-hover`, `overlay-press` 로 위에 겹친다. 바탕을 갈지 않는다.
 - 고른 항목의 모양은 `selected.styles.ts` 하나다. 진한 `accent` 는 주요 단추와 켜짐·채워짐에만 쓴다.
 - 비활성은 `opacity` 가 아니라 `disabled-bg`, `disabled-fg` 다. 누를 때 `scale` 을 쓰지 않는다. 그림자는 떠 있는 창에만 있다.
