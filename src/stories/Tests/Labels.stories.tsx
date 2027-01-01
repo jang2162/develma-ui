@@ -38,6 +38,7 @@ const ENGLISH: Partial<UILabels> = {
 	remove: (name) => (name === undefined ? "Remove" : `Remove ${name}`),
 	closeTab: (name) => `Close ${name}`,
 	totalItems: (total) => `${total} items`,
+	currentPage: (page, count) => `Page ${page} of ${count}`,
 	keyNames: { ",": "Comma" },
 };
 
@@ -58,6 +59,7 @@ const Everything = ({ labels }: { labels?: Partial<UILabels> }) => (
 		<NumberInput aria-label="수" />
 		<ShortcutInput aria-label="키" value="Ctrl+," onChange={() => {}} isMac={false} />
 		<Pagination variant="simple" page={1} count={3} total={42} onChange={() => {}} />
+		<Pagination aria-label="번호" page={2} count={9} onChange={() => {}} />
 		<Tabs>
 			<DocTabList label="문서" items={["나"]} getKey={String} getText={String} onClose={() => {}} />
 		</Tabs>
@@ -79,6 +81,7 @@ export const FromOnePlace: Story = {
 		await expect(screen.getByRole("button", { name: /^Increase/, hidden: true })).toBeVisible();
 		await expect(screen.getByRole("button", { name: /Comma/ })).toBeVisible();
 		await expect(screen.getByText("42 items")).toBeVisible();
+		await expect(screen.getByText("Page 2 of 9")).toBeInTheDocument();
 		// 안 준 것은 그대로다.
 		await expect(screen.getByRole("navigation", { name: "페이지 이동" })).toBeVisible();
 

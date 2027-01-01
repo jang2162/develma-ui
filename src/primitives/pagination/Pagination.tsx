@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { type CSSProperties, type HTMLAttributes, type ReactNode, useId } from "react";
 
+import { useUnblockedStyle } from "../../blocked-style.tsx";
 import { type SYSTEM_ICON, SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
@@ -7,6 +8,9 @@ import { Button } from "../Button.tsx";
 import { IconButton } from "../IconButton.tsx";
 import { SELECTED_ITEM } from "../selected.styles.ts";
 import {
+	PAGE_ARROW,
+	PAGE_COUNT,
+	PAGE_NUMBER,
 	paginationEllipsisCva,
 	paginationListCva,
 	paginationNavCva,
@@ -62,6 +66,21 @@ const paginationRange = ({
 };
 
 export { paginationRange };
+
+/**
+ * 번호를 다 펼친 폭의 10분의 1. 칸은 정사각이고, 숫자가 길면 글자(`ch`)와 좌우 여백만큼 넓다. 모자라게 셈하면 마지막 칸이 둘째 줄로
+ * 가므로, 글꼴과 소수점 때문에 어긋날 만큼을 더한다(긴 숫자마다 0.5px, 모두에 1px).
+ */
+const listSize = (items: Array<number | "ellipsis">, arrows: number): CSSProperties => {
+	const cells = [
+		`${arrows + items.filter((item) => item === "ellipsis").length} * var(--ui-h-sm)`,
+		...items
+			.filter((item) => item !== "ellipsis")
+			.map((item) => `max(var(--ui-h-sm), ${String(item).length}ch + 10.5px)`),
+	];
+	const gaps = `${(items.length + arrows - 1) * 4 + 1}px`;
+	return { "--_ui-pages": `calc((${cells.join(" + ")} + ${gaps}) / 10)` } as CSSProperties;
+};
 
 type PaginationBase = {
 	/** 현재 페이지(1부터) */
@@ -131,8 +150,15 @@ type SimplePaginationProps = {
 
 type PaginationProps = PaginationBase & (NumberedPaginationProps | SimplePaginationProps);
 
+const PageList = ({ size, children }: { size: CSSProperties; children: ReactNode }) => (
+	<ul {...useUnblockedStyle(size)} className={paginationListCva()}>
+		{children}
+	</ul>
+);
+
 const Pagination = (props: PaginationProps) => {
 	const labels = useLabels();
+	const countId = useId();
 	const { page, onChange, getHref, "aria-label": ariaLabel = labels.pagination, disabled = false, className } = props;
 
 	/**
@@ -201,25 +227,31 @@ const Pagination = (props: PaginationProps) => {
 	const atStart = page <= 1;
 	const atEnd = page >= count;
 
-	const arrow = (label: string, icon: SYSTEM_ICON, target: number, blocked: boolean) => (
-		<li>
-			<IconButton size="sm" label={label} icon={<SystemIcon name={icon} />} {...to(target, blocked)} />
+	const arrow = (label: string, icon: SYSTEM_ICON, target: number, blocked: boolean, describedBy?: string) => (
+		<li className={PAGE_ARROW}>
+			<IconButton
+				size="sm"
+				label={label}
+				icon={<SystemIcon name={icon} />}
+				aria-describedby={describedBy}
+				{...to(target, blocked)}
+			/>
 		</li>
 	);
 
 	return (
 		<nav {...rest} aria-label={ariaLabel} className={twMerge(paginationNavCva(), className)}>
-			<ul className={paginationListCva()}>
+			<PageList size={listSize(items, showFirstLast ? 4 : 2)}>
 				{showFirstLast ? arrow(labels.firstPage, "chevronsLeft", 1, atStart) : null}
-				{arrow(labels.previousPage, "chevronLeft", page - 1, atStart)}
+				{arrow(labels.previousPage, "chevronLeft", page - 1, atStart, countId)}
 
 				{items.map((item, i) =>
 					item === "ellipsis" ? (
-						<li key={`e${i}`} aria-hidden="true" className={paginationEllipsisCva()}>
+						<li key={`e${i}`} aria-hidden="true" className={twMerge(PAGE_NUMBER, paginationEllipsisCva())}>
 							<SystemIcon name="more" size="control-sm" />
 						</li>
 					) : (
-						<li key={item}>
+						<li key={item} className={PAGE_NUMBER}>
 							<Button
 								size="sm"
 								color="neutral"
@@ -237,9 +269,17 @@ const Pagination = (props: PaginationProps) => {
 					),
 				)}
 
-				{arrow(labels.nextPage, "chevronRight", page + 1, atEnd)}
+				<li aria-current="page" className={PAGE_COUNT}>
+					<span aria-hidden="true">{`${page}/${count}`}</span>
+					{/* 접히면 키보드로 번호를 지나지 않는다. 그래서 화살표의 설명으로도 읽힌다. */}
+					<span id={countId} className="ui:sr-only">
+						{labels.currentPage(page, count)}
+					</span>
+				</li>
+
+				{arrow(labels.nextPage, "chevronRight", page + 1, atEnd, countId)}
 				{showFirstLast ? arrow(labels.lastPage, "chevronsRight", count, atEnd) : null}
-			</ul>
+			</PageList>
 		</nav>
 	);
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { Pagination, type PaginationProps } from "../../../primitives/pagination/Pagination.tsx";
 import { UIProvider } from "../../../UIProvider.tsx";
@@ -110,6 +110,135 @@ export const Simple: Story = {
 		await userEvent.click(nav("모르는 것").getByRole("button", { name: "이전" }));
 		await expect(onChange).toHaveBeenLastCalledWith(3);
 		await expect(nav("모르는 것").getByRole("button", { name: "다음" })).toBeEnabled();
+	},
+};
+
+const FOLD_CASES = {
+	"두 자리": { count: 10, page: 5 },
+	"처음과 끝": { count: 98, page: 50, showFirstLast: true },
+	"네 자리": { count: 1200, page: 1000, siblingCount: 2 },
+} as const;
+
+/** 번호가 다 들어가는 자리에서는 번호를, 하나라도 밀리면 「5/10」 을 보인다. 크기 3단계마다 그 폭이 다르고, 어느 쪽이든 한 줄이다. */
+export const FoldsWhenNarrow: Story = {
+	args: { count: 10, page: 5, onChange: fn() },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			{Object.entries(FOLD_CASES).map(([name, props]) => (
+				<DensityRows key={name}>
+					<div data-case={name} style={{ flex: "none", width: 900 }}>
+						<Pagination {...props} aria-label={name} onChange={fn()} />
+					</div>
+				</DensityRows>
+			))}
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const sides = (box: Element) => {
+			// WebKit 은 배치를 다시 셈한 뒤에야 `@container` 의 답이 바뀐다.
+			box.getBoundingClientRect();
+			return [...box.querySelectorAll("li")]
+				.filter((item) => item.checkVisibility())
+				.map((item) => item.getBoundingClientRect());
+		};
+		for (const box of canvasElement.querySelectorAll<HTMLElement>("[data-case]")) {
+			const { count, page } = FOLD_CASES[box.dataset.case as keyof typeof FOLD_CASES];
+			const isFolded = () => within(box).queryByRole("button", { name: String(page) }) === null;
+			const what = `${box.dataset.case} ${box.closest("[data-testid]")!.getAttribute("data-testid")}`;
+			await expect(isFolded(), `${what}: 넓은 자리`).toBe(false);
+			const wide = sides(box);
+			const width = wide.at(-1)!.right - wide[0]!.left;
+
+			// 내용에 맞춰 줄어드는 자리에서 오른쪽 끝에 남는 것은 몇 px 안쪽이다.
+			const { fontSize } = getComputedStyle(box.querySelector("ul")!);
+			await expect(Number.parseFloat(fontSize) * 10 - width, `${what}: 어림한 폭`).toBeLessThan(8);
+			for (let slack = 16; slack >= -24; slack -= 2) {
+				box.style.width = `${width + slack}px`;
+				const tops = new Set(sides(box).map(({ top, height }) => Math.round(top + height / 2)));
+				await expect(tops.size, `${what}: ${slack}px 에서 한 줄`).toBe(1);
+				if (slack === 16) await expect(isFolded(), `${what}: 다 들어간다`).toBe(false);
+				if (slack === -2) {
+					await expect(isFolded(), `${what}: 안 들어간다`).toBe(true);
+					await expect(within(box).getByText(`${page}/${count}`)).toBeVisible();
+				}
+			}
+			box.style.width = "";
+		}
+	},
+};
+
+/** 내용에 맞춰 줄어드는 자리에서도 제 폭을 지키고, 바깥 상자를 넓히지 않는다. */
+export const FoldKeepsPlace: Story = {
+	args: { count: 10, page: 5, onChange: fn() },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 600 }}>
+			<div className="flex justify-between">
+				<span>전체 98건</span>
+				<Pagination count={10} page={5} aria-label="줄의 끝" onChange={fn()} />
+			</div>
+			<Pagination count={10} page={5} aria-label="가운데" className="justify-center" onChange={fn()} />
+			<Pagination count={10} page={5} aria-label="flex 가운데" className="flex justify-center" onChange={fn()} />
+			<div data-testid="narrow" className="flex" style={{ width: 200 }}>
+				<div data-testid="main" className="grow">
+					<Pagination count={10} page={5} aria-label="좁은 칸" onChange={fn()} />
+				</div>
+			</div>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const box = canvasElement.querySelector("div")!.getBoundingClientRect();
+		const ends = (name: string) => {
+			const items = [...canvas.getByRole("navigation", { name }).querySelectorAll("li")]
+				.filter((item) => item.checkVisibility())
+				.map((item) => item.getBoundingClientRect());
+			return [items[0]!.left - box.left, box.right - items.at(-1)!.right] as const;
+		};
+		await expect(canvas.getAllByRole("button", { name: "5" })).toHaveLength(3);
+		await expect(Math.abs(ends("줄의 끝")[1])).toBeLessThanOrEqual(1);
+		for (const name of ["가운데", "flex 가운데"]) {
+			const [left, right] = ends(name);
+			await expect(Math.abs(left - right), name).toBeLessThanOrEqual(1);
+		}
+		await expect(canvas.getByTestId("main").getBoundingClientRect().width).toBe(200);
+		await expect(within(canvas.getByTestId("main")).getByText("5/10")).toBeVisible();
+	},
+};
+
+const FoldedDemo = () => {
+	const [page, setPage] = useState(5);
+	return <Pagination count={10} page={page} onChange={setPage} />;
+};
+
+/** 접혀도 지금 쪽과 전체를 안다. 낭독기에는 「5/10」 대신 글로 읽고, 키보드로 오는 두 화살표에도 그 설명이 붙는다. */
+export const FoldedIsReadable: Story = {
+	args: { count: 10, page: 5, onChange: fn() },
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<div style={{ width: 200 }}>
+			<FoldedDemo />
+		</div>
+	),
+	play: async () => {
+		const current = screen.getByText("10페이지 중 5페이지").closest("li")!;
+		await expect(current).toHaveAttribute("aria-current", "page");
+		await expect(screen.getByText("5/10")).toHaveAttribute("aria-hidden", "true");
+
+		await userEvent.tab();
+		await expect(screen.getByRole("button", { name: "이전 페이지" })).toHaveFocus();
+		await userEvent.tab();
+		const next = screen.getByRole("button", { name: "다음 페이지" });
+		await expect(next).toHaveFocus();
+		// 키보드로 오면 툴팁이 뜨고, 툴팁도 설명을 단다.
+		await expect(await screen.findByRole("tooltip")).toBeVisible();
+		await expect(next).toHaveAccessibleDescription(/10페이지 중 5페이지/);
+
+		await userEvent.keyboard("{Enter}");
+		await expect(screen.getByText("6/10")).toBeVisible();
+		await expect(next).toHaveFocus();
+		await expect(next).toHaveAccessibleDescription(/10페이지 중 6페이지/);
 	},
 };
 

@@ -110,6 +110,8 @@ type UILabels = {
 	previousPage: string;
 	nextPage: string;
 	lastPage: string;
+	/** 좁아서 「5/10」 만 보일 때 낭독기가 읽는 글 */
+	currentPage: (page: number, count: number) => string;
 	previous: string;
 	next: string;
 	totalItems: (total: number) => string;
@@ -220,6 +222,7 @@ const DEFAULT_LABELS: UILabels = {
 	previousPage: "이전 페이지",
 	nextPage: "다음 페이지",
 	lastPage: "마지막 페이지",
+	currentPage: (page, count) => `${count}페이지 중 ${page}페이지`,
 	previous: "이전",
 	next: "다음",
 	totalItems: (total) => `전체 ${total.toLocaleString("ko-KR")}건`,

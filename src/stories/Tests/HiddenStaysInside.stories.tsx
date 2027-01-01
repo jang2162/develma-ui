@@ -26,6 +26,7 @@ import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
 import { TagInput } from "../../primitives/input/TagInput.tsx";
 import { TextInput } from "../../primitives/input/TextInput.tsx";
 import { Meter } from "../../primitives/meter/Meter.tsx";
+import { Pagination } from "../../primitives/pagination/Pagination.tsx";
 import { Segment, SegmentedControl } from "../../primitives/segmented-control/SegmentedControl.tsx";
 import { Select, SelectItem } from "../../primitives/select/Select.tsx";
 import { Checkbox, CheckboxGroup } from "../../primitives/selection/Checkbox.tsx";
@@ -125,6 +126,11 @@ const CASES: Record<string, ReactNode> = {
 				<Step>가</Step>
 				<Step>나</Step>
 			</Steps>
+		</div>
+	),
+	Pagination: (
+		<div style={{ width: 200 }}>
+			<Pagination page={5} count={10} onChange={() => {}} />
 		</div>
 	),
 	BadgeWrapper: (
