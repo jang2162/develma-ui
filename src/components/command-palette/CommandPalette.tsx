@@ -319,7 +319,7 @@ const CommandItem = ({
 			 * 힌트였을 때보다 눈에 띄는 회귀다.
 			 */}
 			{hasContent(shortcut) ? (
-				<span aria-hidden="true" className="ui:shrink-0">
+				<span aria-hidden="true" className="ui:flex ui:shrink-0 ui:items-center">
 					<Kbd size="sm">{shortcut}</Kbd>
 				</span>
 			) : null}

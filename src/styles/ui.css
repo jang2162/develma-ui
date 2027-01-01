@@ -542,16 +542,18 @@
 	background-image: none;
 }
 
-/* 아래로 향한 꺾쇠. 5px 짜리 두 칸에 빗금을 하나씩 그어 만든다. */
+/* 아래로 향한 꺾쇠. 작은 두 칸에 빗금을 하나씩 그어 만든다. `Select` 의 아이콘과 크기와 가운데가 같다. */
 @utility select-arrow {
 	--_ui-arrow: var(--ui-muted);
+	--_ui-arrow-side: calc(var(--ui-icon) * 5 / 16);
+	--_ui-arrow-end: calc(var(--ui-px) + var(--ui-icon) / 2 - var(--_ui-arrow-side) * 0.95);
 	background-image:
 		linear-gradient(45deg, transparent 44%, var(--_ui-arrow) 44% 62%, transparent 62%),
 		linear-gradient(-45deg, transparent 44%, var(--_ui-arrow) 44% 62%, transparent 62%);
 	background-position:
-		right calc(var(--ui-px) + 4.5px) center,
-		right var(--ui-px) center;
-	background-size: 5px 5px;
+		right calc(var(--_ui-arrow-end) + var(--_ui-arrow-side) * 0.9) center,
+		right var(--_ui-arrow-end) center;
+	background-size: var(--_ui-arrow-side) var(--_ui-arrow-side);
 	background-repeat: no-repeat;
 	&:disabled {
 		--_ui-arrow: var(--ui-disabled-fg);

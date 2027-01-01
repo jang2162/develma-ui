@@ -1,0 +1,261 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, screen, within } from "storybook/test";
+
+import { CommandItem, CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
+import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
+import { CopyField } from "../../components/copy-field/CopyField.tsx";
+import { DiffView } from "../../components/diff-view/DiffView.tsx";
+import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
+import { Stat } from "../../components/stat/Stat.tsx";
+import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
+import { Tree } from "../../components/tree/Tree.tsx";
+import { TreeItem } from "../../components/tree/TreeItem.tsx";
+import { Button } from "../../primitives/Button.tsx";
+import { ColorPicker } from "../../primitives/color-picker/ColorPicker.tsx";
+import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
+import { Textarea } from "../../primitives/input/Textarea.tsx";
+import { NativeSelect } from "../../primitives/select/NativeSelect.tsx";
+import { Select, SelectItem } from "../../primitives/select/Select.tsx";
+import { Tabs } from "../../primitives/tabs/Tabs.tsx";
+import { densityValue } from "../../theme/density.ts";
+import { DensityRows, readDensities } from "../test-utils/densityRows.tsx";
+import { settleMotion } from "../test-utils/motion.ts";
+
+/**
+ * 나란히 서야 할 것이 나란한지 잰다. 몇 px 어긋나도 오류가 나지 않고, 따로 보면 안 보이다가 함께 두면 보인다.
+ */
+const meta: Meta = { tags: ["!autodocs"], parameters: { controls: { disable: true } } };
+export default meta;
+type Story = StoryObj;
+
+const noop = () => {};
+const rect = (element: Element) => element.getBoundingClientRect();
+const middle = (element: Element) => (rect(element).top + rect(element).bottom) / 2;
+/** 그 글이 든 요소에서 글이 시작하는 자리. 요소의 여백과 앞의 아이콘은 빼고 잰다. */
+const textStart = (element: Element) => {
+	const range = document.createRange();
+	range.selectNode([...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).at(-1)!);
+	return range.getBoundingClientRect().left;
+};
+const near = async (actual: number, expected: number, what: string) =>
+	expect(Math.abs(actual - expected), `${what}: ${actual} 와 ${expected}`).toBeLessThanOrEqual(0.6);
+
+const LONG = "변경한 내용을 모두 저장하고 닫기";
+
+/** 좁은 단추의 긴 글은 말줄임한다. 아이콘은 줄지 않고 여백도 남는다. 넉넉하면 글이 그대로다. */
+export const LongButtonLabel: Story = {
+	render: () => (
+		<>
+			<div style={{ width: 140 }}>
+				<Button label={LONG} />
+			</div>
+			<Button label="저장" />
+			<Button>
+				설정 {3}
+				{"개"}
+			</Button>
+		</>
+	),
+	play: async () => {
+		const [narrow, short, mixed] = screen.getAllByRole("button");
+		await expect(narrow).toHaveAccessibleName(LONG);
+		const text = screen.getByText(LONG);
+		await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+		await expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
+		const { paddingRight } = getComputedStyle(narrow!);
+		await expect(rect(narrow!).right - rect(text).right).toBeGreaterThanOrEqual(Number.parseFloat(paddingRight));
+		const plain = screen.getByText("저장");
+		await expect(plain.scrollWidth).toBe(plain.clientWidth);
+		await expect(short).toHaveAccessibleName("저장");
+		// 이어 쓴 글 사이에 간격이 끼지 않는다.
+		await expect(mixed!.textContent).toBe("설정 3개");
+		await expect(mixed!.querySelectorAll("span > span")).toHaveLength(1);
+	},
+};
+
+/** 색 칸이 위의 미리보기와 같은 자리에서 시작한다. */
+export const PaletteUnderPreview: Story = {
+	render: () => <ColorPicker aria-label="색" defaultValue="#ff0000" />,
+	play: async ({ canvasElement }) => {
+		const [preview, first] = within(canvasElement).getAllByRole("img");
+		await near(rect(first!).left, rect(preview!).left, "첫 색 칸");
+	},
+};
+
+/** 막힌 칸에는 크기를 바꾸는 손잡이가 없다. */
+export const DisabledTextarea: Story = {
+	render: () => (
+		<>
+			<Textarea aria-label="막힘" disabled />
+			<Textarea aria-label="열림" />
+		</>
+	),
+	play: async () => {
+		await expect(getComputedStyle(screen.getByRole("textbox", { name: "막힘" })).resize).toBe("none");
+		await expect(getComputedStyle(screen.getByRole("textbox", { name: "열림" })).resize).toBe("vertical");
+	},
+};
+
+/** 접힌 표에서 머리글과 줄의 이름이 나란하다. 고르는 칸이 있을 때도 그렇다. */
+export const StackedHeader: Story = {
+	render: () => (
+		<div style={{ width: 360 }}>
+			<Table
+				aria-label="표"
+				narrow="stack"
+				selectionMode="multiple"
+				sortDescriptor={{ column: "이름", direction: "ascending" }}
+			>
+				<TableHeader>
+					<Column id="이름" isRowHeader allowsSorting>
+						이름
+					</Column>
+					<Column id="값">값</Column>
+				</TableHeader>
+				<TableBody>
+					<Row>
+						<Cell>배포 서버</Cell>
+						<Cell>켜짐</Cell>
+					</Row>
+				</TableBody>
+			</Table>
+		</div>
+	),
+	play: async () => {
+		const header = await screen.findByText("이름");
+		await near(textStart(header), textStart(screen.getByText("배포 서버")), "머리글");
+	},
+};
+
+/** 체크박스가 있어도 줄 높이는 크기 3단계의 값 그대로다. */
+export const TreeRowHeight: Story = {
+	render: () => (
+		<DensityRows>
+			<Tree aria-label="트리" selectionMode="multiple" showCheckbox>
+				<TreeItem id="a" title="문서" />
+			</Tree>
+		</DensityRows>
+	),
+	play: async ({ canvasElement }) => {
+		const heights = await readDensities(canvasElement, (row) => rect(row.getByRole("row")).height);
+		await expect(heights).toEqual(
+			(["compact", "regular", "comfortable"] as const).map((each) => densityValue("h", each)),
+		);
+	},
+};
+
+const DOCS = [
+	{ id: "a", name: "회의록" },
+	{ id: "b", name: "할 일" },
+];
+
+/** 배지가 없는 탭은 배지를 안 쓰는 띠의 탭과 폭이 같다. */
+export const TabWithoutBadge: Story = {
+	render: () => (
+		<>
+			{[undefined, ({ id }: { id: string }) => (id === "b" ? "3" : null)].map((getBadge, index) => (
+				<Tabs key={index} defaultSelectedKey="a">
+					<DocTabList
+						label={`띠 ${index}`}
+						items={DOCS}
+						getKey={(doc) => doc.id}
+						getText={(doc) => doc.name}
+						getBadge={getBadge}
+						onClose={noop}
+					/>
+				</Tabs>
+			))}
+		</>
+	),
+	play: async () => {
+		const [plain, badged] = screen.getAllByRole("tab", { name: /회의록/ });
+		await near(rect(badged!).width, rect(plain!).width, "배지 없는 탭");
+	},
+};
+
+/** 상자가 넘친 것을 자르는 자리의 링은 안쪽에 그린다. */
+export const FoldedDiffRing: Story = {
+	render: () => (
+		<DiffView aria-label="비교" maxRows={1} rows={["가", "나"].map((text) => ({ kind: "added" as const, text }))} />
+	),
+	play: async ({ canvasElement }) => {
+		const more = canvasElement.querySelector("summary")!;
+		more.focus({ focusVisible: true } as FocusOptions);
+		const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(more);
+		await expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(["solid", "2px", "-2px"]);
+	},
+};
+
+/** 복사 단추 둘의 아이콘과 글 사이가 같다. 「복사됨」 의 자리를 잡아 두어도 벌어지지 않는다. */
+export const CopyLabelGap: Story = {
+	render: () => (
+		<>
+			<CopyField aria-label="주소" value="https://example.com" />
+			<CopyButton value="글" label="주소 복사" />
+		</>
+	),
+	play: async () => {
+		for (const button of screen.getAllByRole("button")) {
+			const text = [...button.querySelectorAll("span")].find((each) => !each.ariaHidden && each.children.length === 0)!;
+			await near(textStart(text) - rect(button.querySelector("svg")!).right, 6, button.textContent);
+		}
+	},
+};
+
+/** 오르내림의 화살표가 글에 닿지 않는다. */
+export const StatArrowGap: Story = {
+	render: () => <Stat label="매출" value="10" change="0%" trend="flat" />,
+	play: async ({ canvasElement }) => {
+		const text = within(canvasElement).getByText("0%");
+		await near(textStart(text) - rect(canvasElement.querySelector("svg")!).right, 4, "화살표");
+	},
+};
+
+/** 명령 창의 단축키가 줄의 가운데에 선다. */
+export const CommandShortcut: Story = {
+	render: () => (
+		<CommandPalette isOpen onOpenChange={noop} shortcut={null}>
+			<CommandItem id="a" shortcut="⌘N" onAction={noop}>
+				새 문서
+			</CommandItem>
+		</CommandPalette>
+	),
+	play: async () => {
+		const key = await screen.findByText("⌘N");
+		await settleMotion();
+		await near(middle(key), middle(key.closest('[role="menuitem"], [role="option"]')!), "단축키");
+	},
+};
+
+/** 고르는 칸 셋의 화살표가 세로로 나란하다. */
+export const SelectArrows: Story = {
+	render: () => (
+		<DensityRows>
+			<div className="flex w-60 flex-col gap-2">
+				<Select aria-label="고르기" defaultSelectedKey="a">
+					<SelectItem id="a">가</SelectItem>
+				</Select>
+				<Combobox aria-label="찾아 고르기" defaultSelectedKey="a">
+					<ComboboxItem id="a">가</ComboboxItem>
+				</Combobox>
+				<NativeSelect aria-label="기본 고르기">
+					<option>가</option>
+				</NativeSelect>
+			</div>
+		</DensityRows>
+	),
+	play: async ({ canvasElement }) => {
+		for (const box of canvasElement.querySelectorAll(".w-60")) {
+			const [select, combobox] = box.querySelectorAll("svg");
+			const center = (element: Element) => rect(box).right - (rect(element).left + rect(element).right) / 2;
+			await near(center(combobox!), center(select!), "찾아 고르기");
+			const native = box.querySelector<HTMLSelectElement>("select:not([aria-hidden] *)")!;
+			// 화살표는 바탕 그림 두 칸이다. 오른쪽 끝에서 두 칸까지의 거리로 가운데를 셈한다.
+			const { backgroundPosition, backgroundSize, borderRightWidth } = getComputedStyle(native);
+			const [far, close] = [...backgroundPosition.matchAll(/100% - ([\d.]+)px/g)].map(([, px]) => Number(px));
+			const side = Number.parseFloat(backgroundSize);
+			const arrow = Number.parseFloat(borderRightWidth) + (far! + side + close!) / 2;
+			await near(rect(box).right - rect(native).right + arrow, center(select!), "기본 고르기");
+		}
+	},
+};

@@ -113,7 +113,7 @@ const Combobox = (props: ComboboxProps) => {
 
 			{/* RAC 토글 버튼 — ButtonContext 로 자동 배선되고 접근명(aria-label/labelledby)도 RAC 가 준다.
 			    excludeFromTabOrder 이므로 자체 포커스 링은 필요 없다(그룹이 input 포커스 시 링을 그린다). */}
-			<Button className="ui:text-muted ui:flex ui:shrink-0 ui:cursor-pointer ui:items-center ui:self-stretch ui:px-1 ui:outline-none">
+			<Button className="ui:text-muted ui:flex ui:shrink-0 ui:cursor-pointer ui:items-center ui:self-stretch ui:ps-2 ui:pe-(--ui-px) ui:outline-none">
 				<IconSizeContext value={CONTROL_ICON_SIZE[size]}>
 					<SystemIcon name="chevronDown" />
 				</IconSizeContext>

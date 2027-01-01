@@ -148,6 +148,8 @@ const TreeItem = ({
 				twMerge(
 					treeRowCva(),
 					token.row,
+					// 체크박스의 누르는 줄이 이미 `h-sm` 이다. 여백을 더하면 체크박스가 있는 트리만 줄이 높아진다.
+					checkbox !== null && "ui:py-0",
 					isSelected ? SELECTED_ITEM : HOVER_ITEM,
 					isDisabled && "ui:text-disabled-fg",
 					className,

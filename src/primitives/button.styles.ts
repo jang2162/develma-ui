@@ -24,7 +24,7 @@ const TOUCH_REACH =
 const buttonCva = cva({
 	base: [
 		"ui:relative ui:inline-flex ui:max-w-full ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5",
-		"ui:overflow-hidden ui:border ui:border-transparent ui:font-semibold ui:text-ellipsis ui:whitespace-nowrap ui:select-none",
+		"ui:overflow-hidden ui:border ui:border-transparent ui:font-semibold ui:whitespace-nowrap ui:select-none",
 		"ui:transition-focus ui:focusvisible:focus-ring ui:outline-0 ui:outline-offset-0 ui:outline-transparent",
 		"ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
 	],

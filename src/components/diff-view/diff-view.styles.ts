@@ -13,9 +13,9 @@ const diffViewCva = cva({
 	defaultVariants: { wrap: true },
 });
 
-/** 접은 나머지를 펼치는 줄. 가로로 밀려도 왼쪽에 남는다. */
+/** 접은 나머지를 펼치는 줄. 가로로 밀려도 왼쪽에 남는다. 상자가 넘친 것을 자르므로 링을 안쪽에 그린다. */
 const DIFF_MORE =
-	"ui:sticky ui:left-0 ui:flex ui:w-fit ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:list-none ui:items-center ui:gap-1.5 ui:rounded ui:px-(--ui-gap) ui:text-sub ui:text-muted ui:outline-0 ui:select-none ui:hovered:overlay-hover ui:focusvisible:focus-ring ui:[&::-webkit-details-marker]:hidden";
+	"ui:sticky ui:left-0 ui:flex ui:w-fit ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:list-none ui:items-center ui:gap-1.5 ui:rounded ui:px-(--ui-gap) ui:text-sub ui:text-muted ui:outline-focus ui:outline-0 ui:-outline-offset-2 ui:select-none ui:hovered:overlay-hover ui:focusvisible:outline-2 ui:[&::-webkit-details-marker]:hidden";
 
 const DIFF_MORE_ICON = "ui:group-open/more:rotate-180";
 

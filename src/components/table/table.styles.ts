@@ -41,7 +41,7 @@ const HEADER_STACK =
 	"ui:@max-[640px]/table:[&>tr]:flex ui:@max-[640px]/table:[&>tr]:flex-wrap ui:@max-[640px]/table:[&>tr]:relative";
 
 const HEADER_CELL_STACK =
-	"ui:@max-[640px]/table:not-data-[allows-sorting]:not-data-[selection-cell]:sr-only ui:@max-[640px]/table:flex ui:@max-[640px]/table:grow ui:@max-[640px]/table:items-center ui:@max-[640px]/table:data-[selection-cell]:w-auto ui:@max-[640px]/table:data-[selection-cell]:grow-0";
+	"ui:@max-[640px]/table:not-data-[allows-sorting]:not-data-[selection-cell]:sr-only ui:@max-[640px]/table:flex ui:@max-[640px]/table:grow ui:@max-[640px]/table:items-center ui:@max-[640px]/table:data-[selection-cell]:w-auto ui:@max-[640px]/table:data-[selection-cell]:grow-0 ui:@max-[640px]/table:data-[selection-cell]:pe-0";
 
 const ROW_STACK = [
 	"ui:@max-[640px]/table:relative ui:@max-[640px]/table:block ui:@max-[640px]/table:border-b ui:@max-[640px]/table:border-border ui:@max-[640px]/table:py-2",

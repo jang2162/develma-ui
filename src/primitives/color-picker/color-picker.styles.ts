@@ -5,7 +5,8 @@ import { cva } from "cva";
  * 컨테이너는 `outline-none` 예외에 해당한다(`Popover`·`ListBox` 와 같은 부류).
  */
 const paletteCva = cva({
-	base: "ui:flex ui:flex-wrap ui:gap-2 ui:outline-none",
+	// 항목마다 고른 테두리의 자리 4px 이 있다. 그만큼 당겨 색 칸이 위의 미리보기와 나란히 선다.
+	base: "ui:-ms-1 ui:flex ui:flex-wrap ui:gap-2 ui:outline-none",
 
 	variants: {
 		// `stack` 은 `items-start` 를 함께 준다 — 없으면 flex 기본값 `stretch` 가 항목을 팔레트

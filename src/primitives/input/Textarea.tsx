@@ -49,7 +49,11 @@ const Textarea = (props: TextareaProps) => {
 				inputFieldStyle,
 			}}
 		>
-			<textarea rows={rows} className={`${INPUT_ELEMENT} ui:resize-y ui:py-(--_ui-textarea-py)`} {...control} />
+			<textarea
+				rows={rows}
+				className={`${INPUT_ELEMENT} ui:resize-y ui:py-(--_ui-textarea-py) ui:disabled:resize-none`}
+				{...control}
+			/>
 		</InputBox>
 	);
 };

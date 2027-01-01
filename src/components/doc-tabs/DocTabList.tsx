@@ -32,6 +32,7 @@ import { type PointerDrag, usePointerReorder } from "../../pointer-reorder.ts";
 import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { Tooltip } from "../../primitives/tooltip/Tooltip.tsx";
 import { twMerge } from "../../tw.ts";
+import { hasContent } from "../../utils.ts";
 import { reorder } from "../reorder-list/reorder.ts";
 import {
 	DOC_TAB_CLOSE,
@@ -557,6 +558,7 @@ const DocTabList = <T,>(props: DocTabListProps<T>) => {
 
 	const tabs = items.map((item, index) => {
 		const text = getText(item);
+		const badge = getBadge?.(item);
 		return (
 			<AriaTab
 				key={getKey(item)}
@@ -578,7 +580,7 @@ const DocTabList = <T,>(props: DocTabListProps<T>) => {
 					{text}
 				</span>
 				{isUnsaved?.(item) ? <span role="img" aria-label={unsavedLabel} className={DOC_TAB_UNSAVED} /> : null}
-				{getBadge ? <span className="ui:shrink-0">{getBadge(item)}</span> : null}
+				{hasContent(badge) ? <span className="ui:shrink-0">{badge}</span> : null}
 			</AriaTab>
 		);
 	});

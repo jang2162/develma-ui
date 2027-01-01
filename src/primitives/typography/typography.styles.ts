@@ -16,10 +16,10 @@ type TEXT_COLOR = "default" | "muted" | "strong" | "inherit" | COLOR;
 /** primitive weight 램프(400/500/600/700). 생략하면 역할 토큰이 번들한 weight 가 산다. */
 type TEXT_WEIGHT = "regular" | "medium" | "semibold" | "bold";
 
-/** body 램프 4단 — 12/14/16/18 단조 증가 */
+/** 본문 크기. 기본 단계에서 12, 12, 14, 16px 이다. `xs` 와 `sm` 은 같다. */
 type TEXT_SIZE = "xs" | "sm" | "md" | "lg";
 
-/** 제목 시각 스케일 5단 — 36/28/24/20/16 */
+/** 제목 크기. 기본 단계에서 28, 28, 20, 20, 16px 이다. 이름은 다섯이지만 값은 셋이다. */
 type HEADING_SIZE = "display" | "lg" | "md" | "sm" | "title";
 
 /** 시맨틱 제목 레벨 — 렌더 태그(h1~h6)를 정한다. 시각 크기와 독립이다. */

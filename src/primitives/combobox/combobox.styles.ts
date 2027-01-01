@@ -6,7 +6,7 @@ import { INPUT_SHELL_BASE, INPUT_SHELL_SHAPE, INPUT_SHELL_SIZE } from "../input-
 const comboboxCva = cva({
 	base: [
 		INPUT_SHELL_BASE,
-		"ui:w-full ui:gap-1 ui:ps-(--ui-px) ui:pe-1",
+		"ui:w-full ui:ps-(--ui-px)",
 		"ui:focused:border-focus ui:has-[input:focus-visible]:focus-ring",
 	],
 
