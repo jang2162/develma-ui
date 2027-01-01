@@ -203,10 +203,6 @@ export const FocusVisibleRing: Story = {
 	},
 };
 
-/**
- * 회귀 가드 — size prop 이 실제 스와치 크기에 닿는다(절대값).
- * `color-picker.styles.ts` 의 sm=size-5(20px) / xl=size-9(36px).
- */
 /** 막힌 팔레트도 Tab 이 선다. 고를 칸이 없어 상자가 포커스를 받고, 그때 링이 보인다. */
 export const DisabledPaletteRing: Story = {
 	parameters: { controls: { disable: true } },
@@ -222,6 +218,10 @@ export const DisabledPaletteRing: Story = {
 	},
 };
 
+/**
+ * 회귀 가드 — size prop 이 실제 스와치 크기에 닿는다(절대값).
+ * `color-picker.styles.ts` 의 sm=size-5(20px) / md=size-6(24px).
+ */
 export const SwatchSize: Story = {
 	parameters: { controls: { disable: true } },
 

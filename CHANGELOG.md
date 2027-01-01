@@ -7,6 +7,38 @@
 - 이 파일은 패키지에 실려 `node_modules` 안에서도 읽힌다. 그래서 링크는 절대 주소로 쓴다.
 - `0.7.0` 이 처음 공개한 버전이다. 그 앞은 공개하지 않은 `@pkg/ui` 였다.
 
+## Unreleased
+
+없어진 부품과 prop 은 없고 공개 타입도 그대로다.
+
+### 화면이 바뀐다
+
+- 체크박스가 있는 `Tree` 의 줄이 4px 낮아져 크기 3단계의 값(28, 36, 44px)과 같다.
+- 자리보다 긴 글이 넘치거나 글자 한가운데서 잘리지 않는다. `Button`, `ToggleButton`, `Badge`, 누르는 `Chip`, `Select` 는 말줄임하고,
+  `DescriptionList` 의 이름은 절반 폭에서 줄을 바꾼다.
+- `Select`, `Combobox`, `NativeSelect` 의 화살표가 같은 자리에 선다. `NativeSelect` 는 폭이 4px 쯤 넓어지고, 넉넉에서 화살표가 커진다.
+- 접힌 `Table` 의 머리글, `ColorPicker` 의 색 칸, 배지가 없는 `DocTabList` 의 ×, `Stat` 의 화살표, `CommandPalette` 의 단축키가 2px 에서
+  12px 까지 움직여 옆의 것과 나란하다. 막힌 `Textarea` 에는 크기 손잡이가 없다.
+- `StatusBar` 의 오른쪽 첫 항목을 앱이 감춰도 나머지가 오른쪽 끝에 붙는다.
+
+### 코드가 깨질 수 있다
+
+- `Button`, `ToggleButton`, `Badge`, `Chip` 의 글이 안쪽 `span` 에 한 겹 더 들어간다. 시험에서 `getByText` 로 찾은 요소의 모양을 재면
+  `closest` 나 역할로 찾는다.
+- 알림이 없으면 `ToastRegion` 안의 react-aria 영역도 없다. 첫 알림과 함께 선다.
+- 앱이 iframe 의 `focusin` 을 듣고 메뉴의 포커스를 되찾거나, F6 을 스스로 받아 알림으로 가던 코드는 지워도 된다.
+
+### 고친 것
+
+- 메뉴, 선택 목록, 창이 떠 있는 동안 뒤의 iframe 이 가져간 포커스를 곧바로 되찾는다. 다음 그림까지 기다려서 그 사이의 Escape 가 iframe 으로
+  갔고, 목록이 포커스를 잡기 전에 뺏기면 되찾지 못했다.
+- `ReorderList`, `Table`, `Tree` 의 줄 안 단추나 입력에 바로 준 포커스가 거기 남는다. 키보드를 쓰던 중이면 첫 줄로 튀었다. Tab 으로 들어올 때는
+  전과 같다.
+- F6 으로 알림에 간다. 다시 누르면 있던 자리로 돌아온다. react-aria 의 랜드마크를 쓰는 앱에서는 그 차례에 든다.
+- 터치 기기에서 입력창 안의 단추, `ReorderList` 의 손잡이는 44px, 창과 알림의 닫기는 40px 로 받는다. 보이는 크기는 그대로다.
+- 모두 막힌 `ColorPicker` 의 팔레트와 `DiffView` 의 펼치는 줄에서 키보드 포커스가 온전히 보인다.
+- 카탈로그(`develma-ui-storybook`)에서도 한글이 낱말 사이에서만 나뉜다.
+
 ## 0.12.0
 
 명령 창에서 한글로 찾은 뒤의 Enter 가 듣고, 긴 목록을 구역으로 나누고, 태그 입력이 생겼다. 없어진 부품과 prop 은 없다.
