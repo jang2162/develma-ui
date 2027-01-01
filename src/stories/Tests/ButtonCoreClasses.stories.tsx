@@ -56,8 +56,9 @@ const allEmittedTokens = () => {
 			for (const buttonStyle of AXES.buttonStyle.values)
 				for (const size of AXES.size.values)
 					for (const sizing of AXES.sizing.values)
-						for (const token of buttonCva({ shape, color, buttonStyle, size, sizing }).split(/\s+/))
-							if (token) tokens.add(token);
+						for (const busy of AXES.busy.values)
+							for (const token of buttonCva({ shape, color, buttonStyle, size, sizing, busy }).split(/\s+/))
+								if (token) tokens.add(token);
 	return [...tokens];
 };
 

@@ -26,7 +26,7 @@ const buttonCva = cva({
 		"ui:relative ui:inline-flex ui:max-w-full ui:shrink-0 ui:cursor-pointer ui:items-center ui:justify-center ui:gap-1.5",
 		"ui:overflow-hidden ui:border ui:border-transparent ui:font-semibold ui:whitespace-nowrap ui:select-none",
 		"ui:transition-focus ui:focusvisible:focus-ring ui:outline-0 ui:outline-offset-0 ui:outline-transparent",
-		"ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
+		"ui:isdisabled:cursor-default",
 	],
 
 	variants: {
@@ -38,11 +38,13 @@ const buttonCva = cva({
 
 		color: { primary: "", neutral: "", danger: "" },
 
-		buttonStyle: {
-			solid: "ui:isdisabled:bg-disabled-bg ui:isdisabled:border-disabled-bg",
-			outline: [OVERLAY, "ui:bg-card ui:isdisabled:bg-disabled-bg ui:isdisabled:border-disabled-bg"],
-			plain: OVERLAY,
-		},
+		buttonStyle: { solid: "", outline: "ui:bg-card", plain: "" },
+
+		/**
+		 * 진행 중인가. 눌리지 않지만 막힌 회색이 아니라 제 색이다. 회색이면 방금 무엇을 눌렀는지 안 남는다. 누를 수 있는 것으로 보이지 않게
+		 * 올림과 누름은 없다.
+		 */
+		busy: { true: "", false: "ui:isdisabled:text-disabled-fg" },
 
 		size: {
 			sm: "ui:h-(--ui-h-sm) ui:px-(--ui-px-sm) ui:text-sub",
@@ -56,6 +58,13 @@ const buttonCva = cva({
 	},
 
 	compoundVariants: [
+		{ busy: false, buttonStyle: ["outline", "plain"], className: OVERLAY },
+		{
+			busy: false,
+			buttonStyle: ["solid", "outline"],
+			className: "ui:isdisabled:border-disabled-bg ui:isdisabled:bg-disabled-bg",
+		},
+
 		{ sizing: "square", size: "sm", className: "ui:w-(--ui-h-sm)" },
 		{ sizing: "square", size: "md", className: "ui:w-(--ui-h)" },
 		{ sizing: "square", size: "inset", className: "ui:w-[calc(var(--ui-h)_-_8px)]" },
@@ -64,14 +73,20 @@ const buttonCva = cva({
 		{
 			color: "primary",
 			buttonStyle: "solid",
+			className: "ui:bg-accent ui:border-accent ui:text-on-accent",
+		},
+		{
+			busy: false,
+			color: "primary",
+			buttonStyle: "solid",
 			className: [
-				"ui:bg-accent ui:border-accent ui:text-on-accent",
 				"ui:hovered:bg-accent-hover ui:hovered:border-accent-hover",
 				"ui:pressed:bg-accent-press ui:pressed:border-accent-press",
 			],
 		},
 		// 타입이 막지만 자바스크립트 앱이 넘기면 강조색으로 보이지 않게 회색 테두리로 떨어진다.
-		{ color: ["neutral", "danger"], buttonStyle: "solid", className: ["ui:bg-card", OVERLAY] },
+		{ color: ["neutral", "danger"], buttonStyle: "solid", className: "ui:bg-card" },
+		{ busy: false, color: ["neutral", "danger"], buttonStyle: "solid", className: OVERLAY },
 		{ color: "neutral", buttonStyle: ["solid", "outline"], className: "ui:border-control" },
 		{ color: "primary", buttonStyle: "outline", className: "ui:border-control" },
 		{ color: "danger", buttonStyle: ["solid", "outline"], className: "ui:border-danger-text" },
@@ -81,7 +96,14 @@ const buttonCva = cva({
 		{ color: "danger", className: "ui:text-danger-text" },
 	],
 
-	defaultVariants: { shape: "rounded", color: "neutral", buttonStyle: "outline", size: "md", sizing: "normal" },
+	defaultVariants: {
+		shape: "rounded",
+		color: "neutral",
+		buttonStyle: "outline",
+		size: "md",
+		sizing: "normal",
+		busy: false,
+	},
 });
 
 /**

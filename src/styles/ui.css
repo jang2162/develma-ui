@@ -180,9 +180,10 @@
 		transform: translateX(250%);
 	}
 }
+/* 가장 흐린 순간은 쓰는 쪽이 정한다. 뜻을 알리는 것이 흐려지다 안 보이면 안 된다. */
 @keyframes ui-breathe {
 	50% {
-		opacity: 0.4;
+		opacity: var(--_ui-breathe-to, 0.4);
 	}
 }
 @keyframes ui-pulse {

@@ -78,7 +78,7 @@ const ButtonCore = ({
 	const isDisabled = disabled || loading;
 	const keepsFocus = isDisabled && rest.disabledMode === "aria";
 	const shared = {
-		className: twMerge(buttonCva({ size, color, shape, buttonStyle, sizing }), className),
+		className: twMerge(buttonCva({ size, color, shape, buttonStyle, sizing, busy: loading && !disabled }), className),
 		"aria-busy": loading || undefined,
 		"data-loading": loading || undefined,
 	};

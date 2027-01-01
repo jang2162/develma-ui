@@ -55,6 +55,9 @@ const spinnerCva = cva({
 	defaultVariants: { color: "current" },
 });
 
+/** 움직임을 줄이면 도는 대신 밝기가 바뀐다. 가장 흐린 순간에도 글자색(4.5:1)이 바탕과 3:1 을 지키는 데까지만 흐려진다. */
+const SPINNER_ICON = "ui:animate-spinner ui:[--_ui-breathe-to:0.75]";
+
 /**
  * 불확정 로딩 인디케이터.
  *
@@ -75,7 +78,7 @@ const Spinner = ({ size = "md", color = "current", label, decorative = false, cl
 			aria-hidden={decorative ? true : undefined}
 			className={twMerge(spinnerCva({ color }), className)}
 		>
-			<SystemIcon name="loader" size={size} className="ui:animate-spinner" />
+			<SystemIcon name="loader" size={size} className={SPINNER_ICON} />
 		</span>
 	);
 };

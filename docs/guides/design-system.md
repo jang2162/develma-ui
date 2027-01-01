@@ -111,6 +111,9 @@ CSS 의 상대색으로 두지 않는 까닭은 대비를 맞추려면 명도를
 | `danger` `outline` / `plain`        | `card` / 투명        | `danger-text` / 없음 | `danger-text` |
 | 비활성 `solid`, `outline` / `plain` | `disabled-bg` / 투명 | `disabled-bg` / 없음 | `disabled-fg` |
 
+진행 중(`loading`)이면 눌리지 않지만 색은 제 색 그대로다. 막힌 회색이면 방금 무엇을 눌렀는지 안 남는다. 글이 도는 표시로 바뀌고 올림과 누름이
+없어 누를 수 있는 단추로 보이지 않는다.
+
 `danger` 와 `neutral` 은 `solid` 를 못 쓴다. 채운 빨강은 `ConfirmDialog` 의 마지막 단추에만 나온다.
 
 - 떠 있는 툴팁은 Escape 를 삼키지 않는다. 툴팁은 누르거나 고를 것이 없는 설명이라, 같은 키가 그 아래의 창까지 간다.
