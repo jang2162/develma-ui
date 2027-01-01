@@ -17,7 +17,7 @@ import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
 import { INPUT_ELEMENT } from "../input-shell.styles.ts";
 import { SELECTABLE_ITEM } from "../list-item.styles.ts";
-import { OVERLAY_LIST, OVERLAY_LIST_PANEL } from "../overlay.styles.ts";
+import { OVERLAY_FIELD_LIST_PANEL, OVERLAY_LIST } from "../overlay.styles.ts";
 import { comboboxCva } from "./combobox.styles.ts";
 
 /** 메뉴가 열리는 상호작용 (RAC MenuTriggerAction). */
@@ -130,7 +130,7 @@ const Combobox = (props: ComboboxProps) => {
 				offset={4}
 				// `scope` 의 `style` 은 앱이 그 영역에 준 색이다. 함께 준다.
 				style={{ ...scope.style, ...OWN_TRIGGER_WIDTH }}
-				className={twMerge(OVERLAY_LIST_PANEL, "ui:min-w-[var(--trigger-width)]")}
+				className={OVERLAY_FIELD_LIST_PANEL}
 			>
 				<KeepFocusedInView list={list} />
 				<ListBox ref={list} className={`${OVERLAY_LIST} ui:max-h-60`}>

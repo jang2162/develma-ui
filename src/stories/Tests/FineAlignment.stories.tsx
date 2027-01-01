@@ -442,3 +442,34 @@ export const SettingsResetKeepsRow: Story = {
 		if (rect(status).top > rect(label).top + 4) await near(rect(status).left, rect(label).left, "둘째 줄");
 	},
 };
+
+/** 화면 양 끝까지 닿는 칸의 목록은 화면 안에 든다. 칸만큼 넓으면 문서가 옆으로 넘치고, Firefox 는 그때 목록을 닫는다. */
+export const ListInsideScreen: Story = {
+	parameters: { layout: "fullscreen" },
+	render: () => (
+		<>
+			<Select aria-label="고르기" defaultSelectedKey="a" className="w-full">
+				<SelectItem id="a">가</SelectItem>
+			</Select>
+			<Combobox aria-label="찾아 고르기" defaultSelectedKey="a">
+				<ComboboxItem id="a">가</ComboboxItem>
+			</Combobox>
+		</>
+	),
+	play: async ({ canvasElement }) => {
+		const page = document.documentElement;
+		for (const button of canvasElement.querySelectorAll("button")) {
+			await expect(rect(button.closest("[data-rac]:not(button)") ?? button).width).toBeGreaterThan(
+				page.clientWidth - 2,
+			);
+			await userEvent.click(button);
+			const list = (await screen.findByRole("listbox")).parentElement!;
+			await settleMotion();
+			await expect(rect(list).right).toBeLessThanOrEqual(page.clientWidth - 11);
+			await expect(rect(list).left).toBeGreaterThanOrEqual(11);
+			await expect(page.scrollWidth).toBe(page.clientWidth);
+			await userEvent.keyboard("{Escape}");
+			await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+		}
+	},
+};

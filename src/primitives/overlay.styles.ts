@@ -14,6 +14,11 @@ const OVERLAY_SURFACE_BASE =
  */
 const OVERLAY_LIST_PANEL = `${OVERLAY_SURFACE_BASE} ui:flex ui:flex-col ui:p-1`;
 const OVERLAY_LIST = "ui:min-h-0 ui:overflow-auto ui:overscroll-contain ui:outline-none";
+/**
+ * 고르는 칸의 목록은 적어도 칸만큼 넓다. 칸이 화면 양 끝에 닿으면 react-aria 가 띄우는 여백(12px 씩)만큼 좁힌다. 안 그러면 문서가 옆으로
+ * 넘치고, Firefox 는 그때 목록을 닫는다.
+ */
+const OVERLAY_FIELD_LIST_PANEL = `${OVERLAY_LIST_PANEL} ui:min-w-[min(var(--trigger-width),calc(100%_-_24px))]`;
 const OVERLAY_CONTENT_PANEL = `${OVERLAY_SURFACE_BASE} ui:overflow-auto ui:overscroll-contain ui:p-(--ui-gap)`;
 
-export { OVERLAY_CONTENT_PANEL, OVERLAY_LIST, OVERLAY_LIST_PANEL, OVERLAY_SURFACE_BASE };
+export { OVERLAY_CONTENT_PANEL, OVERLAY_FIELD_LIST_PANEL, OVERLAY_LIST, OVERLAY_LIST_PANEL, OVERLAY_SURFACE_BASE };
