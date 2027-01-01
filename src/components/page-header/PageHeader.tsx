@@ -3,7 +3,14 @@ import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { Heading, type HeadingProps } from "../../primitives/typography/Heading.tsx";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
-import { PAGE_HEADER, PAGE_HEADER_END, PAGE_HEADER_TEXT, PAGE_HEADER_TITLE } from "./page-header.styles.ts";
+import {
+	PAGE_HEADER,
+	PAGE_HEADER_END,
+	PAGE_HEADER_PATH,
+	PAGE_HEADER_TEXT,
+	PAGE_HEADER_TITLE,
+	PAGE_HEADER_TITLE_WITH_END,
+} from "./page-header.styles.ts";
 
 type PageHeaderProps = {
 	/** 화면의 제목 */
@@ -18,11 +25,12 @@ type PageHeaderProps = {
 	/** 제목 아래의 설명 */
 	children?: ReactNode;
 
-	/** 오른쪽 끝의 단추. 좁으면 아래로 내려간다. */
+	/** 제목 줄의 오른쪽 끝에 서는 단추. 좁으면 제목 아래로 내려간다. */
 	end?: ReactNode;
 
 	level?: HeadingProps["level"];
 
+	/** 제목의 크기. 안 주면 화면 제목의 크기(16, 20, 24px)다. `Heading level={1}` 의 28px 이 아니다. */
 	size?: HeadingProps["size"];
 
 	/**
@@ -42,25 +50,26 @@ const PageHeader = ({
 	children,
 	end,
 	level = 1,
-	size,
+	size = level === 1 ? "md" : undefined,
 	titleRef,
 	className,
 	...rest
-}: PageHeaderProps) => (
-	<header {...rest} className={twMerge(PAGE_HEADER, className)}>
-		<div className={PAGE_HEADER_TEXT}>
-			{breadcrumb}
-			<div className={PAGE_HEADER_TITLE}>
+}: PageHeaderProps) => {
+	const hasEnd = hasContent(end);
+	return (
+		<header {...rest} className={twMerge(PAGE_HEADER, className)}>
+			{hasContent(breadcrumb) ? <div className={PAGE_HEADER_PATH}>{breadcrumb}</div> : null}
+			<div className={twMerge(PAGE_HEADER_TITLE, hasEnd && PAGE_HEADER_TITLE_WITH_END)}>
 				<Heading ref={titleRef} level={level} size={size} tabIndex={-1} className="ui:min-w-0 ui:wrap-anywhere">
 					{title}
 				</Heading>
 				{badge}
 			</div>
-			{children}
-		</div>
-		{hasContent(end) ? <div className={PAGE_HEADER_END}>{end}</div> : null}
-	</header>
-);
+			{hasContent(children) ? <div className={PAGE_HEADER_TEXT}>{children}</div> : null}
+			{hasEnd ? <div className={PAGE_HEADER_END}>{end}</div> : null}
+		</header>
+	);
+};
 
 export { PageHeader };
 export type { PageHeaderProps };
