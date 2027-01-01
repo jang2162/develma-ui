@@ -9,10 +9,13 @@ import {
 	CommandSection,
 } from "../../components/command-palette/CommandPalette.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { Menu, MenuItem } from "../../primitives/menu/Menu.tsx";
 import { normalizeBoxAlignment } from "../test-utils/boxAlignment.ts";
+import { engine } from "../test-utils/engine.ts";
 import { settleMotion } from "../test-utils/motion.ts";
 import { StoryIcon } from "../test-utils/StoryIcon.tsx";
-import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
+import { uiColor } from "../test-utils/uiColor.ts";
+import { browserCommands, trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 const meta: Meta<typeof CommandPalette> = {
 	component: CommandPalette,
@@ -816,5 +819,203 @@ export const AppDecidesTheRows: Story = {
 		]);
 		await editTo("", "deleteContentBackward");
 		await waitFor(() => expect(pickedRow()).toBe("회의록 열기"));
+	},
+};
+
+const LONG_MESSAGE =
+	"다음 주 월요일 오전에 들어오는 책은 모두 마흔두 상자이고 그 가운데 열두 상자는 어린이 서가로 바로 가야 하니 입고할 때 먼저 갈라 주세요. 나머지는 수요일에 정리합니다.";
+
+const WideItems = () => (
+	<CommandSection label="메시지">
+		<CommandItem id="short" description="이서연 · 공지" end="어제" onAction={() => actionSpy("short")}>
+			책 배송이 늦어집니다
+		</CommandItem>
+		<CommandItem id="long" description="박도윤 · 입고" end="3일 전" onAction={() => actionSpy("long")}>
+			{LONG_MESSAGE}
+		</CommandItem>
+		<CommandItem
+			id="crowded"
+			icon={<StoryIcon name="folderOpen" />}
+			end="도서관 납품 일정 조율과 계약서 검토를 함께 하는 채널"
+			onAction={() => actionSpy("crowded")}
+		>
+			계약서 검토에서 나온 질문과 답을 모아 둔 세션
+		</CommandItem>
+	</CommandSection>
+);
+
+/** 둘째 줄과 줄 끝의 흐린 글. 찾은 글이 길면 두 줄까지 보이고, 줄 끝의 글은 줄의 절반을 넘지 않는다. */
+export const WideRows: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness defaultOpen paletteProps={{ filter: "none", className: "max-w-96" }}>
+			<WideItems />
+		</Harness>
+	),
+	play: async () => {
+		actionSpy.mockClear();
+		// 이름은 눈에 보이는 차례로 읽힌다.
+		const short = await screen.findByRole("menuitem", { name: "책 배송이 늦어집니다 이서연 · 공지 어제" });
+		await settleMotion();
+		const description = within(short).getByText("이서연 · 공지");
+		const title = within(short).getByText("책 배송이 늦어집니다");
+		const end = within(short).getByText("어제");
+		for (const quiet of [description, end]) {
+			await expect(getComputedStyle(quiet).color).toBe(uiColor("muted"));
+			await expect(Number.parseFloat(getComputedStyle(quiet).fontSize)).toBeLessThan(
+				Number.parseFloat(getComputedStyle(title).fontSize),
+			);
+		}
+		await expect(description.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom);
+
+		const rows = screen.getAllByRole("menuitem");
+		for (const row of rows) {
+			const style = getComputedStyle(row);
+			const inner = row.getBoundingClientRect().right - Number.parseFloat(style.paddingRight);
+			const last = row.lastElementChild!.getBoundingClientRect();
+			await expect(Math.abs(last.right - inner)).toBeLessThan(1);
+			await expect(row.firstElementChild!.getBoundingClientRect().right).toBeLessThanOrEqual(last.left);
+			await expect(row.scrollWidth).toBe(row.clientWidth);
+		}
+
+		const long = screen.getByText(LONG_MESSAGE);
+		await expect(Math.round(long.clientHeight / Number.parseFloat(getComputedStyle(long).lineHeight))).toBe(2);
+		await expect(long.scrollHeight).toBeGreaterThan(long.clientHeight);
+
+		const crowded = screen.getByText(/^도서관 납품/);
+		await expect(crowded.getBoundingClientRect().width).toBeLessThanOrEqual(rows[2]!.getBoundingClientRect().width / 2);
+
+		await userEvent.keyboard("{Enter}");
+		await expect(actionSpy).toHaveBeenCalledExactlyOnceWith("short");
+	},
+};
+
+/** 거르기는 줄의 이름과 별칭으로만 한다. 둘째 줄과 줄 끝의 글까지 보면 「어제」 를 친 사람이 온갖 줄을 본다. */
+export const QuietTextIsNotSearched: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness defaultOpen>
+			<WideItems />
+		</Harness>
+	),
+	play: async () => {
+		const input = await screen.findByRole("textbox", { name: "명령 검색" });
+		await userEvent.type(input, "어제");
+		await waitFor(() =>
+			expect(screen.queryAllByRole("menuitem").map((row) => row.textContent)).toEqual(["검색 결과가 없습니다"]),
+		);
+		await userEvent.clear(input);
+		await userEvent.type(input, "배송");
+		await waitFor(() => expect(screen.getAllByRole("menuitem")).toHaveLength(1));
+	},
+};
+
+/** 입력칸 옆에 둔 메뉴는 찾기 창의 목록이 아니다. 찾는 글로 걸러지지 않고, 방향키를 스스로 받는다. */
+export const InputEnd: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<Harness
+			defaultOpen
+			paletteProps={{
+				inputEnd: (
+					<Menu trigger={<Button size="sm" buttonStyle="plain" label="모든 채널" />}>
+						<MenuItem onAction={() => actionSpy("공지만")}>공지만</MenuItem>
+						<MenuItem onAction={() => actionSpy("입고만")}>입고만</MenuItem>
+					</Menu>
+				),
+			}}
+		/>
+	),
+	play: async () => {
+		actionSpy.mockClear();
+		openChangeSpy.mockClear();
+		const input = await screen.findByRole("textbox", { name: "명령 검색" });
+		await settleMotion();
+		const button = screen.getByRole("button", { name: "모든 채널" });
+		await expect(input.getBoundingClientRect().right).toBeLessThanOrEqual(button.getBoundingClientRect().left);
+		await userEvent.type(input, "문서");
+		await waitFor(() => expect(screen.getAllByRole("menuitem")).toHaveLength(1));
+
+		await userEvent.click(button);
+		const first = await screen.findByRole("menuitem", { name: "공지만" });
+		await expect(screen.getByRole("menuitem", { name: "입고만" })).toBeVisible();
+		await waitFor(() => expect(first.closest("[role=menu]")!.contains(document.activeElement)).toBe(true));
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+		await waitFor(() => expect(actionSpy).toHaveBeenCalledOnce());
+		await expect(actionSpy.mock.lastCall![0]).toMatch(/만$/);
+		// 메뉴를 닫아도 찾기 창은 열려 있고 친 글도 그대로다.
+		await waitFor(() => expect(screen.queryByRole("menuitem", { name: "공지만" })).toBeNull());
+		await expect(openChangeSpy).not.toHaveBeenCalled();
+		await expect(input).toHaveValue("문서");
+	},
+};
+
+/** 불러오는 동안에는 「없다」 고 하지 않는다. 이미 있는 줄은 그대로 두어 깜빡이지 않는다. */
+export const Loading: Story = {
+	parameters: { controls: { disable: true } },
+	render: function Render() {
+		const [step, setStep] = useState(0);
+		return (
+			<CommandPalette
+				isOpen
+				onOpenChange={() => {}}
+				filter="none"
+				isLoading={step < 2}
+				inputEnd={<Button size="sm" label="다음" onClick={() => setStep((now) => now + 1)} />}
+			>
+				{step === 1 ? <StandardItems /> : null}
+			</CommandPalette>
+		);
+	},
+	play: async () => {
+		const dialog = await screen.findByRole("dialog");
+		const next = within(dialog).getByRole("button", { name: "다음" });
+		const input = within(dialog).getByRole("textbox");
+		await settleMotion();
+		const left = input.getBoundingClientRect().left;
+		await expect(within(dialog).getByText("불러오는 중")).toBeVisible();
+		await expect(within(dialog).queryByText("검색 결과가 없습니다")).toBeNull();
+
+		await userEvent.click(next);
+		await waitFor(() => expect(within(dialog).getAllByRole("menuitem")).toHaveLength(3));
+		await expect(within(dialog).queryByText("불러오는 중")).toBeNull();
+
+		await userEvent.click(next);
+		await expect(await within(dialog).findByText("검색 결과가 없습니다")).toBeVisible();
+		await expect(input.getBoundingClientRect().left).toBe(left);
+	},
+};
+
+/** 휴대폰에는 Esc 가 없고, 키보드가 올라오면 누를 바깥도 거의 없다. 마우스 기기에는 보이지 않는다. */
+export const TouchClose: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => <Harness defaultOpen />,
+	play: async () => {
+		openChangeSpy.mockClear();
+		const dialog = await screen.findByRole("dialog");
+		await expect(within(dialog).queryByRole("button", { name: "닫기" })).toBeNull();
+		const commands = await browserCommands();
+		// 터치 흉내는 CDP 라 Chromium 에만 있다.
+		if (commands === null || engine() !== "chromium") return;
+		await commands.emulateTouchDevice(true);
+		try {
+			const close = await within(dialog).findByRole("button", { name: "닫기" });
+			await settleMotion();
+			const box = close.getBoundingClientRect();
+			// 보이는 것은 작아도 손가락이 닿는 자리는 40px 이다.
+			for (const [x, y] of [
+				[-19, 0],
+				[19, 0],
+				[0, -19],
+				[0, 19],
+			] as const) {
+				const hit = document.elementFromPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y);
+				await expect(close.contains(hit)).toBe(true);
+			}
+			await userEvent.click(close);
+			await expect(openChangeSpy).toHaveBeenCalledExactlyOnceWith(false);
+		} finally {
+			await commands.emulateTouchDevice(false);
+		}
 	},
 };

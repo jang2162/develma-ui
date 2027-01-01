@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo } from "r
 import {
 	type Key,
 	Autocomplete,
+	AutocompleteStateContext,
 	Dialog as AriaDialog,
 	Input as AriaInput,
 	Menu as AriaMenu,
@@ -10,7 +11,9 @@ import {
 	Modal as AriaModal,
 	ModalOverlay as AriaModalOverlay,
 	TextField as AriaTextField,
+	FieldInputContext,
 	Header,
+	SelectableCollectionContext,
 	useFilter,
 } from "react-aria-components";
 
@@ -22,8 +25,10 @@ import { useLabels } from "../../labels.ts";
 import { isMacPlatform } from "../../platform.ts";
 import { ComposingEscape } from "../../primitives/ComposingEscape.tsx";
 import { TOUCH_INPUT_TEXT } from "../../primitives/input-shell.styles.ts";
+import { InsetIconButton } from "../../primitives/InsetIconButton.tsx";
 import { menuSectionLabelCva } from "../../primitives/menu/menu.styles.ts";
 import { OverlayEscape } from "../../primitives/OverlayEscape.tsx";
+import { Spinner } from "../../primitives/Spinner.tsx";
 import { Kbd } from "../../primitives/typography/Kbd.tsx";
 import { twMerge } from "../../tw.ts";
 import { useScopeAttributes } from "../../UIScope.tsx";
@@ -98,6 +103,12 @@ type CommandPaletteProps = {
 	/** 글이 비어 있을 때 골라져 있을 항목의 `id`. 기본은 첫 항목이다. 글이 있으면 언제나 첫 결과다 */
 	defaultFocusedKey?: Key;
 
+	/** 입력칸 오른쪽 끝의 자리. 거르기 단추를 둔다 */
+	inputEnd?: ReactNode;
+
+	/** 결과를 불러오는 중. 입력칸 앞의 그림이 돌고, 아직 아무것도 없으면 목록에 그렇게 적는다 */
+	isLoading?: boolean;
+
 	/** 패널 className */
 	className?: string;
 
@@ -108,16 +119,43 @@ type CommandPaletteProps = {
 	children: ReactNode;
 };
 
-type CommandListProps = Pick<CommandPaletteProps, "placeholder" | "emptyState" | "defaultFocusedKey" | "children">;
+type CommandListProps = Pick<
+	CommandPaletteProps,
+	"placeholder" | "emptyState" | "defaultFocusedKey" | "inputEnd" | "isLoading" | "children"
+>;
 
-const CommandList = ({ placeholder, emptyState, defaultFocusedKey, children }: CommandListProps) => {
+/**
+ * 이 안의 메뉴와 입력은 찾기 창의 것이 아니다. react-aria 는 문맥으로 잇기 때문에, 두지 않으면 필터 메뉴의 항목이 찾는 글로 걸러져
+ * 사라지고 방향키도 결과 목록으로 간다.
+ */
+const OutsideSearch = ({ children }: { children: ReactNode }) => (
+	<SelectableCollectionContext value={null}>
+		<FieldInputContext value={null}>
+			<AutocompleteStateContext value={null}>{children}</AutocompleteStateContext>
+		</FieldInputContext>
+	</SelectableCollectionContext>
+);
+
+const CommandList = ({
+	placeholder,
+	emptyState,
+	defaultFocusedKey,
+	inputEnd,
+	isLoading = false,
+	children,
+}: CommandListProps) => {
 	const labels = useLabels();
+	const { close } = useContext(CommandPaletteContext);
 	const pick = usePick(defaultFocusedKey);
 
 	return (
 		<>
 			<div className={commandPaletteInputRowCva()}>
-				<SystemIcon name="search" className="ui:shrink-0 ui:text-muted" size="control" />
+				{isLoading ? (
+					<Spinner decorative size="control" className="ui:shrink-0 ui:text-muted" />
+				) : (
+					<SystemIcon name="search" className="ui:shrink-0 ui:text-muted" size="control" />
+				)}
 				<AriaTextField aria-label={labels.commandSearch} className="ui:min-w-0 ui:flex-1">
 					<AriaInput
 						ref={pick.input}
@@ -126,6 +164,14 @@ const CommandList = ({ placeholder, emptyState, defaultFocusedKey, children }: C
 						className={`ui:h-[calc(var(--ui-h)_+_8px)] ui:w-full ui:text-base ui:outline-none ${TOUCH_INPUT_TEXT.md}`}
 					/>
 				</AriaTextField>
+				{hasContent(inputEnd) ? (
+					<OutsideSearch>
+						<div className="ui:flex ui:shrink-0 ui:items-center ui:gap-1">{inputEnd}</div>
+					</OutsideSearch>
+				) : null}
+				<span className="ui:-me-2 ui:hidden ui:shrink-0 ui:pointer-coarse:flex">
+					<InsetIconButton label={labels.close} icon={<SystemIcon name="close" />} onPress={close} />
+				</span>
 			</div>
 
 			<PickContext value={pick}>
@@ -133,7 +179,7 @@ const CommandList = ({ placeholder, emptyState, defaultFocusedKey, children }: C
 					className={commandPaletteListCva()}
 					renderEmptyState={() => (
 						<div className="ui:px-(--ui-px) ui:py-1.5 ui:text-base ui:text-muted">
-							{emptyState === undefined ? labels.commandEmpty : emptyState}
+							{isLoading ? labels.loading : emptyState === undefined ? labels.commandEmpty : emptyState}
 						</div>
 					)}
 				>
@@ -154,6 +200,8 @@ const CommandPalette = ({
 	onInputChange,
 	filter = "contains",
 	defaultFocusedKey,
+	inputEnd,
+	isLoading,
 	className,
 	"aria-label": ariaLabel,
 	children,
@@ -202,7 +250,9 @@ const CommandPalette = ({
 							inputValue={inputValue}
 							onInputChange={onInputChange}
 						>
-							<CommandList {...{ placeholder, emptyState, defaultFocusedKey }}>{children}</CommandList>
+							<CommandList {...{ placeholder, emptyState, defaultFocusedKey, inputEnd, isLoading }}>
+								{children}
+							</CommandList>
 						</Autocomplete>
 					</CommandPaletteContext.Provider>
 				</AriaDialog>
@@ -242,6 +292,12 @@ type CommandItemProps = {
 	 */
 	icon?: ReactNode;
 
+	/** 둘째 줄. 흐리고 작다. 길면 두 줄까지 보인다 */
+	description?: ReactNode;
+
+	/** 줄 오른쪽 끝의 흐린 글: 어느 채널인지, 언제인지 */
+	end?: ReactNode;
+
 	/**
 	 * 우측 단축키 힌트. 글리프/문자열을 넘긴다 — **`Kbd` 로 감싸는 것은 이 컴포넌트가 한다**
 	 * (직접 감싸면 키캡이 이중으로 그려진다). 장식이라 접근명에 합류하지 않는다.
@@ -265,6 +321,8 @@ const CommandItem = ({
 	onAction,
 	children,
 	icon,
+	description,
+	end,
 	shortcut,
 	keywords,
 	isDisabled,
@@ -292,7 +350,7 @@ const CommandItem = ({
 			className={twMerge(commandItemCva({ color }), className)}
 		>
 			<KeepPick />
-			<span className="ui:flex ui:min-w-0 ui:items-center ui:gap-2">
+			<span className="ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2">
 				{/*
 				 * icon 슬롯 계약 — 무조건 장식(aria-hidden). MenuItem 과 동일한 슬롯 방어.
 				 *
@@ -304,8 +362,20 @@ const CommandItem = ({
 						<IconSizeContext value="control">{icon}</IconSizeContext>
 					</span>
 				) : null}
-				<span className="ui:truncate">{children}</span>
+				{hasContent(description) ? (
+					<span className="ui:flex ui:min-w-0 ui:flex-col">
+						<span className="ui:line-clamp-2 ui:break-keep ui:wrap-anywhere">{children}</span>
+						<span className="ui:line-clamp-2 ui:break-keep ui:wrap-anywhere ui:text-sub ui:text-muted">
+							{description}
+						</span>
+					</span>
+				) : (
+					<span className="ui:truncate">{children}</span>
+				)}
 			</span>
+			{hasContent(end) ? (
+				<span className="ui:max-w-1/2 ui:shrink-0 ui:truncate ui:text-sub ui:text-muted">{end}</span>
+			) : null}
 
 			{/*
 			 * 단축키 힌트 — "표시용" 이라 장식으로 처리(접근명 오염 방지).
