@@ -7,6 +7,35 @@
 - 이 파일은 패키지에 실려 `node_modules` 안에서도 읽힌다. 그래서 링크는 절대 주소로 쓴다.
 - `0.7.0` 이 처음 공개한 버전이다. 그 앞은 공개하지 않은 `@pkg/ui` 였다.
 
+## 0.14.0
+
+에이전트와 일하는 화면에서 앱마다 따로 그리던 것을 부품으로 만들었다: 허락을 구하는 카드, 상태 점, 지난 때, 줄 끝의 수와 메뉴, 찾기 결과. 없어진 부품과
+prop 은 없다. 이동 절차: <https://github.com/jang2162/develma-ui/blob/main/docs/manual/migration/0.13-to-0.14.md>
+
+### 화면이 바뀐다
+
+- **터치 기기에서 `CommandPalette` 의 입력칸 끝에 닫기 버튼이 있다.** 휴대폰에는 Esc 가 없고, 키보드가 올라오면 누를 바깥도 거의 없다. 마우스
+  기기에는 안 보인다.
+
+### 코드가 깨질 수 있다
+
+- **`Field` 의 오류가 생기면 낭독기가 읽는다.** 앱이 `Field` 를 감싸 스스로 알리던 것은 지운다. 두 번 읽는다. 모습은 그대로이고, 오류가 없을 때도 빈
+  `<div aria-live>` 가 하나 있다. 오류 글의 태그는 `span` 에서 `div` 가 됐다.
+- `UILabels` 를 `Partial` 없이 모두 적은 앱은 새 글을 더해야 타입이 통과한다. 이동 안내에 영어 글이 있다.
+
+### 더해진 것
+
+- **`ApprovalRequest`**: 사람의 허락을 구하는 카드. 명령, 남은 시간, 거부와 허용, 답한 뒤의 결과를 보인다. 긴 명령은 앞과 끝을 두고 가운데만 접고, 안 보이는
+  글자는 `\u{202E}` 처럼 드러낸다. 만료된 뒤에 누른 것은 보내지 않는다.
+- **`StatusDot`**: 상태 점과 그 이름. 꺼짐은 빈 동그라미, 주의와 위험은 세모다. 글이나 `aria-label` 이 없으면 타입이 막는다.
+- **`RelativeTime`**: 「3분 전」 과 「오후 4:47」. 화면을 열어 두면 스스로 바뀌고, 마우스를 올리면 정확한 때가 나온다. 몇 개를 두든 타이머는 하나다.
+- `Badge` 의 `count`, `max`, `label`, `showZero` 와 `variant="solid"`. 줄 끝의 수다. 99 를 넘으면 「99+」, 0 이면 사라진다.
+- `Accordion` 의 `variant="plain"` 과 `AccordionItem` 의 `count`. 테두리 없이 목록 위에 두는 묶음 머리다.
+- `SidebarItem` 의 `end`(수와 상태), `menu`(「⋯」), `rootProps`(바깥 `<li>` 의 `ref` 와 이벤트). 줄 전체를 끄는 도구를 `rootProps` 로 잇는다.
+- `CommandItem` 의 `description`(둘째 줄)과 `end`(줄 끝의 흐린 글), `CommandPalette` 의 `inputEnd`(필터 자리)와 `isLoading`.
+- `UIProvider` 의 `labels` 에 `RelativeTime` 의 글 여덟과 `ApprovalRequest` 의 글 열다섯.
+- 내장 아이콘 `ban`, `clock`.
+
 ## 0.13.0
 
 부품을 한 번에 점검해 화면 제목, 서랍, 진행 중인 버튼, 좁은 화면을 다듬고, 메뉴와 목록이 포커스를 놓치던 것을 고쳤다. 없어진 부품과 prop 은 없다.

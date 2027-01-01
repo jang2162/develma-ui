@@ -16,8 +16,8 @@ const ENGINES = { chromium, firefox, webkit };
 
 const APP = `
 import {
-	Button, Checkbox, ColorPicker, DatePicker, DiffView, DocTabList, FileUpload, Meter, NavBar, NavBarItem, PageHeader, Progress, Radio,
-	RadioGroup, Select, SelectItem, ShortcutInput, Slider, StatusBar, StatusBarItem, Step, Steps, Switch, Tabs, TimeInput, Tree, TreeItem,
+	ApprovalRequest, Badge, Button, Checkbox, ColorPicker, DatePicker, DiffView, DocTabList, FileUpload, Meter, NavBar, NavBarItem, PageHeader, Progress, Radio,
+	RadioGroup, RelativeTime, Select, SelectItem, ShortcutInput, Slider, StatusBar, StatusBarItem, StatusDot, Step, Steps, Switch, Tabs, TimeInput, Tree, TreeItem,
 	UIProvider, UIScope, VirtualList,
 } from "@develma/ui";
 import { useState } from "react";
@@ -51,6 +51,12 @@ export const App = () => {
 			<ShortcutInput aria-label="단축키" value="CmdOrCtrl+K" onChange={() => {}} />
 			<DiffView rows={[{ kind: "added", text: "가" }]} />
 			<VirtualList label="목록" items={ROWS} getKey={(row) => row.id} getText={(row) => row.id} className="list">{(row) => row.id}</VirtualList>
+			<ApprovalRequest title="명령" command={"ls\\n".repeat(20)} expiresAt="2099-01-01T00:00:00Z" />
+			<ApprovalRequest title="지난 것" expiresAt={0} />
+			<RelativeTime value="2026-12-31T15:30:00Z" />
+			<RelativeTime value={Date.now()} variant="clock" />
+			<StatusDot color="success">연결됨</StatusDot>
+			<Badge count={120} label="120개" />
 			<StatusBar><StatusBarItem>준비</StatusBarItem></StatusBar>
 			<UIScope vars={{ "--ui-accent": "#00708c" }}><Button id="scoped">범위</Button></UIScope>
 		</UIProvider>
