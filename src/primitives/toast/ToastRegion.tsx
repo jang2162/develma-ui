@@ -258,7 +258,7 @@ const ToastRegion = ({
 	const enter = placement.startsWith("top") ? "top" : "bottom";
 
 	// react-aria 는 처음 그릴 때 한 번만 랜드마크로 올리는데, 알림이 없으면 그때 올릴 요소가 없다. 첫 알림과 함께 세운다.
-	if (!useHasToasts(queue)) return null;
+	if (!useHasToasts(queue)) return <></>;
 
 	return (
 		<AriaToastRegion
