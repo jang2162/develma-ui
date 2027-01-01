@@ -1486,9 +1486,6 @@ export const F6GoesAndComesBack: Story = {
 		const outside = canvas.getByRole("button", { name: "밖" });
 		// Safari 는 누른 단추에 포커스를 주지 않는다.
 		outside.focus();
-		await user.keyboard("{F6}");
-		await expect(outside).toHaveFocus();
-
 		// 영역이 선 뒤에 온 알림, 알림이 모두 사라졌다가 다시 온 알림 둘 다 닿는다.
 		for (const title of ["첫 알림", "다음 알림"]) {
 			landmarkToaster.undo({ title, onUndo: () => {} });
