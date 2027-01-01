@@ -17,7 +17,7 @@
 - 자리보다 긴 글이 넘치거나 글자 한가운데서 잘리지 않는다. `Button`, `ToggleButton`, `Badge`, 누르는 `Chip`, `Select` 는 말줄임하고,
   `DescriptionList` 의 이름은 절반 폭에서 줄을 바꾼다.
 - `Select`, `Combobox`, `NativeSelect` 의 화살표가 같은 자리에 선다. `NativeSelect` 는 폭이 4px 쯤 넓어지고, 넉넉에서 화살표가 커진다.
-- 접힌 `Table` 의 머리글, `ColorPicker` 의 색 칸, 배지가 없는 `DocTabList` 의 ×, `Stat` 의 화살표, `CommandPalette` 의 단축키가 2px 에서
+- 접힌 `Table` 의 머리글, `ColorPicker` 의 색 칸, 배지가 없는 `DocTabList` 의 ×, `Stat` 의 화살표, `CommandPalette` 의 단축키가 1px 에서
   12px 까지 움직여 옆의 것과 나란하다. 막힌 `Textarea` 에는 크기 손잡이가 없다.
 - `StatusBar` 의 오른쪽 첫 항목을 앱이 감춰도 나머지가 오른쪽 끝에 붙는다.
 - 메뉴, 선택 목록, 창이 떠 있는 동안 뒤의 iframe 이 가져간 포커스를 곧바로 되찾는다. 다음 그림까지 기다려서 그 사이의 Escape 가 iframe 으로
