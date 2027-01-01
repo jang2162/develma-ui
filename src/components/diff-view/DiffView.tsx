@@ -5,7 +5,9 @@ import { useLabels } from "../../labels.ts";
 import { twMerge } from "../../tw.ts";
 import {
 	DIFF_MORE,
+	DIFF_MORE_CLOSED,
 	DIFF_MORE_ICON,
+	DIFF_MORE_OPEN,
 	diffEmptyCva,
 	diffGapCva,
 	diffLineCva,
@@ -35,6 +37,9 @@ type DiffViewProps = {
 
 	/** 접은 나머지를 펼치는 글 */
 	moreLabel?: (count: number) => ReactNode;
+
+	/** 펼친 뒤 다시 접는 글. `moreLabel` 만 주면 펼친 뒤에도 그 글이다. */
+	lessLabel?: (count: number) => ReactNode;
 
 	/** `rows` 가 비었을 때 보일 말 */
 	emptyLabel?: ReactNode;
@@ -76,6 +81,7 @@ const DiffView = ({
 	wrap = true,
 	maxRows,
 	moreLabel: moreLabelProp,
+	lessLabel: lessLabelProp,
 	emptyLabel: emptyLabelProp,
 	addedLabel: addedLabelProp,
 	removedLabel: removedLabelProp,
@@ -85,6 +91,8 @@ const DiffView = ({
 }: DiffViewProps) => {
 	const texts = useLabels();
 	const moreLabel = moreLabelProp ?? texts.diffMore;
+	const lessLabel = lessLabelProp ?? moreLabelProp ?? texts.diffLess;
+	const foldedCount = rows.length - (maxRows ?? 0);
 	const emptyLabel = emptyLabelProp === undefined ? texts.diffEmpty : emptyLabelProp;
 	const addedLabel = addedLabelProp ?? texts.diffAdded;
 	const removedLabel = removedLabelProp ?? texts.diffRemoved;
@@ -127,7 +135,8 @@ const DiffView = ({
 				<details className="ui:group/more">
 					<summary className={DIFF_MORE}>
 						<SystemIcon name="chevronDown" size="control-sm" className={DIFF_MORE_ICON} />
-						{moreLabel(rows.length - (maxRows ?? 0))}
+						<span className={DIFF_MORE_CLOSED}>{moreLabel(foldedCount)}</span>
+						<span className={DIFF_MORE_OPEN}>{lessLabel(foldedCount)}</span>
 					</summary>
 					{folded}
 				</details>

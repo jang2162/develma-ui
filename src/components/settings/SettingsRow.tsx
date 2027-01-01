@@ -34,9 +34,10 @@ type SettingsRowProps = {
 	/** 상태 글을 바꾼다. 기본은 「저장됨」, 「변경됨」 */
 	statusLabel?: ReactNode;
 
-	/** 주면 이름 옆에 되돌리기 단추가 나온다. */
+	/** 주면 이름 옆에 기본값으로 돌리는 단추가 나온다. */
 	onReset?: () => void;
 
+	/** 단추의 이름. 기본은 「기본값으로」. 저장하지 않은 것을 버리는 단추면 「되돌리기」 를 준다. */
 	resetLabel?: string;
 
 	isDisabled?: boolean;

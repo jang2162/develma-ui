@@ -71,7 +71,7 @@ export const TwoIndependentButtons: Story = {
 		await expect(buttons, "SplitButton 은 독립된 버튼 두 개여야 합니다.").toHaveLength(2);
 
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 		await expect(primary).not.toBe(trigger);
 
 		// 주 동작은 팝업을 소유하지 않는다 — 두 동작이 한 버튼에 얹히면 여기서 깨진다.
@@ -79,7 +79,7 @@ export const TwoIndependentButtons: Story = {
 	},
 };
 
-/** 접근명 기본값(`${label} 더 보기`)은 호출자가 덮을 수 있다. */
+/** 접근명 기본값(`${label} 메뉴`)은 호출자가 덮을 수 있다. */
 export const MenuLabelOverride: Story = {
 	args: { label: "저장", items: ITEMS, menuLabel: "저장 옵션" },
 	parameters: { controls: { disable: true } },
@@ -87,7 +87,7 @@ export const MenuLabelOverride: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByRole("button", { name: "저장 옵션" })).toBeInTheDocument();
-		await expect(canvas.queryByRole("button", { name: "저장 더 보기" })).toBeNull();
+		await expect(canvas.queryByRole("button", { name: "저장 메뉴" })).toBeNull();
 	},
 };
 
@@ -135,7 +135,7 @@ export const MenuTriggerAria: Story = {
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		await expect(trigger).toHaveAttribute("aria-haspopup", "true");
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -174,7 +174,7 @@ export const KeyboardReachesBoth: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		canvas.getByTestId("before").focus();
 		await userEvent.tab();
@@ -215,7 +215,7 @@ export const MenuItemRuns: Story = {
 		itemSpy.mockClear();
 		const canvas = within(canvasElement);
 
-		await userEvent.click(canvas.getByRole("button", { name: "저장 더 보기" }));
+		await userEvent.click(canvas.getByRole("button", { name: "저장 메뉴" }));
 		await screen.findByRole("menu");
 		await userEvent.click(screen.getByRole("menuitem", { name: "다른 이름으로 저장" }));
 
@@ -232,7 +232,7 @@ export const DisabledLocksBoth: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		await expect(primary).toBeDisabled();
 		await expect(trigger).toBeDisabled();
@@ -247,7 +247,7 @@ export const DisabledLocksBoth: Story = {
  *
  * 로딩 중에도 **주 동작의 접근명은 남는다** — `Button` 이 라벨을 `opacity-0` 으로 가리기
  * 때문이다(접근성 이월 A4 로 회수). 예전에는 `visibility:hidden` 이라 접근명이 빈 문자열이었다.
- * 주 동작을 순서로 찾는 것은 트리거("저장 더 보기")와 이름이 겹치지 않게 하기 위해서다.
+ * 주 동작을 순서로 찾는 것은 트리거("저장 메뉴")와 이름이 겹치지 않게 하기 위해서다.
  */
 export const LoadingLocksPrimaryOnly: Story = {
 	args: { label: "저장", items: ITEMS, loading: true },
@@ -256,7 +256,7 @@ export const LoadingLocksPrimaryOnly: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getAllByRole("button")[0] as HTMLButtonElement;
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		await expect(primary).toHaveAttribute("aria-busy", "true");
 		await expect(primary).toBeDisabled();
@@ -285,7 +285,7 @@ export const JoinedGeometry: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		// 컨테이너의 직접 자식이 정확히 두 버튼이다(래퍼 삽입 회귀 가드).
 		const group = primary.parentElement as HTMLElement;
@@ -341,7 +341,7 @@ export const FocusRingNotClipped: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 
 		// 참조 스와치 — 우리가 읽는 프로퍼티가 실제로 클리핑을 드러내는지 먼저 못박는다.
 		// (이게 없으면 아래 조상 단언이 "아무것도 못 읽는 상태"에서도 통과할 수 있다.)
@@ -407,7 +407,7 @@ export const StyleAxesReachBothHalves: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 		const refPrimary = canvas.getByTestId("ref-primary");
 		const refTrigger = canvas.getByTestId("ref-trigger");
 
@@ -452,7 +452,7 @@ export const ShapeReachesBothHalves: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "저장" });
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴" });
 		const refPrimary = canvas.getByTestId("ref-pill");
 		const refTrigger = canvas.getByTestId("ref-pill-trigger");
 
@@ -534,7 +534,7 @@ export const FalsyMenuIconFallsBackToDefault: Story = {
 		const canvas = within(canvasElement);
 		const iconOf = (testId: string) => {
 			const root = canvas.getByTestId(testId);
-			const trigger = within(root).getByRole("button", { name: "저장 더 보기" });
+			const trigger = within(root).getByRole("button", { name: "저장 메뉴" });
 			return trigger.querySelector("[data-icon]")?.getAttribute("data-icon");
 		};
 
@@ -577,7 +577,7 @@ export const ControlledOpenState: Story = {
 		await expect(screen.queryByRole("menu"), "제어 모드가 비제어로 동작하고 있습니다.").not.toBeNull();
 
 		// 메뉴가 떠 있는 동안 단추는 낭독기에서 가려져 있다.
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기", hidden: true });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴", hidden: true });
 		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 	},
 };
@@ -596,7 +596,7 @@ export const DefaultOpenOpensInitially: Story = {
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "저장 더 보기", hidden: true });
+		const trigger = canvas.getByRole("button", { name: "저장 메뉴", hidden: true });
 
 		await expect(await screen.findByRole("menu"), "defaultOpen 이 Menu 에 도달하지 않았습니다.").toBeInTheDocument();
 
@@ -629,7 +629,7 @@ export const OffsetReachesPanel: Story = {
 		const canvas = within(canvasElement);
 
 		const gapFor = async (label: string) => {
-			const trigger = canvas.getByRole("button", { name: `${label} 더 보기` });
+			const trigger = canvas.getByRole("button", { name: `${label} 메뉴` });
 			await userEvent.click(trigger);
 			const menu = await screen.findByRole("menu");
 			const panel = menu.closest("[data-placement]") ?? menu;
@@ -667,7 +667,7 @@ export const PlacementReachesPanel: Story = {
 
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole("button", { name: "위로 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "위로 메뉴" });
 
 		await userEvent.click(trigger);
 		const menu = await screen.findByRole("menu");
@@ -700,7 +700,7 @@ export const MenuClassNameReachesPanel: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		await userEvent.click(canvas.getByRole("button", { name: "저장 더 보기" }));
+		await userEvent.click(canvas.getByRole("button", { name: "저장 메뉴" }));
 		const menu = await screen.findByRole("menu");
 		const panel = (menu.closest("[data-placement]") ?? menu) as HTMLElement;
 
@@ -773,7 +773,7 @@ export const DefaultVariantsArePrimaryDefault: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const primary = canvas.getByRole("button", { name: "기본" });
-		const trigger = canvas.getByRole("button", { name: "기본 더 보기" });
+		const trigger = canvas.getByRole("button", { name: "기본 메뉴" });
 		const ref = canvas.getByTestId("ref");
 		const refTrigger = canvas.getByTestId("ref-trigger");
 		const refOther = canvas.getByTestId("ref-other");

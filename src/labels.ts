@@ -121,7 +121,9 @@ type UILabels = {
 	diffRemoved: string;
 	diffUnchanged: string;
 	diffEmpty: string;
+	/** 접은 줄을 펼치고, 다시 접는다. */
 	diffMore: (count: number) => string;
+	diffLess: (count: number) => string;
 
 	/** `Stat` 의 오르내림 */
 	trendUp: string;
@@ -162,7 +164,7 @@ const DEFAULT_LABELS: UILabels = {
 	rename: "이름 바꾸기",
 	expand: "펼치기",
 	collapse: "접기",
-	moreActions: (action) => `${action} 더 보기`,
+	moreActions: (action) => `${action} 메뉴`,
 	contextMenu: "컨텍스트 메뉴",
 	commandPalette: "명령 팔레트",
 	commandSearch: "명령 검색",
@@ -187,7 +189,7 @@ const DEFAULT_LABELS: UILabels = {
 	hexColor: "HEX 색상 값",
 	pickColor: "색 직접 선택",
 	paletteColors: ["먹색", "회색", "빨강", "주황", "노랑", "초록", "파랑", "보라"],
-	dropFiles: "파일을 끌어다 놓거나 눌러서 선택하세요",
+	dropFiles: "눌러서 파일을 선택하거나 끌어다 놓으세요",
 	shortcutEmpty: "없음",
 	shortcutRecording: "키를 누르세요 (Esc 취소)",
 	clearShortcut: "단축키 지우기",
@@ -210,7 +212,7 @@ const DEFAULT_LABELS: UILabels = {
 	},
 	saved: "저장됨",
 	changed: "변경됨",
-	reset: "되돌리기",
+	reset: "기본값으로",
 	mainMenu: "주 메뉴",
 	statusBar: "상태 표시줄",
 	tableOfContents: "목차",
@@ -231,6 +233,7 @@ const DEFAULT_LABELS: UILabels = {
 	diffUnchanged: "변경 없음",
 	diffEmpty: "변경 사항이 없습니다",
 	diffMore: (count) => `나머지 ${count}줄 보기`,
+	diffLess: (count) => `${count}줄 접기`,
 	trendUp: "증가",
 	trendDown: "감소",
 	trendFlat: "변동 없음",

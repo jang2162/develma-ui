@@ -5,15 +5,20 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { CommandPalette } from "../../components/command-palette/CommandPalette.tsx";
 import { useConfirm } from "../../components/confirm-dialog/useConfirm.tsx";
 import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
+import { DiffView } from "../../components/diff-view/DiffView.tsx";
 import { DocTabList } from "../../components/doc-tabs/DocTabList.tsx";
+import { SettingsRow } from "../../components/settings/SettingsRow.tsx";
 import { useLabels } from "../../labels.ts";
 import { Alert } from "../../primitives/alert/Alert.tsx";
 import { Chip } from "../../primitives/badge/Chip.tsx";
 import { Button } from "../../primitives/Button.tsx";
+import { FileUpload } from "../../primitives/file-upload/FileUpload.tsx";
 import { NumberInput } from "../../primitives/input/NumberInput.tsx";
 import { ShortcutInput } from "../../primitives/input/ShortcutInput.tsx";
+import { MenuItem } from "../../primitives/menu/Menu.tsx";
 import { Pagination } from "../../primitives/pagination/Pagination.tsx";
 import { Spinner } from "../../primitives/Spinner.tsx";
+import { SplitButton } from "../../primitives/split-button/SplitButton.tsx";
 import { Tabs } from "../../primitives/tabs/Tabs.tsx";
 import { toast } from "../../primitives/toast/toaster.ts";
 import { type UILabels, UIProvider } from "../../UIProvider.tsx";
@@ -39,6 +44,11 @@ const ENGLISH: Partial<UILabels> = {
 	closeTab: (name) => `Close ${name}`,
 	totalItems: (total) => `${total} items`,
 	currentPage: (page, count) => `Page ${page} of ${count}`,
+	moreActions: (action) => `${action} menu`,
+	reset: "Reset to default",
+	dropFiles: "Click to choose files, or drag them here",
+	diffMore: (count) => `Show ${count} more lines`,
+	diffLess: (count) => `Hide ${count} lines`,
 	keyNames: { ",": "Comma" },
 };
 
@@ -66,6 +76,16 @@ const Everything = ({ labels }: { labels?: Partial<UILabels> }) => (
 		<CommandPalette isOpen={false} onOpenChange={() => {}} shortcut={null}>
 			{[]}
 		</CommandPalette>
+		<SplitButton label="저장" items={<MenuItem id="a">가</MenuItem>} />
+		<SettingsRow label="언어" onReset={() => {}} />
+		<FileUpload />
+		<DiffView
+			maxRows={1}
+			rows={[
+				{ kind: "added", text: "가" },
+				{ kind: "added", text: "나" },
+			]}
+		/>
 		<Asks />
 	</UIProvider>
 );
@@ -82,6 +102,12 @@ export const FromOnePlace: Story = {
 		await expect(screen.getByRole("button", { name: /Comma/ })).toBeVisible();
 		await expect(screen.getByText("42 items")).toBeVisible();
 		await expect(screen.getByText("Page 2 of 9")).toBeInTheDocument();
+		await expect(button("저장 menu")).toBeVisible();
+		await expect(button("Reset to default")).toBeVisible();
+		await expect(screen.getByText("Click to choose files, or drag them here")).toBeVisible();
+		await expect(screen.getByText("Show 1 more lines")).toBeVisible();
+		await userEvent.click(screen.getByText("Show 1 more lines"));
+		await expect(screen.getByText("Hide 1 lines")).toBeVisible();
 		// 안 준 것은 그대로다.
 		await expect(screen.getByRole("navigation", { name: "페이지 이동" })).toBeVisible();
 
@@ -102,10 +128,15 @@ export const FromOnePlace: Story = {
 export const KoreanByDefault: Story = {
 	render: () => <Everything />,
 	play: async () => {
-		for (const name of ["복사", "닫기", "가 제거", "나 닫기"]) await expect(button(name)).toBeInTheDocument();
+		for (const name of ["복사", "닫기", "가 제거", "나 닫기", "저장 메뉴", "기본값으로"])
+			await expect(button(name)).toBeInTheDocument();
 		await expect(screen.getByRole("status", { name: "불러오는 중" })).toBeVisible();
 		await expect(screen.getByRole("button", { name: /쉼표/ })).toBeVisible();
 		await expect(screen.getByText("전체 42건")).toBeVisible();
+		await expect(screen.getByText("9페이지 중 2페이지")).toBeInTheDocument();
+		await expect(screen.getByText("눌러서 파일을 선택하거나 끌어다 놓으세요")).toBeVisible();
+		await userEvent.click(screen.getByText("나머지 1줄 보기"));
+		await expect(screen.getByText("1줄 접기")).toBeVisible();
 	},
 };
 

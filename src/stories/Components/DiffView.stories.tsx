@@ -386,15 +386,21 @@ export const NoWrap: Story = {
 	},
 };
 
-/** `maxRows` 를 넘은 줄은 접는다. */
+const FIVE = ["가", "나", "다", "라", "마"].map((text) => ({ kind: "added" as const, text }));
+
+/** `maxRows` 를 넘은 줄은 접는다. 펼치면 글이 접기로 바뀐다. 앱이 `moreLabel` 만 준 곳은 펼쳐도 그 글이다. */
 export const Folded: Story = {
 	parameters: { controls: { disable: true } },
 	render: () => (
 		<>
+			<DiffView aria-label="긴 것" maxRows={2} rows={FIVE} />
+			<DiffView aria-label="앱의 글" maxRows={2} rows={FIVE} moreLabel={(count) => `${count} more`} />
 			<DiffView
-				aria-label="긴 것"
+				aria-label="앱의 글 둘"
 				maxRows={2}
-				rows={["가", "나", "다", "라", "마"].map((text) => ({ kind: "added", text }))}
+				rows={FIVE}
+				moreLabel={(count) => `${count} more`}
+				lessLabel={(count) => `${count} less`}
 			/>
 			<DiffView aria-label="짧은 것" maxRows={2} rows={[{ kind: "added", text: "가" }]} />
 		</>
@@ -404,8 +410,24 @@ export const Folded: Story = {
 		await expect(short!.querySelector("details")).toBeNull();
 		await expect(within(long!).getByText("나")).toBeVisible();
 		await expect(within(long!).getByText("다")).not.toBeVisible();
-		await userEvent.click(within(long!).getByText("나머지 3줄 보기"));
+		const summary = (name: string) =>
+			within(canvasElement).getByRole("group", { name }).querySelector<HTMLElement>("summary")!;
+		await expect(summary("긴 것").innerText).toBe("나머지 3줄 보기");
+		await userEvent.click(summary("긴 것"));
 		await expect(within(long!).getByText("마")).toBeVisible();
+		await expect(summary("긴 것").innerText).toBe("3줄 접기");
+		await userEvent.click(summary("긴 것"));
+		await expect(within(long!).getByText("마")).not.toBeVisible();
+		await expect(summary("긴 것").innerText).toBe("나머지 3줄 보기");
+
+		for (const [name, opened] of [
+			["앱의 글", "3 more"],
+			["앱의 글 둘", "3 less"],
+		] as const) {
+			await expect(summary(name).innerText).toBe("3 more");
+			await userEvent.click(summary(name));
+			await expect(summary(name).innerText).toBe(opened);
+		}
 	},
 };
 

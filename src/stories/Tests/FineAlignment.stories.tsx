@@ -427,7 +427,7 @@ export const SettingsResetKeepsRow: Story = {
 	play: async ({ canvasElement }) => {
 		const rows = (name: string) => [...canvasElement.querySelectorAll(`[data-row="${name}"]`)];
 		const fieldOf = (row: Element) => rect(within(row as HTMLElement).getByRole("button", { name: /한국어/ }));
-		const resetOf = (row: Element) => within(row as HTMLElement).getByRole("button", { name: /되돌리기|기본값/ });
+		const resetOf = (row: Element) => within(row as HTMLElement).getByRole("button", { name: "기본값으로" });
 		for (const width of [300, 700])
 			for (const [index, before] of rows(`${width} false`).entries()) {
 				const after = rows(`${width} true`)[index]!;

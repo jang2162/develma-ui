@@ -19,6 +19,10 @@ const DIFF_MORE =
 
 const DIFF_MORE_ICON = "ui:group-open/more:rotate-180";
 
+/** 스크립트 없이 펼쳐지므로 글도 CSS 로 바꾼다. 감춘 쪽은 낭독기에도 없다. */
+const DIFF_MORE_CLOSED = "ui:group-open/more:hidden";
+const DIFF_MORE_OPEN = "ui:hidden ui:group-open/more:inline";
+
 /** 이어진 같은 종류의 줄 묶음. `relative` 가 없으면 낭독기용 글이 화면 밖에 놓여 바깥에 스크롤이 생긴다. */
 const diffRunCva = cva({
 	base: "ui:relative ui:block",
@@ -55,4 +59,14 @@ const diffGapCva = cva({
 
 const diffEmptyCva = cva({ base: "ui:block ui:px-(--ui-gap) ui:py-1 ui:text-muted" });
 
-export { DIFF_MORE, DIFF_MORE_ICON, diffEmptyCva, diffGapCva, diffLineCva, diffRunCva, diffViewCva };
+export {
+	DIFF_MORE,
+	DIFF_MORE_CLOSED,
+	DIFF_MORE_ICON,
+	DIFF_MORE_OPEN,
+	diffEmptyCva,
+	diffGapCva,
+	diffLineCva,
+	diffRunCva,
+	diffViewCva,
+};

@@ -214,11 +214,11 @@ export const StatusAndReset: Story = {
 		reset.mockClear();
 		const live = canvasElement.querySelector('[aria-live="polite"]');
 		await expect(live).toHaveTextContent("");
-		await expect(canvas.queryByRole("button", { name: "되돌리기" })).toBeNull();
+		await expect(canvas.queryByRole("button", { name: "기본값으로" })).toBeNull();
 
 		await userEvent.click(canvas.getByRole("switch", { name: "소리" }));
 		await expect(live).toHaveTextContent("변경됨");
-		await userEvent.click(canvas.getByRole("button", { name: "되돌리기" }));
+		await userEvent.click(canvas.getByRole("button", { name: "기본값으로" }));
 		await expect(reset).toHaveBeenCalledOnce();
 		await expect(canvas.getByRole("switch", { name: "소리" })).not.toBeChecked();
 		await expect(live).toHaveTextContent("");
