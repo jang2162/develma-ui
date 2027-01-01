@@ -4,7 +4,14 @@ import { FormValidationContext } from "react-aria-components";
 
 import { FieldContext, type FieldControlProps } from "../FieldContext.ts";
 import { twMerge } from "../tw.ts";
-import { FIELD_DESCRIPTION, FIELD_ERROR, FIELD_LABEL, FIELD_REQUIRED, FIELD_ROOT } from "./field.styles.ts";
+import {
+	FIELD_DESCRIPTION,
+	FIELD_ERROR,
+	FIELD_LABEL,
+	FIELD_NO_ERROR,
+	FIELD_REQUIRED,
+	FIELD_ROOT,
+} from "./field.styles.ts";
 import { useFormField, type Validate } from "./useFormField.ts";
 
 type FieldProps = {
@@ -111,12 +118,18 @@ const Field = ({
 				<FieldContext value={controlProps}>{children}</FieldContext>
 			</FormValidationContext>
 
-			{/* 오류가 입력에 가장 가깝다. 설명은 고칠 때 필요하므로 오류가 있어도 남긴다. */}
-			{showError ? (
-				<span {...errorMessageProps} className={FIELD_ERROR}>
-					{resolvedError}
-				</span>
-			) : null}
+			{/*
+			 * 오류가 입력에 가장 가깝다. 설명은 고칠 때 필요하므로 오류가 있어도 남긴다.
+			 *
+			 * 낭독기가 오류를 읽는 자리라 오류가 없을 때도 둔다. 폼이 막혀 초점이 옮겨 갈 때는 초점이 읽으므로 끈다.
+			 */}
+			<div aria-live={form.isReadByFocus ? "off" : "polite"} className={showError ? undefined : FIELD_NO_ERROR}>
+				{showError ? (
+					<div {...errorMessageProps} className={FIELD_ERROR}>
+						{resolvedError}
+					</div>
+				) : null}
+			</div>
 			{description ? (
 				<span {...descriptionProps} className={FIELD_DESCRIPTION}>
 					{description}

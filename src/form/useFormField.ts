@@ -29,6 +29,12 @@ type UseFormFieldResult = {
 	/** 값이 바뀌었다. 보이던 오류를 지우고 다시 잰다. */
 	onEdited: () => void;
 
+	/**
+	 * 폼이 막혀 생긴 오류다. 첫 틀린 칸으로 초점이 가면서 그 칸의 오류가 읽히므로 따로 알리지 않는다. 알리면 같은 글을 두 번 읽고,
+	 * 아직 안 간 칸의 오류까지 한꺼번에 읽는다.
+	 */
+	isReadByFocus: boolean;
+
 	/** 서버의 답을 보이고 있다. 칸의 모양은 `Field` 가 단다. */
 	isAnswered: boolean;
 
@@ -122,10 +128,11 @@ const useFormField = (options: {
 	// 무엇을 지웠고 언제 막혔는지를 값에 함께 적는다. 참과 거짓만 두고 전송 때 되돌리면, 늦춘 「지우기」 나 React 가 남겨 둔 갱신이
 	// 전송 뒤에 적용돼 새 답을 숨기고 지운 오류를 되살린다.
 	const [clearedAnswer, setClearedAnswer] = useState<object | null>(null);
-	const [blocked, setBlocked] = useState({ message: "", submitGeneration });
+	const [blocked, setBlocked] = useState({ message: "", isReadByFocus: false, submitGeneration });
 	// 전송됐다는 것은 검사를 통과했다는 뜻이라, 앞 전송의 오류는 보이지 않는다.
 	const nativeError = blocked.submitGeneration === submitGeneration ? blocked.message : "";
-	const setNativeError = (message: string) => setBlocked({ message, submitGeneration });
+	const setNativeError = (message: string, isReadByFocus = false) =>
+		setBlocked({ message, isReadByFocus, submitGeneration });
 
 	/** 값을 실은 입력들. `NumberInput` 처럼 보이는 입력과 따로인 부품이 있고, 라디오와 체크박스는 여럿이다. */
 	const findValues = (): HTMLInputElement[] =>
@@ -209,7 +216,7 @@ const useFormField = (options: {
 				event.preventDefault();
 				return;
 			}
-			latest.current.setNativeError(control.validationMessage);
+			latest.current.setNativeError(control.validationMessage, true);
 			// 첫 무효 컨트롤이면 포커스를 복원한다(아래 preventDefault 가 브라우저 기본 포커스를 막으므로).
 			if (firstInvalidControl(form) === event.target) control.focus();
 			event.preventDefault(); // 브라우저 기본 검증 툴팁 억제.
@@ -261,12 +268,15 @@ const useFormField = (options: {
 	}, [isAnswered, wrapperRef]);
 
 	// 우선순위: 수동 override > 서버 > 네이티브/커스텀.
-	const shared = { isDerived: false, onEdited, isAnswered, innerErrors };
+	const shared = { isDerived: false, isReadByFocus: false, onEdited, isAnswered, innerErrors };
 	if (isManual) {
 		return { ...shared, isInvalid: manualIsInvalid ?? false, errorMessage: manualErrorMessage };
 	}
 	if (isAnswered) return { ...shared, isInvalid: true, errorMessage: serverError, isDerived: true };
-	if (nativeError) return { ...shared, isInvalid: true, errorMessage: nativeError, isDerived: true };
+	if (nativeError) {
+		const { isReadByFocus } = blocked;
+		return { ...shared, isInvalid: true, errorMessage: nativeError, isDerived: true, isReadByFocus };
+	}
 	return { ...shared, isInvalid: false, errorMessage: undefined };
 };
 
