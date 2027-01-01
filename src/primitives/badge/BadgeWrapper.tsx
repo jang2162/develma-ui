@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { twMerge } from "../../tw.ts";
 import { type BADGE_COLOR, badgeWrapperPositionCva, countCva, dotCva } from "./badge.styles.ts";
+import { countText } from "./count-text.ts";
 
 type BadgeWrapperProps = {
 	/** 감쌀 대상 — 보통 IconButton·Avatar */
@@ -76,7 +77,7 @@ const BadgeWrapper = ({
 					{showDot ? (
 						<span className={dotCva({ color })} />
 					) : count !== undefined ? (
-						<span className={countCva({ color })}>{max !== undefined && count > max ? `${max}+` : count}</span>
+						<span className={countCva({ color })}>{countText(count, max)}</span>
 					) : null}
 				</span>
 			) : null}

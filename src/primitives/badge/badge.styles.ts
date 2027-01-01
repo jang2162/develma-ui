@@ -40,6 +40,14 @@ const badgeCva = cva({
 	defaultVariants: { color: "default", variant: "soft", shape: "rounded" },
 });
 
+/** 수를 적는 배지. 여백을 숫자 폭에서 빼서 한 자리가 어느 크기에서나 정사각이다. 숫자가 바뀌어도 폭이 흔들리지 않는다. */
+const badgeCountCva = cva({
+	base: "ui:relative ui:min-w-(--_ui-badge-h) ui:px-[calc((var(--_ui-badge-h)_-_1ch)/2)] ui:tabular-nums",
+	variants: {
+		solid: TONE_FILL,
+	},
+});
+
 /** 겹침 배지의 점 — 숫자 없이 존재만 알린다 */
 const dotCva = cva({
 	base: "ui:block ui:size-2 ui:rounded-full ui:forced-colors:bg-[CanvasText]",
@@ -98,6 +106,6 @@ const iconBadgePositionCva = cva({
 	defaultVariants: { kind: "count" },
 });
 
-export { BADGE_TONES, badgeCva, badgeWrapperPositionCva, countCva, dotCva, iconBadgePositionCva };
+export { BADGE_TONES, badgeCountCva, badgeCva, badgeWrapperPositionCva, countCva, dotCva, iconBadgePositionCva };
 
 export type { BADGE_COLOR, BADGE_VARIANT };

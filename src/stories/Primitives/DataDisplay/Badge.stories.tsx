@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 
 import { Badge } from "../../../primitives/badge/Badge.tsx";
+import { contrastRatio } from "../../test-utils/colorMetrics.ts";
 import { boxOf, DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
 import { TRANSPARENT, uiColor } from "../../test-utils/uiColor.ts";
 
@@ -146,3 +147,109 @@ export const Shapes: Story = {
 		await expect(radiusOf(badgeOf(canvas.getByText("sharp"))), "shape=sharp-corner 가 각지지 않았습니다.").toBe("0px");
 	},
 };
+
+/** 수를 적는다. 넘치면 「99+」 이고 0 이면 사라진다. 낭독기는 무엇의 수인지까지 읽는다. */
+export const Count: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<div className="flex flex-col items-start gap-2">
+			<a href="#home">
+				홈 <Badge count={4} color="warn" label="답할 것 4개" />
+			</a>
+			<a href="#notice">
+				공지 <Badge count={128} color="danger" variant="solid" label="읽지 않은 글 128개" />
+			</a>
+			<a href="#edge">
+				끝 <Badge count={99} label="99개" />
+			</a>
+			<a href="#few">
+				적게 <Badge count={10} max={9} label="10개" />
+			</a>
+			<a href="#none">
+				없음 <Badge count={0} label="0개" />
+			</a>
+			<a href="#zero">
+				영 <Badge count={0} showZero label="0개" />
+			</a>
+		</div>
+	),
+
+	play: async ({ canvasElement }) => {
+		const links = within(canvasElement).getAllByRole("link");
+		const seen = links.map((link) => link.querySelector('[aria-hidden="true"]')?.textContent ?? null);
+		await expect(seen).toEqual(["4", "99+", "99", "9+", null, "0"]);
+		for (const name of ["홈 답할 것 4개", "공지 읽지 않은 글 128개", "없음"])
+			await expect(within(canvasElement).getByRole("link", { name })).toBeVisible();
+	},
+};
+
+/** 숫자가 바뀌어도 폭이 흔들리지 않고, 한 자리도 높이만큼 넓다. */
+export const CountKeepsWidth: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<DensityRows>
+			{[1, 8, 11, 88].map((count) => (
+				<Badge
+					key={count}
+					count={count}
+					variant="solid"
+					color="danger"
+					label={`${count}개`}
+					data-testid={`n${count}`}
+				/>
+			))}
+		</DensityRows>
+	),
+
+	play: async ({ canvasElement }) => {
+		const sizes = readDensities(canvasElement, (row) =>
+			["n1", "n8", "n11", "n88"].map((id) => row.getByTestId(id).getBoundingClientRect()),
+		);
+		for (const [one, eight, eleven, more] of sizes) {
+			await expect(one!.width).toBeCloseTo(one!.height, 0);
+			await expect(eight!.width).toBeCloseTo(one!.width, 1);
+			await expect(more!.width).toBeCloseTo(eleven!.width, 1);
+		}
+		await expect(sizes.map(([one]) => one!.height)).toEqual([18, 20, 24]);
+	},
+};
+
+/** `solid` 는 진한 바탕의 알약이다. 아이콘 위의 수(`BadgeWrapper`)와 같은 색이다. */
+export const SolidCount: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<div className="flex gap-2">
+			{COLORS.map((color) => (
+				<Badge key={color} color={color} variant="solid" count={7} label={color} data-testid={color} />
+			))}
+			<Badge color="danger" variant="solid" shape="rounded" count={7} label="네모" data-testid="given" />
+		</div>
+	),
+
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const FILL = {
+			default: "muted",
+			primary: "accent",
+			danger: "danger-text",
+			warn: "warn-text",
+			success: "success-text",
+			info: "info-text",
+		};
+		for (const color of COLORS) {
+			const { backgroundColor, color: text, borderTopLeftRadius } = getComputedStyle(canvas.getByTestId(color));
+			await expect(backgroundColor, color).toBe(uiColor(FILL[color]));
+			await expect(contrastRatio(text, backgroundColor), color).toBeGreaterThanOrEqual(4.5);
+			await expect(Number.parseFloat(borderTopLeftRadius), color).toBeGreaterThan(10);
+		}
+		await expect(radiusOf(canvas.getByTestId("given"))).toBe("4px");
+	},
+};
+
+// @ts-expect-error 무엇의 수인지 안 적었다
+void (<Badge count={3} />);
+// @ts-expect-error 수와 글을 함께 줄 수 없다
+void (<Badge count={3} label="셋" children="셋" />);
