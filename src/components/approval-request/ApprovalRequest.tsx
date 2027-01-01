@@ -74,6 +74,12 @@ type ApprovalRequestProps = {
 	/** `command` 가 잘린 것인가. 그렇다고 적는다. `fullCommand` 를 주면 저절로 그렇다 */
 	isCommandCut?: boolean;
 
+	/**
+	 * 명령을 처음부터 다 보인다. 가운데를 접지 않고, `fullCommand` 가 있으면 `command` 대신 그것을 보인다. 길면 카드가 길어진다. 앞뒤의
+	 * 이야기를 보지 않고 답하는 자리에 쓴다. 전체도 앱이 자른 것이면 그것을 `command` 로 주고 `isCommandCut` 을 켠다
+	 */
+	showWholeCommand?: boolean;
+
 	/** 이때가 지나면 답할 수 없다. 남은 시간이 보인다 */
 	expiresAt?: Date | number | string;
 
@@ -213,6 +219,7 @@ const ApprovalRequest = ({
 	command,
 	fullCommand,
 	isCommandCut = fullCommand !== undefined,
+	showWholeCommand = false,
 	expiresAt,
 	status = "pending",
 	outcome,
@@ -238,6 +245,9 @@ const ApprovalRequest = ({
 	const shown = isLate ? "expired" : status;
 	const isPending = shown === "pending";
 	const canAnswer = isPending && !hasContent(blockedReason);
+	// 처음부터 전체를 보이면 줄인 것과 펴는 단추는 둘 까닭이 없다.
+	const isFullShown = showWholeCommand && fullCommand !== undefined;
+	const shownCommand = isFullShown ? fullCommand : command;
 
 	useRecentPresses();
 	const ignoreFor = use(IgnorePressContext);
@@ -310,13 +320,21 @@ const ApprovalRequest = ({
 				{isPending ? <TimeLeft expires={expires} /> : null}
 			</div>
 			{children}
-			{command === undefined ? null : <ApprovalCommand {...{ command, fullCommand, noteId }} isCut={isCommandCut} />}
+			{shownCommand === undefined ? null : (
+				<ApprovalCommand
+					command={shownCommand}
+					fullCommand={isFullShown ? undefined : fullCommand}
+					isCut={isCommandCut && !isFullShown}
+					isWhole={showWholeCommand}
+					noteId={noteId}
+				/>
+			)}
 			<div>
 				{canAnswer ? (
 					<Answers
 						{...{ answers, denyLabel, isDisabled }}
 						pendingAnswer={pendingAnswer ?? ownAnswer}
-						noteId={command === undefined ? undefined : noteId}
+						noteId={shownCommand === undefined ? undefined : noteId}
 						onPress={(answer, event) => void press(answer, event)}
 						onLeaveWithFocus={() => {
 							hadFocus.current = true;

@@ -173,6 +173,7 @@ export type ApprovalRequestProps = {
     command?: string;
     fullCommand?: string;
     isCommandCut?: boolean;
+    showWholeCommand?: boolean;
     expiresAt?: Date | number | string;
     status?: APPROVAL_STATUS;
     outcome?: ReactNode;

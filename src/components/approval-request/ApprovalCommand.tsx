@@ -30,19 +30,21 @@ type ApprovalCommandProps = {
 	command: string;
 	fullCommand: string | undefined;
 	isCut: boolean;
+	/** 길어도 접지 않는다 */
+	isWhole: boolean;
 	/** 다 보이지 않는다는 글의 `id`. 허용하는 단추가 가리킨다. 다 보이면 비어 있다 */
 	noteId: string;
 };
 
 /** 허락을 구하는 명령. 길면 가운데를 접고, 앱이 자른 것이면 그렇다고 적는다. */
-const ApprovalCommand = ({ command, fullCommand, isCut, noteId }: ApprovalCommandProps) => {
+const ApprovalCommand = ({ command, fullCommand, isCut, isWhole, noteId }: ApprovalCommandProps) => {
 	const labels = useLabels();
 	const [isUnfolded, setUnfolded] = useState(false);
 	const [isFull, setFull] = useState(false);
 	const showsFull = isFull && fullCommand !== undefined;
 	// Windows 의 줄바꿈은 숨은 글자가 아니다.
 	const text = (showsFull ? fullCommand : command).replace(/\r\n/g, "\n");
-	const fold = showsFull ? null : foldCommand(text);
+	const fold = showsFull || isWhole ? null : foldCommand(text);
 
 	return (
 		<div>
