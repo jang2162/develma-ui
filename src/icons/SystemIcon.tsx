@@ -49,6 +49,12 @@ const SHAPES = {
 			<path d="m13 17 5-5-5-5" />
 		</>
 	),
+	chevronsUpDown: (
+		<>
+			<path d="m7 15 5 5 5-5" />
+			<path d="m7 9 5-5 5 5" />
+		</>
+	),
 	close: (
 		<>
 			<path d="M18 6 6 18" />

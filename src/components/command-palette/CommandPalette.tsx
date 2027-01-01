@@ -15,6 +15,7 @@ import {
 } from "react-aria-components";
 
 import type { COLOR } from "../../constant.ts";
+import { IconSizeContext } from "../../contexts.ts";
 import { HideOutside } from "../../hide-outside.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { useLabels } from "../../labels.ts";
@@ -300,7 +301,7 @@ const CommandItem = ({
 				 */}
 				{hasContent(icon) ? (
 					<span aria-hidden="true" className="ui:flex ui:shrink-0 ui:items-center">
-						{icon}
+						<IconSizeContext value="control">{icon}</IconSizeContext>
 					</span>
 				) : null}
 				<span className="ui:truncate">{children}</span>

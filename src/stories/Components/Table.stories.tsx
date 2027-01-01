@@ -235,8 +235,8 @@ const SortableTable = () => {
 
 /**
  * 회귀 가드 — 정렬. `aria-sort` 는 RAC 소유이므로 하드코딩하지 않고 실제 출력을 단언하고,
- * `onSortChange` 인자는 절대값으로 본다. 지시자 아이콘은 방향에 따라 글리프가 바뀌어야 하고,
- * `aria-hidden` 이라 columnheader 접근명을 오염시키지 않아야 한다.
+ * `onSortChange` 인자는 절대값으로 본다. 지시자 아이콘은 방향에 따라 글리프가 바뀌어야 하고(정렬할 수 있지만 지금 정렬하지 않은
+ * 열은 위아래 화살표), `aria-hidden` 이라 columnheader 접근명을 오염시키지 않아야 한다.
  */
 export const Sorting: Story = {
 	args: { children: null },
@@ -255,9 +255,10 @@ export const Sorting: Story = {
 		await expect(ageHeader()).toHaveAttribute("aria-sort", "none");
 		await expect(roleHeader(), "정렬 불가 열에는 aria-sort 가 없어야 합니다.").not.toHaveAttribute("aria-sort");
 
-		// 지시자는 현재 정렬 열에만.
 		await expect(indicator(nameHeader())).toBe("arrowUp");
-		await expect(indicator(ageHeader())).toBe(null);
+		await expect(indicator(ageHeader())).toBe("chevronsUpDown");
+		await expect(indicator(roleHeader()), "정렬할 수 없는 열에는 표시가 없다").toBe(null);
+		const width = nameHeader().getBoundingClientRect().width;
 
 		// 같은 열 재클릭 → 방향 토글(절대값).
 		await userEvent.click(nameHeader());
@@ -269,11 +270,9 @@ export const Sorting: Story = {
 		await userEvent.click(ageHeader());
 		await expect(onSortChange).toHaveBeenLastCalledWith({ column: "age", direction: "ascending" });
 		await expect(ageHeader()).toHaveAttribute("aria-sort", "ascending");
-		await expect(nameHeader(), "정렬 열이 바뀌면 이전 열 지시자는 사라져야 합니다.").toHaveAttribute(
-			"aria-sort",
-			"none",
-		);
-		await expect(indicator(nameHeader())).toBe(null);
+		await expect(nameHeader()).toHaveAttribute("aria-sort", "none");
+		await expect(indicator(nameHeader())).toBe("chevronsUpDown");
+		await expect(nameHeader().getBoundingClientRect().width, "정렬을 바꿔도 열 폭이 그대로다").toBe(width);
 
 		await expect(onSortChange).toHaveBeenCalledTimes(2);
 	},

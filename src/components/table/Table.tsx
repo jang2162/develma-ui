@@ -15,6 +15,7 @@ import {
 	Row as AriaRow,
 	type Selection,
 	type SortDescriptor,
+	type SortDirection,
 	Table as AriaTable,
 	TableBody as AriaTableBody,
 	TableHeader as AriaTableHeader,
@@ -31,6 +32,7 @@ import {
 	ALIGN_CLASS,
 	bodyCellCva,
 	CELL_STACK,
+	columnLabelCva,
 	EMPTY_BODY,
 	EMPTY_BODY_STACK,
 	emptyStateCva,
@@ -197,6 +199,14 @@ type ColumnProps = {
 	children: ReactNode;
 };
 
+/** 지금 정렬한 열이 아니어도 자리를 차지한다. 정렬할 수 있다고 알리고, 정렬을 바꿀 때 열 폭이 흔들리지 않는다. */
+const SortIcon = ({ direction }: { direction: SortDirection | undefined }) =>
+	direction === undefined ? (
+		<SystemIcon name="chevronsUpDown" size="control-sm" className="ui:text-control" />
+	) : (
+		<SystemIcon name={direction === "ascending" ? "arrowUp" : "arrowDown"} size="control-sm" />
+	);
+
 const Column = ({ align = "start", width, className, children, ...rest }: ColumnProps) => {
 	const { stack } = useContext(TableLookContext);
 	const live = useUnblockedStyle(width === undefined ? undefined : { width });
@@ -209,11 +219,9 @@ const Column = ({ align = "start", width, className, children, ...rest }: Column
 			className={twMerge(headerCellCva(), ALIGN_CLASS[align], stack && HEADER_CELL_STACK, className)}
 		>
 			{({ allowsSorting, sortDirection }) => (
-				<span className="ui:inline-flex ui:items-center ui:gap-1 ui:align-top">
+				<span className={columnLabelCva({ iconFirst: align === "end", stack })}>
 					{children}
-					{allowsSorting && sortDirection ? (
-						<SystemIcon name={sortDirection === "ascending" ? "arrowUp" : "arrowDown"} />
-					) : null}
+					{allowsSorting ? <SortIcon direction={sortDirection} /> : null}
 				</span>
 			)}
 		</AriaColumn>

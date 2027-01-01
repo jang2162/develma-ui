@@ -8,6 +8,7 @@ import { Stat } from "../../components/stat/Stat.tsx";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../../components/table/Table.tsx";
 import { Tree } from "../../components/tree/Tree.tsx";
 import { TreeItem } from "../../components/tree/TreeItem.tsx";
+import { SystemIcon } from "../../icons/SystemIcon.tsx";
 import { Button } from "../../primitives/Button.tsx";
 import { ColorPicker } from "../../primitives/color-picker/ColorPicker.tsx";
 import { Combobox, ComboboxItem } from "../../primitives/combobox/Combobox.tsx";
@@ -29,12 +30,14 @@ type Story = StoryObj;
 const noop = () => {};
 const rect = (element: Element) => element.getBoundingClientRect();
 const middle = (element: Element) => (rect(element).top + rect(element).bottom) / 2;
-/** 그 글이 든 요소에서 글이 시작하는 자리. 요소의 여백과 앞의 아이콘은 빼고 잰다. */
-const textStart = (element: Element) => {
+/** 그 요소에 바로 든 글의 상자. 요소의 여백과 앞의 아이콘은 빼고 잰다. */
+const textBox = (element: Element) => {
 	const range = document.createRange();
 	range.selectNode([...element.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).at(-1)!);
-	return range.getBoundingClientRect().left;
+	return range.getBoundingClientRect();
 };
+const textStart = (element: Element) => textBox(element).left;
+const textEnd = (element: Element) => textBox(element).right;
 const near = async (actual: number, expected: number, what: string) =>
 	expect(Math.abs(actual - expected), `${what}: ${actual} 와 ${expected}`).toBeLessThanOrEqual(0.6);
 
@@ -274,5 +277,82 @@ export const ListUnderField: Story = {
 			await userEvent.keyboard("{Escape}");
 			await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
 		}
+	},
+};
+
+const Ages = () => (
+	<Table aria-label="나이" sortDescriptor={{ column: "age", direction: "ascending" }}>
+		<TableHeader>
+			<Column id="name" isRowHeader allowsSorting>
+				이름
+			</Column>
+			<Column id="age" align="end" allowsSorting>
+				나이
+			</Column>
+		</TableHeader>
+		<TableBody>
+			<Row>
+				<Cell>김하늘</Cell>
+				<Cell align="end">32</Cell>
+			</Row>
+		</TableBody>
+	</Table>
+);
+
+/** 정렬 표시는 정한 크기(작은 아이콘)이고, 숫자 열의 이름은 표시가 있어도 숫자의 끝에 맞는다. */
+export const SortIcons: Story = {
+	render: () => (
+		<DensityRows>
+			<Ages />
+		</DensityRows>
+	),
+	play: async ({ canvasElement }) => {
+		const sizes = readDensities(canvasElement, (row) =>
+			row.getAllByRole("columnheader").map((header: HTMLElement) => rect(header.querySelector("svg")!).width),
+		);
+		await expect(sizes).toEqual(
+			(["compact", "regular", "comfortable"] as const).map((each) => Array(2).fill(densityValue("icon-sm", each))),
+		);
+		for (const table of within(canvasElement).getAllByRole("grid"))
+			await near(textEnd(within(table).getByText("나이")), textEnd(within(table).getByText("32")), "숫자 열의 이름");
+	},
+};
+
+/** 접힌 표의 머리에서는 모든 열이 「이름, 표시」 순서다. 아래에 맞출 숫자가 없다. */
+export const StackedSortIcons: Story = {
+	render: () => (
+		<div style={{ width: 360 }}>
+			<Table aria-label="접힌 표" narrow="stack">
+				<TableHeader>
+					<Column id="name" isRowHeader allowsSorting>
+						이름
+					</Column>
+					<Column id="age" align="end" allowsSorting>
+						나이
+					</Column>
+				</TableHeader>
+				<TableBody>{[]}</TableBody>
+			</Table>
+		</div>
+	),
+	play: async ({ canvasElement }) => {
+		for (const header of within(canvasElement).getAllByRole("columnheader"))
+			await expect(rect(header.querySelector("svg")!).left).toBeGreaterThan(textStart(header.querySelector("span")!));
+	},
+};
+
+/** 명령 창의 아이콘은 크기를 안 줘도 다른 메뉴와 같은 크기다. */
+export const CommandIcon: Story = {
+	render: () => (
+		<CommandPalette isOpen onOpenChange={noop} shortcut={null}>
+			<CommandItem id="a" icon={<SystemIcon name="plus" />} onAction={noop}>
+				새 문서
+			</CommandItem>
+		</CommandPalette>
+	),
+	play: async () => {
+		const item = await screen.findByRole("menuitem", { name: "새 문서" });
+		await settleMotion();
+		await expect(rect(item.querySelector("svg")!).width).toBe(densityValue("icon", "regular"));
 	},
 };

@@ -115,6 +115,18 @@ const headerCellCva = cva({
 	],
 });
 
+/**
+ * 열의 이름과 정렬 표시. 숫자 열은 표시를 앞에 두어 이름의 끝이 아래 숫자의 끝과 맞는다. 접힌 표의 머리에는 맞출 숫자가 없어 모두 같은
+ * 순서다.
+ */
+const columnLabelCva = cva({
+	base: "ui:inline-flex ui:items-center ui:gap-1 ui:align-top",
+	variants: {
+		iconFirst: { true: "ui:flex-row-reverse", false: "" },
+		stack: { true: "ui:@max-[640px]/table:flex-row", false: "" },
+	},
+});
+
 /** 빈 표의 칸은 react-aria 가 클래스 없이 그려 부분 reset 이 안 닿는다. 앱의 옛 `td` 규칙을 여기서 지운다. */
 const EMPTY_BODY =
 	"ui:data-[empty]:[&>tr>td]:border-0 ui:data-[empty]:[&>tr>td]:bg-transparent ui:data-[empty]:[&>tr>td]:p-0";
@@ -130,6 +142,7 @@ const emptyStateCva = cva({
 export {
 	ALIGN_CLASS,
 	bodyCellCva,
+	columnLabelCva,
 	CELL_STACK,
 	EMPTY_BODY,
 	EMPTY_BODY_STACK,
