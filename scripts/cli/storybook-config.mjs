@@ -382,5 +382,13 @@ body.sb-show-main,
 .docs-story {
 	background-color: var(--ui-bg);
 	color: var(--ui-fg);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+body.sb-show-main :where(td, th),
+.docs-story :where(td, th) {
+	word-break: normal;
+	overflow-wrap: normal;
 }
 `;

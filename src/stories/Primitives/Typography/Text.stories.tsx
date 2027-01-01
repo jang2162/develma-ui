@@ -40,23 +40,23 @@ export const Playground: Story = {
 	},
 };
 
-/** size 축은 12/14/16/18 단조 증가 램프다(caption·body-sm·body-md·body-lg). */
+/** 크기 넷은 기본 단계에서 12, 12, 14, 16px 이다. */
 export const Sizes: Story = {
 	parameters: { controls: { disable: true } },
 
 	render: () => (
 		<div className="flex flex-col gap-2">
 			<Text as="p" size="xs" data-testid="size-xs">
-				xs — caption 12
+				xs: sub 12 (sm 과 같다)
 			</Text>
 			<Text as="p" size="sm" data-testid="size-sm">
-				sm — body-sm 14
+				sm: sub 12
 			</Text>
 			<Text as="p" size="md" data-testid="size-md">
-				md — body-md 16 (기본)
+				md: text 14 (기본)
 			</Text>
 			<Text as="p" size="lg" data-testid="size-lg">
-				lg — body-lg 18
+				lg: title 16
 			</Text>
 			<Text as="p" data-testid="size-default">
 				size 생략 = md
@@ -93,13 +93,13 @@ export const Colors: Story = {
 	render: () => (
 		<div className="flex flex-col gap-1">
 			<Text as="p" data-testid="color-default">
-				default — on-surface-body
+				default: fg
 			</Text>
 			<Text as="p" color="muted" data-testid="color-muted">
-				muted — on-surface-caption
+				muted: muted
 			</Text>
 			<Text as="p" color="strong" data-testid="color-strong">
-				strong — on-surface-accent
+				strong: fg
 			</Text>
 			<Text as="p" color="primary" data-testid="color-primary">
 				primary

@@ -49,22 +49,22 @@ export const Levels: Story = {
 	render: () => (
 		<div className="flex flex-col gap-2">
 			<Heading level={1} data-testid="level-1">
-				h1 — heading-lg 28
+				h1: display 28
 			</Heading>
 			<Heading level={2} data-testid="level-2">
-				h2 — heading-md 24
+				h2: heading 20
 			</Heading>
 			<Heading level={3} data-testid="level-3">
-				h3 — heading-sm 20
+				h3: heading 20
 			</Heading>
 			<Heading level={4} data-testid="level-4">
-				h4 — title 16
+				h4: title 16
 			</Heading>
 			<Heading level={5} data-testid="level-5">
-				h5 — title 16
+				h5: title 16
 			</Heading>
 			<Heading level={6} data-testid="level-6">
-				h6 — title 16
+				h6: title 16
 			</Heading>
 		</div>
 	),
@@ -88,7 +88,7 @@ export const Levels: Story = {
 			const style = getComputedStyle(element);
 			await expect(style.fontSize).toBe(fontSize);
 			await expect(style.fontWeight).toBe(fontWeight);
-			// 제목 기본색 — on-surface-title(neutral-10). Text 의 기본색(body)과 다르다.
+			// 제목 기본색은 `fg` 다.
 			await expect(style.color).toBe(uiColor("fg"));
 		}
 	},
@@ -104,13 +104,13 @@ export const Sizes: Story = {
 				display 36
 			</Heading>
 			<Heading level={2} size="lg" data-testid="size-lg">
-				heading-lg 28
+				lg: display 28
 			</Heading>
 			<Heading level={2} size="md" data-testid="size-md">
-				heading-md 24
+				md: heading 20
 			</Heading>
 			<Heading level={2} size="sm" data-testid="size-sm">
-				heading-sm 20
+				sm: heading 20
 			</Heading>
 			<Heading level={2} size="title" data-testid="size-title">
 				title 16
@@ -173,14 +173,14 @@ export const LevelSizeSplit: Story = {
 	},
 };
 
-/** 색 축은 `Text` 와 같다 — 기본값만 `on-surface-title` 로 다르다. */
+/** 색 축은 `Text` 와 같다 — 기본은 둘 다 `fg` 다. */
 export const Colors: Story = {
 	parameters: { controls: { disable: true } },
 
 	render: () => (
 		<div className="flex flex-col gap-1">
 			<Heading level={3} size="title" data-testid="color-default">
-				default — on-surface-title
+				default: fg
 			</Heading>
 			<Heading level={3} size="title" color="muted" data-testid="color-muted">
 				muted

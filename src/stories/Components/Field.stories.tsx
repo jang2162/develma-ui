@@ -268,8 +268,8 @@ export const Showcase: Story = {
 				<TextInput defaultValue="" />
 			</Field>
 			<Field
-				label="에러 우선(설명 숨김)"
-				description="이 설명은 에러가 있으면 숨겨진다"
+				label="에러와 설명이 함께"
+				description="설명은 에러가 있어도 남는다"
 				errorMessage="형식이 올바르지 않습니다"
 				isInvalid
 			>

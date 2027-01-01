@@ -27,4 +27,13 @@ body.sb-show-main,
 	color: var(--ui-fg);
 	font-family: var(--ui-font);
 	font-size: var(--ui-text);
+	/* 앱에서는 `.ui-root` 가 맡는다. 없으면 한글이 낱말 가운데서 끊겨 앱에 없는 모습을 보게 된다. */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+body.sb-show-main :where(td, th),
+.docs-story :where(td, th) {
+	word-break: normal;
+	overflow-wrap: normal;
 }
