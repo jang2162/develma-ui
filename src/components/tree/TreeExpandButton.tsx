@@ -78,7 +78,7 @@ const TreeExpandButton = ({
 						<Spinner size="xs" decorative />
 					</span>
 				) : (
-					<SystemIcon name="chevronDown" data-tree-chevron="" className={treeChevronCva({ isExpanded })} />
+					<SystemIcon name="chevronRight" data-tree-chevron="" className={treeChevronCva({ isExpanded })} />
 				)
 			}
 			className={TREE_EXPANDER_SIZE}

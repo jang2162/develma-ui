@@ -267,15 +267,15 @@ export const Indentation: Story = {
 };
 
 /**
- * 회귀 가드 — chevron 회전.
+ * 회귀 가드 — chevron 의 방향. 접히면 오른쪽, 펴면 아래다. 자식은 아래로 늘어나므로 아코디언처럼 위아래로 뒤집지 않는다.
  *
- * Tailwind v4 에서 `rotate-180` 은 `transform` 이 아니라 **독립 `rotate` 프로퍼티**다.
- * `toHaveClass("ui:rotate-180")` 이나 `.transform` 으로는 원리적으로 못 잡는다
+ * Tailwind v4 에서 `rotate-90` 은 `transform` 이 아니라 **독립 `rotate` 프로퍼티**다.
+ * `toHaveClass("ui:rotate-90")` 이나 `.transform` 으로는 원리적으로 못 잡는다
  * (`transform` 은 "none" 그대로다).
  *
  * `waitFor` 로 감싸는 이유는 `transition-[rotate]` 다 — 클릭 직후에 읽으면 보간 중간값
  * (`0deg`)이 나온다. 기다리는 것이지 단언을 무르게 하는 것이 아니다: 최종값은 여전히
- * `"180deg"` 절대값으로 고정된다.
+ * `"90deg"` 절대값으로 고정된다.
  */
 export const ChevronRotation: Story = {
 	parameters: { controls: { disable: true } },
@@ -287,7 +287,8 @@ export const ChevronRotation: Story = {
 
 		const glyph = () => canvasElement.querySelector<HTMLElement>("[data-tree-chevron]") as HTMLElement;
 
-		// 접힘 — 회전 없음
+		// 접힘 — 오른쪽을 보는 그림, 회전 없음
+		await expect(glyph().dataset.icon).toBe("chevronRight");
 		await expect(getComputedStyle(glyph()).rotate).toBe("none");
 
 		// **소비 경로 가드** — 회전 전이가 `--ui-motion-disclosure` 을 경유해야 한다.
@@ -301,8 +302,8 @@ export const ChevronRotation: Story = {
 
 		await userEvent.click(canvas.getByRole("button", { name: /펼치기/ }));
 
-		// 펼침 — 180deg
-		await waitFor(() => expect(getComputedStyle(glyph()).rotate).toBe("180deg"));
+		// 펼침 — 아래를 본다
+		await waitFor(() => expect(getComputedStyle(glyph()).rotate).toBe("90deg"));
 	},
 };
 

@@ -29,7 +29,7 @@ const treeEmptyCva = cva({ base: "ui:px-(--ui-px) ui:py-6 ui:text-center ui:text
 
 const treeChevronCva = cva({
 	base: "ui:transition-[rotate] ui:duration-[var(--ui-motion-disclosure)]",
-	variants: { isExpanded: { true: "ui:rotate-180", false: "" } },
+	variants: { isExpanded: { true: "ui:rotate-90", false: "" } },
 	defaultVariants: { isExpanded: false },
 });
 
