@@ -9,14 +9,18 @@ const STATUS_BAR =
 
 /** 묶음은 상자를 만들지 않는다. 항목이 모두 한 줄의 형제여야 자리가 모자랄 때 함께 줄어든다. */
 const STATUS_BAR_START = "ui:contents";
-const STATUS_BAR_END = "ui:contents ui:[&>:not(:nth-child(n+2))]:ms-auto";
+/**
+ * 앞의 빈 칸(`::before`)이 남는 자리를 먹어 오른쪽 끝으로 민다. 첫 항목의 여백만으로 밀면 앱이 첫 항목을 감췄을 때 안 밀린다.
+ * 다음 줄로 내려가면 그 줄에는 빈 칸이 없어 첫 항목의 여백이 민다.
+ */
+const STATUS_BAR_END = "ui:contents ui:before:grow ui:before:content-[''] ui:[&>:not(:nth-child(n+2))]:ms-auto";
 
 /**
  * 자리가 넉넉하면 제 글만큼, 모자라면 여덟 글자까지 줄이고, 그래도 모자라면 다음 줄로 간다. `basis` 가 줄일 수 있는 끝이고
- * `max-w-max` 가 제 글의 폭이다.
+ * `max-w-max` 가 제 글의 폭이다. `grow` 가 큰 것은 위의 빈 칸보다 먼저 자리를 받으려는 것이다.
  */
 const statusBarItemCva = cva({
-	base: "ui:inline-flex ui:min-h-(--_ui-chip-h) ui:max-w-max ui:min-w-0 ui:flex-1 ui:basis-[8em] ui:items-center ui:gap-1 ui:px-2 ui:text-start",
+	base: "ui:inline-flex ui:min-h-(--_ui-chip-h) ui:max-w-max ui:min-w-0 ui:grow-999 ui:basis-[8em] ui:items-center ui:gap-1 ui:px-2 ui:text-start",
 	variants: {
 		color: { default: "", ...TONE_TEXT } satisfies Record<STATUS_COLOR, string>,
 		kind: {

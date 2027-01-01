@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, screen, userEvent } from "storybook/test";
+import { expect, fn, screen, userEvent, within } from "storybook/test";
 
 import { StatusBar, StatusBarButton, StatusBarItem } from "../../components/status-bar/StatusBar.tsx";
 import { SystemIcon } from "../../icons/SystemIcon.tsx";
@@ -159,6 +159,55 @@ export const VeryNarrow: Story = {
 			await expect(rect(button(name)).bottom, name).toBeLessThanOrEqual(bottom);
 		}
 		await expect(rect(button("마크다운")).top).toBeGreaterThan(rect(item("저장했습니다")).top);
+	},
+};
+
+const HIDE = { display: "none" };
+
+/** 앱이 좁은 자리에서 첫 항목을 감춰도 나머지가 오른쪽 끝에 붙는다. 감추는 길은 여럿이다. */
+export const HiddenFirstItem: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<>
+			{[
+				<StatusBarItem key="hidden" hidden>
+					감춘 것
+				</StatusBarItem>,
+				<StatusBarItem key="style" style={HIDE}>
+					감춘 것
+				</StatusBarItem>,
+				<StatusBarItem key="empty" isLive />,
+			].map((first) => (
+				<StatusBar
+					key={first.key}
+					label={`${first.key}`}
+					end={
+						<>
+							{first}
+							<StatusBarItem>1,204자</StatusBarItem>
+							<StatusBarButton>마크다운</StatusBarButton>
+						</>
+					}
+				>
+					{items}
+				</StatusBar>
+			))}
+			<div style={{ width: 250 }}>
+				<StatusBar label="좁은 띠" end={<StatusBarButton>마크다운</StatusBarButton>}>
+					{items}
+				</StatusBar>
+			</div>
+		</>
+	),
+	play: async () => {
+		for (const each of screen.getAllByRole("contentinfo")) {
+			const last = within(each).getByRole("button", { name: "마크다운" });
+			await expect(Math.round(rect(each).right - rect(last).right), each.getAttribute("aria-label")!).toBe(4);
+			await expect(rect(within(each).getByText("저장했습니다")).left).toBeLessThan(rect(each).left + 20);
+		}
+		// 다음 줄로 내려간 것도 오른쪽 끝이다.
+		const narrow = screen.getByRole("contentinfo", { name: "좁은 띠" });
+		await expect(rect(narrow).height).toBeGreaterThan(50);
 	},
 };
 
