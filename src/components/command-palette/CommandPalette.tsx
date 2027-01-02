@@ -283,6 +283,9 @@ type CommandItemProps = {
 	/** 실행 콜백 (선택 시 호출 + 팔레트 닫힘) */
 	onAction: () => void;
 
+	/** 골라도 창을 닫지 않는다. 결과를 이어 붙이는 「더 보기」처럼 창 안에서 끝나는 일에 쓴다 */
+	keepOpen?: boolean;
+
 	/** 라벨(가시 텍스트 = 접근명) */
 	children: ReactNode;
 
@@ -319,6 +322,7 @@ type CommandItemProps = {
 
 const CommandItem = ({
 	onAction,
+	keepOpen = false,
 	children,
 	icon,
 	description,
@@ -345,7 +349,7 @@ const CommandItem = ({
 			textValue={textValue}
 			onAction={() => {
 				onAction();
-				close();
+				if (!keepOpen) close();
 			}}
 			className={twMerge(commandItemCva({ color }), className)}
 		>

@@ -986,6 +986,54 @@ export const Loading: Story = {
 	},
 };
 
+/** `keepOpen` 인 줄은 골라도 창이 그대로다. 포커스와 친 글이 남아 이어서 고르고 칠 수 있다. 다른 줄은 전처럼 닫는다. */
+export const KeepOpen: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => {
+		const Pages = () => {
+			const [pages, setPages] = useState(1);
+			return (
+				<Harness defaultOpen paletteProps={{ filter: "none" }}>
+					{Array.from({ length: pages * 2 }, (_, index) => (
+						<CommandItem key={index} id={index} onAction={() => actionSpy("open")}>
+							결과 {index + 1}
+						</CommandItem>
+					))}
+					<CommandItem id="more" keepOpen onAction={() => setPages((now) => now + 1)}>
+						더 보기
+					</CommandItem>
+				</Harness>
+			);
+		};
+		return <Pages />;
+	},
+	play: async () => {
+		actionSpy.mockClear();
+		openChangeSpy.mockClear();
+		const input = await screen.findByRole("textbox", { name: "명령 검색" });
+		await settleMotion();
+		await userEvent.type(input, "문서");
+		const rows = () => screen.getAllByRole("menuitem").length;
+		await expect(rows()).toBe(3);
+
+		await userEvent.click(screen.getByRole("menuitem", { name: "더 보기" }));
+		await waitFor(() => expect(rows()).toBe(5));
+		await expect(input).toHaveFocus();
+		await expect(input).toHaveValue("문서");
+
+		// 줄이 늘어 아래로 밀려도 고르던 줄 그대로라 Enter 로 이어 누를 수 있다.
+		await waitFor(() => expect(screen.getByRole("menuitem", { name: "더 보기" })).toHaveAttribute("data-focused"));
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(rows()).toBe(7));
+		await expect(input).toHaveFocus();
+		await expect(openChangeSpy).not.toHaveBeenCalled();
+
+		await userEvent.click(screen.getByRole("menuitem", { name: "결과 1" }));
+		await expect(actionSpy).toHaveBeenCalledExactlyOnceWith("open");
+		await expect(openChangeSpy).toHaveBeenCalledExactlyOnceWith(false);
+	},
+};
+
 /** 휴대폰에는 Esc 가 없고, 키보드가 올라오면 누를 바깥도 거의 없다. 마우스 기기에는 보이지 않는다. */
 export const TouchClose: Story = {
 	parameters: { controls: { disable: true } },

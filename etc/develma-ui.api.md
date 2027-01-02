@@ -669,6 +669,7 @@ export const CommandItem: (input: CommandItemProps) => JSX.Element;
 // @public (undocumented)
 export type CommandItemProps = {
     onAction: () => void;
+    keepOpen?: boolean;
     children: ReactNode;
     icon?: ReactNode;
     description?: ReactNode;
