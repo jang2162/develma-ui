@@ -83,7 +83,7 @@ const PopoverContent = ({
 						<HideOutside />
 						<AfterClose run={onAfterClose} />
 						<ComposingEscape />
-						<OverlayEscape close={close} />
+						<OverlayEscape close={close} withoutFocus />
 						{children}
 					</>
 				)}

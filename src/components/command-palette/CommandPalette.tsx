@@ -243,7 +243,7 @@ const CommandPalette = ({
 				>
 					<HideOutside />
 					<ComposingEscape />
-					<OverlayEscape close={contextValue.close} />
+					<OverlayEscape close={contextValue.close} withoutFocus />
 					<CommandPaletteContext.Provider value={contextValue}>
 						<Autocomplete
 							filter={filter === "none" ? undefined : contains}

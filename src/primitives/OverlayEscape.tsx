@@ -30,7 +30,8 @@ const isPlainEscape = (event: KeyboardEvent) =>
  *
  * - **위에 띄운 창이 사라지는 동안.** 포커스가 아직 그 안에 있는데, react-aria 는 닫히는 창에서도 Escape 를 받아 없앤다. 빠르게 두 번
  *   눌러 창 둘을 닫으려던 사람은 아래 창이 안 닫힌 것을 본다. 그래서 그 창에 닿기 전에, 문서의 붙잡는 단계에서 받는다.
- * - **포커스가 `body` 로 떨어져 있을 때**(`withoutFocus`). 포커스를 쥔 단추가 꺼지거나 사라지면 react-aria 가 다음 그림에서야 되돌린다.
+ * - **포커스가 `body` 로 떨어져 있을 때**(`withoutFocus`). 포커스를 쥔 단추가 꺼지거나 사라지면, 그리고 위에 띄운 목록이나 상자가 닫히면
+ *   react-aria 가 다음 그림에서야 되돌린다.
  */
 const OverlayEscape = ({ close, withoutFocus = false }: { close: () => void; withoutFocus?: boolean }) => {
 	const marker = useRef<HTMLSpanElement>(null);
