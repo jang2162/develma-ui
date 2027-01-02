@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { type CSSProperties, type ReactNode, useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { Avatar } from "../../primitives/avatar/Avatar.tsx";
 import { Badge } from "../../primitives/badge/Badge.tsx";
@@ -12,6 +12,8 @@ import { Kbd } from "../../primitives/typography/Kbd.tsx";
 import { Text } from "../../primitives/typography/Text.tsx";
 import { DENSITIES, type Density, densityValue } from "../../theme/density.ts";
 import { UIScope } from "../../UIScope.tsx";
+import { engine } from "../test-utils/engine.ts";
+import { nextFrame } from "../test-utils/settleTransitions.ts";
 
 /**
  * 체크박스, 라디오, 스위치의 글이 여러 줄이면 상자가 첫 줄의 가운데에 선다. 한 줄이면 줄의 가운데 그대로다.
@@ -37,19 +39,46 @@ const PARTS: Record<string, Part> = {
 
 type Case = { children?: ReactNode; className?: string; around?: (part: ReactNode) => ReactNode };
 
-/** 크기 셋과 부품 셋마다 모든 경우를 그린다. */
+/**
+ * 글꼴마다 글자의 위와 아래로 차지하는 몫이 다르다. 그것이 다르면 배지나 아이콘이 든 줄이 커지는 만큼도 다르다. 한 글꼴로만 재면 그
+ * 글꼴이 있는 기계에서만 맞는다. WebKit 은 `ascent-override` 를 몰라 뒤의 둘만 다르다.
+ */
+const LOCAL = ["Arial", "Liberation Sans", "DejaVu Sans", "Noto Sans"].map((name) => `local("${name}")`).join(", ");
+const FACES = `
+	@font-face { font-family: "first-line-high"; src: ${LOCAL}; ascent-override: 120%; descent-override: 15%; }
+	@font-face { font-family: "first-line-low"; src: ${LOCAL}; ascent-override: 75%; descent-override: 55%; }
+	@font-face { font-family: "first-line-tall"; src: ${LOCAL}; ascent-override: 130%; descent-override: 60%; }
+`;
+const FONTS: Record<string, string | undefined> = {
+	"앱의 글꼴": undefined,
+	"위가 큰 글꼴": "first-line-high",
+	"아래가 큰 글꼴": "first-line-low",
+	"다 큰 글꼴": "first-line-tall",
+	serif: "serif",
+	monospace: "monospace",
+};
+
+/** 글꼴과 크기 셋과 부품 셋마다 모든 경우를 그린다. */
 const Everywhere = ({ cases }: { cases: Record<string, Case> }) => (
 	<>
-		{DENSITIES.map((density) => (
-			<UIScope key={density} density={density} lock>
-				{Object.entries(PARTS).map(([part, Each]) =>
-					Object.entries(cases).map(([name, { around = (node: ReactNode) => node, ...props }]) => (
-						<div key={part + name} data-case={`${density} ${part} ${name}`} style={{ padding: 2 }}>
-							{around(<Each {...props} />)}
-						</div>
-					)),
-				)}
-			</UIScope>
+		<style>{FACES}</style>
+		{Object.entries(FONTS).map(([font, family]) => (
+			<div key={font} style={family === undefined ? undefined : ({ "--ui-font": family } as CSSProperties)}>
+				<span data-metrics={font} style={{ font: "100px/1 var(--ui-font)" }}>
+					글<i style={{ display: "inline-block" }} />
+				</span>
+				{DENSITIES.map((density) => (
+					<UIScope key={density} density={density} lock>
+						{Object.entries(PARTS).map(([part, Each]) =>
+							Object.entries(cases).map(([name, { around = (node: ReactNode) => node, ...props }]) => (
+								<div key={part + name} data-case={`${density} ${part} ${name}, ${font}`} style={{ padding: 2 }}>
+									{around(<Each {...props} />)}
+								</div>
+							)),
+						)}
+					</UIScope>
+				))}
+			</div>
 		))}
 	</>
 );
@@ -69,8 +98,15 @@ const eachCase = async (
 	root: HTMLElement,
 	check: (label: HTMLElement, name: string, density: Density) => Promise<void>,
 ) => {
+	await document.fonts.ready;
+	// 글꼴을 못 찾아 모두 같은 글꼴로 그려졌으면 여러 번 재는 뜻이 없다.
+	const baselines = [...root.querySelectorAll("[data-metrics]")].map((each) =>
+		Math.round(rect(each.querySelector("i")!).bottom - rect(each).top),
+	);
+	await expect(new Set(baselines).size, baselines.join()).toBeGreaterThanOrEqual(engine() === "webkit" ? 2 : 4);
+
 	const cases = [...root.querySelectorAll<HTMLElement>("[data-case]")];
-	await expect(cases.length).toBeGreaterThanOrEqual(DENSITIES.length * Object.keys(PARTS).length);
+	await expect(cases.length).toBeGreaterThanOrEqual(baselines.length * DENSITIES.length * Object.keys(PARTS).length);
 	for (const each of cases) {
 		const name = each.dataset["case"]!;
 		await check(labelOf(each), name, name.split(" ")[0] as Density);
@@ -82,7 +118,11 @@ const near = async (actual: number, expected: number, what: string, tolerance = 
 
 const Mark = () => <span style={{ display: "inline-block", width: 16, height: 16, background: "currentColor" }} />;
 
-/** 한 줄이면 상자와 글이 줄의 가운데이고, 줄의 높이는 누르는 높이 그대로다. 글줄보다 조금 큰 것이 들어도 그렇다. */
+/** 누르는 높이. 글이 그보다 크면 딱 글만큼이다. */
+const plainHeight = (label: Element, density: Density) =>
+	Math.max(densityValue("h-sm", density), rect(textOf(label)).height);
+
+/** 한 줄이면 상자와 글이 줄의 가운데이고, 줄에 더해지는 높이가 없다. 글줄보다 조금 큰 것이 들어도, 어느 글꼴이어도 그렇다. */
 export const OneLineStaysCentered: Story = {
 	render: () => (
 		<Everywhere
@@ -125,6 +165,16 @@ export const OneLineStaysCentered: Story = {
 						</span>
 					),
 				},
+				"큰 그림": {
+					children: (
+						<span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+							<span style={{ width: 48, height: 48, background: "currentColor" }} />
+							이름 <Badge>새</Badge>
+							<span className="sr-only">낭독기만 읽는 글</span>
+						</span>
+					),
+				},
+				"큰 글": { children: <span style={{ display: "block", fontSize: 24, lineHeight: "36px" }}>큰 글</span> },
 				"작은 글": { children: <span style={{ display: "block", fontSize: 12, lineHeight: "16px" }}>작은 글</span> },
 				"앱이 flex 로": { children: "이름", className: "flex w-full" },
 			}}
@@ -133,7 +183,7 @@ export const OneLineStaysCentered: Story = {
 
 	play: async ({ canvasElement }) => {
 		await eachCase(canvasElement, async (label, name, density) => {
-			await expect(rect(label).height, name).toBe(densityValue("h-sm", density));
+			await near(rect(label).height, plainHeight(label, density), `${name} 높이`, 0.02);
 			await near(middle(boxOf(label)), middle(label), `${name} 상자`);
 			await near(middle(textOf(label)), middle(label), `${name} 글`);
 		});
@@ -155,6 +205,7 @@ export const OneLineInTallerRow: Story = {
 					),
 				},
 				"앱이 키운 줄": { children: "이름", className: "min-h-14" },
+				"앱이 flex 로 키운 줄": { children: "이름", className: "flex min-h-14" },
 			}}
 		/>
 	),
@@ -211,7 +262,7 @@ const MANY: Record<string, Case> = {
 	},
 };
 
-/** 여러 줄이면 상자가 첫 줄에 서고, 누르는 자리는 글보다 작아지지 않는다. */
+/** 여러 줄이면 상자가 첫 줄에 서고, 위아래에 한 줄짜리 항목과 같은 여백이 있다. */
 export const ManyLinesUseTheFirst: Story = {
 	render: () => <Everywhere cases={MANY} />,
 
@@ -220,10 +271,11 @@ export const ManyLinesUseTheFirst: Story = {
 			await expect(rect(textOf(label)).height, `${name}: 여러 줄이어야 재는 뜻이 있다`).toBeGreaterThan(
 				Number.parseFloat(getComputedStyle(label).lineHeight) * 1.5,
 			);
-			await near(middle(boxOf(label)), firstLine(label), name, 1);
-			await expect(rect(label).height, name).toBeGreaterThanOrEqual(
-				Math.max(densityValue("h-sm", density), rect(textOf(label)).height),
-			);
+			await near(middle(boxOf(label)), firstLine(label), name, 0.1);
+			const spare = densityValue("h-sm", density) - Number.parseFloat(getComputedStyle(label).lineHeight);
+			await near(rect(label).height, rect(textOf(label)).height + spare, `${name} 높이`, 0.02);
+			// 그래서 첫 줄이 한 줄짜리 항목의 글과 같은 자리다.
+			await near(firstLine(label) - rect(label).top, densityValue("h-sm", density) / 2, `${name} 첫 줄`, 0.02);
 		});
 	},
 };
@@ -321,6 +373,77 @@ export const SideBySide: Story = {
 			await near(middle(boxOf(many!)), middle(boxOf(one!)), density);
 			for (const each of plain) await expect(rect(each).height, density).toBe(densityValue("h-sm", density));
 		}
+	},
+};
+
+/** 폭이 바뀌어 글이 넘어가거나 돌아오면 여백과 상자가 따라간다. 그러면서 크기를 지켜보는 앱에 오류를 내지 않는다. */
+export const FollowsTheWidth: Story = {
+	render: () => (
+		<div data-testid="box" style={{ width: 400 }}>
+			<Checkbox>자리가 모자라면 여러 줄로 넘어가는 이름</Checkbox>
+		</div>
+	),
+
+	play: async ({ canvasElement }) => {
+		const box = within(canvasElement).getByTestId("box");
+		const label = labelOf(canvasElement);
+		const errors: string[] = [];
+		const onError = (event: ErrorEvent) => errors.push(event.message);
+		window.addEventListener("error", onError);
+		const sizes = new ResizeObserver(() => {});
+		sizes.observe(box);
+
+		for (const width of [400, 120, 400, 120]) {
+			box.style.width = `${width}px`;
+			const isMany = width === 120;
+			await waitFor(() => expect(label.getAttribute("data-ui-lines")).toBe(isMany ? "many" : "one"));
+			await near(rect(label).height, rect(textOf(label)).height + 11, `${width}`, 0.02);
+			await near(middle(boxOf(label)), isMany ? firstLine(label) : middle(label), `${width}`);
+		}
+		await nextFrame();
+		sizes.disconnect();
+		window.removeEventListener("error", onError);
+		await expect(errors).toEqual([]);
+	},
+};
+
+/** 그려지는 그 순간부터 여백이 있다. 한 번 그리고 나서 벌어지면 화면이 흔들린다. */
+export const ReadyBeforePaint: Story = {
+	render: () => {
+		const Later = () => {
+			const [isShown, setShown] = useState(false);
+			return (
+				<>
+					<button type="button" onClick={() => setShown(true)}>
+						보이기
+					</button>
+					{isShown ? (
+						<Checkbox>
+							이름
+							{DESCRIPTION}
+						</Checkbox>
+					) : null}
+				</>
+			);
+		};
+		return <Later />;
+	},
+
+	play: async ({ canvasElement }) => {
+		const heights: number[] = [];
+		const seen = new Promise<void>((resolve) => {
+			const look = () => {
+				const label = labelOf(canvasElement);
+				if (label !== null) heights.push(rect(label).height);
+				if (heights.length < 3) requestAnimationFrame(look);
+				else resolve();
+			};
+			requestAnimationFrame(look);
+		});
+		within(canvasElement).getByRole("button").click();
+		await seen;
+		await expect(new Set(heights).size, heights.join()).toBe(1);
+		await near(heights[0]!, rect(textOf(labelOf(canvasElement))).height + 11, "처음 그린 높이", 0.02);
 	},
 };
 

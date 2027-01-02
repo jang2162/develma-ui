@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { hasContent } from "../../utils.ts";
+import { watchLines } from "./many-lines.ts";
 import { FIRST_LINE } from "./selection.styles.ts";
 
 type BoxAndTextProps = {
@@ -14,16 +15,23 @@ type BoxAndTextProps = {
 };
 
 /** 체크박스, 라디오, 스위치의 상자와 그 글. 표와 트리처럼 글이 없으면 상자뿐이다. */
-const BoxAndText = ({ box, textId, children }: BoxAndTextProps) =>
-	hasContent(children) ? (
+const BoxAndText = ({ box, textId, children }: BoxAndTextProps) => {
+	const text = useRef<HTMLSpanElement>(null);
+	const hasText = hasContent(children);
+	useLayoutEffect(() => (hasText ? watchLines(text.current!) : undefined), [hasText]);
+
+	return hasText ? (
 		<>
 			<span data-ui-first-line="" className={FIRST_LINE}>
 				<span className={box} />
 			</span>
-			<span id={textId}>{children}</span>
+			<span ref={text} id={textId}>
+				{children}
+			</span>
 		</>
 	) : (
 		<span className={box} />
 	);
+};
 
 export { BoxAndText };

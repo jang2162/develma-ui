@@ -87,6 +87,8 @@ Tailwind v4 에서 두 유틸리티는 **같지 않다.**
 - 확인 창은 `ConfirmDialog` 와 `useConfirm`, 되돌리기는 `toast.undo` 다. 채운 빨강(`DANGER_CONFIRM`)은 확인 창의 마지막 단추에만 쓴다.
 
 시험은 클래스가 아니라 계산된 값으로 잰다. `test-utils/` 의 `uiColor`, `densityRows`, `selectedLook` 을 쓴다.
+글줄의 높이에 기대는 것은 글꼴 여럿으로 잰다(`Tests/FirstLine` 의 `FONTS`). 글자가 위아래로 차지하는 몫이 글꼴마다 달라, 한 글꼴로 맞춘 값이 리눅스와
+윈도우에서 어긋난다. 허용 폭을 넓혀 지나가지 않는다.
 부품의 타이머가 정한 시간에 도는지는 `waitFor` 의 `timeout` 이 아니라 `test-utils/eventually.ts` 로 잰다. 느린 CI 가 멈춘 시간을 세지 않는다.
 네이티브 요소의 `:hover` 는 합성 이벤트로 안 선다. 그 변형은 `Tests/StateVariants` 가 신뢰 이벤트로 잰다.
 
@@ -116,6 +118,7 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 | `SidebarItem/MenuOnTouch`, `CommandPalette/TouchClose`     | Chromium 만          | 터치 흉내가 CDP 다                  |
 | `SidebarItem/MenuShowsWhenNeeded` 끝                       | WebKit 빼고          | Safari 의 Tab 은 단추를 건너뛴다    |
 | `CopyWithoutHttps`                                         | WebKit 은 흉내       | 돌리는 사람의 클립보드를 덮는다     |
+| `FirstLine` 의 글꼴                                        | WebKit 은 적게       | `ascent-override` 를 모른다         |
 | `ForcedColors` 둘                                          | WebKit 빼고          | WebKit 에는 고대비 모드가 없다      |
 | `ColorMathParity/CompositingMatchesCanvas`                 | Chromium 만 정확히   | 겹친 색의 반올림이 2 까지 갈린다    |
 | `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다    |
