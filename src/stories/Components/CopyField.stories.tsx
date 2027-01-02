@@ -4,7 +4,7 @@ import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { CopyField } from "../../components/copy-field/CopyField.tsx";
 import { Field } from "../../form/Field.tsx";
-import { withClipboard } from "../test-utils/clipboard.ts";
+import { withClipboard, withoutCopyCommand } from "../test-utils/clipboard.ts";
 import { eventually } from "../test-utils/eventually.ts";
 
 const meta: Meta<typeof CopyField> = {
@@ -56,12 +56,13 @@ export const Blocked: Story = {
 	play: async ({ args }) => {
 		await withClipboard(
 			() => Promise.reject(new DOMException("막힘", "NotAllowedError")),
-			async () => {
-				await userEvent.click(screen.getByRole("button", { name: "복사" }));
-				await expect(await screen.findByText(/복사하지 못했습니다/)).toBeVisible();
-				const input = screen.getByRole<HTMLInputElement>("textbox");
-				await expect([input.selectionStart, input.selectionEnd]).toEqual([0, args.value.length]);
-			},
+			() =>
+				withoutCopyCommand(async () => {
+					await userEvent.click(screen.getByRole("button", { name: "복사" }));
+					await expect(await screen.findByText(/복사하지 못했습니다/)).toBeVisible();
+					const input = screen.getByRole<HTMLInputElement>("textbox");
+					await expect([input.selectionStart, input.selectionEnd]).toEqual([0, args.value.length]);
+				}),
 		);
 	},
 };
@@ -132,11 +133,12 @@ export const Multiline: Story = {
 		);
 		await withClipboard(
 			() => Promise.reject(new DOMException("막힘", "NotAllowedError")),
-			async () => {
-				await userEvent.click(copy);
-				await screen.findByText(/복사하지 못했습니다/);
-				await expect([box.selectionStart, box.selectionEnd]).toEqual([0, LONG_LINK.length]);
-			},
+			() =>
+				withoutCopyCommand(async () => {
+					await userEvent.click(copy);
+					await screen.findByText(/복사하지 못했습니다/);
+					await expect([box.selectionStart, box.selectionEnd]).toEqual([0, LONG_LINK.length]);
+				}),
 		);
 	},
 };

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
 
 import { CopyButton } from "../../components/copy-field/CopyButton.tsx";
-import { withClipboard } from "../test-utils/clipboard.ts";
+import { withClipboard, withoutCopyCommand } from "../test-utils/clipboard.ts";
 import { eventually } from "../test-utils/eventually.ts";
 
 const meta: Meta<typeof CopyButton> = {
@@ -65,12 +65,13 @@ export const Blocked: Story = {
 	play: async ({ args }) => {
 		await withClipboard(
 			() => Promise.reject(new DOMException("막힘", "NotAllowedError")),
-			async () => {
-				await userEvent.click(screen.getByRole("button", { name: "주소 복사" }));
-				await expect(await screen.findByRole("button", { name: "복사하지 못했습니다" })).toBeVisible();
-				await expect(screen.getByRole("status")).toHaveTextContent("복사하지 못했습니다");
-				await expect(args.onCopied).not.toHaveBeenCalled();
-			},
+			() =>
+				withoutCopyCommand(async () => {
+					await userEvent.click(screen.getByRole("button", { name: "주소 복사" }));
+					await expect(await screen.findByRole("button", { name: "복사하지 못했습니다" })).toBeVisible();
+					await expect(screen.getByRole("status")).toHaveTextContent("복사하지 못했습니다");
+					await expect(args.onCopied).not.toHaveBeenCalled();
+				}),
 		);
 	},
 };

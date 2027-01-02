@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 
+import { copyByEvent } from "./copy-by-event.ts";
+
 /** 「복사됨」이 남는 시간(ms) */
 const COPIED_MS = 2000;
 
 type CopyState = "idle" | "copied" | "failed";
+
+const write = async (value: string): Promise<boolean> => {
+	try {
+		// `https` 가 아닌 주소에는 `clipboard` 자체가 없다. 그때는 기다리지 않고 바로 아래로 간다. 누른 그 순간에만 되는 브라우저가 있다.
+		await navigator.clipboard.writeText(value);
+		return true;
+	} catch {
+		return copyByEvent(value);
+	}
+};
 
 /** 복사하고, 성공하면 `duration` 동안 `copied` 로 둔다. `Infinity` 면 `reset` 할 때까지 둔다. `CopyField` 와 `CopyButton` 이 함께 쓴다. */
 const useCopy = (duration = COPIED_MS) => {
@@ -16,10 +28,7 @@ const useCopy = (duration = COPIED_MS) => {
 	/** 성공했는지 돌려준다. */
 	const copy = async (value: string): Promise<boolean> => {
 		clearTimeout(timer.current);
-		try {
-			// `https` 가 아닌 주소에서는 `clipboard` 자체가 없다. 그때도 아래로 떨어진다.
-			await navigator.clipboard.writeText(value);
-		} catch {
+		if (!(await write(value))) {
 			setState("failed");
 			return false;
 		}

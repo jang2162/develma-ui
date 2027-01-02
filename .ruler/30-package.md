@@ -115,6 +115,7 @@ CI 는 셋 다 돌린다. 로컬 훅은 시험을 돌리지 않는다.
 | `TouchReach`                                               | Chromium 만          | 터치 흉내가 CDP 다                  |
 | `SidebarItem/MenuOnTouch`, `CommandPalette/TouchClose`     | Chromium 만          | 터치 흉내가 CDP 다                  |
 | `SidebarItem/MenuShowsWhenNeeded` 끝                       | WebKit 빼고          | Safari 의 Tab 은 단추를 건너뛴다    |
+| `CopyWithoutHttps`                                         | WebKit 은 흉내       | 돌리는 사람의 클립보드를 덮는다     |
 | `ForcedColors` 둘                                          | WebKit 빼고          | WebKit 에는 고대비 모드가 없다      |
 | `ColorMathParity/CompositingMatchesCanvas`                 | Chromium 만 정확히   | 겹친 색의 반올림이 2 까지 갈린다    |
 | `Anchor/FocusVisibleRing`                                  | WebKit 은 Option+Tab | Safari 의 Tab 은 링크를 건너뛴다    |
