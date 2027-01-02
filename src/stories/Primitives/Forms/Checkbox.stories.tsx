@@ -196,8 +196,7 @@ export const FocusVisibleRing: Story = {
 		const canvas = within(canvasElement);
 		const cb = canvas.getByRole("checkbox", { name: "동의합니다" });
 
-		// RAC Checkbox 는 label > (VisuallyHidden span > input) + 인디케이터 박스 순으로 그린다.
-		const box = cb.parentElement?.nextElementSibling as HTMLElement;
+		const box = cb.closest("label")?.querySelector('[class*="appearance-none"]') as HTMLElement;
 		await expect(box, "인디케이터 박스를 찾지 못했습니다.").toBeTruthy();
 		await expect(getComputedStyle(box).borderWidth, "박스가 아닌 요소를 잡았습니다.").toBe("1px");
 

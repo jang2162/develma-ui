@@ -127,8 +127,7 @@ export const FocusVisibleRing: Story = {
 		const canvas = within(canvasElement);
 		const sw = canvas.getByRole("switch", { name: "알림 받기" });
 
-		// RAC Switch 는 label > (VisuallyHidden span > input) + 트랙 순으로 그린다.
-		const track = sw.parentElement?.nextElementSibling as HTMLElement;
+		const track = sw.closest("label")?.querySelector('[class*="appearance-none"]') as HTMLElement;
 		await expect(track, "트랙을 찾지 못했습니다.").toBeTruthy();
 		await expect(getComputedStyle(track).borderRadius, "트랙이 아닌 요소를 잡았습니다.").not.toBe("0px");
 

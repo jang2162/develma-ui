@@ -68,20 +68,44 @@ const switchBoxCva = cva({
  *
  * `relative` 는 숨긴 것의 기준이다. 없으면 `body` 가 기준이 되어, 안쪽만 스크롤하는 화면에서 문서의 높이가 따로 늘어난다. 낭독기용 글을
  * 둔 다른 부품도 같다. 잠금: `Tests/HiddenStaysInside`.
+ *
+ * `flex` 가 아니라 `grid` 인 까닭: 옆의 입력에 맞춰 줄이 늘어나면 상자와 글을 한 덩이로 가운데 둬야 한다. `flex` 는 하나씩만 둔다.
+ *
+ * 위아래 여백은 여러 줄인 것끼리 붙지 않게 한다. 배지나 단축키가 든 한 줄은 글줄보다 3px 까지 커지므로 `h-sm` 에서 남는 것을 다 쓰지
+ * 않는다. 다 쓰면 그 한 줄이 높아진다. 글자를 키워 남는 것이 없으면 0 이다.
  */
 const selectionLabelCva = cva({
-	base: "ui:[&>span:not(:nth-child(n+2)):has(>input)]:sr-only ui:relative ui:inline-flex ui:min-h-(--ui-h-sm) ui:cursor-pointer ui:items-center ui:gap-2 ui:align-top ui:text-base ui:text-fg ui:isdisabled:text-disabled-fg ui:isdisabled:cursor-default",
+	base: [
+		"ui:relative ui:inline-grid ui:min-h-(--ui-h-sm) ui:grid-flow-col ui:content-center ui:items-center ui:justify-start ui:gap-2 ui:align-top",
+		"ui:py-[min(var(--_ui-choice-py),max(0px,(var(--ui-h-sm)_-_1lh)/2))]",
+		"ui:cursor-pointer ui:text-base ui:text-fg ui:isdisabled:cursor-default ui:isdisabled:text-disabled-fg",
+		"ui:[&>span:not(:nth-child(n+2)):has(>input)]:sr-only",
+	],
 });
 
-/** 묶음. 줄마다 누르는 높이가 있어 세로로는 간격을 더하지 않는다. */
+/**
+ * 글이 있을 때 상자가 서는 자리. 한 줄이면 글 전체의 가운데, 여러 줄이면 첫 줄의 가운데다.
+ *
+ * `100%` 는 글의 높이다. 둘째 줄은 아무리 작아도 12px 이 넘으므로, 첫 줄에 12px 을 더한 것보다 낮으면 한 줄이다. 24px 아바타가 든 것도
+ * 그렇다. CSS 에는 조건이 없어 차이에 큰 수를 곱해 가른다: 한 줄이면 `100%`, 아니면 `1lh`.
+ *
+ * `!` 는 앱이 `label > span` 에 `margin` 이나 `align-self` 를 줘서 상자를 첫 줄에 맞추던 것을 막는다. 그대로 두면 두 번 옮겨진다.
+ */
+const FIRST_LINE =
+	"ui:m-0! ui:grid ui:items-center ui:self-stretch! ui:[grid-template-rows:min(100%,max(1lh,(1lh_+_12px_-_100%)*99))]";
+
+/** 묶음. 줄마다 누르는 높이가 있어 세로로는 간격을 더하지 않는다. 가로에서는 한 줄인 것과 여러 줄인 것의 상자를 나란히 둔다. */
 const selectionGroupCva = cva({
 	base: "ui:flex",
 
 	variants: {
-		orientation: { vertical: "ui:flex-col", horizontal: "ui:flex-row ui:flex-wrap ui:gap-x-(--ui-gap)" },
+		orientation: {
+			vertical: "ui:flex-col",
+			horizontal: "ui:flex-row ui:flex-wrap ui:items-baseline ui:gap-x-(--ui-gap)",
+		},
 	},
 
 	defaultVariants: { orientation: "vertical" },
 });
 
-export { checkboxBoxCva, radioBoxCva, selectionGroupCva, selectionLabelCva, switchBoxCva };
+export { checkboxBoxCva, FIRST_LINE, radioBoxCva, selectionGroupCva, selectionLabelCva, switchBoxCva };

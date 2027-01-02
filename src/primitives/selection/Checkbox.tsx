@@ -4,6 +4,7 @@ import { Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup } from "re
 import { FieldContext, useFieldToggleControl, useFieldValidatedControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
+import { BoxAndText } from "./BoxAndText.tsx";
 import { checkboxBoxCva, selectionGroupCva, selectionLabelCva } from "./selection.styles.ts";
 
 type CheckboxProps = {
@@ -38,8 +39,9 @@ const Checkbox = ({ children, className, ...rest }: CheckboxProps) => {
 
 	return (
 		<AriaCheckbox {...control} className={twMerge(selectionLabelCva(), className)}>
-			<span className={checkboxBoxCva()} />
-			{hasContent(children) ? <span id={textId}>{children}</span> : null}
+			<BoxAndText box={checkboxBoxCva()} textId={textId}>
+				{children}
+			</BoxAndText>
 		</AriaCheckbox>
 	);
 };

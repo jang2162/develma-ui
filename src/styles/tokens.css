@@ -153,6 +153,7 @@
 		--_ui-swatch-sm: 20px;
 		--_ui-switch-w: 34px;
 		--_ui-switch-h: 20px;
+		--_ui-choice-py: 4px;
 		--_ui-cell-py: 6px;
 		--_ui-badge-h: 20px;
 		--_ui-badge-px: 8px;
@@ -196,6 +197,7 @@
 		--_ui-swatch-sm: 20px;
 		--_ui-switch-w: 28px;
 		--_ui-switch-h: 16px;
+		--_ui-choice-py: 0px;
 		--_ui-cell-py: 4px;
 		--_ui-badge-h: 18px;
 		--_ui-badge-px: 6px;
@@ -239,6 +241,7 @@
 		--_ui-swatch-sm: 24px;
 		--_ui-switch-w: 44px;
 		--_ui-switch-h: 26px;
+		--_ui-choice-py: 6px;
 		--_ui-cell-py: 8px;
 		--_ui-badge-h: 24px;
 		--_ui-badge-px: 8px;
@@ -284,6 +287,7 @@
 			--_ui-swatch-sm: 24px;
 			--_ui-switch-w: 44px;
 			--_ui-switch-h: 26px;
+			--_ui-choice-py: 6px;
 			--_ui-cell-py: 8px;
 			--_ui-badge-h: 24px;
 			--_ui-badge-px: 8px;

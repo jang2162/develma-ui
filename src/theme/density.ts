@@ -40,6 +40,7 @@ const PART_TOKENS = {
 	"swatch-sm": [20, 20, 24],
 	"switch-w": [28, 34, 44],
 	"switch-h": [16, 20, 26],
+	"choice-py": [0, 4, 6],
 	"cell-py": [4, 6, 8],
 	"badge-h": [18, 20, 24],
 	"badge-px": [6, 8, 8],

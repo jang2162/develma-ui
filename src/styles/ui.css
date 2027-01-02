@@ -198,7 +198,8 @@
  * - **적은 순서가 곧 우선순위다.** 올림 < 누름 < 읽기 전용 < 고름 < 열림 < 오류 < 포커스 < 비활성.
  * - 거르는 조건은 `:where()` 에 넣는다. 상태 하나는 어느 쪽에서나 특이도 (0,1,0) 만 더한다.
  * - `box-*` 는 상태가 바깥 `label` 에 달리는 체크박스 꼴의 상자에 쓴다. 자식 선택자(`>`)여야 한다 —
- *   자손으로 풀면 고른 표 줄 안의 꺼진 체크박스까지 켜진 모양이 된다. */
+ *   자손으로 풀면 고른 표 줄 안의 꺼진 체크박스까지 켜진 모양이 된다. 글이 있으면 상자가 한 겹 안에 있어
+ *   그 칸(`data-ui-first-line`)만 지나간다. */
 @custom-variant hovered {
 	&[data-hovered] {
 		@slot;
@@ -241,7 +242,8 @@
 	}
 }
 @custom-variant boxselected {
-	[data-selected] > & {
+	[data-selected] > &,
+	[data-selected] > :where([data-ui-first-line]) > & {
 		@slot;
 	}
 	&:where(input):checked {
@@ -249,7 +251,8 @@
 	}
 }
 @custom-variant boxindeterminate {
-	[data-indeterminate] > & {
+	[data-indeterminate] > &,
+	[data-indeterminate] > :where([data-ui-first-line]) > & {
 		@slot;
 	}
 	&:where(input):indeterminate {
@@ -277,7 +280,8 @@
 	}
 }
 @custom-variant boxinvalid {
-	[data-invalid] > & {
+	[data-invalid] > &,
+	[data-invalid] > :where([data-ui-first-line]) > & {
 		@slot;
 	}
 	[data-ui-answered] & {
@@ -310,7 +314,8 @@
 	}
 }
 @custom-variant boxfocusvisible {
-	[data-focus-visible] > & {
+	[data-focus-visible] > &,
+	[data-focus-visible] > :where([data-ui-first-line]) > & {
 		@slot;
 	}
 	&:where(input):focus-visible {
@@ -326,7 +331,8 @@
 	}
 }
 @custom-variant boxdisabled {
-	[data-disabled] > & {
+	[data-disabled] > &,
+	[data-disabled] > :where([data-ui-first-line]) > & {
 		@slot;
 	}
 	&:where(input):disabled {

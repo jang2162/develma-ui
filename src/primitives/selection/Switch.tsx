@@ -4,6 +4,7 @@ import { Switch as AriaSwitch } from "react-aria-components";
 import { useFieldToggleControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
 import { hasContent } from "../../utils.ts";
+import { BoxAndText } from "./BoxAndText.tsx";
 import { selectionLabelCva, switchBoxCva } from "./selection.styles.ts";
 
 type SwitchProps = {
@@ -60,8 +61,9 @@ const Switch = ({ children, className, disabledMode = "native", ...rest }: Switc
 			inputRef={inputRef}
 			className={twMerge(selectionLabelCva(), className)}
 		>
-			<span className={switchBoxCva()} />
-			{hasContent(children) ? <span id={textId}>{children}</span> : null}
+			<BoxAndText box={switchBoxCva()} textId={textId}>
+				{children}
+			</BoxAndText>
 		</AriaSwitch>
 	);
 };

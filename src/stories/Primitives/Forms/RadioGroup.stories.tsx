@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 
 import { Radio, RadioGroup } from "../../../primitives/selection/RadioGroup.tsx";
+import { Text } from "../../../primitives/typography/Text.tsx";
 import { DensityRows, readDensities } from "../../test-utils/densityRows.tsx";
 import { expectFocusRingAtRest, expectFocusRingVisible, readDsFocusRingColor } from "../../test-utils/focusRing.ts";
 import { settleTransitions } from "../../test-utils/settleTransitions.ts";
@@ -116,6 +117,29 @@ export const Showcase: Story = {
 	},
 };
 
+/** 설명은 이름 아래에 `Text` 로 둔다. 상자가 이름의 줄에 서고, 설명을 눌러도 골라진다. 체크박스와 스위치도 같다. */
+export const Descriptions: Story = {
+	parameters: { controls: { disable: true } },
+
+	render: () => (
+		<RadioGroup aria-label="저장할 곳" defaultValue="local">
+			<Radio value="local">
+				이 컴퓨터에 저장
+				<Text size="sm" color="muted" className="block">
+					인터넷 없이도 열 수 있습니다. 다른 기기에서는 보이지 않습니다.
+				</Text>
+			</Radio>
+			<Radio value="server">
+				서버에 저장
+				<Text size="sm" color="muted" className="block">
+					여러 기기에서 함께 씁니다. 서버 주소와 계정이 필요합니다.
+				</Text>
+			</Radio>
+			<Radio value="later">나중에 정하기</Radio>
+		</RadioGroup>
+	),
+};
+
 /** 크기 3단계: 상자 14·16·20, 누르는 줄 24·32·40. 점은 상자 한가운데 있다. */
 export const Densities: Story = {
 	parameters: { controls: { disable: true } },
@@ -165,8 +189,7 @@ export const FocusVisibleRing: Story = {
 		const canvas = within(canvasElement);
 		const radio = canvas.getByRole("radio", { name: "라이트" });
 
-		// RAC Radio 는 label > (VisuallyHidden span > input) + 인디케이터 링 순으로 그린다.
-		const ring = radio.parentElement?.nextElementSibling as HTMLElement;
+		const ring = radio.closest("label")?.querySelector('[class*="appearance-none"]') as HTMLElement;
 		await expect(ring, "인디케이터 링을 찾지 못했습니다.").toBeTruthy();
 		await expect(getComputedStyle(ring).borderWidth, "링이 아닌 요소를 잡았습니다.").toBe("1px");
 

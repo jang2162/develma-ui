@@ -3,6 +3,7 @@ import { Radio as AriaRadio, RadioGroup as AriaRadioGroup } from "react-aria-com
 
 import { useFieldValidatedControl } from "../../FieldContext.ts";
 import { twMerge } from "../../tw.ts";
+import { BoxAndText } from "./BoxAndText.tsx";
 import { radioBoxCva, selectionGroupCva, selectionLabelCva } from "./selection.styles.ts";
 
 type RadioProps = {
@@ -14,8 +15,7 @@ type RadioProps = {
 
 const Radio = ({ children, className, ...rest }: RadioProps) => (
 	<AriaRadio {...rest} className={twMerge(selectionLabelCva(), className)}>
-		<span className={radioBoxCva()} />
-		{children ? <span>{children}</span> : null}
+		<BoxAndText box={radioBoxCva()}>{children}</BoxAndText>
 	</AriaRadio>
 );
 
