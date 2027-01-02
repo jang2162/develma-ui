@@ -11,6 +11,7 @@ import { TabPanel, Tabs } from "../../primitives/tabs/Tabs.tsx";
 import { UIProvider } from "../../UIProvider.tsx";
 import { centerOf, grab } from "../test-utils/dragTo.ts";
 import { engine } from "../test-utils/engine.ts";
+import { settleMotion } from "../test-utils/motion.ts";
 import { trustedUserEvent } from "../test-utils/vitestBrowser.ts";
 
 /**
@@ -398,6 +399,8 @@ export const TabOutOfTheWindow: Story = {
 
 		// Playwright 의 Firefox 는 마우스를 창 밖으로 못 옮긴다.
 		if (engine() === "firefox") return;
+		// 되돌린 탭이 제자리로 미끄러져 오는 중이다. 도중에 잡으면, 자리를 재고 누르는 사이에 탭이 움직인 만큼 어긋난다.
+		await settleMotion();
 		const again = await grab(nameOf("나"), { x: 120, y: 240 }, { x: -40, y: 200 });
 		await expect(lastDrag()).toMatchObject({ type: "move", isOutsideWindow: true });
 		const { offsetX, offsetY, width } = lastDrag();
